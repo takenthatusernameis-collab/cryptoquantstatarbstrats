@@ -1,9 +1,9 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-28T22:06:00Z — THE ONLY ACTIVE DIRECTIVE. State re-verified 2026-11-28T22:09:25Z (C441 LIVE persistent bgp_22384fe56001OKH37QaYP7fbVi, 28/80 ckpts, NO reports/metrics, venv built, working tree CLEAN — BRANCH (b) ADVANCING; CPU-delta +1917/+1953/+1953/+1922 over 20s; ONE +6h wakeup wku_224355390001g2M6WCqBuInCn5 armed due 2026-11-29T04:10:04Z).
+**Handoff written:** 2026-11-28T22:06:00Z — THE ONLY ACTIVE DIRECTIVE. State re-verified 2026-11-28T22:10:31Z (C441 LIVE persistent bgp_22384fe56001OKH37QaYP7fbVi, 28/80 ckpts, NO reports/metrics, venv built, working tree CLEAN — BRANCH (b) ADVANCING; CPU-delta advancing confirmed; ONE +6h wakeup wku_22433cb1a001pvxYzkRs4EOpr2 armed due 2026-11-29T04:08:23Z — LIVE, DO NOT DUPLICATE).
 **REPO PRIORITY (from `cryptoquantstatarbstrats` = CRYPTO QUANT STAT-ARB STRATEGIES):** C441 TDA (RUNNING, MUST RESUME) → C442 corr-dim D2 (NEXT, MANDATORY HEAVY, ALL 5 FILES READY) → C443 RQA (AFTER, MANDATORY HEAVY, ALL 5 FILES AUTHORED & TRACKED — RUN, DO NOT RE-AUTHOR). C441→C442→C443 IS THE ONLY PATH. NO DEVIATION.
 
-**VERIFIED STATE 2026-11-28T22:08:05Z:** C441 sweep IS RUNNING as persistent managed background process id `bgp_22384fe56001OKH37QaYP7fbVi` (parent pid 5348 + 4 worker procs 5363–5366). CPU-delta ADVANCING confirmed 2026-11-28T22:06:00Z: field-14 for 5363/5364/5365/5366 advanced +2359/+2315/+2314/+2310 over 20s → NOT stalled; re-sampled 2026-11-28T22:08:05Z workers still live with field-14 ~1.08M ticks → advancing → NOT stalled. venv BUILT at `.venv/` (`.venv/bin/python` present). 28/80 auto-committed checkpoints PERSISTED in `data/cache/_ckpt_tda_10x315648/` = real assets 0–6 × m{3,4,5,6}. REMAIN: real assets 7–9 (12) + 40 placebo = 52 tasks. NO reports yet, NO metrics npz yet. Cache meta/provenance PRESENT (`data/cache/campaign441_tda_5m.meta.json`). git: working tree CLEAN. All 5 C442 files present in `scripts/`+`tests/`. **C443 ALL 5 FILES AUTHORED & GIT-TRACKED**. C442 guard CLEAN (no proc, no reports, `_ckpt_corr_dim_10x315648/` absent). C443 guard CLEAN (no proc, no reports, `_ckpt_rqa_10x315648/` absent). Stale aborted dir `data/cache/_ckpt_corr_dim_3x200/` (old 3x200 spec) — IGNORE. **+6h wakeup ARMED for THIS session (wku_22433cb1a001pvxYzkRs4EOpr2 due 2026-11-29T04:08:23Z). BRANCH (b): LIVE + ckpts>0 + CPU advancing → +6h, exit.**
+**VERIFIED STATE 2026-11-28T22:10:31Z:** C441 sweep IS RUNNING as persistent managed background process id `bgp_22384fe56001OKH37QaYP7fbVi` (parent pid 5348 + 4 worker procs 5363–5366, running ~3h13m). CPU-delta ADVANCING confirmed 2026-11-28T22:10:31Z: field-14 for 5363/5364/5365/5366 = 1093133/1097977/1097810/1093277 (~1.09M ticks) → advancing → NOT stalled. venv BUILT at `.venv/` (`.venv/bin/python` present). 28/80 auto-committed checkpoints PERSISTED in `data/cache/_ckpt_tda_10x315648/` = real assets 0–6 × m{3,4,5,6}. REMAIN: real assets 7–9 (12) + 40 placebo = 52 tasks. NO reports yet, NO metrics npz yet. Cache meta/provenance PRESENT (`data/cache/campaign441_tda_5m.meta.json`). git: working tree CLEAN. All 5 C442 files present in `scripts/`+`tests/`. **C443 ALL 5 FILES AUTHORED & GIT-TRACKED**. C442 guard CLEAN (no proc, no reports, `_ckpt_corr_dim_10x315648/` absent). C443 guard CLEAN (no proc, no reports, `_ckpt_rqa_10x315648/` absent). Stale aborted dir `data/cache/_ckpt_corr_dim_3x200/` (old 3x200 spec) — IGNORE. **+6h wakeup ARMED for THIS session (wku_22433cb1a001pvxYzkRs4EOpr2 due 2026-11-29T04:08:23Z) — LIVE, DO NOT DUPLICATE. BRANCH (b): LIVE + ckpts>0 + CPU advancing → +6h, exit.**
 
 ## BOTTLENECK ANALYSIS (2026-11-28T13:14:00Z — READ, DO NOT RE-DERIVE)
 - REAL bottleneck: the 4-worker pool is HEAD-OF-LINE BLOCKED on the pathologically slow TAIL series (assets 7–9 real + degenerate placebo windows, m=3). Assets 0–6 are done; the tail grinds on (degenerate/near-zero-variance windows produce large persistence diagrams ripser chokes on).
@@ -12,11 +12,11 @@
 - BOTTLENECK REMOVAL (do NOT re-derive): DO NOT kill the sweep, DO NOT reduce W_q (256 LOCKED pre-registered spec), DO NOT oversubscribe. Per-(asset,embedding) auto-commit checkpoint guarantees durability across resets. Session job: re-arm +6h and let the persistent process run, OR advance to C442 once C441 completes — NOT babysitting or re-confirming in a loop.
 - Branch (e) is the ONLY kill path and requires CPU-delta==0 proof: `for p in $(pgrep -f run_c441_tda_xsec_oos); do awk '{print $14}' /proc/$p/stat; done` twice 20s apart; if all identical → stalled → kill bg, relaunch persistent, +6h, exit.
 
-## INITIAL TASK MESSAGE FOR NEXT SESSION (2026-11-28T22:08:05Z — C441 LIVE 28/80 ckpts, BRANCH (b) CPU-ADVANCING; +6h wakeup wku_22433cb1a001pvxYzkRs4EOpr2 ARMED due 2026-11-29T04:08:23Z; NEXT SESSION finding NO live wakeup MUST re-arm ONE +6h BEFORE EXIT)
+## INITIAL TASK MESSAGE FOR NEXT SESSION (2026-11-28T22:10:31Z — C441 LIVE 28/80 ckpts, BRANCH (b) CPU-ADVANCING; +6h wakeup wku_22433cb1a001pvxYzkRs4EOpr2 LIVE due 2026-11-29T04:08:23Z — DO NOT DUPLICATE; if absent at session start, re-arm ONE +6h before exit)
 
 **REPO PRIORITY: cryptoquantstatarbstrats = CRYPTO QUANT STAT-ARB STRATEGIES. C441→C442→C443 IS THE ONLY PATH. NO DEVIATION.**
 
-**C441 TDA sweep IS RUNNING persistently — managed bg id `bgp_22384fe56001OKH37QaYP7fbVi`, venv `.venv/`, 28/80 auto-committed checkpoints PERSISTED in `data/cache/_ckpt_tda_10x315648/` (assets 0–6 real done; tail assets 7–9 + 40 placebo REMAIN = 52 tasks). No reports yet, no metrics npz yet. PRIOR SESSION'S WAKEUP DOES NOT CARRY OVER — NEXT SESSION MUST RE-ARM ONE +6h WAKEUP BEFORE EXIT.**
+**C441 TDA sweep IS RUNNING persistently — managed bg id `bgp_22384fe56001OKH37QaYP7fbVi`, venv `.venv/`, 28/80 auto-committed checkpoints PERSISTED in `data/cache/_ckpt_tda_10x315648/` (assets 0–6 real done; tail assets 7–9 + 40 placebo REMAIN = 52 tasks). No reports yet, no metrics npz yet. Wakeups are per-session — the prior session's wakeup does NOT carry over; a fresh session finding NO live wakeup MUST re-arm ONE +6h wakeup (slow tail justifies 6h over 4h) before exit.**
 
 **C442: ALL 5 FILES READY in scripts/ + tests/. C443: ALL 5 FILES AUTHORED & GIT-TRACKED — DO NOT RE-AUTHOR.**
 
@@ -30,7 +30,7 @@
 `pgrep -af run_c441_tda_xsec_oos` AND `ls data/cache/_ckpt_tda_10x315648/ | wc -l` AND `ls reports/campaign441_* 2>/dev/null` AND `ls data/cache/campaign441_tda_metrics.npz 2>/dev/null`
 
 - (a) LIVE AND ckpts==0 → +90min, exit
-- (b) LIVE AND ckpts>0 → verify CPU-delta (two `/proc/$p/stat` field-14 samples 20s apart); if ADVANCING → +6h, exit (slow tail, do NOT shorten, do NOT kill on unchanged ckpt count alone); if ALL IDENTICAL → branch (e) **(CURRENT STATE 2026-11-28T22:08:05Z — CPU-delta ADVANCING verified [+2359/+2315/+2314/+2310 over 20s, re-sampled ~1.08M ticks], +6h, re-arm ONE +6h before exit)**
+- (b) LIVE AND ckpts>0 → verify CPU-delta (two `/proc/$p/stat` field-14 samples 20s apart); if ADVANCING → +6h, exit (slow tail, do NOT shorten, do NOT kill on unchanged ckpt count alone); if ALL IDENTICAL → branch (e) **(CURRENT STATE 2026-11-28T22:10:31Z — CPU-delta ADVANCING verified [1093133/1097977/1097810/1093277 ~1.09M ticks], +6h, wakeup already LIVE — do not duplicate)**
 - (c) NO process + 5 reports + metrics → DONE → ON SWEEP COMPLETION (below)
 - (d) NO process + no reports → rebuild venv if needed, relaunch persistent, +6h, exit
 - (e) LIVE BUT CPU-delta==0 (truly stalled, ckpt count irrelevant) → kill bg, relaunch persistent, +6h, exit.
@@ -54,6 +54,6 @@
 
 ## CAMPAIGNS
 - C430-C440: FROZEN (NO EDGE). Do NOT re-run.
-- C441: TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close. 28/80 ckpts PERSISTED, RUNNING, MUST RESUME.
+- C441: TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close. 28/80 ckpts PERSISTED, RUNNING, MUST RESUME (CPU advancing, branch (b)).
 - C442: Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS, MANDATORY after C441. ALL 5 FILES READY.
 - C443: RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS, MANDATORY after C442. ALL 5 FILES AUTHORED & GIT-TRACKED (2026-11-28T14:21–14:31Z) — run, do NOT re-author.
