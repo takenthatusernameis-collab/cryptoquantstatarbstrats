@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-28T16:08:02Z — THE ONLY ACTIVE DIRECTIVE. Re-verified state 2026-11-28T16:08:02Z.
+**Handoff written:** 2026-11-28T16:08:53Z — THE ONLY ACTIVE DIRECTIVE. Re-verified state 2026-11-28T16:08:53Z.
 **REPO PRIORITY (from `cryptoquantstatarbstrats` = CRYPTO QUANT STAT-ARB STRATEGIES):** C441 TDA (LIVE) → C442 corr-dim D2 (NEXT, MANDATORY HEAVY, ALL 5 FILES READY) → C443 RQA (AFTER, MANDATORY HEAVY, ALL 5 FILES NOW AUTHORED & TRACKED — RUN, DO NOT RE-AUTHOR).
 
 **VERIFIED STATE 2026-11-28T16:06:20Z:** C441 sweep LIVE — PERSISTENT bg `bgp_221d1699f001sGlxgqN9peJ0wo` (pid 4660 parent + 4 workers 4693-4696, `pgrep -af run_c441_tda_xsec_oos` LIVE). CPU-delta RE-VERIFIED ADVANCING at 16:06:20Z (workers ~1.72M field-14 ticks, +~1900-2100 ticks/20s, rising = genuine forward progress; two /proc/$p/stat field-14 samples 20s apart differed on all workers). 28/80 auto-committed checkpoints in `data/cache/_ckpt_tda_10x315648/` (assets 0-5 real done; count 28 — tail assets 6-9 pathologically slow but progressing, ckpt count unchanged is EXPECTED not a stall). 16 real + 40 placebo REMAIN. No reports yet, no metrics npz yet. Cache meta/provenance PRESENT (`data/cache/campaign441_tda_5m.meta.json`). git clean on `main`. All 5 C442 files present in `scripts/`+`tests/`. **C443 ALL 5 FILES AUTHORED & GIT-TRACKED** (build_c443_rqa_features.py, preflight_c443.py, run_c443_rqa_xsec_oos.py, test_preflight_c443.py, test_c443_rqa_xsec_oos.py; authored 14:21–14:31Z). C442 guard CLEAN (no proc, no reports, `_ckpt_corr_dim_10x315648/` empty). C443 guard CLEAN (no proc, no reports, `_ckpt_rqa_10x315648/` empty). NOTE: stale aborted dir `data/cache/_ckpt_corr_dim_3x200/` (old 3x200 spec) exists in git history — IGNORE it; current C442 spec dir is `_ckpt_corr_dim_10x315648/`. **BRANCH (b): LIVE AND checkpoints > 0 (28), CPU-delta ADVANCING → NOT branch (e).** +6h wakeup wku_222bad5b1001iM70CuKQkK471d already armed due 21:16:39Z — DO NOT re-arm/duplicate. DO NOT relaunch/kill/duplicate. No polling.
@@ -11,16 +11,16 @@
 - BOTTLENECK REMOVAL (do NOT re-derive): DO NOT kill the sweep, DO NOT relaunch, DO NOT spawn duplicates, DO NOT reduce W_q (256 LOCKED pre-registered spec). The per-(asset,embedding) auto-commit checkpoint guarantees durability across resets. The session's job is to re-arm +6h and exit, OR advance to C442 once C441 completes — NOT to babysit or re-confirm in a loop.
 - Branch (e) is the ONLY kill path and requires CPU-delta==0 proof: `for p in $(pgrep -f run_c441_tda_xsec_oos); do awk '{print $14}' /proc/$p/stat; done` twice 20s apart; if all identical → stalled → kill bg `bgp_221d1699f001sGlxgqN9peJ0wo`, relaunch persistent, +6h, exit.
 
-## INITIAL TASK MESSAGE FOR NEXT SESSION (2026-11-28T16:06:20Z — C441 LIVE 28/80 ckpts, BRANCH (b) CONFIRMED, CPU-delta ADVANCING VERIFIED)
+## INITIAL TASK MESSAGE FOR NEXT SESSION (2026-11-28T16:08:53Z — C441 LIVE 28/80 ckpts, BRANCH (b), CPU-delta last verified advancing 16:06:20Z)
 
 **REPO PRIORITY: cryptoquantstatarbstrats = CRYPTO QUANT STAT-ARB STRATEGIES. C441→C442→C443 IS THE ONLY PATH. NO DEVIATION.**
 
-**C441 TDA sweep LIVE (bgp_221d1699f001sGlxgqN9peJ0wo, 4 workers pid 4693-4696). CPU-delta RE-VERIFIED ADVANCING at 16:08:02Z (+~1900-2100 ticks/20s/worker). 28/80 checkpoints in `_ckpt_tda_10x315648/` (assets 0-5 done; assets 6-9 tail pathologically slow — ckpt count unchanged is EXPECTED, NOT a stall). 16 real + 40 placebo REMAIN. Wakeup wku_222ea2ad2001cO0vjJ9b8SuRND armed for 22:08:21Z (re-armed this session; prior wku_222bad5b... no longer listed).**
+**C441 TDA sweep LIVE — PERSISTENT bg `bgp_221d1699f001sGlxgqN9peJ0wo` (pid 4660 parent + 4 workers 4693-4696, `pgrep -af run_c441_tda_xsec_oos` LIVE). CPU-delta last verified ADVANCING at 16:06:20Z (+~1900-2100 field-14 ticks/20s/worker). 28/80 auto-committed checkpoints in `data/cache/_ckpt_tda_10x315648/` (assets 0-5 real done; tail assets 6-9 pathologically slow — ckpt count unchanged is EXPECTED, NOT a stall). 16 real + 40 placebo REMAIN. No reports yet, no metrics npz yet. Wakeup state: check via Kilo scheduler (`cancel_wakeup list` / `cron_list`); re-arm ONE +6h if none armed (slow tail justifies 6h).**
 
-**C442: ALL 5 FILES READY in scripts/ + tests/. C443: ALL 5 FILES AUTHORED & GIT-TRACKED (14:21–14:31Z) — DO NOT RE-AUTHOR.**
+**C442: ALL 5 FILES READY in scripts/ + tests/. C443: ALL 5 FILES AUTHORED & GIT-TRACKED — DO NOT RE-AUTHOR.**
 
 **THIS SESSION'S ONLY JOB (NO EXCEPTIONS):**
-1. RE-ARM ONE +6h WAKEUP FIRST (slow tail justifies 6h) — ONLY if no wakeup is currently armed; wku_222bad5b1001iM70CuKQkK471d is already armed due 21:16:39Z, do NOT duplicate.
+1. RE-ARM ONE +6h WAKEUP FIRST — ONLY if no wakeup is currently armed; do NOT duplicate an armed wakeup.
 2. RUN ONE STATUS CHECK (The ONE check below)
 3. PICK ONE BRANCH (a)/(b)/(c)/(d)/(e) — EXECUTE IMMEDIATELY
 4. EXIT. NO POLLING. NO RE-DERIVING BOTTLENECK. NO BABYSITTING.
