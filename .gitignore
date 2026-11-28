@@ -75,3 +75,6 @@ reports/*.full.json
 # Derived per-campaign metric caches (regenerable from the committed source shards;
 # full-length float64 concept series exceed the 100 MB push limit, so never committed)
 data/cache/*_metrics.npz
+
+# C441 sweep durable log (managed bg process also retains output)
+logs_c441_*.out
