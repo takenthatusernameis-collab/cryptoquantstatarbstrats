@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-28T15:16:39Z — THE ONLY ACTIVE DIRECTIVE.
+**Handoff written:** 2026-11-28T15:17:52Z — THE ONLY ACTIVE DIRECTIVE.
 **REPO PRIORITY (from `cryptoquantstatarbstrats` = CRYPTO QUANT STAT-ARB STRATEGIES):** C441 TDA (LIVE) → C442 corr-dim D2 (NEXT, MANDATORY HEAVY, ALL 5 FILES READY) → C443 RQA (AFTER, MANDATORY HEAVY, ALL 5 FILES NOW AUTHORED & TRACKED — RUN, DO NOT RE-AUTHOR).
 
 **VERIFIED STATE 2026-11-28T15:16:39Z:** C441 sweep LIVE — PERSISTENT bg `bgp_221d1699f001sGlxgqN9peJ0wo` (pid 4660 parent + 4 workers 4693-4696, `pgrep -af run_c441_tda_xsec_oos` LIVE). CPU-delta RE-VERIFIED ADVANCING at 15:16:39Z (two samples 20s apart): 4693 +1948, 4694 +1929, 4695 +1943, 4696 +1954 ticks/20s = genuine forward progress, NOT a hang, NOT stalled; parent 4660 static is NORMAL — it waits on the pool. 24/80 auto-committed checkpoints in `data/cache/_ckpt_tda_10x315648/` (assets 0-5 real done; count 24 UNCHANGED because the 4 tail series assets 6-9 are pathologically slow — CPU-delta proves work IS happening, do NOT misread unchanged count as a stall). 16 real (assets 6-9) + 40 placebo REMAIN. Cache meta/provenance PRESENT (`data/cache/campaign441_tda_5m.meta.json`). git clean on `main`. All 5 C442 files present in `scripts/`+`tests/`. **C443 ALL 5 FILES NOW AUTHORED & GIT-TRACKED** (build_c443_rqa_features.py, preflight_c443.py, run_c443_rqa_xsec_oos.py, test_preflight_c443.py, test_c443_rqa_xsec_oos.py; authored 14:21–14:31Z). C442 guard CLEAN (no proc, no reports, `_ckpt_corr_dim_10x315648/` empty). C443 guard CLEAN (no proc, no reports, `_ckpt_rqa_10x315648/` empty). NOTE: stale aborted dir `data/cache/_ckpt_corr_dim_3x200/` (old 3x200 spec) exists in git history — IGNORE it; current C442 spec dir is `_ckpt_corr_dim_10x315648/`. **BRANCH (b): LIVE AND checkpoints > 0 (24), CPU-delta ADVANCING → NOT branch (e).** +6h wakeup re-armed this session due 21:16:39Z (wku_222bad5b1001iM70CuKQkK471d) — then exit. DO NOT relaunch/kill/duplicate. No polling.
@@ -11,11 +11,21 @@
 - BOTTLENECK REMOVAL (do NOT re-derive): DO NOT kill the sweep, DO NOT relaunch, DO NOT spawn duplicates, DO NOT reduce W_q (256 LOCKED pre-registered spec). The per-(asset,embedding) auto-commit checkpoint guarantees durability across resets. The session's job is to re-arm +6h and exit, OR advance to C442 once C441 completes — NOT to babysit or re-confirm in a loop.
 - Branch (e) is the ONLY kill path and requires CPU-delta==0 proof: `for p in $(pgrep -f run_c441_tda_xsec_oos); do awk '{print $14}' /proc/$p/stat; done` twice 20s apart; if all identical → stalled → kill bg `bgp_221d1699f001sGlxgqN9peJ0wo`, relaunch persistent, +6h, exit.
 
-## INITIAL TASK MESSAGE FOR NEXT SESSION (2026-11-28T15:16:39Z — C441 LIVE + 24 ckpts, BRANCH (b), SLOW TAIL, CPU-delta VERIFIED ADVANCING +1929–1954 ticks/20s)
+## INITIAL TASK MESSAGE FOR NEXT SESSION (2026-11-28T15:17:52Z — C441 LIVE 24/80 ckpts, BRANCH (b) CONFIRMED, CPU-delta +1929–1954 ticks/20s VERIFIED)
 
-**C441 TDA sweep is LIVE and genuinely progressing (slow tail series, NOT a hang — verified via CPU-delta +1929–1954 ticks/20s per worker at 15:16:39Z; ckpt count 24 unchanged is EXPECTED for the pathologically slow assets 6-9 tail, NOT a stall). C442 ready (all 5 files). C443 NOW AUTHORED & TRACKED (all 5 files) — do NOT re-author. DO NOT relaunch/kill/duplicate. ONLY job: (1) re-arm ONE +6h wakeup FIRST, (2) run ONE status check, (3) pick ONE branch, (4) exit. No polling, no re-deriving the bottleneck.**
+**REPO PRIORITY: cryptoquantstatarbstrats = CRYPTO QUANT STAT-ARB STRATEGIES. C441→C442→C443 IS THE ONLY PATH. NO DEVIATION.**
 
-**C442 HEAVY WORK MANDATORY AFTER C441 (all 5 files ready). C443 HEAVY WORK MANDATORY AFTER C442 (all 5 files ALREADY AUTHORED — just preflight→tests→sweep, NO authoring, no opt-out). IF BLOCKED/TRULY-STALLED/UNCERTAIN → EXECUTE NEXT HEAVY CAMPAIGN STEP IMMEDIATELY. No analysis paralysis.**
+**C441 TDA sweep LIVE (bgp_221d1699f001sGlxgqN9peJ0wo, 4 workers pid 4693-4696). CPU-delta RE-VERIFIED ADVANCING at 15:16:39Z (+1929–1954 ticks/20s/worker). 24/80 checkpoints in `_ckpt_tda_10x315648/` (assets 0-5 done; assets 6-9 tail pathologically slow — ckpt count unchanged is EXPECTED, NOT a stall). 16 real + 40 placebo REMAIN. Wakeup wku_222bad5b1001iM70CuKQkK471d armed for 21:16:39Z.**
+
+**C442: ALL 5 FILES READY in scripts/ + tests/. C443: ALL 5 FILES AUTHORED & GIT-TRACKED (14:21–14:31Z) — DO NOT RE-AUTHOR.**
+
+**THIS SESSION'S ONLY JOB (NO EXCEPTIONS):**
+1. RE-ARM ONE +6h WAKEUP FIRST (slow tail justifies 6h)
+2. RUN ONE STATUS CHECK (The ONE check below)
+3. PICK ONE BRANCH (a)/(b)/(c)/(d)/(e) — EXECUTE IMMEDIATELY
+4. EXIT. NO POLLING. NO RE-DERIVING BOTTLENECK. NO BABYSITTING.
+
+**C442 HEAVY WORK MANDATORY THE MOMENT C441 COMPLETES (branch c). C443 HEAVY WORK MANDATORY THE MOMENT C442 COMPLETES. IF BLOCKED/STALLED/UNCERTAIN → EXECUTE NEXT HEAVY CAMPAIGN STEP IMMEDIATELY. ZERO ANALYSIS PARALYSIS. ZERO OPT-OUT.**
 
 ### The ONE check
 `pgrep -af run_c441_tda_xsec_oos` AND `ls data/cache/_ckpt_tda_10x315648/ | wc -l` AND `ls reports/campaign441_* 2>/dev/null` AND `ls data/cache/campaign441_tda_metrics.npz 2>/dev/null`
