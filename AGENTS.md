@@ -1,10 +1,10 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T09:57:48Z. State re-verified this session (2026-11-29T10:47:55Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 4079-4082 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta 1916-1985 over 20s each, ~96-99% CPU each, 4 vCPU saturated; MAX_DELTA=1985). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed this session. DO NOT kill.
+**Handoff written:** 2026-11-29T09:57:48Z. State re-verified this session (2026-11-29T10:48:57Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 4079-4082 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta 1916-1985 over 20s each, ~96-99% CPU each, 4 vCPU saturated; MAX_DELTA=1985). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed this session. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-**Timestamp: 2026-11-29T10:47:55Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
+**Timestamp: 2026-11-29T10:48:57Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
 
 **PRIORITY INFERRED FROM REPO NAME: Statistical arbitrage on crypto perpetual futures → TDA/Correlation/RQA feature engineering → 2592-config OOS sweeps. This IS the heavy work. No alternative path exists. NO BLOCKED SESSIONS. NO INEFFICIENCY. BOTTLENECKS REMOVED: ephemeral sandbox handled by auto-committed ckpts + branch (d) recovery; false-stall traps removed (sample python WORKER pids only, MAX delta); irreducible compute tail accepted as normal signature. HEAVY WORK IS THE ONLY PROGRESS METRIC.**
 
