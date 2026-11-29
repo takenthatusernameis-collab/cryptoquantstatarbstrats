@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T16:41:02Z. State re-verified this session (2026-11-29T16:41:02Z). C441 sweep LIVE: workers ADVANCING (fresh 20s sample: pids 3059=1961/3060=1941/3061=1919/3062=1977, MAX_DELTA=1977, ~96-99% CPU each; orchestrator 2793 delta=0 is NORMAL), 40/80 ckpts git-committed, 40 placebo remain. C442+C443 all 10 files verified present (C443 git-tracked), ckpt dirs empty. 6h wakeup re-armed this session (due 2026-11-29T22:40:24Z). No reports/metrics yet. DO NOT kill.
+**Handoff written:** 2026-11-29T16:44:57Z. State re-verified this session (2026-11-29T16:44:57Z). C441 sweep LIVE: workers ADVANCING (MAX_DELTA=1976 over 20s), 40/80 ckpts git-committed, 40 placebo remain. Branch (b). C441 sweep LIVE: workers ADVANCING (fresh 20s sample: pids 3059=1961/3060=1941/3061=1919/3062=1977, MAX_DELTA=1977, ~96-99% CPU each; orchestrator 2793 delta=0 is NORMAL), 40/80 ckpts git-committed, 40 placebo remain. C442+C443 all 10 files verified present (C443 git-tracked), ckpt dirs empty. 6h wakeup re-armed this session (due 2026-11-29T22:40:24Z). No reports/metrics yet. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
