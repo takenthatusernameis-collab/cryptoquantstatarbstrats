@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T09:57:48Z. State re-verified this session (2026-11-29T10:44:33Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 4079-4082 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta 1950-1975 over 20s each, ~96-99% CPU each, 4 vCPU saturated; MAX_DELTA=1975). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed this session. DO NOT kill.
+**Handoff written:** 2026-11-29T09:57:48Z. State re-verified this session (2026-11-29T10:45:28Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 4079-4082 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta 1935-1968 over 20s each, ~96-99% CPU each, 4 vCPU saturated; MAX_DELTA=1968). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed this session. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
