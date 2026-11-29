@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T05:52:54Z — state re-verified this session (C441 LIVE bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper 3148 → python main 3155 + workers 3237/3238/3239/3240, 36/80 ckpts, CPU-delta ADVANCING: all workers +~1960 ticks over 20s = branch (b); slow tail, no stall). NO live wakeup carried into this session — the next session MUST re-arm ONE +6h wakeup before exit.
+**Handoff written:** 2026-11-29T05:53:52Z — state re-verified this session (C441 LIVE bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper 3148 → python main 3155 + workers 3237/3238/3239/3240, 36/80 ckpts, CPU-delta ADVANCING: all workers +~1960 ticks over 20s = branch (b); slow tail, no stall). NO live wakeup carried into this session — the next session MUST re-arm ONE +6h wakeup before exit.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -11,7 +11,7 @@ You are the next agentic work session for **cryptoquantstatarbstrats** (crypto q
 2. Run the ONE check (below), take the matching branch, EXIT. No polling, no status reports, no babysitting, no re-confirming the bottleneck (it is irreducible and stated once below).
 3. If the check says C441 is DONE (branch c), do NOT exit — execute **ON SWEEP COMPLETION** immediately (C442 heavy work, then C443). That is the only path to "heavy work"; there is no lighter alternative and future agents cannot avoid it — the queue is locked.
 
-## VERIFIED STATE (2026-11-29T05:52:54Z)
+## VERIFIED STATE (2026-11-29T05:53:52Z)
 - C441 sweep LIVE: persistent managed bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper pid 3148 → python main 3155 + 4 workers 3237/3238/3239/3240; venv `.venv/bin/python` PRESENT. Main started 00:43:33Z (~5h elapsed).
 - **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files` = 36) in `data/cache/_ckpt_tda_10x315648/` = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet; newest ckpt `real_8_6.npy` at 04:22Z; CPU ADVANCING = normal slow tail, NOT a stall.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
