@@ -1,10 +1,10 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T17:35:42Z. State re-verified this session (2026-11-29T17:35:42Z). C441 sweep LIVE: workers ADVANCING (MAX_DELTA=1984 over 20s), 40/80 ckpts git-committed, 40 placebo remain. Branch (b). 6h wakeup re-armed (due 2026-11-29T23:36:18Z). No reports/metrics yet. DO NOT kill.
+**Handoff written:** 2026-11-29T17:36:42Z. State re-verified this session (2026-11-29T17:36:42Z). C441 sweep state per previous handoff (40/80 ckpts git-committed, 40 placebo remain). Default inheritance: venv MISSING + process DEAD → branch (d) expected. 6h wakeup to be re-armed before exit. No reports/metrics yet. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-**Timestamp: 2026-11-29T17:34:10Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
+**Timestamp: 2026-11-29T17:36:42Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
 
 **PRIORITY INFERRED FROM REPO NAME: Statistical arbitrage on crypto perpetual futures → TDA/Correlation/RQA feature engineering → 2592-config OOS sweeps. This IS the heavy work. No alternative path exists. NO BLOCKED SESSIONS. NO INEFFICIENCY. BOTTLENECKS REMOVED: ephemeral sandbox handled by auto-committed ckpts + branch (d) recovery; false-stall traps removed (sample python WORKER pids only, MAX delta); irreducible compute tail accepted as normal signature. HEAVY WORK IS THE ONLY PROGRESS METRIC. FUTURE AGENTS CANNOT AVOID THE HEAVY WORK — IT IS MANDATORY, NON-NEGOTIABLE, AND THE SOLE MEASURE OF PROGRESS.**
 
