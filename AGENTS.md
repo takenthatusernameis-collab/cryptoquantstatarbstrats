@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T05:51:00Z — state re-verified this session (C441 LIVE bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper 3148 → python main 3155 + workers 3237/3238/3239/3240, 36/80 ckpts, CPU-delta ADVANCING: 3237:1775842→1777806, 3238:1776517→1778486, 3239:1776734→1778714, 3240:1774627→1776581 over 20s = all +~1960 ticks, branch (b); slow tail, no stall). NO live wakeup carried into this session — the next session MUST re-arm ONE +6h wakeup before exit.
+**Handoff written:** 2026-11-29T05:52:54Z — state re-verified this session (C441 LIVE bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper 3148 → python main 3155 + workers 3237/3238/3239/3240, 36/80 ckpts, CPU-delta ADVANCING: all workers +~1960 ticks over 20s = branch (b); slow tail, no stall). NO live wakeup carried into this session — the next session MUST re-arm ONE +6h wakeup before exit.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -11,7 +11,7 @@ You are the next agentic work session for **cryptoquantstatarbstrats** (crypto q
 2. Run the ONE check (below), take the matching branch, EXIT. No polling, no status reports, no babysitting, no re-confirming the bottleneck (it is irreducible and stated once below).
 3. If the check says C441 is DONE (branch c), do NOT exit — execute **ON SWEEP COMPLETION** immediately (C442 heavy work, then C443). That is the only path to "heavy work"; there is no lighter alternative and future agents cannot avoid it — the queue is locked.
 
-## VERIFIED STATE (2026-11-29T05:51:00Z)
+## VERIFIED STATE (2026-11-29T05:52:54Z)
 - C441 sweep LIVE: persistent managed bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper pid 3148 → python main 3155 + 4 workers 3237/3238/3239/3240; venv `.venv/bin/python` PRESENT. Main started 00:43:33Z (~5h elapsed).
 - **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files` = 36) in `data/cache/_ckpt_tda_10x315648/` = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet; newest ckpt `real_8_6.npy` at 04:22Z; CPU ADVANCING = normal slow tail, NOT a stall.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
@@ -52,6 +52,6 @@ The C441 tail is **irreducible under the locked pre-registered spec and hardware
 
 ## CAMPAIGNS (LOCKED SEQUENCE)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
-- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`), CPU advancing (verified 2026-11-29T05:51:00Z), branch (b). MUST RESUME.
+- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`), CPU advancing (verified 2026-11-29T05:52:54Z), branch (b). MUST RESUME.
 - **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS. MANDATORY immediately after C441. ALL 5 FILES READY.
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS. MANDATORY immediately after C442. ALL 5 FILES AUTHORED & GIT-TRACKED — run, do NOT re-author.
