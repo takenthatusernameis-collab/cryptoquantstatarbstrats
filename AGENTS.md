@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T06:03:05Z — state re-verified this session (CPU-delta ADVANCING confirmed 2026-11-29T06:02:59Z; workers +~2250 ticks/20s each).
+**Handoff written:** 2026-11-29T06:04:28Z — state re-verified this session (CPU-delta ADVANCING confirmed 2026-11-29T06:04:48Z; workers 3237–3240 each +~1960 ticks/20s ≈ 1.0 core, 4 cores maxed). Branch (b) confirmed; +6h wakeup armed (`wku_225e839d6001WlFwgjmlsor1fk`, due 2026-11-29T12:05:05Z).
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -13,9 +13,9 @@ C441 (TDA H1 persistence entropy) is RUNNING as a persistent managed background 
 2. Run the ONE check (below), take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute **ON SWEEP COMPLETION** immediately (C442 heavy work, then C443). Future agents cannot avoid heavy work — the queue is locked.
 
-## VERIFIED STATE (2026-11-29T06:03:05Z)
+## VERIFIED STATE (2026-11-29T06:04:28Z)
 - C441 sweep LIVE: persistent managed bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper pid 3148 → python main 3155 + 4 workers 3237/3238/3239/3240; venv `.venv/bin/python` PRESENT. Main started 00:43:33Z (~5.3h elapsed).
-- **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files` = 36) in `data/cache/_ckpt_tda_10x315648/` = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet; CPU ADVANCING verified 2026-11-29T06:02:59Z (workers 3237–3240 each +~2250 ticks/20s ≈ 1.1 cores each, 4 cores maxed, load 5.6; main 3155 idle-waiting = normal parent) = slow tail, NOT a stall.
+- **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files` = 36) in `data/cache/_ckpt_tda_10x315648/` = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet; CPU ADVANCING verified 2026-11-29T06:04:48Z (workers 3237–3240 each +~1960 ticks/20s ≈ 1.0 core each, 4 cores maxed; main 3155 idle-waiting = normal parent) = slow tail, NOT a stall.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
 - **C442 ALL 5 FILES READY** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`).
 - **C443 ALL 5 FILES AUTHORED & GIT-TRACKED — DO NOT RE-AUTHOR** (`scripts/build_c443_rqa_features.py`, `scripts/preflight_c443.py`, `scripts/run_c443_rqa_xsec_oos.py`, `tests/test_preflight_c443.py`, `tests/test_c443_rqa_xsec_oos.py`).
