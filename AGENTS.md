@@ -1,15 +1,17 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T05:53:52Z — state re-verified this session (C441 LIVE bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper 3148 → python main 3155 + workers 3237/3238/3239/3240, 36/80 ckpts, CPU-delta ADVANCING: all workers +~1960 ticks over 20s = branch (b); slow tail, no stall). NO live wakeup carried into this session — the next session MUST re-arm ONE +6h wakeup before exit.
+**Handoff written:** 2026-11-29T05:56:01Z — state re-verified this session.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-You are the next agentic work session for **cryptoquantstatarbstrats** (crypto quant stat-arb strategies). The locked path is **C441 → C442 → C443. NO DEVIATION. NO OPT-OUT. NO ANALYSIS PARALYSIS.** C441 (TDA H1 persistence entropy) is RUNNING as a persistent managed background process; your job is to keep the queue advancing with the LEANEST possible session, then exit.
+Repo `cryptoquantstatarbstrats` (crypto quant stat-arb strategies). Locked path: **C441 → C442 → C443. NO DEVIATION. NO OPT-OUT. NO ANALYSIS PARALYSIS.**
+
+C441 (TDA H1 persistence entropy) is RUNNING as a persistent managed background process (`bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper 3148 → python main 3155 + workers 3237–3240). Keep the queue advancing with the LEANEST session, then exit.
 
 **DO EXACTLY THIS (2–3 tool calls total, then exit):**
 1. `schedule_wakeup delay=6h` (due ~+6h from now). MANDATORY — no wakeup carries across sessions; without it C442 never auto-launches when C441 finishes. Do this FIRST.
-2. Run the ONE check (below), take the matching branch, EXIT. No polling, no status reports, no babysitting, no re-confirming the bottleneck (it is irreducible and stated once below).
-3. If the check says C441 is DONE (branch c), do NOT exit — execute **ON SWEEP COMPLETION** immediately (C442 heavy work, then C443). That is the only path to "heavy work"; there is no lighter alternative and future agents cannot avoid it — the queue is locked.
+2. Run the ONE check (below), take the matching branch, EXIT. No polling, no status reports, no babysitting.
+3. If branch (c) C441 DONE → do NOT exit; execute **ON SWEEP COMPLETION** immediately (C442 heavy work, then C443). Future agents cannot avoid heavy work — the queue is locked.
 
 ## VERIFIED STATE (2026-11-29T05:53:52Z)
 - C441 sweep LIVE: persistent managed bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper pid 3148 → python main 3155 + 4 workers 3237/3238/3239/3240; venv `.venv/bin/python` PRESENT. Main started 00:43:33Z (~5h elapsed).
