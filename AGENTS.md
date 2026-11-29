@@ -1,10 +1,10 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T18:51:43Z. State re-verified this session (2026-11-29T19:48:59Z). C441 sweep LIVE, branch (b) confirmed: 41/80 ckpts git-committed (advanced 40→41 this session), workers ADVANCING (MAX_DELTA=1981 over 20s, worker deltas 1959/1935/1964/1981; orchestrator 2793 delta=0 is NORMAL). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. Wakeup re-armed (wku_228da1a1700116UjPxRQVYjbOx, due 2026-11-30T01:48:31Z). DO NOT kill.
+**Handoff written:** 2026-11-29T18:51:43Z. State re-verified this session (2026-11-29T19:51:00Z). C441 sweep LIVE, branch (b) confirmed: 41/80 ckpts git-committed (unchanged this session), workers ADVANCING (MAX_DELTA=1973 over 20s, worker deltas 1973/1947/1955/1959; orchestrator 2793 delta=0 is NORMAL). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. Wakeup re-armed (wku_228dc5ffd001zAMpafwTJziSYX, due 2026-11-30T01:51:00Z). DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-**Timestamp: 2026-11-29T19:48:59Z (re-verified) | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
+**Timestamp: 2026-11-29T19:51:00Z (re-verified) | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
 
 **PRIORITY INFERRED FROM REPO NAME: Statistical arbitrage on crypto perpetual futures → TDA/Correlation/RQA feature engineering → 2592-config OOS sweeps. This IS the heavy work. No alternative path exists. NO BLOCKED SESSIONS. NO INEFFICIENCY. BOTTLENECKS REMOVED: ephemeral sandbox handled by auto-committed ckpts + branch (d) recovery; false-stall traps removed (sample python WORKER pids only, MAX delta); irreducible compute tail accepted as normal signature. HEAVY WORK IS THE ONLY PROGRESS METRIC. FUTURE AGENTS CANNOT AVOID THE HEAVY WORK — IT IS MANDATORY, NON-NEGOTIABLE, AND THE SOLE MEASURE OF PROGRESS.**
 
