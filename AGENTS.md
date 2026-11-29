@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T21:45:34Z. State re-verified this session (2026-11-29T21:45:34Z). C441 sweep LIVE, branch (b) confirmed: 44/80 ckpts git-committed (workers ADVANCING), workers ADVANCING (MAX_DELTA=1981 ticks/20s; pids 3059/3060/3061/3062, orchestrator 2793 constant as expected). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet; ckpts now processing placebo tasks (newest placebo_0_6/0_5/0_4.npy). Wakeup re-armed (delay=6h, due 2026-11-30T03:45:34Z). DO NOT kill.
+**Handoff written:** 2026-11-29T21:45:34Z. State re-verified this session (2026-11-29T21:46:41Z). C441 sweep LIVE, branch (b) confirmed: 44/80 ckpts git-committed (workers ADVANCING), workers ADVANCING (MAX_DELTA=1964 ticks/20s; pids 3059/3060/3061/3062, orchestrator 2793 constant as expected). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet; ckpts now processing placebo tasks (newest placebo_0_6/0_5/0_4.npy). Wakeup re-armed (delay=6h, due 2026-11-30T03:46:41Z). DO NOT kill.
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
 **Timestamp: 2026-11-29T21:45:34Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
