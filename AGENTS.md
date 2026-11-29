@@ -1,10 +1,10 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T09:44:16Z. State re-verified this session (2026-11-29T09:44:16Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 4079-4082 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta ~1159-1179 over 12s each, ~96-98% CPU each, 4 vCPU saturated). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed. DO NOT kill.
+**Handoff written:** 2026-11-29T09:46:34Z. State re-verified this session (2026-11-29T09:46:34Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 4079-4082 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta ~1159-1179 over 12s each, ~96-98% CPU each, 4 vCPU saturated). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-**Timestamp: 2026-11-29T09:45:41Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
+**Timestamp: 2026-11-29T09:46:34Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
 
 **PRIORITY INFERRED FROM REPO NAME: Statistical arbitrage on crypto perpetual futures → TDA/Correlation/RQA feature engineering → 2592-config OOS sweeps. This IS the heavy work. No alternative path exists.**
 
