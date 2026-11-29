@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T19:53:31Z. State re-verified this session (2026-11-29T19:53:31Z). C441 sweep LIVE, branch (b) confirmed: 41/80 ckpts git-committed (unchanged this session), workers ADVANCING (MAX_DELTA=1973 over 20s, worker deltas 1973/1947/1955/1959; orchestrator 2793 delta=0 is NORMAL). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. Wakeup re-armed (wku_228dc5ffd001zAMpafwTJziSYX, due 2026-11-30T01:51:00Z). DO NOT kill.
+**Handoff written:** 2026-11-29T20:35:47Z. State re-verified this session (2026-11-29T20:35:47Z). C441 sweep LIVE, branch (b) confirmed: 44/80 ckpts git-committed (advanced 41→44 this session), workers ADVANCING. venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. Wakeup re-armed (wku_228dc5ffd001zAMpafwTJziSYX, due 2026-11-30T01:51:00Z). DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
