@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T20:47:27Z. State re-verified this session (2026-11-29T20:47:27Z). C441 sweep LIVE, branch (b) confirmed: 44/80 ckpts git-committed (unchanged 44 this session, workers ADVANCING), workers ADVANCING (MAX_DELTA=1967 ticks/20s). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. Wakeup re-armed (delay=6h). DO NOT kill.
+**Handoff written:** 2026-11-29T20:49:22Z. State re-verified this session (2026-11-29T20:49:22Z). C441 sweep LIVE, branch (b) confirmed: 44/80 ckpts git-committed (unchanged 44 this session, workers ADVANCING), workers ADVANCING (MAX_DELTA=1967 ticks/20s). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. Wakeup re-armed (delay=6h). DO NOT kill.
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
 **Timestamp: 2026-11-29T20:47:27Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
