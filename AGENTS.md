@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T08:57:23Z. State re-verified this session (2026-11-29T08:59:51Z). C441 sweep LIVE and HEALTHY: orchestrator main pid 4000 + 4 compute workers 4079-4082. Workers ADVANCING (worker utime delta 1933-1975 over 20s each, ~99% CPU each). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed (wku_22687d14c001XiWqbnxpfkXzlV). DO NOT kill.
+**Handoff written:** 2026-11-29T08:57:23Z. State re-verified this session (2026-11-29T09:03:40Z). C441 sweep LIVE and HEALTHY: orchestrator main pid 4000 + 4 compute workers 4079-4082. Workers ADVANCING (worker utime delta 1965-1976 over 20s each, ~99% CPU each). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed (wku_2268c7ec4001SQVD1A9jqTkckd). DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -13,8 +13,8 @@ C441 (TDA H1 persistence entropy) is the active campaign. The sandbox is EPHEMER
 2. Run THE ONE CHECK below, take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents CANNOT avoid the heavy work — it is the only progress metric.
 
-## VERIFIED STATE (2026-11-29T08:55:12Z)
-- C441 sweep LIVE: persistent managed bg, pids **4000 (orchestrator) + 4079/4080/4081/4082 (compute workers)**. venv OK (`.venv/bin/python`). Workers ADVANCING (utime worker delta 1933-1975 over 20s each) → NOT stalled, CPU saturated. Main pid 4000 utime is CONSTANT because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
+## VERIFIED STATE (2026-11-29T09:03:40Z)
+- C441 sweep LIVE: persistent managed bg, pids **4000 (orchestrator) + 4079/4080/4081/4082 (compute workers)**. venv OK (`.venv/bin/python`). Workers ADVANCING (utime worker delta 1965-1976 over 20s each) → NOT stalled, CPU saturated. Main pid 4000 utime is CONSTANT because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
 - **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files data/cache/_ckpt_tda_10x315648/`=36) = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
 - **C442 ALL 5 FILES READY & VERIFIED PRESENT** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`). Runner auto-commits to `data/cache/_ckpt_corr_dim_10x315648/`.
