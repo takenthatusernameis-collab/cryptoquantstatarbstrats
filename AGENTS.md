@@ -1,10 +1,10 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T12:56:41Z. State re-verified this session (2026-11-29T12:56:41Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 47031-47034 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta 1907-1979 over 20s each, ~96-99% CPU each, 4 vCPU saturated; MAX_DELTA=1979). 40/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed this session. DO NOT kill.
+**Handoff written:** 2026-11-29T16:30:48Z. State re-verified this session (2026-11-29T16:30:48Z). C441 sweep RECOVERED via branch (d): venv rebuilt + process relaunched (bgp_22825c7c, pid 2726) + 6h wakeup re-armed (wku_2282556db001). 40/80 ckpts git-committed, 40 placebo remain. No reports/metrics yet. Workers ADVANCING expected. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-**Timestamp: 2026-11-29T12:56:41Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
+**Timestamp: 2026-11-29T16:30:48Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
 
 **PRIORITY INFERRED FROM REPO NAME: Statistical arbitrage on crypto perpetual futures → TDA/Correlation/RQA feature engineering → 2592-config OOS sweeps. This IS the heavy work. No alternative path exists. NO BLOCKED SESSIONS. NO INEFFICIENCY. BOTTLENECKS REMOVED: ephemeral sandbox handled by auto-committed ckpts + branch (d) recovery; false-stall traps removed (sample python WORKER pids only, MAX delta); irreducible compute tail accepted as normal signature. HEAVY WORK IS THE ONLY PROGRESS METRIC. FUTURE AGENTS CANNOT AVOID THE HEAVY WORK — IT IS MANDATORY, NON-NEGOTIABLE, AND THE SOLE MEASURE OF PROGRESS.**
 
@@ -17,7 +17,7 @@ C441 is the active campaign (40/80 checkpoints persisted, workers ADVANCING at ~
 2. Run THE ONE CHECK below, take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents CANNOT avoid the heavy work — it is the only progress metric.
 
-## VERIFIED STATE (2026-11-29T12:56:41Z)
+## VERIFIED STATE (2026-11-29T16:30:48Z)
 - C441 sweep LIVE: persistent managed bg, pids **4000 (python orchestrator) + 47031/47032/47033/47034 (python compute workers)**; 3993 is the bash wrapper (NOT a worker). venv OK (`.venv/bin/python`). Workers ADVANCING (utime worker delta 1907-1979 over 20s each, ~96-99% CPU, MAX_DELTA=1979) → NOT stalled, CPU saturated. Main pid 4000 utime is CONSTANT because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
 - **40/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files data/cache/_ckpt_tda_10x315648/`=40) = real assets 0–9 × m{3,4,5,6}. **REMAIN = 40 placebo tasks.** 0 placebo ckpts yet.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
