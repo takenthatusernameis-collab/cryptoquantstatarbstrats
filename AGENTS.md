@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T05:57:30Z — state re-verified this session.
+**Handoff written:** 2026-11-29T06:00:42Z — state re-verified this session (CPU-delta ADVANCING confirmed).
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -13,9 +13,9 @@ C441 (TDA H1 persistence entropy) is RUNNING as a persistent managed background 
 2. Run the ONE check (below), take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute **ON SWEEP COMPLETION** immediately (C442 heavy work, then C443). Future agents cannot avoid heavy work — the queue is locked.
 
-## VERIFIED STATE (2026-11-29T05:53:52Z)
-- C441 sweep LIVE: persistent managed bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper pid 3148 → python main 3155 + 4 workers 3237/3238/3239/3240; venv `.venv/bin/python` PRESENT. Main started 00:43:33Z (~5h elapsed).
-- **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files` = 36) in `data/cache/_ckpt_tda_10x315648/` = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet; newest ckpt `real_8_6.npy` at 04:22Z; CPU ADVANCING = normal slow tail, NOT a stall.
+## VERIFIED STATE (2026-11-29T06:00:42Z)
+- C441 sweep LIVE: persistent managed bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`, wrapper pid 3148 → python main 3155 + 4 workers 3237/3238/3239/3240; venv `.venv/bin/python` PRESENT. Main started 00:43:33Z (~5.3h elapsed).
+- **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files` = 36) in `data/cache/_ckpt_tda_10x315648/` = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet; CPU ADVANCING verified 2026-11-29T06:00:42Z (workers 3237–3240 each +~1950 ticks/20s ≈ 1 core each, 4 cores maxed; main 3155 idle-waiting = normal parent) = slow tail, NOT a stall.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
 - **C442 ALL 5 FILES READY** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`).
 - **C443 ALL 5 FILES AUTHORED & GIT-TRACKED — DO NOT RE-AUTHOR** (`scripts/build_c443_rqa_features.py`, `scripts/preflight_c443.py`, `scripts/run_c443_rqa_xsec_oos.py`, `tests/test_preflight_c443.py`, `tests/test_c443_rqa_xsec_oos.py`).
@@ -54,6 +54,6 @@ The C441 tail is **irreducible under the locked pre-registered spec and hardware
 
 ## CAMPAIGNS (LOCKED SEQUENCE)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
-- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`), CPU advancing (verified 2026-11-29T05:52:54Z), branch (b). MUST RESUME.
+- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (bg `bgp_224c1d8ea001Tgl5i1hiYvpg8h`), CPU advancing (verified 2026-11-29T06:00:42Z), branch (b). MUST RESUME.
 - **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS. MANDATORY immediately after C441. ALL 5 FILES READY.
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS. MANDATORY immediately after C442. ALL 5 FILES AUTHORED & GIT-TRACKED — run, do NOT re-author.
