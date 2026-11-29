@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T07:54:57Z. State re-verified this session (2026-11-29T07:54:57Z). C441 sweep LIVE and HEALTHY: orchestrator main pid 4000 + 4 compute workers 4079-4082. Workers ADVANCING (worker utime deltas 1963/1979/1984/1957 over 20s ≈ +1970 ticks EACH, ~99% CPU each, fully saturating 4 vCPU) → NOT stalled. 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed this session. DO NOT kill.
+**Handoff written:** 2026-11-29T08:36:39Z. State re-verified this session (2026-11-29T08:36:39Z). C441 sweep LIVE and HEALTHY: orchestrator main pid 4000 + 4 compute workers 4079-4082. Workers ADVANCING (worker utime deltas 1937/1985/1955/+~1970 over 20s ≈ +1970 ticks EACH, ~99% CPU each, fully saturating 4 vCPU) → NOT stalled. 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed this session. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -71,6 +71,6 @@ Three layers, all handled:
 
 ## CAMPAIGNS (LOCKED SEQUENCE)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
-- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (orchestrator pid 4000 + workers 4079-4082, CPU-advancing verified 2026-11-29T07:54Z, worker deltas 1963/1979/1984/1957, branch b). MUST RESUME.
+- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (orchestrator pid 4000 + workers 4079-4082, CPU-advancing verified 2026-11-29T08:36Z, worker deltas 1937/1985/1955/+~1970, branch b). MUST RESUME.
 - **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS. MANDATORY immediately after C441. ALL 5 FILES READY.
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS. MANDATORY immediately after C442. ALL 5 FILES AUTHORED & GIT-TRACKED — run, do NOT re-author.
