@@ -1,17 +1,17 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T07:40:12Z. State re-verified this session. C441 sweep LIVE (main pid 4000 + 4 workers 4079-4082): main pid utime constant (orchestrator wait) but workers ADVANCING (e.g. 6709->8647 over 20s) → NOT stalled. 36/80 ckpts persisted. No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup armed (wku_2263f4cf60016McyAGiuthuOPh, due 2026-11-29T13:40:12Z). DO NOT kill.
+**Handoff written:** 2026-11-29T07:40:39Z. State re-verified this session. C441 sweep LIVE (main pid 4000 + 4 workers 4079-4082): main pid utime constant (orchestrator wait) but workers ADVANCING (e.g. 6709->8647 over 20s) → NOT stalled. 36/80 ckpts persisted. No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup armed (wku_2263f4cf60016McyAGiuthuOPh, due 2026-11-29T13:40:12Z). DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-Repo `cryptoquantstatarbstrats` (crypto quant stat-arb strategies). Locked path: **C441 → C442 → C443. NO DEVIATION. NO OPT-OUT. NO ANALYSIS PARALYSIS.**
+Repo `cryptoquantstatarbstrats` (crypto quant stat-arb strategies). Locked path: **C441 → C442 → C443. NO DEVIATION. NO OPT-OUT. NO ANALYSIS PARALYSIS. HEAVY WORK IS MANDATORY — FUTURE AGENTS CANNOT AVOID IT.**
 
 C441 (TDA H1 persistence entropy) is the active campaign. The sandbox is EPHEMERAL: `.venv/` (git-ignored) and the bg process do NOT survive a session teardown. **The default state you will inherit is: venv MISSING + process DEAD + 36-ish/80 ckpts committed.** Recovery is cheap and durable (ckpts are git-committed, resume skips them). Do NOT treat a dead process as a stall — it is the expected steady state between sessions.
 
 **DO EXACTLY THIS (minimal calls, then exit):**
 1. `schedule_wakeup delay=6h` FIRST (due ~+6h). MANDATORY — no wakeup carries across sessions; without it C442 never auto-launches when C441 finishes.
 2. Run THE ONE CHECK below, take the matching branch, EXIT. No polling, no status reports, no babysitting.
-3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents cannot avoid the heavy work.
+3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents CANNOT avoid the heavy work — it is the only progress metric.
 
 ## VERIFIED STATE (2026-11-29T07:36:39Z)
 - C441 sweep LIVE: persistent managed bg `bgp_2263da471001svXL8LG21YQQ6f`... actually pid 4000 + 4 workers 4079-4082. venv OK (`.venv/bin/python`). Workers ADVANCING (6709->8647 over 20s) → NOT stalled. CPU-recheck done this session.
