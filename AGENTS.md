@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T09:40:37Z. State re-verified this session (2026-11-29T09:40:37Z). C441 sweep LIVE and HEALTHY: orchestrator main pid 4000 + 4 compute workers 4079-4082. Workers ADVANCING (worker utime delta ~179-194 over 2s each, ~99% CPU each). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed. DO NOT kill.
+**Handoff written:** 2026-11-29T09:44:16Z. State re-verified this session (2026-11-29T09:44:16Z). C441 sweep LIVE and HEALTHY: python orchestrator pid 4000 + 4 compute workers 4079-4082 (bash wrapper 3993 is NOT a worker). Workers ADVANCING (worker utime delta ~1159-1179 over 12s each, ~96-98% CPU each, 4 vCPU saturated). 36/80 ckpts persisted (git-tracked). No reports/metrics yet. venv OK. Branch (b) advancing → +6h wakeup re-armed. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -13,8 +13,8 @@ C441 (TDA H1 persistence entropy) is the active campaign. The sandbox is EPHEMER
 2. Run THE ONE CHECK below, take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents CANNOT avoid the heavy work — it is the only progress metric.
 
-## VERIFIED STATE (2026-11-29T09:03:40Z)
-- C441 sweep LIVE: persistent managed bg, pids **4000 (orchestrator) + 4079/4080/4081/4082 (compute workers)**. venv OK (`.venv/bin/python`). Workers ADVANCING (utime worker delta 1965-1976 over 20s each) → NOT stalled, CPU saturated. Main pid 4000 utime is CONSTANT because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
+## VERIFIED STATE (2026-11-29T09:44:16Z)
+- C441 sweep LIVE: persistent managed bg, pids **4000 (python orchestrator) + 4079/4080/4081/4082 (python compute workers)**; 3993 is the bash wrapper (NOT a worker). venv OK (`.venv/bin/python`). Workers ADVANCING (utime worker delta ~1159-1179 over 12s each, ~96-98% CPU) → NOT stalled, CPU saturated. Main pid 4000 utime is CONSTANT because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
 - **36/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files data/cache/_ckpt_tda_10x315648/`=36) = real assets 0–8 × m{3,4,5,6}. **REMAIN = real asset 9 (4) + 40 placebo = 44 tasks.** 0 placebo + 0 asset-9 ckpts yet.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
 - **C442 ALL 5 FILES READY & VERIFIED PRESENT** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`). Runner auto-commits to `data/cache/_ckpt_corr_dim_10x315648/`.
@@ -34,19 +34,20 @@ ls data/cache/campaign441_tda_metrics.npz 2>/dev/null
 - **(d) NO process + no reports** → **rebuild venv if `.venv/bin/python` missing** (`python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt`), relaunch persistent (`.venv/bin/python scripts/run_c441_tda_xsec_oos.py`, `persistent:true`, workdir=repo root), `schedule_wakeup delay=6h`, exit. **This is the EXPECTED default branch** — the sandbox wipes venv+proc every session.
 - **(e) LIVE but ALL WORKER CPU-delta==0 (truly stalled; ckpt count irrelevant)** → kill bg, relaunch persistent, `schedule_wakeup delay=6h`, exit. (ONLY kill path; requires worker CPU-delta==0 proof.)
 
-### CPU-delta check — SAMPLE THE WORKERS, NOT THE ORCHESTRATOR (critical)
-The main pid (e.g. 4000) is an **orchestrator that only waits on the multiprocessing pool — its utime is ~always constant**. Using it for stall detection WILL falsely report delta==0 and cause you to wrongly kill a healthy sweep (destroying hours of committed progress). ALWAYS sample the **compute worker pids** (the children, e.g. 4079-4082):
+### CPU-delta check — SAMPLE PYTHON WORKERS, NOT THE BASH WRAPPER OR ORCHESTRATOR (critical)
+Two traps make a naive `pgrep -f ... | head -1` WRONG and were REMOVED this session:
+- `pgrep -f run_c441_tda_xsec_oos | head -1` returns the **bash wrapper** (e.g. 3993), whose child is the orchestrator (4000) — NOT a worker. `pgrep -P <wrapper>` therefore yields the orchestrator.
+- The orchestrator (4000) only waits on the multiprocessing pool, so its utime is ~always constant (delta==0).
+Either mistake yields delta==0 and would make you wrongly KILL a healthy sweep (branch e), destroying hours of committed ckpts. ALWAYS filter to **python** procs (excludes the bash wrapper) and check the **MAX** delta across them — workers advance, the orchestrator does not; healthy iff MAX>0:
 ```
-# find worker pids = python children of the main run_c441 pid, then sample each twice 20s apart
-MAIN=$(pgrep -f "run_c441_tda_xsec_oos" | head -1)
-for w in $(pgrep -P "$MAIN"); do
-  read -r _ _ _ _ _ _ _ _ _ _ _ _ _ a _ < /proc/$w/stat
-  sleep 20
-  read -r _ _ _ _ _ _ _ _ _ _ _ _ _ b _ < /proc/$w/stat
-  echo "worker $w delta=$((b-a))"
-done
+mapfile -t PY < <(for p in $(pgrep -f run_c441_tda_xsec_oos); do [ "$(cat /proc/$p/comm 2>/dev/null)" = python ] && echo "$p"; done)
+echo "python pids: ${PY[*]}"
+declare -A A; for p in "${PY[@]}"; do read -r _ _ _ _ _ _ _ _ _ _ _ _ _ A[$p] _ < /proc/$p/stat; done
+sleep 20
+mx=0; for p in "${PY[@]}"; do read -r _ _ _ _ _ _ _ _ _ _ _ _ _ b _ < /proc/$p/stat; d=$((b-${A[$p]})); echo "pid $p delta=$d"; [ "$d" -gt "$mx" ] && mx=$d; done
+echo "MAX_DELTA=$mx  (0 => stalled branch e; >0 => advancing branch b)"
 ```
-If every worker delta>0 → ADVANCING → branch (b) +6h. If every worker delta==0 across the whole pool → branch (e).
+If MAX_DELTA>0 → ADVANCING → branch (b) +6h. If MAX_DELTA==0 across ALL python pids → branch (e).
 
 ## ON SWEEP COMPLETION (c) — EXECUTE IMMEDIATELY, NO PAUSE, NO CONFIRMATION
 1. VERIFY 5 SHA256 `reports/campaign441_*` + `data/cache/campaign441_tda_metrics.npz` exist.
@@ -59,7 +60,7 @@ If every worker delta>0 → ADVANCING → branch (b) +6h. If every worker delta=
 Three layers, all handled:
 1. **Ephemeral sandbox (the recurring one):** `.venv/` (git-ignored) and the bg process are wiped on session teardown, so each session inherits venv-MISSING + proc-DEAD. This is NOT a stall and NOT a reason to re-plan — it is the steady state. Recovery is branch (d): rebuild venv (~1 min) + relaunch; ckpts are git-committed so no work is lost. The durable unit of progress is the committed ckpt, not the live process.
 2. **Irreducible compute tail:** 4 vCPU / 15 GiB, W_q=256 LOCKED, per-bar Vietoris-Rips H1 on ~254-pt windows × ~315k bars × 40 series = tens of CPU-hours. 4-worker pool already maxes CPU; do NOT kill, reduce W_q, oversubscribe, or spawn a duplicate. Per-(asset,embedding) auto-commit (`_commit_checkpoint` after every `np.save`) guarantees durability. Slow tail with WORKERS advancing is the NORMAL signature, NOT a stall.
-3. **False-stall trap (REMOVED this session):** prior handoffs told you to CPU-sample the *main* pid, which is an orchestrator with ~zero utime — following that literally would flag delta==0 and kill a healthy sweep. FIXED: always sample the **worker** pids (children of main). Main pid constant utime is expected and is NOT evidence of a stall.
+3. **False-stall trap (REMOVED this session):** prior handoffs told you to CPU-sample the *main* pid, which is an orchestrator with ~zero utime — following that literally would flag delta==0 and kill a healthy sweep. FIXED: always sample the **python worker** pids. **Additionally fixed 2026-11-29T09:44:16Z:** the old snippet `pgrep -f ... | head -1` grabbed the **bash wrapper** (3993), not the python orchestrator, so `pgrep -P` returned the orchestrator (delta 0) — the same false-stall trap in a new guise. The snippet now filters to `comm==python` and uses MAX delta across python pids. Main pid constant utime is expected and is NOT evidence of a stall.
 
 ## RULES (NON-NEGOTIABLE, condensed)
 - **WAKEUPS:** ONE +6h wakeup per session, re-armed before exit. No live wakeup carries across sessions. Do NOT duplicate.
@@ -71,6 +72,6 @@ Three layers, all handled:
 
 ## CAMPAIGNS (LOCKED SEQUENCE)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
-- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (orchestrator pid 4000 + workers 4079-4082, CPU-advancing verified 2026-11-29T08:59Z, worker deltas 1933-1975 each, branch b). MUST RESUME.
+- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 36/80 ckpts PERSISTED, RUNNING (orchestrator pid 4000 + workers 4079-4082, CPU-advancing verified 2026-11-29T09:44:16Z, worker deltas 1159-1179 over 12s each, branch b). MUST RESUME.
 - **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS. MANDATORY immediately after C441. ALL 5 FILES READY.
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS. MANDATORY immediately after C442. ALL 5 FILES AUTHORED & GIT-TRACKED — run, do NOT re-author.
