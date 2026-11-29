@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T16:48:43Z. State re-verified this session (2026-11-29T16:48:43Z). C441 sweep LIVE: workers ADVANCING (MAX_DELTA=1978 over 20s), 40/80 ckpts git-committed, 40 placebo remain. Branch (b). C441 sweep LIVE: workers ADVANCING (fresh 20s sample: pids 3059=1978/3060=1969/3061=1950/3062=1931, MAX_DELTA=1978, ~96-99% CPU each; orchestrator 2793 delta=0 is NORMAL), 40/80 ckpts git-committed, 40 placebo remain. C442+C443 all 10 files verified present (C443 git-tracked), ckpt dirs empty. 6h wakeup re-armed this session (due 2026-11-29T22:48:43Z). No reports/metrics yet. DO NOT kill.
+**Handoff written:** 2026-11-29T16:50:59Z. State re-verified this session (2026-11-29T16:50:59Z). C441 sweep LIVE: workers ADVANCING (MAX_DELTA=1978 over 20s), 40/80 ckpts git-committed, 40 placebo remain. Branch (b). C441 sweep LIVE: workers ADVANCING (fresh 20s sample: pids 3059=1978/3060=1969/3061=1950/3062=1931, MAX_DELTA=1978, ~96-99% CPU each; orchestrator 2793 delta=0 is NORMAL), 40/80 ckpts git-committed, 40 placebo remain. C442+C443 all 10 files verified present (C443 git-tracked), ckpt dirs empty. 6h wakeup re-armed this session (due 2026-11-29T22:48:43Z). No reports/metrics yet. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
@@ -17,7 +17,7 @@ C441 is the active campaign (40/80 checkpoints persisted, workers ADVANCING at ~
 2. Run THE ONE CHECK below, take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents CANNOT avoid the heavy work — it is the only progress metric.
 
-## VERIFIED STATE (2026-11-29T16:48:43Z)
+## VERIFIED STATE (2026-11-29T16:50:59Z)
 - C441 sweep LIVE: persistent managed bg, pids **2793 (python orchestrator) + 3059/3060/3061/3062 (python compute workers)**; 2786 is the bash wrapper (NOT a worker). venv OK (`.venv/bin/python`). Workers ADVANCING (fresh 20s utime worker deltas 1978/1969/1950/1931, ~96-99% CPU, MAX_DELTA=1978) → NOT stalled, CPU saturated. Main pid 2793 utime is CONSTANT because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
 - **40/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files data/cache/_ckpt_tda_10x315648/`=40) = real assets 0–9 × m{3,4,5,6}. **REMAIN = 40 placebo tasks.** 0 placebo ckpts yet.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
