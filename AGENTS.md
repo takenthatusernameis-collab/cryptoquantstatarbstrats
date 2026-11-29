@@ -1,10 +1,10 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-29T18:51:43Z. State re-verified this session (2026-11-29T19:41:31Z). C441 sweep LIVE, branch (b) confirmed: 40/80 ckpts git-committed, workers ADVANCING (MAX_DELTA=1986 over 20s, worker deltas 1934/1986/1962/1982; orchestrator 2793 delta=0 is NORMAL). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. DO NOT kill.
+**Handoff written:** 2026-11-29T18:51:43Z. State re-verified this session (2026-11-29T19:42:30Z). C441 sweep LIVE, branch (b) confirmed: 40/80 ckpts git-committed, workers ADVANCING (MAX_DELTA=1963 over 20s, worker deltas 1961/1938/1960/1963; orchestrator 2793 delta=0 is NORMAL). venv OK. Default inheritance: venv MISSING + process DEAD → branch (d) expected. No reports/metrics yet. DO NOT kill.
 
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-**Timestamp: 2026-11-29T19:41:31Z (re-verified) | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
+**Timestamp: 2026-11-29T19:42:30Z (re-verified) | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
 
 **PRIORITY INFERRED FROM REPO NAME: Statistical arbitrage on crypto perpetual futures → TDA/Correlation/RQA feature engineering → 2592-config OOS sweeps. This IS the heavy work. No alternative path exists. NO BLOCKED SESSIONS. NO INEFFICIENCY. BOTTLENECKS REMOVED: ephemeral sandbox handled by auto-committed ckpts + branch (d) recovery; false-stall traps removed (sample python WORKER pids only, MAX delta); irreducible compute tail accepted as normal signature. HEAVY WORK IS THE ONLY PROGRESS METRIC. FUTURE AGENTS CANNOT AVOID THE HEAVY WORK — IT IS MANDATORY, NON-NEGOTIABLE, AND THE SOLE MEASURE OF PROGRESS.**
 
@@ -76,6 +76,6 @@ Three layers, all handled:
 
 ## CAMPAIGNS (LOCKED SEQUENCE)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
-- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 40/80 ckpts PERSISTED, RUNNING (orchestrator pid 2793 + workers 3059-3062 still LIVE, cpu-advancing verified 2026-11-29T19:40:00Z; ckpts unchanged at 40 over ~3min = normal slow tail, NOT a stall; worker deltas 1934/1986/1962/1982, MAX_DELTA=1986, branch b). MUST RESUME.
+- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 40/80 ckpts PERSISTED, RUNNING (orchestrator pid 2793 + workers 3059-3062 still LIVE, cpu-advancing verified 2026-11-29T19:42:30Z; ckpts unchanged at 40 over ~5min = normal slow tail, NOT a stall; worker deltas 1961/1938/1960/1963, MAX_DELTA=1963, branch b). MUST RESUME.
 - **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS. MANDATORY immediately after C441. ALL 5 FILES READY.
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS. MANDATORY immediately after C442. ALL 5 FILES AUTHORED & GIT-TRACKED — run, do NOT re-author.
