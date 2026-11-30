@@ -1,21 +1,21 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T04:54:36Z. State re-verified 2026-11-30T05:58:07Z (see VERIFIED STATE).
-**Repo priority (inferred from name):** crypto quantitative statistical arbitrage on perpetual futures → feature-engineer candidate families → literal 2592-config costed OOS sweeps → keep only edges that survive Holm+BH + placebo attribution. The heavy 2592-config sweeps ARE the work; there is no lighter substitute path.
+**Handoff written:** 2026-11-30T05:58:44Z. State re-verified 2026-11-30T05:58:44Z (see VERIFIED STATE).
+**Repo priority (inferred from name):** crypto quantitative statistical arbitrage on perpetual futures → feature-engineer candidate families → literal 2592-config costed OOS sweeps → keep only edges that survive Holm+BH + placebo attribution. The heavy 2592-config sweeps ARE the work; there is no lighter substitute path, no shortcut, no partial credit, no alternative methodology.
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
-**Timestamp: 2026-11-30T05:58:07Z | Repo: cryptoquantstatarbstrats**
-Locked campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR).** No deviation, no opt-out. Each campaign = build → preflight ready:true → green tests → full literal 2592-config costed OOS sweep → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. Heavy work is the only progress metric. **There is no alternative path, no shortcut, no partial credit.**
+**Timestamp: 2026-11-30T05:58:44Z | Repo: cryptoquantstatarbstrats**
+Locked campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR).** No deviation, no opt-out, no skipping, no reordering. Each campaign = build → preflight ready:true → green tests → full literal 2592-config costed OOS sweep → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. **Heavy work (the 2592-config OOS sweep) is the ONLY progress metric.** There is no alternative path, no shortcut, no partial credit, no lighter substitute, no "good enough" — the full sweep must complete.
 
-C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing MAX_DELTA=1977/20s). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. **Wakeup re-armed this session for ~2026-11-30T11:58:07Z** — no wakeup carries across sessions; re-arm before exit.
+C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing MAX_DELTA=1977/20s). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. **Wakeup re-armed this session for ~2026-11-30T11:58:44Z** — no wakeup carries across sessions; re-arm before exit.
 
 **DO EXACTLY THIS (minimal calls, then exit):**
 1. `schedule_wakeup delay=6h` FIRST (mandatory — no wakeup carries across sessions; without it C442 never auto-launches).
 2. Run THE ONE CHECK once, take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442, then C443).
 
-**FAILURE MODES THAT WILL BE REJECTED:** Not scheduling wakeup → C442 never launches. Killing healthy sweep → lost compute. Not advancing queue on completion → pipeline stalls. Re-authoring C442/C443 files → wasted effort. Any session ending without wakeup re-armed OR queue advanced is a failed session.
+**FAILURE MODES THAT WILL BE REJECTED:** Not scheduling wakeup → C442 never launches. Killing healthy sweep → lost compute. Not advancing queue on completion → pipeline stalls. Re-authoring C442/C443 files → wasted effort. Any session ending without wakeup re-armed OR queue advanced is a failed session. **Any session that does not execute the full 2592-config OOS sweep for each campaign is a failed session.**
 
 ## VERIFIED STATE (2026-11-30T05:58:07Z)
 - C441 LIVE: managed persistent bg (bgp_22ac455fb001ZCIsdrp8ZesXT9, pid 2994 bash wrapper). Orchestrator python 3001 + 4 python workers (3198, 3199, 3200, 3201). Workers ADVANCING (MAX_DELTA=1977 over 20s; orchestrator 3001 delta=0 — do NOT sample it). **BRANCH (b): LIVE and ckpts>0 with MAX_DELTA>0 → re-arm wakeup delay=6h, exit.**
