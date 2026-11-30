@@ -1,14 +1,14 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T04:54:36Z. State re-verified 2026-11-30T04:56:00Z (see VERIFIED STATE).
+**Handoff written:** 2026-11-30T04:54:36Z. State re-verified 2026-11-30T04:57:16Z (see VERIFIED STATE).
 **Repo priority (inferred from name):** crypto quantitative statistical arbitrage on perpetual futures → feature-engineer candidate families → literal 2592-config costed OOS sweeps → keep only edges that survive Holm+BH + placebo attribution. The heavy 2592-config sweeps ARE the work; there is no lighter substitute path.
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
-**Timestamp: 2026-11-30T04:56:00Z | Repo: cryptoquantstatarbstrats**
+**Timestamp: 2026-11-30T04:57:16Z | Repo: cryptoquantstatarbstrats**
 Locked campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR).** No deviation, no opt-out. Each campaign = build → preflight ready:true → green tests → full literal 2592-config costed OOS sweep → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. Heavy work is the only progress metric. **There is no alternative path, no shortcut, no partial credit.**
 
-C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. A wakeup is armed for ~2026-11-30T10:56:40Z (wku_22acff0b100134CncI5KdruTsB, delay=6h from this session); that wakeup id is valid until it fires — do NOT schedule a duplicate. If the wakeup has already fired by the time this session starts, schedule a fresh +6h wakeup immediately.
+C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. A wakeup is armed for ~2026-11-30T10:56:40Z (wku_22acff0b100134CncI5KdruTsB, delay=6h from prior session); that wakeup id is valid until it fires — do NOT schedule a duplicate. If the wakeup has already fired by the time this session starts, schedule a fresh +6h wakeup immediately.
 
 **DO EXACTLY THIS (minimal calls, then exit):**
 1. `schedule_wakeup delay=6h` FIRST if no live wakeup exists (mandatory — no wakeup carries across sessions; without it C442 never auto-launches).
