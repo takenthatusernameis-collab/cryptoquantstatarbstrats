@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T01:55:58Z. State re-verified this session. C441 LIVE branch (b): orchestrator + python workers ADVANCING (fresh 20s utime worker deltas ~1940-1980, ~98% CPU, MAX_DELTA>0; orchestrator delta=0 expected = normal, NOT a stall). 44/80 ckpts git-committed, REMAIN=36 placebo tasks. No reports/metrics yet. venv OK. C442/C443 all 5 files each present, guard dirs clean. Wakeup re-armed this session delay=6h. DO NOT kill.
+**Handoff written:** 2026-11-30T01:58:11Z. State re-verified this session. C441 LIVE branch (b): orchestrator + python workers ADVANCING (fresh 20s utime worker deltas ~1929-1973, ~98% CPU, MAX_DELTA=1973>0; orchestrator delta=0 expected = normal, NOT a stall). 44/80 ckpts git-committed, REMAIN=36 placebo tasks. No reports/metrics yet. venv OK. C442/C443 all 5 files each present, guard dirs clean. Wakeup re-armed this session delay=6h. DO NOT kill.
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
 **Timestamp: 2026-11-30T01:55:58Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
