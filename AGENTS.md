@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T00:55:05Z. State re-verified this session (2026-11-30T00:55:05Z). C441 LIVE branch (b): orchestrator pid 2778 + python workers 2796/2797/2798/2799 ADVANCING (fresh 20s utime worker deltas 1954/1923/1953/1975, ~98% CPU, MAX_DELTA=1975; orchestrator 2778 delta=0 as expected = normal, NOT a stall). 44/80 ckpts git-committed, REMAIN=36 placebo tasks. No reports/metrics yet. venv OK. C442/C443 all 5 files each present, guard dirs clean. Wakeup re-armed (delay=6h). DO NOT kill.
+**Handoff written:** 2026-11-30T00:55:05Z. State re-verified this session (2026-11-30T00:57:19Z). C441 LIVE branch (b): orchestrator pid 2778 + python workers 2796/2797/2798/2799 ADVANCING (fresh 20s utime worker deltas 1971/1933/1937/1967, ~98% CPU, MAX_DELTA=1971; orchestrator 2778 delta=0 as expected = normal, NOT a stall). 44/80 ckpts git-committed, REMAIN=36 placebo tasks. No reports/metrics yet. venv OK. C442/C443 all 5 files each present, guard dirs clean. Wakeup re-armed (delay=6h). DO NOT kill.
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
 **Timestamp: 2026-11-30T00:14:13Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
@@ -16,7 +16,7 @@ C441 is the active campaign (44/80 checkpoints persisted, workers ADVANCING at ~
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents CANNOT avoid the heavy work — it is the only progress metric.
 
 ## VERIFIED STATE (2026-11-30T00:14:13Z)
-- C441 sweep LIVE: persistent managed bg (id `bgp_22982c6340014HaaX47LU4KOXd`), pids **2771 (bash wrapper) + 2778 (python orchestrator) + 2796/2797/2798/2799 (python compute workers)**; 2771 is the bash wrapper (NOT a worker). venv OK (`.venv/bin/python`, Python 3.12.3). Workers ADVANCING (fresh 20s utime worker deltas 1954/1923/1953/1975, ~98% CPU, MAX_DELTA=1975) → NOT stalled, CPU saturated. Main pid 2778 utime is CONSTANT (delta=0) because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
+- C441 sweep LIVE: persistent managed bg (id `bgp_22982c6340014HaaX47LU4KOXd`), pids **2771 (bash wrapper) + 2778 (python orchestrator) + 2796/2797/2798/2799 (python compute workers)**; 2771 is the bash wrapper (NOT a worker). venv OK (`.venv/bin/python`, Python 3.12.3). Workers ADVANCING (fresh 20s utime worker deltas 1971/1933/1937/1967, ~98% CPU, MAX_DELTA=1971) → NOT stalled, CPU saturated. Main pid 2778 utime is CONSTANT (delta=0) because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
 - **44/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files data/cache/_ckpt_tda_10x315648/`=44) = real assets 0–9 × m{3,4,5,6} + 1 placebo task. **REMAIN = 36 placebo tasks.**
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
 - **C442 ALL 5 FILES READY & VERIFIED PRESENT** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`). Runner auto-commits to `data/cache/_ckpt_corr_dim_10x315648/`.
@@ -74,6 +74,6 @@ Three layers, all handled:
 
 ## CAMPAIGNS (LOCKED SEQUENCE)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
-- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 44/80 ckpts PERSISTED, RUNNING (orchestrator pid 2778 + workers 2796/2797/2798/2799 LIVE, cpu-advancing verified 2026-11-30T00:55:05Z; ckpts 44/80 = healthy progress, NOT a stall; worker deltas 1954/1923/1953/1975, MAX_DELTA=1975, branch b; now processing placebo tasks). MUST RESUME.
+- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 44/80 ckpts PERSISTED, RUNNING (orchestrator pid 2778 + workers 2796/2797/2798/2799 LIVE, cpu-advancing verified 2026-11-30T00:57:19Z; ckpts 44/80 = healthy progress, NOT a stall; worker deltas 1971/1933/1937/1967, MAX_DELTA=1971, branch b; now processing placebo tasks). MUST RESUME.
 - **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS. MANDATORY immediately after C441. ALL 5 FILES READY.
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS. MANDATORY immediately after C442. ALL 5 FILES AUTHORED & GIT-TRACKED — run, do NOT re-author.
