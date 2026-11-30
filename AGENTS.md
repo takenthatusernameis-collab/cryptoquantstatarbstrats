@@ -5,12 +5,12 @@
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
-**Timestamp: 2026-11-30T18:15:21Z | Repo: cryptoquantstatarbstrats**
+**Timestamp: 2026-11-30T18:18:44Z | Repo: cryptoquantstatarbstrats**
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion.
 Lock campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR) → C444 (Higuchi Fractal Dimension) → C445 (Lempel–Ziv complexity) → C446 (Fisher information / Fisher–Shannon complexity) → C447 (Sample entropy / SampEn).** No deviation, no opt-out, no skipping, no reordering. C441 is mid-sweep and HEALTHY (53/80 ckpts; workers advancing ~1972 ticks/20s) — do NOT touch it; re-arm the wakeup delay=6h and exit. On C441 completion, immediately build+sweep C442, then C443→C444→C445→C446→C447 with no pause. No smoke configs, no re-authoring, no opt-out, no dead-end.
 Each campaign = build (if cache missing) → preflight ready:true → green tests → **full literal 2592-config costed OOS sweep at 10x315648** → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. **Heavy work (the completed 2592-config OOS sweep) is the ONLY progress metric.** A small test config (`_ckpt_*_10x180`, `_ckpt_*_4x400`, `--smoke`, `--reference-config-only`) is NEVER progress and must not be used as a "quick check" substitute for the real sweep.
 
-C441 is mid-sweep and HEALTHY (53/80 ckpts committed; 4 python workers advancing ~1972 ticks/20s ≈ full CPU on 4 cores). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **27 placebo tasks remain** (placebo_4..9 × m{3,4,5,6}) — the slow placebo tail is NORMAL, not stalled.
+C441 is mid-sweep and HEALTHY (53/80 ckpts committed; 4 python workers advancing ~1972 ticks/20s ≈ full CPU on 4 cores). The C441 runner is a **managed persistent background process** (`persistent:true`, id `bgp_22cf94301001X2RYWXXAgimAT5`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **27 placebo tasks remain** (placebo_4..9 × m{3,4,5,6}) — the slow placebo tail is NORMAL, not stalled.
 
 **DO EXACTLY THIS (minimal calls, then exit):**
 1. `schedule_wakeup delay=6h` FIRST (mandatory — no wakeup carries across sessions; without it the next campaign never auto-launches).
