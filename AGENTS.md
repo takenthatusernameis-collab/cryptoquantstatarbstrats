@@ -1,14 +1,14 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T04:54:36Z. State re-verified 2026-11-30T05:49:10Z (see VERIFIED STATE).
+**Handoff written:** 2026-11-30T04:54:36Z. State re-verified 2026-11-30T05:50:39Z (see VERIFIED STATE).
 **Repo priority (inferred from name):** crypto quantitative statistical arbitrage on perpetual futures → feature-engineer candidate families → literal 2592-config costed OOS sweeps → keep only edges that survive Holm+BH + placebo attribution. The heavy 2592-config sweeps ARE the work; there is no lighter substitute path.
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
-**Timestamp: 2026-11-30T05:49:10Z | Repo: cryptoquantstatarbstrats**
+**Timestamp: 2026-11-30T05:50:39Z | Repo: cryptoquantstatarbstrats**
 Locked campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR).** No deviation, no opt-out. Each campaign = build → preflight ready:true → green tests → full literal 2592-config costed OOS sweep → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. Heavy work is the only progress metric. **There is no alternative path, no shortcut, no partial credit.**
 
-C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing MAX_DELTA=1957). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. **Wakeup re-armed for ~2026-11-30T11:50:00Z (wku_22b00c559001hW1Cuz7357ewd1)** — no wakeup carries across sessions; re-arm before exit.
+C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. **Wakeup armed for ~2026-11-30T11:50:00Z** — no wakeup carries across sessions; re-arm before exit.
 
 **DO EXACTLY THIS (minimal calls, then exit):**
 1. `schedule_wakeup delay=6h` FIRST (mandatory — no wakeup carries across sessions; without it C442 never auto-launches).
@@ -17,7 +17,7 @@ C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing MAX_DELT
 
 **FAILURE MODES THAT WILL BE REJECTED:** Not scheduling wakeup → C442 never launches. Killing healthy sweep → lost compute. Not advancing queue on completion → pipeline stalls. Re-authoring C442/C443 files → wasted effort. Any session ending without wakeup re-armed OR queue advanced is a failed session.
 
-## VERIFIED STATE (2026-11-30T05:48:23Z)
+## VERIFIED STATE (2026-11-30T05:50:39Z)
 - C441 LIVE: managed persistent bg. Orchestrator + 4 python workers (pids 3198, 3199, 3200, 3201) + orchestrator python 3001. Workers ADVANCING (MAX_DELTA=1957 over 20s; orchestrator utime constant delta=0 — do NOT sample it). **BRANCH (b): LIVE and ckpts>0 with MAX_DELTA>0 → re-arm wakeup delay=6h, exit.**
 - **48/80 ckpts git-committed** in `data/cache/_ckpt_tda_10x315648/` = 40 real (assets 0–9 × m{3,4,5,6}) + 8 placebo (placebo_0..1). **REMAIN = 32 placebo tasks** (placebo_2..9 × m{3,4,5,6}). Slow placebo tail — NORMAL, not stalled.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet (runner writes both on completion).
