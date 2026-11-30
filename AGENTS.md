@@ -1,27 +1,27 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T04:54:36Z. State re-verified 2026-11-30T05:04:48Z (see VERIFIED STATE).
+**Handoff written:** 2026-11-30T04:54:36Z. State re-verified 2026-11-30T05:46:03Z (see VERIFIED STATE).
 **Repo priority (inferred from name):** crypto quantitative statistical arbitrage on perpetual futures → feature-engineer candidate families → literal 2592-config costed OOS sweeps → keep only edges that survive Holm+BH + placebo attribution. The heavy 2592-config sweeps ARE the work; there is no lighter substitute path.
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
-**Timestamp: 2026-11-30T05:04:48Z | Repo: cryptoquantstatarbstrats**
+**Timestamp: 2026-11-30T05:46:03Z | Repo: cryptoquantstatarbstrats**
 Locked campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR).** No deviation, no opt-out. Each campaign = build → preflight ready:true → green tests → full literal 2592-config costed OOS sweep → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. Heavy work is the only progress metric. **There is no alternative path, no shortcut, no partial credit.**
 
-C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing MAX_DELTA=1976). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. A wakeup is armed for ~2026-11-30T11:04:48Z (wku_22ad761cb001Kk5dj12dnXidG3, delay=6h from this session); that wakeup id is valid until it fires — do NOT schedule a duplicate. If the wakeup has already fired by the time this session starts, schedule a fresh +6h wakeup immediately.
+C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing MAX_DELTA=1997). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. **No live wakeup exists for this session** (previous wakeup does not carry across sessions) — schedule a fresh +6h wakeup immediately.
 
 **DO EXACTLY THIS (minimal calls, then exit):**
-1. `schedule_wakeup delay=6h` FIRST if no live wakeup exists (mandatory — no wakeup carries across sessions; without it C442 never auto-launches).
+1. `schedule_wakeup delay=6h` FIRST (mandatory — no wakeup carries across sessions; without it C442 never auto-launches).
 2. Run THE ONE CHECK once, take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442, then C443).
 
 **FAILURE MODES THAT WILL BE REJECTED:** Not scheduling wakeup → C442 never launches. Killing healthy sweep → lost compute. Not advancing queue on completion → pipeline stalls. Re-authoring C442/C443 files → wasted effort. Any session ending without wakeup re-armed OR queue advanced is a failed session.
 
-## VERIFIED STATE (2026-11-30T05:04:48Z)
-- C441 LIVE: managed persistent bg. Orchestrator + 4 python workers. Workers ADVANCING (MAX_DELTA=1976 over 20s). **BRANCH (b): LIVE and ckpts>0 with MAX_DELTA>0 → re-arm wakeup delay=6h, exit.**
+## VERIFIED STATE (2026-11-30T05:46:03Z)
+- C441 LIVE: managed persistent bg. Orchestrator + 5 python workers (pids 3001, 3198, 3199, 3200, 3201). Workers ADVANCING (MAX_DELTA=1997 over 20s). **BRANCH (b): LIVE and ckpts>0 with MAX_DELTA>0 → re-arm wakeup delay=6h, exit.**
 - **48/80 ckpts git-committed** in `data/cache/_ckpt_tda_10x315648/` = 40 real (assets 0–9 × m{3,4,5,6}) + 8 placebo (placebo_0..1). **REMAIN = 32 placebo tasks** (placebo_2..9 × m{3,4,5,6}). Slow placebo tail — NORMAL, not stalled.
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet (runner writes both on completion).
-- venv OK (`.venv/bin/python`, Python 3.12.3). 4 cores / 15 GiB. git branch `main`, tree clean. Wakeup armed for ~2026-11-30T11:04:48Z (wku_22ad761cb001Kk5dj12dnXidG3). C442/C443 all 5 files each re-verified present on disk this session; `research_state/state.yaml` present.
+- venv OK (`.venv/bin/python`, Python 3.12.3). 4 cores / 15 GiB. git branch `main`, tree clean. **Wakeup armed for ~2026-11-30T11:47:02Z (wku_22afe0e40001f3T1pwdrNCg74f).** C442/C443 all 5 files each re-verified present on disk this session; `research_state/state.yaml` present.
 - **C442 ALL 5 FILES READY** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`). Auto-commits to `data/cache/_ckpt_corr_dim_10x315648/`.
 - **C443 ALL 5 FILES AUTHORED & GIT-TRACKED — do NOT re-author** (`scripts/build_c443_rqa_features.py`, `scripts/preflight_c443.py`, `scripts/run_c443_rqa_xsec_oos.py`, `tests/test_preflight_c443.py`, `tests/test_c443_rqa_xsec_oos.py`). Auto-commits to `data/cache/_ckpt_rqa_10x315648/`.
 - C442/C443 guard dirs absent (clean). Stale aborted dirs (`_ckpt_tda_10x180`, `_ckpt_corr_dim_3x200`, `_ckpt_rqa_*`, etc.) are from frozen C430–C440 / old specs — IGNORE, they block nothing.
