@@ -1,14 +1,14 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T03:02:28Z. State re-verified 2026-11-30T03:57:06Z (see VERIFIED STATE).
+**Handoff written:** 2026-11-30T03:02:28Z. State re-verified 2026-11-30T03:58:14Z (see VERIFIED STATE).
 **Repo priority (inferred from name):** crypto quantitative statistical arbitrage on perpetual futures → feature-engineer candidate families → literal 2592-config costed OOS sweeps → keep only edges that survive Holm+BH + placebo attribution. The heavy 2592-config sweeps ARE the work; there is no lighter substitute path.
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
-**Timestamp: 2026-11-30T03:57:06Z | Repo: cryptoquantstatarbstrats**
+**Timestamp: 2026-11-30T03:58:14Z | Repo: cryptoquantstatarbstrats**
 Locked campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR).** No deviation, no opt-out. Each campaign = build → preflight ready:true → green tests → full literal 2592-config costed OOS sweep → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. Heavy work is the only progress metric. **There is no alternative path, no shortcut, no partial credit.**
 
-C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled.
+C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. Wakeup previously armed for ~2026-11-30T09:57:06Z.
 
 **DO EXACTLY THIS (minimal calls, then exit):**
 1. `schedule_wakeup delay=6h` FIRST (mandatory — no wakeup carries across sessions; without it C442 never auto-launches).
