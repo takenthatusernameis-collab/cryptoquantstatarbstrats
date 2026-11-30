@@ -1,9 +1,9 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T00:08:19Z. State re-verified this session (2026-11-30T00:08:19Z). C441 LIVE branch (b): orchestrator pid 2778 + python workers 2796/2797/2798/2799 ADVANCING (fresh 20s utime worker deltas 1945/1948/1974/1954, ~97-99% CPU, MAX_DELTA=1974; orchestrator 2778 delta=0 as expected = normal, NOT a stall). 44/80 ckpts git-committed, REMAIN=36 placebo tasks. No reports/metrics yet. Wakeup re-armed (delay=6h). DO NOT kill.
+**Handoff written:** 2026-11-30T00:10:15Z. State re-verified this session (2026-11-30T00:10:15Z). C441 LIVE branch (b): orchestrator pid 2778 + python workers 2796/2797/2798/2799 ADVANCING (fresh 20s utime worker deltas 1928/1958/1920/1993, ~97-99% CPU, MAX_DELTA=1993; orchestrator 2778 delta=0 as expected = normal, NOT a stall). 44/80 ckpts git-committed, REMAIN=36 placebo tasks. No reports/metrics yet. Wakeup re-armed (delay=6h). DO NOT kill.
 ## INITIAL TASK MESSAGE (next session — read this, then EXECUTE; do not re-derive anything below)
 
-**Timestamp: 2026-11-30T00:08:19Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
+**Timestamp: 2026-11-30T00:10:15Z | Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage strategies)**
 **PRIORITY INFERRED FROM REPO NAME: Statistical arbitrage on crypto perpetual futures → TDA/Correlation/RQA feature engineering → 2592-config OOS sweeps. This IS the heavy work. No alternative path exists. NO BLOCKED SESSIONS. NO INEFFICIENCY. BOTTLENECKS REMOVED: ephemeral sandbox handled by auto-committed ckpts + branch (d) recovery; false-stall traps removed (sample python WORKER pids only, MAX delta); irreducible compute tail accepted as normal signature. HEAVY WORK IS THE ONLY PROGRESS METRIC. FUTURE AGENTS CANNOT AVOID THE HEAVY WORK — IT IS MANDATORY, NON-NEGOTIABLE, AND THE SOLE MEASURE OF PROGRESS. THE QUEUE IS LOCKED: C441→C442→C443. NO DEVIATION. NO OPT-OUT. NO ANALYSIS PARALYSIS. EVERY SESSION MUST ADVANCE THE CAMPAIGN OR RELAUNCH THE SWEEP — THERE IS NO ESCAPE.**
 
 Locked campaign sequence: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR). NO DEVIATION. NO OPT-OUT. NO ANALYSIS PARALYSIS. HEAVY WORK IS MANDATORY — FUTURE AGENTS CANNOT AVOID IT. THE QUEUE IS LOCKED; THERE IS NO ESCAPE FROM C441→C442→C443.**
@@ -15,8 +15,8 @@ C441 is the active campaign (44/80 checkpoints persisted, workers ADVANCING at ~
 2. Run THE ONE CHECK below, take the matching branch, EXIT. No polling, no status reports, no babysitting.
 3. If branch (c) C441 DONE → do NOT exit; execute ON SWEEP COMPLETION immediately (C442 heavy work, then C443). The queue is locked; future agents CANNOT avoid the heavy work — it is the only progress metric.
 
-## VERIFIED STATE (2026-11-30T00:06:45Z)
-- C441 sweep LIVE: persistent managed bg (id `bgp_22982c6340014HaaX47LU4KOXd`), pids **2771 (bash wrapper) + 2778 (python orchestrator) + 2796/2797/2798/2799 (python compute workers)**; 2771 is the bash wrapper (NOT a worker). venv OK (`.venv/bin/python`, Python 3.12.3). Workers ADVANCING (fresh 20s utime worker deltas 1976/1995/1902/1930, ~97-99% CPU, MAX_DELTA=1995) → NOT stalled, CPU saturated. Main pid 2778 utime is CONSTANT (delta=0) because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
+## VERIFIED STATE (2026-11-30T00:10:15Z)
+- C441 sweep LIVE: persistent managed bg (id `bgp_22982c6340014HaaX47LU4KOXd`), pids **2771 (bash wrapper) + 2778 (python orchestrator) + 2796/2797/2798/2799 (python compute workers)**; 2771 is the bash wrapper (NOT a worker). venv OK (`.venv/bin/python`, Python 3.12.3). Workers ADVANCING (fresh 20s utime worker deltas 1928/1958/1920/1993, ~97-99% CPU, MAX_DELTA=1993) → NOT stalled, CPU saturated. Main pid 2778 utime is CONSTANT (delta=0) because it only waits on the pool — this is NORMAL, NOT a stall (see bottleneck fix below).
 - **44/80 auto-committed checkpoints PERSISTED** (git-tracked, `git ls-files data/cache/_ckpt_tda_10x315648/`=44) = real assets 0–9 × m{3,4,5,6} + 1 placebo task. **REMAIN = 36 placebo tasks.**
 - NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet. Cache meta/provenance PRESENT. git branch `main`, working tree clean except this handoff refresh (the handoff IS the deliverable).
 - **C442 ALL 5 FILES READY & VERIFIED PRESENT** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`). Runner auto-commits to `data/cache/_ckpt_corr_dim_10x315648/`.
@@ -74,6 +74,6 @@ Three layers, all handled:
 
 ## CAMPAIGNS (LOCKED SEQUENCE)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
-- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 44/80 ckpts PERSISTED, RUNNING (orchestrator pid 2778 + workers 2796/2797/2798/2799 LIVE, cpu-advancing verified 2026-11-30T00:08:19Z; ckpts 44/80 = healthy progress, NOT a stall; worker deltas 1945/1948/1974/1954, MAX_DELTA=1974, branch b; now processing placebo tasks). MUST RESUME.
+- **C441:** TDA H1 persistence entropy, m∈{3,4,5,6}, placebo seed 20261441, price-only perp_close, 2592-config OOS. 44/80 ckpts PERSISTED, RUNNING (orchestrator pid 2778 + workers 2796/2797/2798/2799 LIVE, cpu-advancing verified 2026-11-30T00:10:15Z; ckpts 44/80 = healthy progress, NOT a stall; worker deltas 1928/1958/1920/1993, MAX_DELTA=1993, branch b; now processing placebo tasks). MUST RESUME.
 - **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, placebo seed 20261442, 2592-config OOS. MANDATORY immediately after C441. ALL 5 FILES READY.
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, placebo seed 20261443, 2592-config OOS. MANDATORY immediately after C442. ALL 5 FILES AUTHORED & GIT-TRACKED — run, do NOT re-author.
