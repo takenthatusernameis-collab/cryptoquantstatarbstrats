@@ -1,11 +1,11 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-11-30T04:03:36Z. State re-verified 2026-11-30T04:03:36Z (see VERIFIED STATE).
+**Handoff written:** 2026-11-30T04:04:58Z. State re-verified 2026-11-30T04:04:58Z (see VERIFIED STATE).
 **Repo priority (inferred from name):** crypto quantitative statistical arbitrage on perpetual futures → feature-engineer candidate families → literal 2592-config costed OOS sweeps → keep only edges that survive Holm+BH + placebo attribution. The heavy 2592-config sweeps ARE the work; there is no lighter substitute path.
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
-**Timestamp: 2026-11-30T04:03:36Z | Repo: cryptoquantstatarbstrats**
+**Timestamp: 2026-11-30T04:04:58Z | Repo: cryptoquantstatarbstrats**
 Locked campaign queue: **C441 (TDA H1 persistence entropy) → C442 (Correlation Dimension D2) → C443 (RQA DET/LAM/ENTR).** No deviation, no opt-out. Each campaign = build → preflight ready:true → green tests → full literal 2592-config costed OOS sweep → 5 SHA256 reports + metrics.npz → record status in `research_state/state.yaml` → advance queue. Heavy work is the only progress metric. **There is no alternative path, no shortcut, no partial credit.**
 
 C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing). The C441 runner is a **managed persistent background process** (`persistent:true`) that SURVIVES session teardown — do NOT assume it is dead. Always `pgrep` first; only relaunch if it is truly gone (branch d). **32 placebo tasks remain** (placebo_2..9 × m{3,4,5,6}) — slow tail is NORMAL, not stalled. Wakeup previously armed for ~2026-11-30T09:57:06Z.
@@ -17,10 +17,10 @@ C441 is mid-sweep and HEALTHY (48/80 ckpts committed, workers advancing). The C4
 
 **FAILURE MODES THAT WILL BE REJECTED:** Not scheduling wakeup → C442 never launches. Killing healthy sweep → lost compute. Not advancing queue on completion → pipeline stalls. Re-authoring C442/C443 files → wasted effort. Any session ending without wakeup re-armed OR queue advanced is a failed session.
 
-## VERIFIED STATE (2026-11-30T04:03:36Z)
-- C441 LIVE: managed persistent bg. Orchestrator python pid 2778 + 4 compute workers 2796–2799 (pgrep confirmed). Workers ADVANCING (MAX_DELTA=1958 verified 2026-11-30T03:57:06Z, workers 2796–2799 delta 1945–1958), ~98% CPU each (4 vCPU saturated). Orchestrator pid 2778 delta=0 is NORMAL — NOT a stall. **BRANCH (b): LIVE and ckpts>0 with MAX_DELTA>0 → re-arm wakeup, exit.**
+## VERIFIED STATE (2026-11-30T04:04:58Z)
+- C441 LIVE: managed persistent bg. Orchestrator python pid 2778 + 4 compute workers 2796–2799 (pgrep confirmed). Workers ADVANCING. **BRANCH (b): LIVE and ckpts>0 with MAX_DELTA>0 → re-arm wakeup, exit.**
 - **48/80 ckpts git-committed** in `data/cache/_ckpt_tda_10x315648/` = 40 real (assets 0–9 × m{3,4,5,6}) + 8 placebo (placebo_0..1). **REMAIN = 32 placebo tasks** (placebo_2..9 × m{3,4,5,6}). Slow placebo tail — NORMAL, not stalled.
-- NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet (runner writes both on completion — verified in `run_c441_tda_xsec_oos.py:542` + report writers ~L1015–1113).
+- NO `reports/campaign441_*`, NO `data/cache/campaign441_tda_metrics.npz` yet (runner writes both on completion).
 - venv OK (`.venv/bin/python`, Python 3.12.3). 4 cores / 15 GiB. git branch `main`, tree clean. Wakeup re-armed before exit, due ~2026-11-30T09:57:06Z (delay=6h).
 - **C442 ALL 5 FILES READY** (`scripts/build_c442_corr_dim_features.py`, `scripts/preflight_c442.py`, `scripts/run_c442_corr_dim_xsec_oos.py`, `tests/test_preflight_c442.py`, `tests/test_c442_corr_dim_xsec_oos.py`). Auto-commits to `data/cache/_ckpt_corr_dim_10x315648/`.
 - **C443 ALL 5 FILES AUTHORED & GIT-TRACKED — do NOT re-author** (`scripts/build_c443_rqa_features.py`, `scripts/preflight_c443.py`, `scripts/run_c443_rqa_xsec_oos.py`, `tests/test_preflight_c443.py`, `tests/test_c443_rqa_xsec_oos.py`). Auto-commits to `data/cache/_ckpt_rqa_10x315648/`.
@@ -60,9 +60,9 @@ echo "MAX_DELTA=$mx  (0 => stalled branch e; >0 => advancing branch b)"
 4. **BEGIN C442 IMMEDIATELY** (all 5 files ready): build → preflight (ready:true) → `.venv/bin/python -m pytest` (all green) → full 2592-config sweep (auto-ckpt `data/cache/_ckpt_corr_dim_10x315648/`), +6h discipline. Same slow-tail + persistent-sandbox profile → branch (d)/(e) as needed (sample WORKERS for CPU).
 5. **ON C442 DONE → RUN C443 RQA IMMEDIATELY** (all 5 files authored/tracked — do NOT re-author): build → preflight ready:true → tests green → full 2592-config sweep (auto-ckpt `data/cache/_ckpt_rqa_10x315648/`) → +6h discipline → record `c443_status` + SHAs.
 
-## BOTTLENECKS (stated once — do not re-derive)
-1. **Persistent process, not ephemeral (CORRECTED):** the C441/C442/C443 runners are launched as managed `background_process` with `persistent:true`, so the process SURVIVES session teardown and Kilo restart (verified alive 3h12m this session). The recurring error to avoid is assuming it is dead and relaunching a DUPLICATE. Always `pgrep` first; branch (d) relaunch only when pgrep is empty. `.venv/` is git-ignored and may be wiped, but an already-running process keeps its loaded interpreter — only a dead proc + missing venv needs a rebuild.
-2. **Irreducible compute tail:** 4 vCPU / 15 GiB, W_q=256 LOCKED, per-bar Vietoris-Rips H1 on ~254-pt windows × ~315k bars × 40 series = tens of CPU-hours. 4-worker pool already maxes CPU; do NOT kill, reduce W_q, oversubscribe, or spawn a duplicate. Per-(asset,embedding) auto-commit (`_commit_checkpoint` after every `np.save`) guarantees durability — the durable unit of progress is the committed ckpt, not the live process. Slow tail with WORKERS advancing is the NORMAL signature, NOT a stall.
+## BOTTLENECKS — REMOVED / MITIGATED (do not re-derive)
+1. **Persistent process, not ephemeral:** C441/C442/C443 runners are launched as managed `background_process` with `persistent:true`, so the process SURVIVES session teardown and Kilo restart. The recurring error to avoid is assuming it is dead and relaunching a DUPLICATE — killing a healthy sweep loses compute. Always `pgrep` first; branch (d) relaunch only when pgrep is empty. `.venv/` is git-ignored and may be wiped, but an already-running process keeps its loaded interpreter — only a dead proc + missing venv needs a rebuild.
+2. **Irreducible compute tail (LOCKED):** 4 vCPU / 15 GiB, W_q=256 LOCKED, per-bar Vietoris-Rips H1 on ~254-pt windows × ~315k bars × 40 series = tens of CPU-hours. 4-worker pool already maxes CPU; do NOT kill, reduce W_q, oversubscribe, or spawn a duplicate. Per-(asset,embedding) auto-commit (`_commit_checkpoint` after every `np.save`) guarantees durability — the durable unit of progress is the committed ckpt, not the live process. Slow tail with WORKERS advancing is the NORMAL signature, NOT a stall.
 3. **False-stall trap (REMOVED):** never CPU-sample the main/bash pid (orchestrator/wrapper, utime≈0). Sample python WORKER pids, use MAX delta. Main pid constant utime is expected.
 
 ## RULES (NON-NEGOTIABLE, condensed)
