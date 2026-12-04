@@ -1,20 +1,20 @@
-updated_at_utc: 2026-12-04T21:46:23Z
+updated_at_utc: 2026-12-04T23:38:00Z
 handoff_refreshed_at_utc: 2026-12-04T21:46:23Z
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C440
-next_campaign: C441
+latest_campaign_done: C441
+next_campaign: C442
 oos_edge_proven: false
-active_campaign: C441
+active_campaign: C442
 handoff:
   single_authoritative: true
   file: AGENTS.md
   note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-04T21:46:23Z. TRUE STATE: NO campaign C441-C447 has ever completed a full literal-2592-config 10x315648 OOS sweep (ZERO reports/campaign441_*, ZERO data/cache/campaign44*_metrics.npz; the 10 reports/campaign440_* are the FROZEN C440 negative). C441 cache BUILT, 76/80 ckpts committed (40 real + 36 placebo), full sweep LIVE (managed persistent bg bgp_2428a44df001P48F25DQ77bqOt, bash wrapper 3087 + orchestrator python 3094 + 4 python workers 3170/3171/3172/3173 advancing MAX_DELTA=1970/20s [3170=1970,3171=1918,3172=1911,3173=1953], orchestrator 3094 delta=0 expected, branch b HEALTHY) processing the remaining 4 placebo tasks (placebo_9 x m{3,4,5,6}). VENV VALID this session (.venv/bin/python numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, ripser, sklearn, statsmodels OK; all 18 C442-C447 build/preflight/run scripts + 12 tests py_compile clean). Pipeline UNBLOCKED: 4 workers advancing, NO duplicate run_c44* procs, 76G free disk, no lock files, reports/ + research_state/state.yaml intact, all C442-C447 build/preflight/run scripts present. C442/C443 scripts AUTHORED but caches NOT built (build first). C444/C445/C446 scripts AUTHORED + caches BUILT, full sweep NOT run (only _ckpt_*_10x180 / _ckpt_fisher_* smoke dirs exist -- IGNORE). C447 (Sample entropy / SampEn) scripts AUTHORED but cache NOT built (build first). The ONLY progress metric is a completed 10x315648 literal-2592-config sweep (5 SHA reports + metrics.npz); smoke/test configs are NOT progress. Do NOT pre-build the C442 cache while C441 is LIVE (4 vCPU saturated; would slow the priority C441 sweep = a bottleneck, not progress). Next session: run THE ONE CHECK, branch (b), schedule_wakeup delay=6h, exit; on C441 completion record c441_status + SHAs and advance C441->C442 (build C442 cache first). Run tests with .venv/bin/python -m pytest, never bare pytest, never system python3.'
 bottlenecks_verified_removed_at_utc: "2026-12-03T03:00:20Z"
 bottlenecks_note: 'REMOVED 2026-11-30T15:02:11Z: (1) venv wipe -- .venv/ git-ignored and found WIPED (system python3 has no numpy); rebuilt via python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt. (2) smoke-config churn -- prior sessions authored C442-C446 and ran tiny smoke configs (_ckpt_*_10x180, _ckpt_fisher_4x400) but NEVER completed a single full 10x315648 sweep, so ZERO reports/metrics exist; handoff now states true per-campaign status and forbids smoke as progress. (3) stale handoff -- prior AGENTS.md claimed C441 running under a dead pid and C446 "build from scratch"; corrected to the verified state above. FALSE-STALL TRAP (still applies): never CPU-sample the main/bash/orchestrator pid (utime~0); sample python WORKER pids and use MAX delta; healthy iff MAX_DELTA>0. C441 is branch (b) HEALTHY, DO NOT KILL.'
-queued_next_campaign: C441
+queued_next_campaign: C442
 queued_next_campaign_note: 'C281B-C440 all FROZEN formal negatives (NO EDGE through C440). QUEUE (LOCKED, open-ended): C441 TDA H1 (cache BUILT, 76/80 ckpts, full sweep LIVE -- MUST RESUME to completion) -> C442 Correlation Dimension D2 (scripts authored, cache NOT built -- build then sweep) -> C443 RQA DET/LAM/ENTR (scripts authored, cache NOT built -- build then sweep) -> C444 HIGUCHI FRACTAL DIMENSION (cache BUILT + preflight ready:true + 46 tests green -- RUN full sweep, do NOT rebuild) -> C445 LEMPEL-ZIV COMPLEXITY (cache BUILT + ready:true + 48 tests green -- RUN full sweep) -> C446 FISHER INFORMATION / FISHER-SHANNON COMPLEXITY (cache BUILT + scripts authored -- RUN full sweep, ignore _ckpt_fisher_* smoke dirs) -> C447 SAMPLE ENTROPY / SAMPEN (scripts AUTHORED, cache NOT built -- build then sweep; signals sampen_m2/m3/k128/asym dev+placebo, seed 20261447) -> C448 next genuinely-new family (author from scratch). Each campaign = 8 signals (4 dev + 4 placebo), literal 2592-config grid, WF 12m/3m roll 3m (8 splits, 2023-01..2025-12), Holm+BH alpha=0.05 BOTH, signal-vs-placebo attribution, stability gate, MDE, costed OOS (taker=fee+slip; maker_blend=0.5*fee+slip), real-data-only (perp_close, volume-free), NO kernel reuse, NO freeze by fiat. The queue NEVER terminates at a completed campaign.'
-active_campaign: C441
+active_campaign: C442
 space_status: NO_EDGE_C281B_C440
 
 
@@ -2829,3 +2829,20 @@ c441_status:
     provenance: 'cbd157e89a89d8b90812ab53cb728413366cf53396ae4d107f9ffe96b8d3f62e'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: null
+
+
+c441_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C441
+  family: tda_h1_persistence_entropy
+  as_of_utc: 2026-12-04T23:38:00Z
+  n_configs: 2592
+  ckpts: 80
+  artifacts_ts: 20261204T193129Z
+  artifacts:
+    oos_sweep: 'e14e6adeb85cfa115bb0125c32f3ed8d40ea57ecccc8abf08d9e5d5f1f4f288a'
+    tradable_edge_registry: 'ddb7e6a12bd8e441de49321da4fbe09f40804e778df98ad70c4ba4591cec9ca1'
+    summary: 'cb1a3a060c59837598266bdadc42ec0b0bf244131c604368f03b8e09ed6b2327'
+    verdict: '1f354b6e1fe07e628b8ffb6192050f2f90593222251a5074c03293401da895b1'
+    binding_constraint: 'bd00c7226c4cf5993f95a50533234856bbdeb456a5c88538136e98c2c4b53338'
+    metrics: '028ef82b7842776a512dbea095458998ce79174a1cbba37d5e724627eddfb1fb'
