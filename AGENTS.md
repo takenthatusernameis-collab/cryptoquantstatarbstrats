@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-06T17:34:57Z. State re-verified 2026-12-06T17:34:57Z: C442 sweep RELAUNCHED this session (persistent bg process pid 3406, workdir repo root) — cache BUILT + intact (10 shards `data/cache/campaign442_corr_dim_5m/`); 0 ckpts/reports/metrics yet, wakeup scheduled +6h (due ~2026-12-06T23:34:57Z). Venv REBUILT + VALID (numpy 2.5.5). 4 vCPU / 15 GiB / 79G free disk / git branch main. ALL 15 C443–C447 scripts present + `py_compile` clean. C441 COMPLETE 2026-12-04T19:31:29Z (RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440): 5 SHA256 reports + 80/80 ckpts, status recorded in `research_state/state.yaml`, queue advanced to C442.
+**Handoff written:** 2026-12-06T17:37:52Z. State re-verified 2026-12-06T17:37:52Z: C442 sweep ALIVE (persistent bg process pid 3478 + 4 workers, pcpu~94% each); 0 reports/metrics yet; wakeup re-armed +6h (due ~2026-12-06T23:37:52Z). Venv VALID (numpy 2.5.5). 4 vCPU / 15 GiB. Queue locked C441->C442->C443->C444->C445->C446->C447. C441 COMPLETE 2026-12-04T19:31:29Z. Next session: ps check C442; if alive re-arm +6h and EXIT; if finished verify 5 SHA256 reports/campaign442_* + metrics.npz, record c442_status, advance to C443 (build cache -> preflight -> pytest -> full 2592 sweep).
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
