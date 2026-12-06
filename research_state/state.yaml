@@ -1,5 +1,5 @@
-updated_at_utc: 2026-12-06T21:41:06Z
-handoff_refreshed_at_utc: 2026-12-06T21:41:06Z
+updated_at_utc: 2026-12-06T21:42:06Z
+handoff_refreshed_at_utc: 2026-12-06T21:42:06Z
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
 latest_campaign_done: C441
@@ -9,7 +9,7 @@ active_campaign: C442
 handoff:
   single_authoritative: true
   file: AGENTS.md
-   note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-06T20:48:40Z. TRUE STATE: C441 COMPLETE (5 reports + metrics.npz, 80/80 ckpts, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; NOTE metrics.npz not at documented path on disk — non-blocking, C441 already recorded COMPLETE_FORMAL_NEGATIVE with 5 SHAs; do NOT re-run C441). C442 Correlation Dimension D2 is VERIFIED ALIVE but NOT COMPLETE this session (2026-12-06T20:48:40Z: cache BUILT + intact 10 shards, preflight ready:true, tests green, persistent sweep RUNNING, exactly 1 python orchestrator pid 38626 (ppid 38619) + 4 python workers pids 38639-38642 (ppid 38626) all advancing ~92% CPU STAT R, NO duplicate; 0 ckpts is the normal O(W^2) first-save tail; trust ONLY the live ps output) — .venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py. CORRECT liveness check: ps -eo pid,ppid,stat,pcpu,comm,args filtered by awk on comm==python AND args matching run_c442_corr_dim_xsec_oos (NEVER the flawed bracket-trick pgrep — it matches the bash wrapper and misses real python procs). C443 RQA (scripts authored, cache NOT built). C444 HFD (cache BUILT + preflight ready:true + 46 tests green — RUN full sweep, do NOT rebuild). C445 LZC (cache BUILT + ready:true + 48 tests green — RUN full sweep). C446 Fisher (cache BUILT + scripts authored — RUN full sweep, ignore _ckpt_fisher_* smoke dirs). C447 SampEn (scripts AUTHORED, cache NOT built — build then sweep). The ONLY progress metric is a completed 10x315648 literal-2592-config sweep (5 SHA reports + metrics.npz); smoke/test configs are NOT progress. Next session: run THE ONE CHECK for C442, if NOT complete confirm alive via CORRECT ps and schedule_wakeup 6h; if COMPLETE record c442_status + 5 SHAs, advance to C443 (build cache first). Run tests with .venv/bin/python -m pytest, never bare pytest, never system python3.'
+  note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-06T20:48:40Z. TRUE STATE: C441 COMPLETE (5 reports + metrics.npz, 80/80 ckpts, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; NOTE metrics.npz not at documented path on disk — non-blocking, C441 already recorded COMPLETE_FORMAL_NEGATIVE with 5 SHAs; do NOT re-run C441). C442 Correlation Dimension D2 is VERIFIED ALIVE but NOT COMPLETE this session (2026-12-06T20:48:40Z: cache BUILT + intact 10 shards, preflight ready:true, tests green, persistent sweep RUNNING, exactly 1 python orchestrator pid 38626 (ppid 38619) + 4 python workers pids 38639-38642 (ppid 38626) all advancing ~92% CPU STAT R, NO duplicate; 0 ckpts is the normal O(W^2) first-save tail; trust ONLY the live ps output) — .venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py. CORRECT liveness check: ps -eo pid,ppid,stat,pcpu,comm,args filtered by awk on comm==python AND args matching run_c442_corr_dim_xsec_oos (NEVER the flawed bracket-trick pgrep — it matches the bash wrapper and misses real python procs). C443 RQA (scripts authored, cache NOT built). C444 HFD (cache BUILT + preflight ready:true + 46 tests green — RUN full sweep, do NOT rebuild). C445 LZC (cache BUILT + ready:true + 48 tests green — RUN full sweep). C446 Fisher (cache BUILT + scripts authored — RUN full sweep, ignore _ckpt_fisher_* smoke dirs). C447 SampEn (scripts AUTHORED, cache NOT built — build then sweep). The ONLY progress metric is a completed 10x315648 literal-2592-config sweep (5 SHA reports + metrics.npz); smoke/test configs are NOT progress. Next session: run THE ONE CHECK for C442, if NOT complete confirm alive via CORRECT ps and schedule_wakeup 6h; if COMPLETE record c442_status + 5 SHAs, advance to C443 (build cache first). Run tests with .venv/bin/python -m pytest, never bare pytest, never system python3.'
 bottlenecks_verified_removed_at_utc: "2026-12-05T02:19:16Z"
 bottlenecks_note: 'REMOVED 2026-11-30T15:02:11Z: (1) venv wipe -- .venv/ git-ignored and found WIPED (system python3 has no numpy); rebuilt via python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt. (2) smoke-config churn -- prior sessions authored C442-C446 and ran tiny smoke configs (_ckpt_*_10x180, _ckpt_fisher_4x400) but NEVER completed a single full 10x315648 sweep, so ZERO reports/metrics exist; handoff now states true per-campaign status and forbids smoke as progress. (3) stale handoff -- prior AGENTS.md claimed C441 running under a dead pid and C446 "build from scratch"; corrected to the verified state above. FALSE-STALL TRAP (still applies): never CPU-sample the main/bash/orchestrator pid (utime~0); sample python WORKER pids and use MAX delta; healthy iff MAX_DELTA>0. C441 COMPLETE 2026-12-04T19:31:29Z (5 reports + metrics.npz, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440). C442 LIVE (persistent sweep RUNNING, cache BUILT, preflight ready:true, 42 tests green).'
 queued_next_campaign: C442
@@ -2835,61 +2835,3 @@ c440_status:
     provenance: '6d9d782a8ad34011116fe4e1643f1d4cac67cd98e1e232f0bffc19d2749d866f'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: '117369a3afd62afbd4411cdf9b81762461f85a53ddf45c8b7ba47fa6b3e5aadd'
-c441_status:
-  state: IN_PROGRESS
-  campaign: C441
-  family: tda_persistent_homology_h1_persistence_entropy_delay_embedded_perp_close_returns_usdt_m_5m
-  genuinely_new: true
-  distinct_from: 'First persistent-homology / TDA H1 persistence entropy family ever run. Vietoris-Rips filtration on the causal trailing-window standardized-return delay embedding (delay tau=1, embeddings m in {3,4,5,6}, window W_q=256 fallback 128), per-window scalar H1 persistence entropy H=-sum_k p_k log(p_k), p_k=(death_k-birth_k)/sum_j(death_j-birth_j). 4 dev (real embeddings) + 4 placebo (seeded iid permutation seed 20261441 of standardized returns). Distinct from C349 permutation/ordinal entropy (rank orderings), C365 KER (net-displacement/path-length ratio), C422 ZCRPATH/C376 QSPREAD/C392 DDRRUN (path functionals), C425 RQA/C433 HVG (static graph/topology), C434 Lyapunov (dynamical divergence), C430 dCor/C431 CQ/C432 EDF-GOF/C435 TE/C436 MI/C437 JSD/C438 Wasserstein/C439 HSIC (dependence/divergence), C440 truncated path signature (Chen iterated integrals). Price-only (perp_close), volume-free.'
-  as_of_utc: 20261126T134805Z
-  artifacts_ts: null
-  signals: [tda_m3_dev, tda_m4_dev, tda_m5_dev, tda_m6_dev, tda_m3_placebo, tda_m4_placebo, tda_m5_placebo, tda_m6_placebo]
-  n_configs: 2592
-  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
-  placebo_seed: 20261441
-  standardization: {W_q: 256, fallback: 128}
-  tda_params: {window_W_q: 256, fallback_W: 128, delay_tau: 1, embeddings_m: [3,4,5,6], filtration: vietoris_rips, homology_dimension: 1, scalar: h1_persistence_entropy_nats, entropy_formula: "H = -sum_k p_k * log(p_k), p_k = (death_k - birth_k) / sum_j (death_j - birth_j)", signals_dev: [tda_m3_dev, tda_m4_dev, tda_m5_dev, tda_m6_dev], signals_placebo: [tda_m3_placebo, tda_m4_placebo, tda_m5_placebo, tda_m6_placebo], placebo: seeded_iid_permutation_of_standardized_returns}
-  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
-  stability_ref: 'tda_m3_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
-  attr_representatives: [tda_m3_dev, tda_m4_dev, tda_m5_dev, tda_m6_dev]
-  scripts_present: [scripts/build_c441_tda_features.py, scripts/preflight_c441.py, scripts/run_c441_tda_xsec_oos.py]
-  tests_present: [tests/test_preflight_c441.py, tests/test_c441_tda_xsec_oos.py]
-  cache_present: data/cache/campaign441_tda_5m (10 shards + meta + provenance; metrics.npz not yet written — sweep pending)
-  artifacts_present: []
-  preflight: ready:true (real_data_only:true, fabricated_data:false, executed_fills:false, interval=5m, source_campaign=312, no network/resample, all 10 shards under push limit + budget, raw NaN total 0, funding all-NaN control)
-  tests_green: 41
-  brute_force_maxdiff: 'vectorized H1 persistence entropy (sliding_window_view delay embedding + chunked Vietoris-Rips via ripser) == independent naive explicit per-window reference (explicit mean/std + explicit delay-embed loop + explicit pairwise-distance loop + ripser), maxdiff < 1e-12 for tda_m3/m4/m5/m6; NaN patterns identical; kernel-distinctness guards vs ALL prior families C281B-C440 incl. C349/C365/C422/C376/C392/C425/C433/C434/C429/C430/C431/C432/C435/C436/C437/C438/C439/C440'
-  sweep: 'RUNNING as of 20261126T134805Z (verified via ps+top: PID 3841 python + workers 3858-3861 each ~91-95% CPU, load 6.4 on 4 cores = MAXED; started 10:52Z, ~176min elapsed; 0/80 PH-series checkpoints on disk yet = EXPECTED first 4 imminent ~13:50-14:10Z, NOT a stall; per-series ~150-180min, full 80-series ~30-50h at 4 workers; runner AUTO-COMMITS each _ckpt_tda_10x315648/{real,placebo}_{i}_{m}.npy to git so a reset resumes with zero manual steps). Next session: check pgrep once, then schedule_wakeup +90min if 0 checkpoints else +4h, exit; on completion fill this block + advance queue C441->C442.'
-  artifacts: {}
-  verdict: not_yet_determined (sweep pending)
-  edge_proven: false
-  binding_constraint: not_yet_determined
-  n_survive_holm: null
-  n_survive_bh: null
-  n_survive_both: null
-  n_deterministic_edge: null
-  dominant_attribution: null
-  dominant_share: null
-  attribution_ok: false
-  cache_shas:
-    meta: '40dd021ce269feec86a396be1b2a922abcbaa044d07760d63eb310abda7fa419'
-    provenance: 'cbd157e89a89d8b90812ab53cb728413366cf53396ae4d107f9ffe96b8d3f62e'
-    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
-    metrics: null
-
-
-c441_status:
-  state: COMPLETE_FORMAL_NEGATIVE
-  campaign: C441
-  family: tda_h1_persistence_entropy
-  as_of_utc: 2026-12-04T23:38:00Z
-  n_configs: 2592
-  ckpts: 80
-  artifacts_ts: 20261204T193129Z
-  artifacts:
-    oos_sweep: 'e14e6adeb85cfa115bb0125c32f3ed8d40ea57ecccc8abf08d9e5d5f1f4f288a'
-    tradable_edge_registry: 'ddb7e6a12bd8e441de49321da4fbe09f40804e778df98ad70c4ba4591cec9ca1'
-    summary: 'cb1a3a060c59837598266bdadc42ec0b0bf244131c604368f03b8e09ed6b2327'
-    verdict: '1f354b6e1fe07e628b8ffb6192050f2f90593222251a5074c03293401da895b1'
-    binding_constraint: 'bd00c7226c4cf5993f95a50533234856bbdeb456a5c88538136e98c2c4b53338'
-    metrics: '028ef82b7842776a512dbea095458998ce79174a1cbba37d5e724627eddfb1fb'
