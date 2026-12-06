@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-06T17:37:52Z. State re-verified 2026-12-06T17:37:52Z: C442 sweep ALIVE (persistent bg process pid 3478 + 4 workers, pcpu~94% each); 0 reports/metrics yet; wakeup re-armed +6h (due ~2026-12-06T23:37:52Z). Venv VALID (numpy 2.5.5). 4 vCPU / 15 GiB. Queue locked C441->C442->C443->C444->C445->C446->C447. C441 COMPLETE 2026-12-04T19:31:29Z. Next session: ps check C442; if alive re-arm +6h and EXIT; if finished verify 5 SHA256 reports/campaign442_* + metrics.npz, record c442_status, advance to C443 (build cache -> preflight -> pytest -> full 2592 sweep).
+**Handoff written:** 2026-12-06T17:38:31Z. State re-verified 2026-12-06T17:38:31Z: C442 sweep ALIVE (persistent bg process pid 3478 + 4 workers, pcpu~94% each); 0 reports/metrics yet; wakeup re-armed +6h (due ~2026-12-06T23:38:39Z). Venv VALID (numpy 2.5.5). 4 vCPU / 15 GiB. Queue locked C441->C442->C443->C444->C445->C446->C447. C441 COMPLETE 2026-12-04T19:31:29Z. Next session: ps check C442; if alive re-arm +6h and EXIT; if finished verify 5 SHA256 reports/campaign442_* + metrics.npz, record c442_status, advance to C443 (build cache -> preflight -> pytest -> full 2592 sweep).
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
