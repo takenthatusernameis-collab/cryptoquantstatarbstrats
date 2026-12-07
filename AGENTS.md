@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-07T10:35:30Z. **State re-verified 2026-12-07T10:35:30Z:** C442 sweep ALIVE — `ps` NON-EMPTY: orchestrator pid 39451 STAT Sl (idle) + workers 39599-39602 STAT R ~96% CPU each; exactly 1 orchestrator, NO duplicate; 0 SHA256 reports + 0 `data/cache/campaign442_corr_dim_metrics.npz` → NOT finished. venv VALID (`.venv/bin/python`, numpy 2.5.5). Cache BUILT + intact (`data/cache/campaign442_corr_dim_5m/`, 10 shards ADA..XRP USDT). git branch `main`, clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts recorded in `research_state/state.yaml`). NO bottlenecks — 4 workers saturate 4 vCPU as designed; slow tail is normal, not a stall.
+**Handoff written:** 2026-12-07T10:36:38Z. **State re-verified 2026-12-07T10:36:38Z:** C442 sweep ALIVE — `ps` NON-EMPTY: orchestrator pid 39451 STAT Sl (idle) + workers 39599-39602 STAT R ~96% CPU each; exactly 1 orchestrator, NO duplicate; 0 SHA256 reports + 0 `data/cache/campaign442_corr_dim_metrics.npz` → NOT finished. venv VALID (`.venv/bin/python`, numpy 2.5.5). Cache BUILT + intact (`data/cache/campaign442_corr_dim_5m/`, 10 shards ADA..XRP USDT). git branch `main`, clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts recorded in `research_state/state.yaml`). NO bottlenecks — 4 workers saturate 4 vCPU as designed; slow tail is normal, not a stall.
 
 ## INITIAL TASK MESSAGE (next session — read once, then EXECUTE; do not re-derive)
 
@@ -14,7 +14,7 @@
 >
 > **FORBIDDEN (any path):** smoke configs (`--smoke`, `--reference-config-only`, `_ckpt_*_10x180`, `_ckpt_*_4x400`), building C443 cache while C442 live/pending relaunch, re-authoring C442–C447 files, ending session without wakeup re-armed OR queue advanced.
 
-**Timestamp: 2026-12-07T10:35:30Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — do NOT kill/duplicate)**
+**Timestamp: 2026-12-07T10:36:38Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — do NOT kill/duplicate)**
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion. Heavy work is the only progress metric; smoke configs are NOT progress and are never a substitute.
 
 ## CAMPAIGNS (LOCKED SEQUENCE — no deviation, no opt-out, no skipping, no reordering)
