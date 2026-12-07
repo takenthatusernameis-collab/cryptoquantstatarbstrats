@@ -53,7 +53,7 @@
 >   ✗ Using bare `pytest` or system `python3` instead of `.venv/bin/python -m pytest`
 > **═══════════════════════════════════════════════════════════════════════════════**
 
-**Timestamp: 2026-12-07T19:37:57Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — do NOT kill/duplicate — schedule_wakeup 6h → EXIT)**
+**Timestamp: 2026-12-07T19:40:19Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — do NOT kill/duplicate — schedule_wakeup 6h → EXIT)****
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion. Heavy work is the only progress metric; smoke configs are NOT progress and are never a substitute.
 
 ## CAMPAIGNS (LOCKED SEQUENCE — no deviation, no opt-out, no skipping, no reordering)
