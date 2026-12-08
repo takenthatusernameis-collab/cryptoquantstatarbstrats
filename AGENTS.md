@@ -52,7 +52,7 @@
 >   ✗ Using `nohup ... &` instead of `background_process persistent:true`
 >   ✗ Using bare `pytest` or system `python3` instead of `.venv/bin/python -m pytest`
 > **═══════════════════════════════════════════════════════════════════════════════**
-**Timestamp: 2026-12-08T10:09:16Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 36250 + 4 workers 36261-36264 at ~95% CPU; wakeup re-armed +6h → EXIT)****
+**Timestamp: 2026-12-08T10:11:39Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 36250 + 4 workers 36261-36264 at ~95% CPU; wakeup re-armed +6h → EXIT)****
 
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion. Heavy work is the only progress metric; smoke configs are NOT progress and are never a substitute.
 
@@ -96,4 +96,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-08T10:09:16Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 36250 + 4 workers 36261-36264 at ~95% CPU; wakeup re-armed +6h → EXIT)****
+**Timestamp: 2026-12-08T10:11:39Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 36250 + 4 workers 36261-36264 at ~95% CPU; wakeup re-armed +6h → EXIT)****
