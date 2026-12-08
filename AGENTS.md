@@ -53,7 +53,7 @@
 >   ✗ Using bare `pytest` or system `python3` instead of `.venv/bin/python -m pytest`
 > **═══════════════════════════════════════════════════════════════════════════════**
 
-**Timestamp: 2026-12-08T07:40:28Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — ps re-confirmed NON-EMPTY, orchestrator PID 3151 + 4 workers PIDs 3233-3236 all STAT R ~96% CPU; 0 reports, metrics missing, ckpts empty but workers actively writing = normal progression; NO bottlenecks — 4 workers saturate 4 vCPU as designed, slow tail is normal, not a stall; wakeup re-armed +6h → EXIT)****
+**Timestamp: 2026-12-08T07:41:01Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — ps re-confirmed NON-EMPTY, orchestrator PID 3151 + 4 workers PIDs 3233-3236 all STAT R ~96% CPU; 0 reports, metrics missing, ckpts empty but workers actively writing = normal progression; NO bottlenecks — 4 workers saturate 4 vCPU as designed, slow tail is normal, not a stall; wakeup re-armed +6h → EXIT)****
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion. Heavy work is the only progress metric; smoke configs are NOT progress and are never a substitute.
 
 ## CAMPAIGNS (LOCKED SEQUENCE — no deviation, no opt-out, no skipping, no reordering)
