@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-07T10:38:06Z. **State re-verified 2026-12-08T10:52:31Z:** C442 sweep DIED then Relaunched ONCE at 2026-12-08T10:52:31Z (PATH B→A) — prior orchestrator pid 36250 + workers 36261-36264 gone (ps EMPTY, 0 `reports/campaign442_*`, 0 ckpts in `data/cache/_ckpt_corr_dim_10x315648/`, metrics.npz missing → sweep dead, not finished). Relaunched `.venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py` as `background_process persistent:true`, pid 69358, workdir=repo root. `data/cache/campaign442_corr_dim_5m/` cache BUILT + intact (10 shards ADA..XRP USDT). git branch `main`, clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts recorded in `research_state/state.yaml`). NO bottlenecks — single orchestrator + 4 workers saturate 4 vCPU as designed; no duplicates; slow tail is normal, not a stall.
+**Handoff written:** 2026-12-07T10:38:06Z. **State re-verified 2026-12-08T10:58:24Z:** C442 sweep ALIVE (PATH A) — relaunched once at 2026-12-08T10:52:31Z as pid 69358 `background_process persistent:true`. `data/cache/campaign442_corr_dim_5m/` cache BUILT + intact (10 shards ADA..XRP USDT). git branch `main`, clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts recorded in `research_state/state.yaml`). NO bottlenecks — single orchestrator + 4 workers saturate 4 vCPU as designed; no duplicates; slow tail is normal, not a stall.
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -96,4 +96,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-08T10:52:31Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — relaunched once at 10:52:31Z as pid 69358 persistent background_process; re-arm wakeup +6h → EXIT)****
+**Timestamp: 2026-12-08T10:58:24Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — relaunched once at 10:52:31Z as pid 69358 persistent background_process; re-arm wakeup +6h → EXIT)****
