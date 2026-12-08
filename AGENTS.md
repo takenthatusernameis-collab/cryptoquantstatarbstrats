@@ -97,3 +97,5 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
 **Timestamp: 2026-12-08T20:19:56Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 37032 + workers 37043–37046 ~95% CPU each, persistent background_process; re-arm wakeup +6h → EXIT)****
+
+**Timestamp: 2026-12-08T20:23:05Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator 37032 + workers 37043–37046 ~95% CPU; 0/5 reports, metrics missing — normal mid-sweep; re-armed wakeup +6h → EXIT)****
