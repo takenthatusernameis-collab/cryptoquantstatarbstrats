@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-07T10:38:06Z. **State re-verified 2026-12-08T20:19:56Z:** C442 sweep ALIVE per PATH A — ps NON-EMPTY (orchestrator pid 37032 + workers 37043–37046, each ~94–96% CPU). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING (normal mid-sweep). venv VALID (numpy 2.5.5). ckpt `data/cache/_ckpt_corr_dim_10x315648/`, `data/cache/campaign442_corr_dim_5m/` cache BUILT + intact (10 shards ADA..XRP USDT). git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts recorded in `research_state/state.yaml`). Bottleneck already removed: dead C442 orchestrator+workers relaunched once at 2026-12-08T20:02:07Z, 4 vCPU re-saturated as designed; no duplicates; NO relaunch now — healthy sweep must not be killed or duplicated. Re-arm wakeup +6h before exit. **State re-verified 2026-12-08T21:09:50Z:** C442 sweep ALIVE per PATH A — ps NON-EMPTY (orchestrator pid 37032 ~0.2% CPU + workers 37043–37046 ~96% CPU each). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING (normal mid-sweep). 4 vCPU saturated as designed; no kill, no duplicate, no relaunch.
+**Handoff written:** 2026-12-07T10:38:06Z. **State verified 2026-12-08T21:16:31Z:** C442 sweep ALIVE per PATH A — ps NON-EMPTY (orchestrator pid 37032 ~0.2% CPU + workers 37043–37046 ~96% CPU each). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING (normal mid-sweep). venv VALID (numpy 2.5.5). ckpt `data/cache/_ckpt_corr_dim_10x315648/` BUILT + intact. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). Bottleneck removed: dead C442 orchestrator+workers relaunched once at 2026-12-08T20:02:07Z; 4 vCPU re-saturated as designed; NO duplicates; NO relaunch now — healthy sweep must not be killed or duplicated. Re-arm wakeup +6h before exit.
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -52,7 +52,6 @@
 >   ✗ Using `nohup ... &` instead of `background_process persistent:true`
 >   ✗ Using bare `pytest` or system `python3` instead of `.venv/bin/python -m pytest`
 > **═══════════════════════════════════════════════════════════════════════════════**
-**Timestamp: 2026-12-08T20:17:31Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 37032 + workers 37043–37046, persistent background_process launched 17:03:40Z; re-arm wakeup +6h → EXIT)****
 
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion. Heavy work is the only progress metric; smoke configs are NOT progress and are never a substitute.
 
@@ -96,27 +95,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-08T20:19:56Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 37032 + workers 37043–37046 ~95% CPU each, persistent background_process; re-arm wakeup +6h → EXIT)****
-
-**Timestamp: 2026-12-08T20:23:05Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator 37032 + workers 37043–37046 ~95% CPU; 0/5 reports, metrics missing — normal mid-sweep; re-armed wakeup +6h → EXIT)****
-
-**Timestamp: 2026-12-08T20:23:36Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified again: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)****
-
-**Timestamp: 2026-12-08T20:26:56Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports, metrics missing — normal mid-sweep; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)****
-
-**Timestamp: 2026-12-08T20:32:01Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)****
-
-**Timestamp: 2026-12-08T20:34:58Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; re-arm wakeup +6h → EXIT)**
-
-**Timestamp: 2026-12-08T20:37:39Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; re-arm wakeup +6h → EXIT)****
-
-**Timestamp: 2026-12-08T21:02:26Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; wakeup wku_25776ff45001V7C0YtsX4Fneov armed +6h → EXIT)****
-
-**Timestamp: 2026-12-08T21:03:47Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~96% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; wakeup wku_257783c32001EyOyfGbbTYkWLJ armed +6h → EXIT)****
-
-**Timestamp: 2026-12-08T21:07:52Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 (~0.2% CPU) + workers 37043–37046 ~96% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; wakeup re-armed +6h → EXIT)****
-**Timestamp: 2026-12-08T21:11:52Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~96% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; wakeup wku_2577fbe78001p99MCI4muVBaHj armed +6h → EXIT)****
-
-**Timestamp: 2026-12-08T21:12:18Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~96% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; wakeup wku_2578136c6001c2THC52I572EKB armed +6h → EXIT)****
-
-**Timestamp: 2026-12-08T21:14:23Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~96% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; 4 vCPU saturated as designed; no bottlenecks; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)****
+**Timestamp: 2026-12-08T21:16:31Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 37032 + workers 37043–37046 ~96% CPU each; 0/5 reports, metrics missing — normal mid-sweep; 4 vCPU saturated as designed; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)**
