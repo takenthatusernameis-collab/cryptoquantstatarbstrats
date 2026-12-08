@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-07T10:38:06Z. **State re-verified 2026-12-08T17:48:31Z:** C442 sweep ALIVE (PATH A) — ps NON-EMPTY at 2026-12-08T17:48:31Z: orchestrator pid 5179 + workers 5433–5436 (~96-97% CPU each), launched as persistent `background_process` at 2026-12-08T17:03:40Z (`.venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py`, workdir=repo root). NO `reports/campaign442_*` yet (0/5), NO `data/cache/campaign442_corr_dim_metrics.npz` yet; ckpt `data/cache/_ckpt_corr_dim_10x315648/` exists (mid-run). `data/cache/campaign442_corr_dim_5m/` cache BUILT + intact (10 shards ADA..XRP USDT). git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts recorded in `research_state/state.yaml`). NO bottlenecks — single orchestrator + 4 workers saturating 4 vCPU as designed; no duplicates. Wakeup re-armed +6h before exit.
+**Handoff written:** 2026-12-07T10:38:06Z. **State re-verified 2026-12-08T17:51:00Z:** C442 sweep ALIVE (PATH A) — ps NON-EMPTY at 2026-12-08T17:51:00Z: orchestrator pid 5179 + workers 5433–5436 (~96-97% CPU each), launched as persistent `background_process` at 2026-12-08T17:03:40Z (`.venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py`, workdir=repo root). NO `reports/campaign442_*` yet (0/5), NO `data/cache/campaign442_corr_dim_metrics.npz` yet; ckpt `data/cache/_ckpt_corr_dim_10x315648/` exists (mid-run). `data/cache/campaign442_corr_dim_5m/` cache BUILT + intact (10 shards ADA..XRP USDT). git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts recorded in `research_state/state.yaml`). NO bottlenecks — single orchestrator + 4 workers saturating 4 vCPU as designed; no duplicates. Wakeup re-armed +6h before exit.
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -52,7 +52,7 @@
 >   ✗ Using `nohup ... &` instead of `background_process persistent:true`
 >   ✗ Using bare `pytest` or system `python3` instead of `.venv/bin/python -m pytest`
 > **═══════════════════════════════════════════════════════════════════════════════**
-**Timestamp: 2026-12-08T17:03:40Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep RELAUNCHED at 17:03:40Z as pid 3768 persistent background_process; re-arm wakeup +6h → EXIT)****
+**Timestamp: 2026-12-08T17:51:00Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — orchestrator pid 5179 + 4 workers 5433–5436, persistent background_process launched 17:03:40Z; re-arm wakeup +6h → EXIT)****
 
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion. Heavy work is the only progress metric; smoke configs are NOT progress and are never a substitute.
 
