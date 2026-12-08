@@ -103,3 +103,5 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 **Timestamp: 2026-12-08T20:23:36Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified again: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)****
 
 **Timestamp: 2026-12-08T20:26:56Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports, metrics missing — normal mid-sweep; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)****
+
+**Timestamp: 2026-12-08T20:32:01Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (re-verified: ps NON-EMPTY orchestrator pid 37032 + workers 37043–37046 ~95% CPU each; 0/5 reports/campaign442_*, data/cache/campaign442_corr_dim_metrics.npz missing — normal mid-sweep; no kill, no duplicate, no relaunch; re-arm wakeup +6h → EXIT)****
