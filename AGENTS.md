@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-09T17:44:02Z. **State verified 2026-12-09T17:44:02Z:** C442 sweep **ALIVE (PATH A)** — ps NON-EMPTY (pid 3133 orchestrator Sl 0.1% + workers 3146-3149 R 97.2-97.3%); venv valid numpy 2.5.5; **0/5 reports** (no `campaign442_*` files in `reports/`); metrics.npz MISSING, ckpt dir `data/cache/_ckpt_corr_dim_10x315648/` PRESENT with **0 committed files yet** (first per-asset auto-commit pending, workers saturated computing first assets — NOT a stall, do NOT relaunch). git main clean. Queue locked C441→C442→C443→C444→C445→C446→C447 (all C443-C447 build/preflight/run scripts verified present 2026-12-09T17:44:02Z — no authoring bottleneck; bottlenecks removed: venv valid, persistent sweep alive, no duplicate orchestrator). C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A (C442 sweep ALIVE pid 3133 + 4 workers R 97.2-97.3%; .venv valid numpy 2.5.5; 0/5 reports, metrics.npz missing, ckpt dir 0 committed files yet; re-arm wakeup +6h; do NOT kill/duplicate; do NOT build C443 cache while C442 saturates 4 vCPU).**
+**Handoff written:** 2026-12-09T17:59:37Z. **State verified 2026-12-09T17:59:37Z:** C442 sweep **ALIVE (PATH A)** — ps NON-EMPTY (pid 3133 orchestrator Sl 0.1% + workers 3146-3149 R 97.3-97.5%); venv valid numpy 2.5.5; **0/5 reports** (no `campaign442_*` files in `reports/`); metrics.npz MISSING, ckpt dir `data/cache/_ckpt_corr_dim_10x315648/` PRESENT with **0 committed files yet** (first per-asset auto-commit pending, workers saturated computing first assets — NOT a stall, do NOT relaunch). git main clean. Queue locked C441→C442→C443→C444→C445→C446→C447 (all C443-C447 build/preflight/run scripts verified present 2026-12-09T17:59:37Z — no authoring bottleneck; bottlenecks removed: venv valid, persistent sweep alive, no duplicate orchestrator). C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A (C442 sweep ALIVE pid 3133 + 4 workers R 97.3-97.5%; .venv valid numpy 2.5.5; 0/5 reports, metrics.npz missing, ckpt dir 0 committed files yet; re-arm wakeup +6h; do NOT kill/duplicate; do NOT build C443 cache while C442 saturates 4 vCPU).**
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -14,7 +14,7 @@
 >
 > **EXECUTE EXACTLY ONE OF THREE MUTUALLY EXCLUSIVE PATHS — NO EXCEPTIONS:**
 >
-> **▶ PATH A (ALIVE — VERIFIED 2026-12-09T17:44:02Z):**
+> **▶ PATH A (ALIVE — VERIFIED 2026-12-09T17:59:37Z):**
 >   Run: `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'`
 >   → If output is NON-EMPTY (orchestrator pid 3133 Sl + 4 workers 3146-3149 R ~96%):
 >      → SWEEP IS ALIVE. DO NOT KILL. DO NOT DUPLICATE. DO NOT RELAUNCH.
@@ -99,4 +99,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-09T17:44:02Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE pid 3133 + 4 workers R 97.2-97.3%; .venv valid numpy 2.5.5; 0/5 reports; re-arm wakeup +6h; do NOT kill/duplicate)**
+**Timestamp: 2026-12-09T17:59:37Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE pid 3133 + 4 workers R 97.3-97.5%; .venv valid numpy 2.5.5; 0/5 reports; re-arm wakeup +6h; do NOT kill/duplicate)**
