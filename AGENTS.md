@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-09T05:00:10Z. **State verified 2026-12-09T07:42:53Z:** C442 sweep **ALIVE, NOT FINISHED** per PATH A — ps NON-EMPTY (orchestrator pid 38453 + 4 workers pids 38520-38523, all ~95-96% CPU). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING. ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A — DO NOT KILL/DUPLICATE/RELAUNCH; re-arm wakeup and exit.**
+**Handoff written:** 2026-12-09T05:00:10Z. **State verified 2026-12-09T07:47:47Z:** C442 sweep **ALIVE, NOT FINISHED** per PATH A — ps NON-EMPTY (orchestrator pid 38453 + 4 workers pids 38520-38523, all ~95-96% CPU). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING. ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A — DO NOT KILL/DUPLICATE/RELAUNCH; re-arm wakeup +6h and EXIT.**
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -97,4 +97,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-09T07:42:53Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE, NOT FINISHED — ps NON-EMPTY: orchestrator 38453 + workers 38520-38523 ~95-96% CPU; 0/5 reports, metrics.npz MISSING, ckpt EMPTY — sweep in-flight; wakeup re-armed +6h; do NOT kill/duplicate/relaunch; EXIT)**
+**Timestamp: 2026-12-09T07:47:47Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE, NOT FINISHED — ps NON-EMPTY: orchestrator 38453 + workers 38520-38523 ~95-96% CPU; 0/5 reports, metrics.npz MISSING, ckpt EMPTY — sweep in-flight; wakeup re-armed +6h; do NOT kill/duplicate/relaunch; EXIT)**
