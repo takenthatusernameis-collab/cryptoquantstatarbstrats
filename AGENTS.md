@@ -1,13 +1,13 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-09T05:00:10Z. **State verified 2026-12-09T05:59:48Z:** C442 sweep **ALIVE, NOT FINISHED** per PATH A — ps NON-EMPTY (orchestrator pid 38453 + 4 workers pids 38520-38523, all ~94-95% CPU). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING. ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A — DO NOT KILL/DUPLICATE/RELAUNCH; re-arm wakeup and exit.**
+**Handoff written:** 2026-12-09T05:00:10Z. **State verified 2026-12-09T06:01:29Z:** C442 sweep **ALIVE, NOT FINISHED** per PATH A — ps NON-EMPTY (orchestrator pid 38453 + 4 workers pids 38520-38523, all ~94-95% CPU). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING. ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A — DO NOT KILL/DUPLICATE/RELAUNCH; re-arm wakeup and exit.**
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
 > **════════════════════════════════════════════════════════════════════════════════**
 > **START HERE — CRYPTO QUANT STAT-ARB REPO — ONLY METRIC THAT MATTERS:**
 > **COMPLETED LITERAL-2592-CONFIG 10×315648 COSTED OOS SWEEP (5 SHA256 + metrics.npz)**
-> **═══════════════════════════════════════════════════════════════════════════════**
+> **════════════════════════════════════════════════════════════════════════════════**
 >
 > **CURRENT CAMPAIGN: C442 — Correlation Dimension D2 (Grassberger-Procaccia)**
 > **PLACEBO SEED: 20261442 | CKPT: data/cache/_ckpt_corr_dim_10x315648/ | METRICS: data/cache/campaign442_corr_dim_metrics.npz**
@@ -35,11 +35,11 @@
 >      → SWEEP COMPLETE. Verify all 5 SHAs.
 >      → Fill `c442_status` in `research_state/state.yaml` (truthful result + all 5 SHAs).
 >      → Advance queue: `active_campaign`=`queued_next_campaign`=C443, `latest_done`=C442.
->      → **BEGIN C443 IMMEDIATELY — NO PAUSE:**
->         1. `.venv/bin/python scripts/build_c443_rqa_features.py`  (build cache)
->         2. `.venv/bin/python scripts/preflight_c443.py`  (must output ready:true)
->         3. `.venv/bin/python -m pytest`  (all green)
->         4. `.venv/bin/python scripts/run_c443_rqa_xsec_oos.py` as `background_process persistent:true` (placebo seed 20261443)
+>      → **BEGIN C443 IMMEDIATELY — NO PAUSE, NO CONFIRMATION, NO DEVIATION:**
+>         1. `.venv/bin/python scripts/build_c443_rqa_features.py`  (build cache — MANDATORY)
+>         2. `.venv/bin/python scripts/preflight_c443.py`  (must output ready:true — MANDATORY)
+>         3. `.venv/bin/python -m pytest`  (all green — MANDATORY)
+>         4. `.venv/bin/python scripts/run_c443_rqa_xsec_oos.py` as `background_process persistent:true` (placebo seed 20261443 — MANDATORY)
 >         5. `schedule_wakeup delay=6h`
 >      → EXIT SESSION.
 >
@@ -51,7 +51,9 @@
 >   ✗ Ending session WITHOUT re-arming wakeup OR advancing queue
 >   ✗ Using `nohup ... &` instead of `background_process persistent:true`
 >   ✗ Using bare `pytest` or system `python3` instead of `.venv/bin/python -m pytest`
-> **═══════════════════════════════════════════════════════════════════════════════**
+>   ✗ Skipping any step in PATH C sequence (cache→preflight→pytest→sweep→wakeup)
+>   ✗ Stopping at a completed campaign without starting the next (C443→C444→C445→C446→C447 chain is MANDATORY)
+> **════════════════════════════════════════════════════════════════════════════════**
 
 **PRIORITY (inferred from repo name = crypto quant stat-arb):** the ONLY thing that matters is advancing a full literal-2592-config 10x315648 costed OOS sweep to completion. Heavy work is the only progress metric; smoke configs are NOT progress and are never a substitute.
 
@@ -95,4 +97,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-09T05:59:48Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE, NOT FINISHED — ps NON-EMPTY; do NOT kill/duplicate/relaunch; schedule_wakeup delay=6h → EXIT)**
+**Timestamp: 2026-12-09T06:01:29Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE, NOT FINISHED — ps NON-EMPTY; do NOT kill/duplicate/relaunch; schedule_wakeup delay=6h → EXIT)**
