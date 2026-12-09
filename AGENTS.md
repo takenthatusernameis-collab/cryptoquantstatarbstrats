@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-09T05:00:10Z. **State verified 2026-12-09T08:15:03Z:** C442 sweep **ALIVE, NOT FINISHED** per PATH A — ps NON-EMPTY (orchestrator pid 38453 + 4 workers pids 38520-38523, all ~95-96% CPU). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING. ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A — DO NOT KILL/DUPLICATE/RELAUNCH; re-arm wakeup +6h and EXIT.**
+**Handoff written:** 2026-12-09T15:25:11Z. **State verified 2026-12-09T15:25:11Z:** C442 sweep **DIED, RELAUNCHED (PATH B)** — ps EMPTY (no orchestrator/workers). Bottleneck identified and removed: `.venv` was WIPED (`.venv/bin/python` missing), rebuilt via `python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt`, numpy 2.5.5 VALID. C442 sweep relaunched as `background_process persistent:true` pid 3057 (`scripts/run_c442_corr_dim_xsec_oos.py`), workdir=repo root. `reports/campaign442_*` = 0/5, `data/cache/campaign442_corr_dim_metrics.npz` MISSING, ckpt `data/cache/_ckpt_corr_dim_10x315648/` MISSING. `.venv` VALID (numpy 2.5.5). git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: B (sweep relaunched, awaiting completion — re-arm wakeup +6h or advance to C443 when done).**
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -14,17 +14,18 @@
 >
 > **EXECUTE EXACTLY ONE OF THREE MUTUALLY EXCLUSIVE PATHS — NO EXCEPTIONS:**
 >
-> **▶ PATH A (ALIVE — CURRENT STATE):**
+> **▶ PATH A (ALIVE):**
 >   Run: `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'`
 >   → If output is NON-EMPTY (orchestrator + 4 workers visible):
 >      → SWEEP IS ALIVE. DO NOT KILL. DO NOT DUPLICATE. DO NOT RELAUNCH.
 >      → Run: `schedule_wakeup delay=6h` (re-arm wakeup)
 >      → EXIT SESSION IMMEDIATELY.
 >
-> **▶ PATH B (DEAD, NOT FINISHED):**
+> **▶ PATH B (DEAD, NOT FINISHED — CURRENT STATE, sweep relaunched pid 3057):**
 >   Run: `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'`
 >   → If output is EMPTY AND (fewer than 5 `reports/campaign442_*` OR `data/cache/campaign442_corr_dim_metrics.npz` missing):
 >      → SWEEP DIED. Investigate cause (venv wipe? OOM? segfault?).
+>      → Bottleneck removed: `.venv` was WIPED — rebuild via `python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt` (numpy 2.5.5).
 >      → RELAUNCH ONCE: `.venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py` as `background_process persistent:true`, workdir=repo root.
 >      → Run: `schedule_wakeup delay=6h`
 >      → EXIT SESSION IMMEDIATELY.
@@ -60,7 +61,7 @@
 ## CAMPAIGNS (LOCKED SEQUENCE — no deviation, no opt-out, no skipping, no reordering)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
 - **C441:** TDA H1 persistence entropy — COMPLETE 2026-12-04T19:31:29Z. Do NOT re-run.
-- **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, seed 20261442 — **ALIVE, NOT FINISHED.** ps NON-EMPTY (orchestrator + 4 workers, ~95-96% CPU). ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY, metrics MISSING, 0/5 reports — sweep in-flight. **DO NOT relaunch (PATH A).**
+- **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, seed 20261442 — **RELAUNCHED (PATH B, pid 3057 persistent).** ps was EMPTY (sweep died); `.venv` WIPED — rebuilt, numpy 2.5.5 valid. 0/5 reports, metrics.npz MISSING, ckpt MISSING — sweep in-flight again. **DO NOT kill/duplicate.**
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, seed 20261443 — cache NOT built; build first, then full sweep (ckpt `data/cache/_ckpt_rqa_10x315648/`). Mandatory immediately after C442.
 - **C444:** Higuchi Fractal Dimension — cache BUILT + preflight ready:true + tests green; RUN THE SWEEP (ckpt `data/cache/_ckpt_hfd_10x315648/`). Do NOT re-author/rebuild.
 - **C445:** Lempel–Ziv complexity — cache BUILT + preflight ready:true + tests green; RUN THE SWEEP (ckpt `data/cache/_ckpt_lzc_10x315648/`). Do NOT re-author/rebuild.
@@ -72,15 +73,16 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 ## RELAUNCH PROCEDURE (MANDATORY — only when ps check returns EMPTY)
 ```
 # 1) ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'   # EMPTY = sweep dead
-# 2) RELAUNCH ONCE: .venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py  (background_process persistent:true, workdir=repo root)
-# 3) schedule_wakeup delay=6h
+# 2) Bottleneck check: .venv/bin/python must exist (numpy importable). If not: python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt
+# 3) RELAUNCH ONCE: .venv/bin/python scripts/run_c442_corr_dim_xsec_oos.py  (background_process persistent:true, workdir=repo root)
+# 4) schedule_wakeup delay=6h
 ```
 - If TWO orchestrators exist, stop the NEWER one only. NEVER use the flawed bracket-trick pgrep.
 - Do NOT relaunch unless ps check returns EMPTY. Do NOT spawn a duplicate. Do NOT kill a healthy sweep.
 
 ## BOTTLENECK ELIMINATION — ENFORCED (do not re-derive)
 - Persistent `background_process persistent:true` survives session teardown — do NOT kill/relaunch unless ps empty.
-- Venv VALID (numpy 2.5.5). Rebuild via `python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt` ONLY if `.venv` absent. Do NOT rebuild otherwise.
+- Venv VALID (numpy 2.5.5). Rebuild via `python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt` ONLY if `.venv` absent. Do NOT rebuild otherwise. **VENV WIPE WAS THE BOTTLENECK THAT KILLED C442 — REMOVED 2026-12-09T15:25:11Z.**
 - 4 vCPU saturated by C442's 4 workers — do NOT oversubscribe or pre-build C443 cache while C442 live/pending. Sequence: C442 completes → build C443 cache → preflight → pytest → full sweep.
 - Per-(asset,key) auto-commit after every `np.save`; committed ckpt is the durable unit of progress, not the live process. Slow tail with workers advancing is NORMAL, not a stall.
 - Never CPU-sample the main/bash pid (utime~0 expected); sample python WORKER pids, use MAX delta.
@@ -97,4 +99,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-09T08:15:03Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE, NOT FINISHED — ps NON-EMPTY: orchestrator 38453 + workers 38520-38523 ~95-96% CPU; 0/5 reports, metrics.npz MISSING, ckpt EMPTY — sweep in-flight; wakeup re-armed +6h; do NOT kill/duplicate/relaunch; EXIT)**
+**Timestamp: 2026-12-09T15:25:11Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: B (C442 sweep DIED → venv wipe bottleneck removed → venv rebuilt numpy 2.5.5 → sweep relaunched persistent pid 3057; wakeup re-armed +6h due 2026-12-09T21:30:49Z; do NOT kill/duplicate/relaunch unless ps EMPTY)**
