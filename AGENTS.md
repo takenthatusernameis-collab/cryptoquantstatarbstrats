@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-09T05:00:10Z. **State verified 2026-12-09T05:32:58Z:** C442 sweep **DEAD, NOT FINISHED** per PATH B — ps EMPTY (no orchestrator/workers). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING. ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **RELAUNCH REQUIRED.**
+**Handoff written:** 2026-12-09T05:00:10Z. **State verified 2026-12-09T05:44:02Z:** C442 sweep **ALIVE, NOT FINISHED** per PATH A — ps NON-EMPTY (orchestrator pid 38453 + 4 workers pids 38520-38523, all ~92-95% CPU). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING. ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY. git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). **CURRENT PATH: A — DO NOT KILL/DUPLICATE/RELAUNCH; re-arm wakeup and exit.**
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -14,14 +14,14 @@
 >
 > **EXECUTE EXACTLY ONE OF THREE MUTUALLY EXCLUSIVE PATHS — NO EXCEPTIONS:**
 >
-> **▶ PATH A (ALIVE):**
+> **▶ PATH A (ALIVE — CURRENT STATE):**
 >   Run: `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'`
 >   → If output is NON-EMPTY (orchestrator + 4 workers visible):
 >      → SWEEP IS ALIVE. DO NOT KILL. DO NOT DUPLICATE. DO NOT RELAUNCH.
 >      → Run: `schedule_wakeup delay=6h` (re-arm wakeup)
 >      → EXIT SESSION IMMEDIATELY.
 >
-> **▶ PATH B (DEAD, NOT FINISHED — CURRENT STATE):**
+> **▶ PATH B (DEAD, NOT FINISHED):**
 >   Run: `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'`
 >   → If output is EMPTY AND (fewer than 5 `reports/campaign442_*` OR `data/cache/campaign442_corr_dim_metrics.npz` missing):
 >      → SWEEP DIED. Investigate cause (venv wipe? OOM? segfault?).
@@ -58,7 +58,7 @@
 ## CAMPAIGNS (LOCKED SEQUENCE — no deviation, no opt-out, no skipping, no reordering)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
 - **C441:** TDA H1 persistence entropy — COMPLETE 2026-12-04T19:31:29Z. Do NOT re-run.
-- **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, seed 20261442 — **DEAD, NOT FINISHED.** ps EMPTY (no orchestrator/workers). ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY, metrics MISSING, 0/5 reports — sweep died mid-flight. **RELAUNCH ONCE per PATH B.**
+- **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, seed 20261442 — **ALIVE, NOT FINISHED.** ps NON-EMPTY (orchestrator + 4 workers, ~92-95% CPU). ckpt `data/cache/_ckpt_corr_dim_10x315648/` EXISTS but EMPTY, metrics MISSING, 0/5 reports — sweep in-flight. **DO NOT relaunch (PATH A).**
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, seed 20261443 — cache NOT built; build first, then full sweep (ckpt `data/cache/_ckpt_rqa_10x315648/`). Mandatory immediately after C442.
 - **C444:** Higuchi Fractal Dimension — cache BUILT + preflight ready:true + tests green; RUN THE SWEEP (ckpt `data/cache/_ckpt_hfd_10x315648/`). Do NOT re-author/rebuild.
 - **C445:** Lempel–Ziv complexity — cache BUILT + preflight ready:true + tests green; RUN THE SWEEP (ckpt `data/cache/_ckpt_lzc_10x315648/`). Do NOT re-author/rebuild.
@@ -95,4 +95,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-09T05:32:58Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: B (C442 sweep DEAD, NOT FINISHED — ps EMPTY; venv valid; RELAUNCH ONCE per PATH B → schedule_wakeup delay=6h → EXIT)**
+**Timestamp: 2026-12-09T05:44:02Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE, NOT FINISHED — ps NON-EMPTY; do NOT kill/duplicate/relaunch; schedule_wakeup delay=6h → EXIT)**
