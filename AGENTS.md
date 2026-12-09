@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-08T22:14:35Z. **State verified 2026-12-09T02:37:59Z:** C442 sweep ALIVE per PATH A — ps NON-EMPTY (orchestrator+workers, pid 3096, persistent bg process). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING (sweep in progress, populating ckpt `data/cache/_ckpt_corr_dim_10x315648/`). git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). Wakeup scheduled +6h (due 2026-12-09T08:35:12Z).
+**Handoff written:** 2026-12-08T22:14:35Z. **State verified 2026-12-09T02:42:04Z:** C442 sweep ALIVE per PATH A — ps NON-EMPTY (orchestrator+workers, pid 3171, persistent bg process). `.venv` VALID (numpy 2.5.5). 0/5 `reports/campaign442_*`, `data/cache/campaign442_corr_dim_metrics.npz` MISSING (sweep in progress, populating ckpt `data/cache/_ckpt_corr_dim_10x315648/`). git branch `main` clean tree. 4 vCPU / 15 GiB / 79G free disk. Queue locked C441→C442→C443→C444→C445→C446→C447. C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + 80/80 ckpts in `research_state/state.yaml`). Wakeup scheduled +6h (due 2026-12-09T08:35:12Z).
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -95,4 +95,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-09T02:37:59Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — ps NON-EMPTY pid 3096 persistent; venv valid; do NOT kill/duplicate/relaunch; re-arm schedule_wakeup delay=6h → EXIT)**
+**Timestamp: 2026-12-09T02:42:04Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE — ps NON-EMPTY pid 3171 persistent; venv valid; do NOT kill/duplicate/relaunch; re-arm schedule_wakeup delay=6h → EXIT)**
