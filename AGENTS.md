@@ -105,4 +105,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-10T23:41:33Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE: orchestrator pid 2950 Sl + workers 3165-3168 R ~97% pcpu; 0/5 reports; metrics.npz missing; ckpt dir present but empty; .venv OK numpy 2.5.5; wakeup re-armed +6h due 2026-12-11T05:43:01Z (wku_26256bc43001gsZnrImPuydzGF); do NOT kill/duplicate/relaunch; do NOT build C443 cache while C442 runs)**
+**Timestamp: 2026-12-10T23:51:37Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE: orchestrator pid 2950 Sl etime ~1:42:48 + workers 3165-3168 R ~97% pcpu etime ~1:42:37; 0/5 reports; metrics.npz missing; ckpt dir present but empty; .venv OK numpy 2.5.5; wakeup re-armed +6h due 2026-12-11T05:51:37Z (wku_2625e9d9f001GJFuOgVeX4aZc0); do NOT kill/duplicate/relaunch; do NOT build C443 cache while C442 runs)**
