@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-10T06:35:33Z. **State verified 2026-12-10T06:35:33Z (PATH A — C442 ALIVE):** ps check `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'` NON-EMPTY — orchestrator pid 3265 Sl + workers 3337-3340 R ~96.1-96.4%; sweep ALIVE (~9h30m since start 2026-12-09T21:05:39Z), 0/5 reports, metrics.npz missing, ckpt dir `data/cache/_ckpt_corr_dim_10x315648/` present but empty (0 committed files — first per-(asset,m) auto-commit pending, workers saturated — NOT a stall). .venv OK numpy 2.5.5. Wakeup re-armed +6h due 2026-12-10T12:35:33Z. Do NOT kill/duplicate/relaunch. Do NOT build C443 cache while C442 runs. Queue locked C441→C442→C443→C444→C445→C446→C447. All C443-C447 build/preflight/run scripts PRESENT. Caches: C444 `campaign444_hfd_5m` PRESENT, C445 `campaign445_lzc_5m` PRESENT, C446 `campaign446_fisher_5m` PRESENT, C443 `campaign443_rqa_5m` NOT built, C447 `campaign447_sampen_5m` NOT built. C441 COMPLETE (retracted, 0 edge). **CURRENT PATH: A.** Next session: re-run ps check, re-arm +6h, refresh header, EXIT — unless PATH C triggers, then begin C443 immediately.
+**Handoff written:** 2026-12-10T06:44:28Z. **State verified 2026-12-10T06:44:05Z (PATH A — C442 ALIVE):** ps check `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'` NON-EMPTY — orchestrator pid 3265 Sl (etime ~45m, persistent bgp_25e88ca53001a0TqbWpx6HlqN4) + workers 3337-3340 R ~96.1-96.4% pcpu (lifetime avg); 0/5 reports, metrics.npz missing, ckpt dir `data/cache/_ckpt_corr_dim_10x315648/` present but empty (0 committed files — first per-(asset,m) auto-commit pending, workers saturated — NOT a stall). .venv OK numpy 2.5.5. Wakeup re-armed wku_25eb20c9d001nancTv96vNJ8Zg +6h due 2026-12-10T12:44:16Z. Do NOT kill/duplicate/relaunch. Do NOT build C443 cache while C442 runs. Queue locked C441→C442→C443→C444→C445→C446→C447. All C443-C447 build/preflight/run scripts PRESENT (re-verified 2026-12-10T06:44Z). Caches: C444 `campaign444_hfd_5m` PRESENT, C445 `campaign445_lzc_5m` PRESENT, C446 `campaign446_fisher_5m` PRESENT, C443 `campaign443_rqa_5m` NOT built, C447 `campaign447_sampen_5m` NOT built. C441 COMPLETE (retracted, 0 edge). **CURRENT PATH: A.** Next session: re-run ps check, re-arm +6h, refresh header, EXIT — unless PATH C triggers, then begin C443 immediately.
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -11,7 +11,7 @@
 >
 > **CURRENT CAMPAIGN: C442 — Correlation Dimension D2 (Grassberger-Procaccia)**
 > **PLACEBO SEED: 20261442 | CKPT: data/cache/_ckpt_corr_dim_10x315648/ | METRICS: data/cache/campaign442_corr_dim_metrics.npz**
-> **VERIFIED ALIVE 2026-12-09T21:05:39Z: orchestrator pid 54957 Sl + workers 54968-54971 R 97.3-97.7%, elapsed ~18m, persistent bgp_25c8f8224001oz1UfPWs3l14dT pid 54882. PIDs WILL ROTATE — trust the ps check, not these numbers.**
+> **VERIFIED ALIVE 2026-12-10T06:44:05Z: orchestrator pid 3265 Sl etime ~45m + workers 3337-3340 R 96.1-96.4%, persistent bgp_25e88ca53001a0TqbWpx6HlqN4. PIDs WILL ROTATE — trust the ps check, not these numbers.**
 >
 > **EXECUTE EXACTLY ONE OF THREE MUTUALLY EXCLUSIVE PATHS — NO EXCEPTIONS:**
 >
@@ -63,7 +63,7 @@
 ## CAMPAIGNS (LOCKED SEQUENCE — no deviation, no opt-out, no skipping, no reordering)
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do NOT re-run.
 - **C441:** TDA H1 persistence entropy — COMPLETE 2026-12-04T19:31:29Z. Do NOT re-run.
-- **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, seed 20261442 — **ALIVE (PATH A verified 2026-12-09T21:11:09Z, orchestrator 54957 + workers 54968-54971 R ~97.3%, elapsed ~23m, persistent bgp bash wrapper pid 54950).** **0/5 reports** (no `campaign442_*` files), metrics.npz MISSING, ckpt dir PRESENT with **0 committed files yet** (first per-(asset,m) auto-commit pending, workers saturated — NOT a stall). **DO NOT kill/duplicate/relaunch unless ps EMPTY.**
+- **C442:** Correlation Dimension D2 (Grassberger-Procaccia), m∈{3,4,5,6}, seed 20261442 — **ALIVE (PATH A verified 2026-12-10T06:44:05Z, orchestrator 3265 + workers 3337-3340 R ~96.1-96.4%, etime ~45m, persistent bgp_25e88ca53001a0TqbWpx6HlqN4).** **0/5 reports** (no `campaign442_*` files), metrics.npz MISSING, ckpt dir PRESENT with **0 committed files yet** (first per-(asset,m) auto-commit pending, workers saturated — NOT a stall). **DO NOT kill/duplicate/relaunch unless ps EMPTY.**
 - **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, seed 20261443 — scripts FINAL/PRESENT, cache NOT built (`campaign443_rqa_5m` absent verified 2026-12-09T21:05:39Z); build first, then full sweep (ckpt `data/cache/_ckpt_rqa_10x315648/`). Mandatory immediately after C442. Do NOT pre-build while C442 live.
 - **C444:** Higuchi Fractal Dimension — cache BUILT (`campaign444_hfd_5m` PRESENT verified 2026-12-09T21:05:39Z) + preflight ready:true + tests green; RUN THE SWEEP (ckpt `data/cache/_ckpt_hfd_10x315648/`). Do NOT re-author/rebuild.
 - **C445:** Lempel–Ziv complexity — cache BUILT (`campaign445_lzc_5m` PRESENT) + preflight ready:true + tests green; RUN THE SWEEP (ckpt `data/cache/_ckpt_lzc_10x315648/`). Do NOT re-author/rebuild.
@@ -90,7 +90,8 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 - Never CPU-sample the main/bash pid (utime~0 expected); sample python WORKER pids, use MAX delta.
 - Authoring bottleneck REMOVED for C443-C447: all build/preflight/run scripts verified present 2026-12-09T21:03:27Z — no session may spend itself authoring instead of running heavy sweeps.
 - Stale-state bottleneck REMOVED 2026-12-09T21:05:39Z: `research_state/state.yaml` header synced to verified pids/wakeup (was citing dead pid 23483). Refresh it whenever AGENTS.md header is refreshed; leave frozen c###_status blocks untouched.
-- Wakeup bottleneck REMOVED by re-arm each session (none carries across sessions): current wku_25ca04c91001hfv7NeeST1D7XW due 2026-12-10T03:05:38Z.
+- Wakeup bottleneck REMOVED by re-arm each session (none carries across sessions): current wku_25eb20c9d001nancTv96vNJ8Zg due 2026-12-10T12:44:16Z.
+- YAML bottleneck REMOVED 2026-12-10T06:44Z: `research_state/state.yaml` failed to parse (unterminated single-quoted `handoff.note` scalar, truncated by a prior edit); closing quote restored, `yaml.safe_load` verified OK. Do NOT edit that long line from a truncated Read — use substring edits only, then re-parse.
 
 ## RULES (NON-NEGOTIABLE)
 - ONE +6h wakeup per session, re-armed before exit. No live wakeup carries across sessions. Do NOT duplicate.
@@ -104,4 +105,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C443, `latest_done`=C442.
 4. BEGIN C443 immediately (build cache → preflight → pytest → full sweep persistent → +6h) → then C444 → C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-10T06:35:33Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE: orchestrator pid 3265 Sl + workers 3337-3340 R ~96.1-96.4%, persistent bgp; 0/5 reports; metrics.npz missing; ckpt dir present but empty (first per-(asset,m) auto-commit pending, workers saturated — NOT a stall); .venv OK numpy 2.5.5; wakeup re-armed +6h due 2026-12-10T12:35:33Z; do NOT kill/duplicate/relaunch; do NOT build C443 cache while C442 runs)**
+**Timestamp: 2026-12-10T06:44:28Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: A (C442 sweep ALIVE: orchestrator pid 3265 Sl + workers 3337-3340 R ~96.1-96.4%, persistent bgp; 0/5 reports; metrics.npz missing; ckpt dir present but empty (first per-(asset,m) auto-commit pending, workers saturated — NOT a stall); .venv OK numpy 2.5.5; wakeup re-armed +6h due 2026-12-10T12:44:16Z; do NOT kill/duplicate/relaunch; do NOT build C443 cache while C442 runs)**
