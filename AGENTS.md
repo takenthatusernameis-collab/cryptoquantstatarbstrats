@@ -1,6 +1,6 @@
 # Durable Handoff — cryptoquantstatarbstrats (single authoritative)
 
-**Handoff written:** 2026-12-10T07:11:06Z. **State verified 2026-12-10T07:44:01Z (PATH A — C442 ALIVE):** ps check `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'` NON-EMPTY — orchestrator pid 3265 Sl (etime ~97m, persistent bgp) + workers 3337-3340 R ~95.5-96.0% pcpu (lifetime avg); 0/5 reports, metrics.npz missing, ckpt dir `data/cache/_ckpt_corr_dim_10x315648/` present but empty (0 committed files — first per-(asset,m) auto-commit pending, workers saturated — NOT a stall). .venv OK numpy 2.5.5. Wakeup re-armed wku_25ee84731001xeeV72izM35FAl +6h due 2026-12-10T13:43:30Z. Do NOT kill/duplicate/relaunch. Do NOT build C443 cache while C442 runs. Queue locked C441→C442→C443→C444→C445→C446→C447. All C443-C447 build/preflight/run scripts PRESENT (re-verified 2026-12-10T06:53Z). Caches: C444 `campaign444_hfd_5m` PRESENT, C445 `campaign445_lzc_5m` PRESENT, C446 `campaign446_fisher_5m` PRESENT, C443 `campaign443_rqa_5m` NOT built, C447 `campaign447_sampen_5m` NOT built. C441 COMPLETE (retracted, 0 edge). **CURRENT PATH: A.** Next session: re-run ps check, re-arm +6h, refresh header, EXIT — unless PATH C triggers, then begin C443 immediately.
+**Handoff written:** 2026-12-10T07:11:06Z. **State verified 2026-12-10T07:55:43Z (PATH A — C442 ALIVE):** ps check `ps -eo pid,ppid,stat,pcpu,comm,args | awk '$5=="python" && /run_c442_corr_dim_xsec_oos\.py/'` NON-EMPTY — orchestrator pid 3265 Sl (etime ~108m, persistent bgp) + workers 3337-3340 R ~95.6-95.9% pcpu (lifetime avg); 0/5 reports, metrics.npz missing, ckpt dir `data/cache/_ckpt_corr_dim_10x315648/` present but empty (0 committed files — first per-(asset,m) auto-commit pending, workers saturated — NOT a stall). .venv OK numpy 2.5.5. Wakeup re-armed wku_25ef709070016HshHCS3R5APv4 +6h due 2026-12-10T13:59:37Z. Do NOT kill/duplicate/relaunch. Do NOT build C443 cache while C442 runs. Queue locked C441→C442→C443→C444→C445→C446→C447. All C443-C447 build/preflight/run scripts PRESENT (re-verified 2026-12-10T06:53Z). Caches: C444 `campaign444_hfd_5m` PRESENT, C445 `campaign445_lzc_5m` PRESENT, C446 `campaign446_fisher_5m` PRESENT, C443 `campaign443_rqa_5m` NOT built, C447 `campaign447_sampen_5m` NOT built. C441 COMPLETE (retracted, 0 edge). **CURRENT PATH: A.** Next session: re-run ps check, re-arm +6h, refresh header, EXIT — unless PATH C triggers, then begin C443 immediately.
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -11,7 +11,7 @@
 >
 > **CURRENT CAMPAIGN: C442 — Correlation Dimension D2 (Grassberger-Procaccia)**
 > **PLACEBO SEED: 20261442 | CKPT: data/cache/_ckpt_corr_dim_10x315648/ | METRICS: data/cache/campaign442_corr_dim_metrics.npz**
-> **VERIFIED ALIVE 2026-12-10T07:44:01Z: orchestrator pid 3265 Sl etime ~97m + workers 3337-3340 R ~95.5-96.0% pcpu, persistent bgp. PIDs WILL ROTATE — trust the ps check, not these numbers.**
+> **VERIFIED ALIVE 2026-12-10T07:55:43Z: orchestrator pid 3265 Sl etime ~108m + workers 3337-3340 R ~95.6-95.9% pcpu, persistent bgp. PIDs WILL ROTATE — trust the ps check, not these numbers.**
 >
 > **EXECUTE EXACTLY ONE OF THREE MUTUALLY EXCLUSIVE PATHS — NO EXCEPTIONS:**
 >
