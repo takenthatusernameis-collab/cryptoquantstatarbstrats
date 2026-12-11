@@ -353,8 +353,18 @@ def _correlation_dimension(pts: np.ndarray, n_radii: int = CORR_DIM_N_RADII) -> 
     d_max = float(pair_d.max())
     if d_max <= d_min or not np.isfinite(d_min) or not np.isfinite(d_max):
         return np.nan
-    # log-spaced radii strictly inside (d_min, d_max)
-    radii = np.geomspace(d_min * (1.0 + 1e-9), d_max * (1.0 - 1e-9), n_radii)
+    # duplicate embedding points give zero pair distances; geomspace cannot
+    # include zero, so span radii over strictly positive distances only
+    # (C(r) below still counts ALL pairs, zeros included, per definition)
+    pos_d = pair_d[pair_d > 0.0]
+    if len(pos_d) < 2:
+        return np.nan
+    lo = float(pos_d.min()) * (1.0 + 1e-9)
+    hi = float(pos_d.max()) * (1.0 - 1e-9)
+    if not (np.isfinite(lo) and np.isfinite(hi)) or lo <= 0.0 or hi <= lo:
+        return np.nan
+    # log-spaced radii strictly inside (pos_min, pos_max)
+    radii = np.geomspace(lo, hi, n_radii)
     # C(r) = fraction of pairs with distance <= r
     # sort pair distances for efficient counting
     pd_sorted = np.sort(pair_d)
