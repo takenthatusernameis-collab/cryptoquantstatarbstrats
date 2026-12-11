@@ -315,6 +315,24 @@ def test_corr_dim_degenerate_window_is_nan():
         assert np.isnan(fast["real"][key]).all(), "%s should be all-NaN for degenerate series" % key
 
 
+def test_corr_dim_duplicate_points_do_not_raise():
+    """Duplicate embedding points (zero pair distances, e.g. flat/quantized
+    return stretches) must not crash geomspace: radii span positive
+    distances only, result is finite or NaN, never ValueError."""
+    rng = np.random.default_rng(3)
+    base = rng.standard_normal((12, 4))
+    pts = np.vstack([base, base[:5], np.zeros((3, 4))])  # exact duplicates
+    v = R._correlation_dimension(pts)
+    assert np.isnan(v) or np.isfinite(v)
+    assert np.isnan(R._correlation_dimension(np.zeros((10, 4))))
+    # quantized returns create duplicate delay tuples within windows
+    d = _synth(3, 400, 11)
+    d["log_return"] = np.round(d["log_return"] / 0.002) * 0.002
+    fast = R.compute_corr_dim_metrics(d["log_return"], W_q=48)
+    for m in R.CORR_DIM_EMBEDDINGS:
+        assert fast["real"]["corr_dim_m%d" % m].shape == (3, 400)
+
+
 # ================================================================ params / spec
 def test_corr_dim_params():
     assert R.CORR_DIM_W == 256
