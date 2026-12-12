@@ -1,4 +1,4 @@
-**Handoff written:** 2026-12-12T21:16:36Z. **State verified 2026-12-12T21:20:38Z (PATH C — C442 COMPLETE, C443 RUNNING):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy as persistent bgp_26beb94d50012EeY82XcENsGCD (wrapper pid 4991, master python pid 5065, workers 5077-5080 @ ~96% CPU, elapsed 57:30; venv numpy 2.5.5 OK; cache campaign443_rqa_5m present; ckpt data/cache/_ckpt_rqa_10x315648/ count=4 — progress started while workers saturated, NOT a stall; no reports/metrics yet). C442 COMPLETE (do NOT re-run). Scripts FINAL, no authoring; 4 pre-existing C443 test failures do not block sweep. Wakeup wku_26c1c821d001luzEDHJZVrx8wf due 2026-12-13T03:15:37.361Z (this session only). NEXT SESSION: ps-check FIRST — if C443 still running do NOT launch/duplicate/kill, just verify workers, re-arm ONE +6h wakeup, replace this single header, exit; if ps EMPTY and incomplete relaunch ONCE persistent; if COMPLETE (5 SHA256 reports + data/cache/campaign443_rqa_metrics.npz) record c443_status+5 SHAs in state.yaml and launch C444 full sweep persistent, then C445→C446→C447 chain.
+**Handoff written:** 2026-12-12T21:23:24Z. **State verified 2026-12-12T21:23:24Z (PATH C — C442 COMPLETE, C443 RUNNING):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy as persistent bgp_26beb94d50012EeY82XcENsGCD (wrapper pid 4991, master python pid 5065, workers 5077-5080 @ ~96% CPU, elapsed 01:01:13/01:01:05; venv numpy 2.5.5 OK; cache campaign443_rqa_5m present; ckpt data/cache/_ckpt_rqa_10x315648/ count=4 (real_0_3..6.npy) — workers saturated, NOT a stall; no reports/metrics yet). C442 COMPLETE (do NOT re-run). Scripts FINAL, no authoring; 4 pre-existing C443 test failures do not block sweep. Wakeup wku_26c2527c4001NM26mVXUkm5hIz due 2026-12-13T03:25:04.061Z (this session only). NEXT SESSION: ps-check FIRST — if C443 still running do NOT launch/duplicate/kill, just verify workers, re-arm ONE +6h wakeup, replace this single header, exit; if ps EMPTY and incomplete relaunch ONCE persistent; if COMPLETE (5 SHA256 reports + data/cache/campaign443_rqa_metrics.npz) record c443_status+5 SHAs in state.yaml and launch C444 full sweep persistent, then C445→C446→C447 chain.
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -9,7 +9,7 @@
 >
 > **CURRENT CAMPAIGN: C443 — RQA DET/LAM/ENTR (Grassberger-Procaccia delay embed, m∈{3,4,5,6})**
 > **PLACEBO SEED: 20261443 | CKPT: data/cache/_ckpt_rqa_10x315648/ | METRICS: data/cache/campaign443_rqa_metrics.npz**
-> **STATE: C442 COMPLETE. C443 RUNNING healthy (verified 2026-12-12T21:20:38Z, persistent bgp_26beb94d50012EeY82XcENsGCD, wrapper 4991 master 5065 workers 5077-5080 @~96% elapsed 57:30, ckpt count=4 = progress started). Cache present, venv numpy 2.5.5 OK. Wakeup wku_26c1c821d001luzEDHJZVrx8wf due 2026-12-13T03:15:37.361Z (this session only).**
+> **STATE: C442 COMPLETE. C443 RUNNING healthy (verified 2026-12-12T21:23:24Z, persistent bgp_26beb94d50012EeY82XcENsGCD, wrapper 4991 master 5065 workers 5077-5080 @~96% elapsed 01:01:05, ckpt count=4). Cache present, venv numpy 2.5.5 OK. Wakeup wku_26c2527c4001NM26mVXUkm5hIz due 2026-12-13T03:25:04.061Z (this session only).**
 >
 > **EXECUTE EXACTLY THE FOLLOWING SEQUENCE — NO EXCEPTIONS:**
 >
@@ -79,4 +79,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C444, `latest_done`=C443.
 4. BEGIN C444 immediately (preflight → pytest → full sweep persistent → +6h) → then C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-12T21:16:36Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: C (C442 COMPLETE; C443 RUNNING healthy persistent bgp_26beb94d50012EeY82XcENsGCD, do NOT duplicate; placebo seed 20261443, then +6h wakeup; SINGLE header - replace, never stack**
+**Timestamp: 2026-12-12T21:23:24Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: C (C442 COMPLETE; C443 RUNNING healthy persistent bgp_26beb94d50012EeY82XcENsGCD, do NOT duplicate; placebo seed 20261443, then +6h wakeup; SINGLE header - replace, never stack**
