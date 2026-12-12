@@ -1,5 +1,5 @@
-updated_at_utc: 2026-12-12T23:53:58Z
-handoff_refreshed_at_utc: 2026-12-12T23:53:58Z
+updated_at_utc: 2026-12-12T23:54:33Z
+handoff_refreshed_at_utc: 2026-12-12T23:54:33Z
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
 latest_campaign_done: C442
@@ -9,8 +9,8 @@ active_campaign: C443
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-12T23:53:58Z. TRUE STATE: C442 COMPLETE (5 SHA256 reports + metrics.npz SHA 3893a351738ad9aa31c352c2989e83763c3694f2b7ed34949874edf7c5680b7f; do NOT re-run). C443 RQA cache BUILT + preflight ready:true; scripts FINAL; 4 pre-existing test failures (lam_m4 brute-force diff, meta distinct) — NO authoring. C443 RUNNING persistent bgp_26beb94d50012EeY82XcENsGCD (master python pid 5065, workers 5077-5080 @~96% CPU, elapsed ~3h31m, ckpt 16 files, progress 15/40 series; verify ps first, do NOT duplicate; relaunch ONCE only if ps EMPTY+incomplete; on COMPLETE record c443_status and advance C444). Wakeup wku_26cad69d2001MGUFB7qLaHNn0b re-armed +6h due 2026-12-13T05:53:53Z (this session).'
-bottlenecks_verified_removed_at_utc: "2026-12-12T23:53:58Z"
+  note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-12T23:54:33Z. TRUE STATE: C442 COMPLETE (5 SHA256 reports + metrics.npz SHA 3893a351738ad9aa31c352c2989e83763c3694f2b7ed34949874edf7c5680b7f; do NOT re-run). C443 RQA cache BUILT + preflight ready:true; scripts FINAL; 4 pre-existing test failures (lam_m4 brute-force diff, meta distinct) — NO authoring. C443 RUNNING persistent bgp_26beb94d50012EeY82XcENsGCD (master python pid 5065, workers 5077-5080 @~96% CPU, elapsed ~3h32m, ckpt 16 files advancing, progress 15/40 series; verify ps first, do NOT duplicate; relaunch ONCE only if ps EMPTY+incomplete; on COMPLETE record c443_status and advance C444). Wakeup re-armed +6h due 2026-12-13T05:54:33Z (this session).'
+bottlenecks_verified_removed_at_utc: "2026-12-12T23:54:33Z"
 bottlenecks_note: 'Bottlenecks verified removed: venv (numpy 2.5.5, rebuilt 2026-12-12T20:25:00Z), stacked-handoff (single header line in AGENTS.md, replace in place), stale-state (top of state.yaml synced), wakeup-loss (exactly ONE +6h wakeup re-armed per session), YAML (parse verified each session via yaml.safe_load). Authoring removed for C443-C447: all build/preflight/run scripts present; do not spend sessions authoring instead of running heavy sweeps. 4 vCPU saturated by sweep workers: do NOT oversubscribe.'
 queued_next_campaign: C443
 queued_next_campaign_note: 'QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE 2026-12-04T19:31:29Z, 5 reports + metrics, RETRACTED, 0 edge; do NOT re-run) -> C442 Correlation Dimension D2 (COMPLETE 2026-12-12T04:34:04Z, RETRACTED, 0 edge, binding constraint multiple_testing, 5 SHA256 reports + metrics.npz; do NOT re-run) -> C443 RQA DET/LAM/ENTR (seed 20261443; scripts final/present; build cache FIRST, then preflight, pytest, full sweep ckpt data/cache/_ckpt_rqa_10x315648/) -> C444 Higuchi (cache built, preflight ready:true, tests green; run sweep) -> C445 Lempel-Ziv (cache built, preflight ready:true, tests green; run sweep) -> C446 Fisher (cache built; run sweep) -> C447 Sample entropy (scripts final/present; BUILD CACHE FIRST, then sweep). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next.'
