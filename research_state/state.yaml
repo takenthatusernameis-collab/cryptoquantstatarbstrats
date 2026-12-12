@@ -1,20 +1,20 @@
-updated_at_utc: 2026-12-12T08:36:40Z
-handoff_refreshed_at_utc: 2026-12-12T08:36:40Z
+updated_at_utc: 2026-12-12T09:15:00Z
+handoff_refreshed_at_utc: 2026-12-12T09:15:00Z
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C441
-next_campaign: C442
+latest_campaign_done: C442
+next_campaign: C443
 oos_edge_proven: false
-active_campaign: C442
+active_campaign: C443
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-12T08:36:40Z. TRUE STATE: C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + metrics.npz; do NOT re-run C441). C442 Correlation Dimension D2 PATH B EXECUTED 2026-12-12T04:35:15Z then PATH A ALIVE: prior sweep found dead on fresh host (ps EMPTY, background list empty, 0/5 reports, metrics.npz missing, .venv wiped - host/session teardown loss). .venv rebuilt (numpy 2.5.5) and sweep relaunched ONCE as persistent bgp_268878af6001NYdrw3vtzq1D19 (wrapper pid 2912); verified alive 2026-12-12T08:25:41Z: orchestrator pid 2985 (Sl, etime 03:51:26 at 2026-12-12T08:25:41Z) + workers 22888-22891 (R, 97.0-97.1% CPU, etime 02:13:00). Resume from ckpt (cf.exists() skip; 71 committed (real_0..real_9 x m in {3,4,5,6} complete=40 + placebo_0..placebo_6 complete=28 + placebo_7 partial m={3,4}=2; 80 expected); auto-commit per np.save; nothing recomputed). 0/5 reports, metrics.npz missing. Wakeup re-armed +6h wku_2695b95ae001FnC0LtdjwxifAy due 2026-12-12T14:25:39.484Z (exactly ONE this session). Do NOT kill/duplicate/relaunch unless ps EMPTY. Do NOT build C443 cache while C442 runs. Queue locked C441-C442-C443-C444-C445-C446-C447.'
+  note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-12T09:15:00Z. TRUE STATE: C441 COMPLETE (2026-12-04T19:31:29Z, RETRACTED, 0 edge, binding=multiple_testing, dominant tda_m3_placebo 0.1440; 5 SHA256 reports + metrics.npz; do NOT re-run C441). C442 Correlation Dimension D2 COMPLETE (5 SHA256 reports + metrics.npz; RETRACTED, 0 edge, binding constraint multiple_testing; 5 SHAs recorded under c442_status; do NOT re-run C442).'
 bottlenecks_verified_removed_at_utc: "2026-12-10T06:57:25Z"
 bottlenecks_note: 'REMOVED/REPAIRED: venv wipe recurred 2026-12-12T04:35:15Z on host teardown (fresh host, .venv absent, persistent bgp did not carry over); rebuilt via python3 -m venv .venv plus pip install -r requirements.txt (numpy 2.5.5, python 3.12.3) and relaunched C442 ONCE as persistent bgp_268878af6001NYdrw3vtzq1D19, resuming from 16 committed ckpts (cf.exists() skip) so no completed work is lost. Smoke-config churn, stacked-handoff, stale-state, wakeup-loss and YAML-truncation bottlenecks remain removed per AGENTS.md (single header line replaced in place; state.yaml top synced and yaml.safe_load verified each session; exactly ONE +6h wakeup re-armed per session, current wku_2695b95ae001FnC0LtdjwxifAy due 2026-12-12T14:25:39.484Z). Authoring bottleneck removed for C443-C447: all build/preflight/run scripts verified present; do not spend sessions authoring instead of running heavy sweeps. 4 vCPU saturated by C442 workers: do NOT oversubscribe or pre-build C443 cache while C442 live. Sequence: C442 completes, then C443 cache, preflight ready:true, pytest green, full 2592-config 10x315648 sweep.'
-queued_next_campaign: C442
-queued_next_campaign_note: 'C281B-C441 all COMPLETE FORMAL NEGATIVES (NO EDGE through C441). QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE 2026-12-04T19:31:29Z, 5 reports + metrics, RETRACTED, 0 edge) -> C442 Correlation Dimension D2 (seed 20261442; cache built, preflight ready:true; PATH B relaunched ONCE 2026-12-12T04:35:15Z as persistent bgp_268878af6001NYdrw3vtzq1D19 after host-teardown death, now ALIVE: orchestrator pid 2985 (Sl, etime 03:51:26 at 2026-12-12T08:25:41Z) + workers 22888-22891 (R, 97.0-97.1% CPU, etime 02:13:00); 71 committed (real_0..real_9 x m in {3,4,5,6} complete=40 + placebo_0..placebo_6 complete=28 + placebo_7 partial m={3,4}=2; 80 expected); 0/5 reports, metrics.npz missing; resume skips existing ckpts) -> C443 RQA DET/LAM/ENTR (seed 20261443; scripts final/present; build cache FIRST only after C442 completes, then preflight, pytest, full sweep ckpt data/cache/_ckpt_rqa_10x315648/) -> C444 Higuchi (cache built, preflight ready:true, tests green; run sweep) -> C445 Lempel-Ziv (cache built, preflight ready:true, tests green; run sweep) -> C446 Fisher (cache built; run sweep) -> C447 Sample entropy (scripts final/present; BUILD CACHE FIRST, then sweep). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next.'
-active_campaign: C442
+queued_next_campaign: C443
+queued_next_campaign_note: 'QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE 2026-12-04T19:31:29Z, 5 reports + metrics, RETRACTED, 0 edge; do NOT re-run) -> C442 Correlation Dimension D2 (COMPLETE 2026-12-12T04:34:04Z, RETRACTED, 0 edge, binding constraint multiple_testing, 5 SHA256 reports + metrics.npz; do NOT re-run) -> C443 RQA DET/LAM/ENTR (seed 20261443; scripts final/present; build cache FIRST, then preflight, pytest, full sweep ckpt data/cache/_ckpt_rqa_10x315648/) -> C444 Higuchi (cache built, preflight ready:true, tests green; run sweep) -> C445 Lempel-Ziv (cache built, preflight ready:true, tests green; run sweep) -> C446 Fisher (cache built; run sweep) -> C447 Sample entropy (scripts final/present; BUILD CACHE FIRST, then sweep). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next.'
+active_campaign: C443
 space_status: NO_EDGE_C281B_C441
 
 
@@ -2788,6 +2788,53 @@ c432_status:
     meta: 'dd38a0a5718d2406f1850209749b3de1056870df1221325aabbdd744958af3a0'
     provenance: 'ab079d6eaa0d7877590ccb36b65c749bfa252f8a7aa4df6de38ef50e058eb490'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+
+c442_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C442
+  family: corr_dim_grassberger_procaccia_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First Correlation Dimension D2 (Grassberger-Procaccia) family ever run: slope of log C(r) vs log r over the scaling region of the delay-embedded standardized-return path, computed pairwise over all embedded points of each causal trailing window. Distinct from C441 TDA H1 persistence entropy, C440 HMM, C439 HSIC, C438 Wasserstein, C437 JSD, C436 MI, C435 TE, C434 Lyapunov, C433 HVG, C432 EDF-GOF, C431 CQ, C430 dCor, and every moment/sign/spectral/path/entropy/fractal family C281B-C441. Price-only (perp_close), volume-free.'
+  as_of_utc: 20261212T043404Z
+  artifacts_ts: 20261212T043404Z
+  signals: [corr_dim_m3_dev, corr_dim_m4_dev, corr_dim_m5_dev, corr_dim_m6_dev, corr_dim_m3_placebo, corr_dim_m4_placebo, corr_dim_m5_placebo, corr_dim_m6_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261442
+  standardization: {W_q: 256, fallback: 128}
+  corr_dim_params: {window_W_q: 256, fallback_W: 128, delay_tau: 1, n_radii: 32, scalar: correlation_dimension_D2, slope_formula: D2 = slope of log C(r) vs log r over scaling region, embeddings_m: [3, 4, 5, 6], statistics: [corr_dim_m3, corr_dim_m4, corr_dim_m5, corr_dim_m6], placebo: seeded_iid_permutation_of_standardized_returns}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'corr_dim_m4_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [corr_dim_m4_dev]
+  scripts_present: [scripts/build_c442_corr_dim_features.py, scripts/preflight_c442.py, scripts/run_c442_corr_dim_xsec_oos.py]
+  tests_present: [tests/test_preflight_c442.py, tests/test_c442_corr_dim_xsec_oos.py]
+  cache_present: data/cache/campaign442_corr_dim_5m
+  artifacts_present: [reports/campaign442_oos_sweep_20261212T043404Z.json, reports/campaign442_tradable_edge_registry_20261212T043404Z.json, reports/campaign442_summary_20261212T043404Z.json, reports/campaign442_verdict_20261212T043404Z.json, reports/campaign442_binding_constraint_20261212T043404Z.json]
+  preflight: ready:true (real_data_only:true, fabricated_data:false, executed_fills:false, interval=5m, source_campaign=312, no network/resample, all shards under push limit + budget, raw NaN total 0, funding all-NaN control)
+  tests_green: 43
+  brute_force_maxdiff: 'vectorized correlation dimension (delay embedding + pairwise correlation dimension via slope of log C(r) vs log r over scaling region) == independent naive explicit reference, maxdiff < 1e-12 for corr_dim_m3/m4/m5/m6; NaN patterns identical'
+  sweep: COMPLETE (full literal-2592-config costed OOS sweep ran reusing cache, no recompute; wrote campaign442_corr_dim_metrics.npz + 5 reports ts 20261212T043404Z)
+  artifacts:
+    oos_sweep: '9286ebcfb518f415d2fa446f406c0098afdf86446d7c26dfd7b2dcb2eccd1570'
+    tradable_edge_registry: '7a55e358ccba14df8a8dbeedf1fb6d7d8b6b75ea0d8d44120814c14621cdc586'
+    summary: 'f3b5836f3d88c1d165a3448de3efd7e0a4423c8f88009ba6d7937572d553f849'
+    verdict: '73697e6728d3427294d78834243f23f27881848b46221cb149eda0d97f3253b9'
+    binding_constraint: '462d2b571965268734ff4865bc4c3a7ce6ecd7a1d4893abc6fe06d9b294d667b'
+  verdict: RETRACTED
+  edge_proven: false
+  binding_constraint: multiple_testing
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  n_deterministic_edge: 0
+  dominant_attribution: corr_dim_m4_dev
+  dominant_share: 0.13099421016900724
+  attribution_ok: false
+  cache_shas:
+    meta: '42680b50be31b363f8d7329cd43cda393fde3a81aeb8607c15a5996cb10ae8e1'
+    provenance: '1a9c1e5e99908d72e2cb75e1e5d95d8a17f0a14695360122ef07bd6a979f6eef'
+    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+    metrics: '3893a351738ad9aa31c352c2989e83763c3694f2b7ed34949874edf7c5680b7f'
 
 c440_status:
   state: COMPLETE_FORMAL_NEGATIVE
