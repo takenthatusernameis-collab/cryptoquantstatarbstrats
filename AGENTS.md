@@ -1,4 +1,4 @@
-**Handoff written:** 2026-12-12T22:48:36Z. **State verified 2026-12-12T22:48:36Z (PATH C — C442 COMPLETE, C443 RUNNING):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy as persistent bgp_26beb94d50012EeY82XcENsGCD (master python pid 5065, workers 5077-5080 @ ~96% CPU, elapsed ~2h26m; venv numpy 2.5.5 OK; cache campaign443_rqa_5m present; ckpt data/cache/_ckpt_rqa_10x315648/ count=9 — workers saturated, NOT a stall; no reports/metrics yet). C442 COMPLETE (do NOT re-run). Scripts FINAL, no authoring; 4 pre-existing C443 test failures do not block sweep. Wakeup re-armed +6h this session (wku_26c6b0e2f001td8An0aKWoQzas due 2026-12-13T04:41:25Z). NEXT SESSION: ps-check FIRST — if C443 still running do NOT launch/duplicate/kill, just verify workers, re-arm ONE +6h wakeup, replace this single header, exit; if ps EMPTY and incomplete relaunch ONCE persistent; if COMPLETE (5 SHA256 reports + data/cache/campaign443_rqa_metrics.npz) record c443_status+5 SHAs in state.yaml and launch C444 full sweep persistent, then C445→C446→C447 chain.
+**Handoff written:** 2026-12-12T23:01:30Z. **State verified 2026-12-12T23:01:30Z (PATH C — C442 COMPLETE, C443 RUNNING):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy as persistent bgp_26beb94d50012EeY82XcENsGCD (master python pid 5065, workers 5077-5080 @ ~96% CPU, elapsed ~2h39m; venv numpy 2.5.5 OK; cache campaign443_rqa_5m present; ckpt data/cache/_ckpt_rqa_10x315648/ count=8 — workers saturated, NOT a stall; no reports/metrics yet). C442 COMPLETE (do NOT re-run). Scripts FINAL, no authoring; 4 pre-existing C443 test failures do not block sweep. Wakeup re-armed +6h this session (wku_26c80082c00193dy4LXeM8wnLn due 2026-12-13T05:04:19Z). NEXT SESSION: ps-check FIRST — if C443 still running do NOT launch/duplicate/kill, just verify workers, re-arm ONE +6h wakeup, replace this single header, exit; if ps EMPTY and incomplete relaunch ONCE persistent; if COMPLETE (5 SHA256 reports + data/cache/campaign443_rqa_metrics.npz) record c443_status+5 SHAs in state.yaml and launch C444 full sweep persistent, then C445→C446→C447 chain.
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -9,7 +9,7 @@
 >
 > **CURRENT CAMPAIGN: C443 — RQA DET/LAM/ENTR (Grassberger-Procaccia delay embed, m∈{3,4,5,6})**
 > **PLACEBO SEED: 20261443 | CKPT: data/cache/_ckpt_rqa_10x315648/ | METRICS: data/cache/campaign443_rqa_metrics.npz**
-> **STATE: C442 COMPLETE. C443 RUNNING healthy (verified 2026-12-12T22:40:19Z, persistent bgp_26beb94d50012EeY82XcENsGCD, master python pid 5065, workers 5077-5080 @~96% CPU, elapsed ~2h18m, ckpt count=8). Cache present, venv numpy 2.5.5 OK. Wakeup re-armed +6h (wku_26c6b0e2f001td8An0aKWoQzas due 2026-12-13T04:41:25Z, this session).**
+> **STATE: C442 COMPLETE. C443 RUNNING healthy (verified 2026-12-12T23:01:30Z, persistent bgp_26beb94d50012EeY82XcENsGCD, master python pid 5065, workers 5077-5080 @~96% CPU, elapsed ~2h39m, ckpt count=8). Cache present, venv numpy 2.5.5 OK. Wakeup re-armed +6h (wku_26c80082c00193dy4LXeM8wnLn due 2026-12-13T05:04:19Z, this session).**
 >
 > **EXECUTE EXACTLY THE FOLLOWING SEQUENCE — NO EXCEPTIONS:**
 >
@@ -79,4 +79,4 @@ Each campaign = build (if cache missing) → preflight ready:true → green test
 3. Advance queue: `active_campaign`/`queued_next_campaign`=C444, `latest_done`=C443.
 4. BEGIN C444 immediately (preflight → pytest → full sweep persistent → +6h) → then C445 → C446 → C447 sweep chain as documented above.
 
-**Timestamp: 2026-12-12T22:48:36Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: C (C442 COMPLETE; C443 RUNNING healthy persistent bgp_26beb94d50012EeY82XcENsGCD, do NOT duplicate; placebo seed 20261443, then +6h wakeup; SINGLE header - replace, never stack**
+**Timestamp: 2026-12-12T23:01:30Z | Repo: cryptoquantstatarbstrats | CURRENT PATH: C (C442 COMPLETE; C443 RUNNING healthy persistent bgp_26beb94d50012EeY82XcENsGCD, do NOT duplicate; placebo seed 20261443, then +6h wakeup; SINGLE header - replace, never stack**
