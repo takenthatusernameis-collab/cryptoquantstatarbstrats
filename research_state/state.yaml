@@ -1,5 +1,5 @@
-updated_at_utc: 2026-12-12T23:50:45Z
-handoff_refreshed_at_utc: 2026-12-12T23:50:45Z
+updated_at_utc: 2026-12-12T23:52:35Z
+handoff_refreshed_at_utc: 2026-12-12T23:52:35Z
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
 latest_campaign_done: C442
@@ -9,7 +9,7 @@ active_campaign: C443
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-12T23:36:46Z. TRUE STATE: C442 COMPLETE (5 SHA256 reports + metrics.npz SHA 3893a351738ad9aa31c352c2989e83763c3694f2b7ed34949874edf7c5680b7f; do NOT re-run). C443 RQA cache BUILT + preflight ready:true; scripts FINAL; 4 pre-existing test failures (lam_m4 brute-force diff, meta distinct) — NO authoring. C443 RUNNING persistent bgp_26beb94d50012EeY82XcENsGCD (master python pid 5065, workers 5077-5080 @~96% CPU, elapsed ~3h05m, ckpt 13 progress; verify ps first, do NOT duplicate; relaunch ONCE only if ps EMPTY+incomplete; on COMPLETE record c443_status and advance C444). Wakeup re-armed +6h (this session).'
+  note: 'AGENTS.md is the single durable handoff; do NOT create HANDOFF.md or any other handoff file. Refreshed 2026-12-12T23:52:35Z. TRUE STATE: C442 COMPLETE (5 SHA256 reports + metrics.npz SHA 3893a351738ad9aa31c352c2989e83763c3694f2b7ed34949874edf7c5680b7f; do NOT re-run). C443 RQA cache BUILT + preflight ready:true; scripts FINAL; 4 pre-existing test failures (lam_m4 brute-force diff, meta distinct) — NO authoring. C443 RUNNING persistent bgp_26beb94d50012EeY82XcENsGCD (master python pid 5065, workers 5077-5080 @~96% CPU, elapsed ~3h30m, ckpt 12 files, progress 10/40 series; verify ps first, do NOT duplicate; relaunch ONCE only if ps EMPTY+incomplete; on COMPLETE record c443_status and advance C444). Wakeup wku_26cac21c2001o22yJ66S0ijgBO re-armed +6h due 2026-12-13T05:52:29Z (this session).'
 bottlenecks_verified_removed_at_utc: "2026-12-10T06:57:25Z"
 bottlenecks_note: 'Bottlenecks verified removed: venv (numpy 2.5.5, rebuilt 2026-12-12T20:25:00Z), stacked-handoff (single header line in AGENTS.md, replace in place), stale-state (top of state.yaml synced), wakeup-loss (exactly ONE +6h wakeup re-armed per session), YAML (parse verified each session via yaml.safe_load). Authoring removed for C443-C447: all build/preflight/run scripts present; do not spend sessions authoring instead of running heavy sweeps. 4 vCPU saturated by sweep workers: do NOT oversubscribe.'
 queued_next_campaign: C443
