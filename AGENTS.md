@@ -1,4 +1,4 @@
-**Handoff written:** 2026-12-13T09:33:45Z. **State verified 2026-12-13T09:33:45Z (C443 RUNNING healthy, 28/80 ckpts):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy (master python pid 3216, workers 3230-3233 @ ~97% CPU, elapsed ~58min this host; venv OK numpy 2.5.5; ckpt 28/80 = real_0..real_5+ progressing, placebo 0/40 pending; NO pending wakeup — must re-arm +6h before exit; no relaunch needed (ps healthy).
+**Handoff written:** 2026-12-13T09:44:04Z. **State verified 2026-12-13T09:41:38Z (C443 RUNNING healthy, 28/80 ckpts):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy (bgp_26e8ad960001Isx1dSzLd6cXFb persistent, master python pid 3216, workers 3230-3233 @ ~97% CPU, elapsed ~66min this host; venv OK numpy 2.5.5; ckpt 28/80 = real series progressing, placebo 0/40 pending; wakeup wku_26ec9bbfd0014jx95bir721OyH +6h due 2026-12-13T15:44:04Z; no relaunch needed (ps healthy).
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
