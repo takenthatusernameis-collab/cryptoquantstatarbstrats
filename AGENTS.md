@@ -1,4 +1,4 @@
-**Handoff written:** 2026-12-13T12:58:49Z. **State verified 2026-12-13T12:58:49Z (C443 RUNNING healthy, 40/80 ckpts):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy (master python pid 3216; workers 35768-35771 @ ~97% CPU; venv OK numpy 2.5.5; ckpt 40/80 = real_0..real_9 complete, placebo 0/40 pending — placebo starts only after all 40 real series; duplicate-session bottleneck absent; wakeup re-armed +6h (check list first, exactly one per session); ps healthy; next session executes steps 1-5).
+**Handoff written:** 2026-12-13T13:07:00Z. **State verified 2026-12-13T13:07:00Z (C443 RUNNING healthy, 40/80 ckpts, placebo batch 1 running):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy (background_process bgp_26e8ad960001Isx1dSzLd6cXFb persistent running; master python pid 3216 elapsed 04:31:36; workers 35768-35771 @ ~97.0-97.2% CPU elapsed 45:10 current placebo batch; venv OK numpy 2.5.5; ckpt 40/80 = real_0..real_9 complete, placebo 0/40 on disk yet — first placebo 4-series batch ~52min, started after real_9; board solo main ses_d907d2257ffenjrMoWkyf1m9Hp, no peer messages, no duplicate orchestrator; wakeup list was EMPTY this session, exactly ONE re-armed wku_26f83f08a0019kI5lECFLXJfqT +6h due 2026-12-13T19:07:27.485Z; next session executes steps 1-5, lightweight checks only while 4 vCPUs saturated).
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -26,7 +26,7 @@
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do not re-run.
 - **C441:** TDA H1 persistence entropy — COMPLETE 2026-12-04T19:31:29Z. Do not re-run.
 - **C442:** Correlation Dimension D2, m∈{3,4,5,6}, seed 20261442 — COMPLETE verified 2026-12-12T20:25:00Z. Do not re-run.
-- **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, seed 20261443 — scripts FINAL, cache BUILT, preflight ready:true; RUNNING resumed 2026-12-13T08:37:03Z (32/80 ckpts verified 2026-12-13T11:10:03Z; do not relaunch unless ps EMPTY and incomplete; restart resumes from ckpts).
+- **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, seed 20261443 — scripts FINAL, cache BUILT, preflight ready:true; RUNNING resumed 2026-12-13T08:37:03Z (40/80 ckpts verified 2026-12-13T13:07:00Z, real_0..real_9 complete, placebo batch 1 running elapsed 45:10; do not relaunch unless ps EMPTY and incomplete; restart resumes from ckpts).
 - **C444:** Higuchi Fractal Dimension — cache BUILT (`campaign444_hfd_5m`), preflight ready:true; RUN THE SWEEP (ckpt `data/cache/_ckpt_hfd_10x315648/`, metrics `campaign444_hfd_metrics.npz`).
 - **C445:** Lempel–Ziv complexity — cache BUILT (`campaign445_lzc_5m`), preflight ready:true; RUN THE SWEEP (ckpt `data/cache/_ckpt_lzc_10x315648/`, metrics `campaign445_lzc_metrics.npz`).
 - **C446:** Fisher information / Fisher–Shannon complexity — cache BUILT (`campaign446_fisher_5m`; ignore `_ckpt_fisher_*` smoke dirs); RUN THE SWEEP (ckpt `data/cache/_ckpt_fisher_10x315648/`, metrics `campaign446_fisher_metrics.npz`).
