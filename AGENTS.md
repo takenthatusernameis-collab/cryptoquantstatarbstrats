@@ -1,4 +1,4 @@
-**Handoff written:** 2026-12-13T10:13:00Z. **State verified 2026-12-13T10:12:52Z (C443 RUNNING healthy, 28/80 ckpts):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy (bgp_26e8ad960001Isx1dSzLd6cXFb persistent, master python pid 3216, workers 3230-3233 @ ~97.1-97.3% CPU; venv OK numpy 2.5.5; ckpt 28/80 = real_0..real_6 complete, placebo 0/40 pending; wakeup wku_26ee449500018VlVHIriEdOcjS +6h due 2026-12-13T16:13:04Z; no relaunch needed (ps healthy).
+**Handoff written:** 2026-12-13T10:20:02Z. **State verified 2026-12-13T10:20:02Z (C443 RUNNING healthy, 28/80 ckpts):** C443 RQA full literal-2592 10x315648 sweep RUNNING healthy (bgp_26e8ad960001Isx1dSzLd6cXFb persistent, wrapper pid 3137, master python pid 3216, workers 3230-3233 @ ~97.1-97.3% CPU, elapsed 01:44; venv OK numpy 2.5.5; ckpt 28/80 = real_0..real_6 complete, placebo 0/40 pending — placebo starts only after real_9; wakeup wku_26eea88eb001t7zlT2M3BusF3L +6h due 2026-12-13T16:19:53Z, this session only — does NOT carry across sessions; no relaunch needed, ps healthy; next session executes steps 1-5 in INITIAL TASK MESSAGE below then exits immediately).
 
 ## INITIAL TASK MESSAGE (next session — READ ONCE, THEN EXECUTE IMMEDIATELY; DO NOT RE-DERIVE, DO NOT DEVIATE)
 
@@ -26,7 +26,7 @@
 - **C430–C440:** FROZEN formal negatives (NO EDGE). Do not re-run.
 - **C441:** TDA H1 persistence entropy — COMPLETE 2026-12-04T19:31:29Z. Do not re-run.
 - **C442:** Correlation Dimension D2, m∈{3,4,5,6}, seed 20261442 — COMPLETE verified 2026-12-12T20:25:00Z. Do not re-run.
-- **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, seed 20261443 — scripts FINAL, cache BUILT, preflight ready:true; RUNNING resumed 2026-12-13T08:37:03Z (24/80 ckpts; do not relaunch unless ps EMPTY and incomplete; restart resumes from ckpts).
+- **C443:** RQA DET/LAM/ENTR, m∈{3,4,5,6}, seed 20261443 — scripts FINAL, cache BUILT, preflight ready:true; RUNNING resumed 2026-12-13T08:37:03Z (28/80 ckpts verified 2026-12-13T10:20:02Z; do not relaunch unless ps EMPTY and incomplete; restart resumes from ckpts).
 - **C444:** Higuchi Fractal Dimension — cache BUILT (`campaign444_hfd_5m`), preflight ready:true; RUN THE SWEEP (ckpt `data/cache/_ckpt_hfd_10x315648/`, metrics `campaign444_hfd_metrics.npz`).
 - **C445:** Lempel–Ziv complexity — cache BUILT (`campaign445_lzc_5m`), preflight ready:true; RUN THE SWEEP (ckpt `data/cache/_ckpt_lzc_10x315648/`, metrics `campaign445_lzc_metrics.npz`).
 - **C446:** Fisher information / Fisher–Shannon complexity — cache BUILT (`campaign446_fisher_5m`; ignore `_ckpt_fisher_*` smoke dirs); RUN THE SWEEP (ckpt `data/cache/_ckpt_fisher_10x315648/`, metrics `campaign446_fisher_metrics.npz`).
