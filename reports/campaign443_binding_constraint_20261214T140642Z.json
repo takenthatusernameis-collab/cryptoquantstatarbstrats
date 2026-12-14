@@ -1,0 +1,56 @@
+{
+  "generated_at_utc": "20261214T140642Z",
+  "campaign": 443,
+  "part": "binding_constraint",
+  "analysis": "binding_constraint_diagnosis",
+  "verdict": "RETRACTED",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "oos_sweep_artifact": "reports/campaign443_oos_sweep_20261214T140642Z.json",
+  "oos_sweep_sha256": "cfb9819a3ec3cb955a931e74f6f5c4294557e463feb4f1f16639496cdda2524e",
+  "binding_constraint": "multiple_testing",
+  "n_deterministic_edge": 0,
+  "n_survive_holm": 0,
+  "n_survive_bh": 0,
+  "n_survive_both": 0,
+  "attribution_shares": {
+    "rqa_det_m3_dev": 0.14009908475453192,
+    "rqa_lam_m4_dev": 0.06252371937123626,
+    "rqa_ent_m5_dev": 0.11349490339180791,
+    "rqa_det_m6_dev": 0.1584339064109889,
+    "rqa_det_m3_placebo": 0.15771605313720768,
+    "rqa_lam_m4_placebo": 0.06542993845565613,
+    "rqa_ent_m5_placebo": 0.12998339480802096,
+    "rqa_det_m6_placebo": 0.1723189996705502
+  },
+  "dominant_attribution": "rqa_det_m6_placebo",
+  "attribution_ok": false,
+  "stability": {
+    "reference_config": {
+      "signal": "rqa_det_m3_dev",
+      "L": 240,
+      "H": 4,
+      "fee": 0.0007,
+      "slip": 0.0001,
+      "cv": "taker"
+    },
+    "per_split_net": [
+      -1.6234377257751034,
+      -1.7367709269861669,
+      -1.7159780505941264,
+      -1.6089636277590522,
+      -1.51675520832753,
+      -1.7080244848122033,
+      -1.648612232301762,
+      -1.6614905442928853
+    ],
+    "sign_consistency": 0.0,
+    "first_half_sharpe": -29.945824127732088,
+    "second_half_sharpe": -22.99253863166154,
+    "sharpe_corr": 0.9998985410142239,
+    "stable": false
+  },
+  "diagnosis": "C443 price-only RQA (determinism/laminarity/diagonal-line-entropy) stat-arb does not survive validation; formal negative. Binding constraint: multiple_testing.",
+  "note": "Diagnosis only; never an edge claim. No threshold weakening."
+}
