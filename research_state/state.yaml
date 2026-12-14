@@ -1,20 +1,20 @@
-updated_at_utc: 2026-12-14T17:40:30Z
-handoff_refreshed_at_utc: 2026-12-14T17:40:30Z
+updated_at_utc: 2026-12-14T18:03:21Z
+handoff_refreshed_at_utc: 2026-12-14T18:03:21Z
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C442
-next_campaign: C443
+latest_campaign_done: C443
+next_campaign: C444
 oos_edge_proven: false
-active_campaign: C443
+active_campaign: C444
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: 'C443 RQA DET/LAM/ENTR final-batch RUNNING healthy - do NOT duplicate/kill/relaunch; venv OK numpy 2.5.5 (verified 2026-12-14T17:40:30Z); ps awk $6==python: 3423 3413 Sl 0.1 03:33:49 python .venv/bin/python scripts/run_c443_rqa_xsec_oos.py; 3434 3423 R 95.7 03:33:33; 3435 3423 R 95.6 03:33:33; 3436 3423 R 95.5 03:33:33; 3437 3423 R 95.6 03:33:33 (same script); single persistent orchestrator bgp_274e0835f001kmEPhzEc6sd7HB pid 3345; FRESH lists this session 2026-12-14T17:40:30Z: bg present, wakeup/cron EMPTY at start (ids/due NEVER carry across sessions, re-proven every session); ckpt 76/80 = real 40/40 + placebo_0..placebo_8 complete (36/40), placebo_9 (m3-6) final batch in flight = mid-batch normal while saturated (~52min per 4-series batch), then reports generated; reports 0/5, no campaign443_rqa_metrics.npz = mid-sweep; C444-C446 caches built + all runners incl build_c447/preflight_c447 present ls-verified 2026-12-14T17:40:30Z, C447 scripts present cache NOT built by design (verify_cache run_c447_sampen_xsec_oos.py:586 fatals if meta missing, no auto-build); no C444-C447 reports/metrics yet = correctly not started, queued after C443; explicit locked directions PRESENT so no new campaign authored while CPUs saturated - C448 only after C447 completes, never avoid heavy sweep. NEXT SESSION: read INITIAL TASK MESSAGE below ONCE then execute immediately, do not re-derive; venv -> ps awk $6 + fresh bg/wakeup/cron lists -> branch RUNNING/EMPTY/COMPLETE; on C443 COMPLETE record c443_status+5 SHAs then launch C444 and continue C444->C445->C446->C447 same session (C447: build+preflight FIRST); light checks only while saturated; smoke forbidden; exactly one fresh +6h wakeup re-armed this session wku_275a43880001hnP67PxMy7PcPc due 2026-12-14T23:40:26.354Z (check list fresh, never stack, ids never carry).'
-bottlenecks_verified_removed_at_utc: "2026-12-14T17:40:30Z"
-bottlenecks_note: 'Bottlenecks verified 2026-12-14T17:40:30Z: (0) SESSION-CARRY: this session wakeup/cron EMPTY at start while persistent bg + master/workers survived - wakeup ids never carry (re-proven again), check cancel_wakeup+cron+background lists fresh every session, never quote prior ids as live; recreated-venv + EMPTY+incomplete relaunch on fresh hosts remain NORMAL, ckpts durable via git (76/80, restart skips them); exactly one fresh wakeup re-armed before exit (delay=6h; wku_275a43880001hnP67PxMy7PcPc due 2026-12-14T23:40:26.354Z; check cancel_wakeup list first so never stack, ids/due never carry). (1) ps comm field $6 (awk $6==python; $5=etime never matches) - false-EMPTY duplicate-launch risk removed. (2) COMPLETE-branch explicit: run_c444_hfd/run_c445_lzc/run_c446_fisher/run_c447_sampen_xsec_oos.py + build_c447/preflight_c447 ls-verified 2026-12-14T17:40:30Z, caches C444-C446 built (meta+prov present), C447 absent by design and verify_cache (run_c447:586) fatals without auto-build; completion advances same-session, C447 build+preflight FIRST at its turn only. (3) Slow-tail normal: ~52min per 4-series batch, placebo_9 final batch in flight at 76/80 while saturated = mid-batch, not a stall; +6h wakeup fires after ETA - still-running or complete both normal, never kill/relaunch. (4) No authoring bottleneck: explicit locked directions present (C443 RUNNING, C444-C447 FINAL/present, C448 only after C447 completes so future agents can never avoid the heavy sweep by authoring), so no new campaign authored while sweep saturates CPUs. (5) Single-header discipline: AGENTS.md line1 replaced in place (never prepend) + state.yaml top synced + yaml parse verified; no HANDOFF.md; smoke forbidden so future sessions cannot substitute light configs for the full 2592-config sweep.'
-queued_next_campaign: C443
-queued_next_campaign_note: 'QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE 2026-12-04T19:31:29Z, 5 reports + metrics, RETRACTED, 0 edge; do NOT re-run) -> C442 Correlation Dimension D2 (COMPLETE 2026-12-12T04:34:04Z, RETRACTED, 0 edge, binding constraint multiple_testing, 5 SHA256 reports + metrics.npz; do NOT re-run) -> C443 RQA DET/LAM/ENTR (seed 20261443; scripts final/present; build cache FIRST, then preflight, pytest, full sweep ckpt data/cache/_ckpt_rqa_10x315648/) -> C444 Higuchi (cache built, preflight ready:true, tests green; run sweep) -> C445 Lempel-Ziv (cache built, preflight ready:true, tests green; run sweep) -> C446 Fisher (cache built; run sweep) -> C447 Sample entropy (scripts final/present; BUILD CACHE FIRST, then sweep). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next.'
-active_campaign: C443
+  note: 'C444 Higuchi RUNNING just launched this session - do NOT duplicate/kill/relaunch; venv OK numpy 2.5.5 (verified 2026-12-14T18:03:21Z); ps awk $6==python run_c444: 43452 43445 Sl 33.2 00:49; 43530 43452 R 97.2 00:33; 43531 43452 R 96.3 00:33; 43532 43452 R 96.1 00:33; 43533 43452 R 96.8 00:33; single persistent orchestrator bgp_275b87112001NNAuJDGhW3xlGd pid 43435; FRESH lists this session 2026-12-14T18:03:21Z: bg/wakeup/cron EMPTY at start (ids/due NEVER carry across sessions, re-proven every session; C443 completed between sessions so COMPLETE branch was taken: c443_status+5SHAs recorded, C444 launched same session); C444 ckpt 0/80 at write time = normal short-elapsed/saturated, reports+metrics only after 80/80; C445/C446 caches built, C447 scripts present cache NOT built by design (verify_cache run_c447:586 fatals without auto-build; build+preflight FIRST at C447 turn); explicit locked directions PRESENT so no new campaign authored while sweep runs - C448 only after C447 completes. NEXT SESSION: read INITIAL TASK MESSAGE in AGENTS.md ONCE then execute immediately; venv -> ps awk $6 + fresh bg/wakeup/cron lists -> branch RUNNING/EMPTY/COMPLETE; on C444 COMPLETE record c444_status+5 SHAs then launch C445, continue C445->C446->C447 same session (C447 build+preflight FIRST); light checks only while saturated; smoke forbidden; exactly one fresh +6h wakeup re-armed this session wku_275b8759a001KWGx66pJEWyqMO due 2026-12-15T00:02:32.723Z (check list fresh, never stack, ids never carry).'
+bottlenecks_verified_removed_at_utc: "2026-12-14T18:03:21Z"
+bottlenecks_note: 'Bottlenecks verified 2026-12-14T18:03:21Z: (0) SESSION-CARRY: this session bg/wakeup/cron EMPTY at start while C443 had completed between sessions (17:40 RUNNING 76/80 -> reports+metrics 17:47-17:48, ps empty) - wakeup/bg ids never carry (re-proven again), check cancel_wakeup+cron+background lists fresh every session, never quote prior ids as live; recreated-venv + EMPTY+incomplete relaunch on fresh hosts remain NORMAL, ckpts durable via git (restart skips them); exactly one fresh wakeup re-armed before exit (delay=6h; wku_275b8759a001KWGx66pJEWyqMO due 2026-12-15T00:02:32.723Z; check cancel_wakeup list first so never stack). (1) ps comm field $6 (awk $6==python; $5=etime never matches) - false-EMPTY duplicate-launch risk removed. (2) COMPLETE-branch EXECUTED this session: c443_status+5 SHAs recorded from verified reports, then C444 launched same session as persistent bg (bgp_275b87112001NNAuJDGhW3xlGd pid 43435, cache campaign444_hfd_5m pre-verified built/ready:true, no competing preflight/pytest while sweep saturates); chain continues C444->C445->C446->C447, C447 build+preflight FIRST at its turn only (verify_cache run_c447:586 fatals without auto-build). (3) Slow-tail normal: ~52min per 4-series batch (C443 observed), +6h wakeup fires after ETA - still-running or complete both normal, never kill/relaunch a healthy sweep. (4) No authoring bottleneck: explicit locked directions present (C444 RUNNING, C445-C447 FINAL/present, C448 only after C447 completes so future agents can never avoid the heavy sweep by authoring), so no new campaign authored while sweep saturates CPUs. (5) Single-header discipline: AGENTS.md line1 replaced in place (never prepend) + INITIAL TASK MESSAGE advanced to C444 + state.yaml top synced + yaml parse verified; no HANDOFF.md; smoke forbidden so future sessions cannot substitute light configs for the full 2592-config sweep.'
+queued_next_campaign: C444
+queued_next_campaign_note: 'QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE 2026-12-04T19:31:29Z, RETRACTED, 0 edge; do NOT re-run) -> C442 Correlation Dimension D2 (COMPLETE 2026-12-12T04:34:04Z, RETRACTED, 0 edge, binding multiple_testing; do NOT re-run) -> C443 RQA DET/LAM/ENTR (COMPLETE ts20261214T140642Z, RETRACTED, 0 edge, binding multiple_testing, dominant rqa_det_m6_placebo 0.1723, 5 SHA256 reports + metrics.npz; do NOT re-run) -> C444 Higuchi (cache built campaign444_hfd_5m, preflight ready:true; RUNNING launched 2026-12-14T18:03:21Z bgp_275b87112001NNAuJDGhW3xlGd; ckpt data/cache/_ckpt_hfd_10x315648/, metrics campaign444_hfd_metrics.npz) -> C445 Lempel-Ziv (cache built campaign445_lzc_5m, preflight ready:true; run sweep after C444) -> C446 Fisher (cache built campaign446_fisher_5m; run sweep after C445) -> C447 Sample entropy (scripts final/present; BUILD CACHE FIRST via build_c447_sampen_features.py + preflight_c447 ready:true, THEN sweep). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next.'
+active_campaign: C444
 space_status: NO_EDGE_C281B_C441
 
 
@@ -2835,6 +2835,50 @@ c442_status:
     provenance: '1a9c1e5e99908d72e2cb75e1e5d95d8a17f0a14695360122ef07bd6a979f6eef'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: '3893a351738ad9aa31c352c2989e83763c3694f2b7ed34949874edf7c5680b7f'
+
+c443_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C443
+  family: rqa_det_lam_entr_recurrence_quantification_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'RQA DET/LAM/ENTR (determinism/laminarity/diagonal-line entropy of the delay-embedded standardized-return path, Grassberger-Procaccia embedding m in {3,4,5,6}) family - first recurrence-quantification run in the locked C430+ sequence. Distinct from C442 Correlation Dimension D2 (scaling-region slope, this campaign measures recurrence-line structure at fixed eps quantile), C441 TDA H1 persistence entropy, C434 Lyapunov, C433 HVG, and every moment/sign/spectral/path/entropy family C281B-C442. Price-only (perp_close), volume-free.'
+  as_of_utc: 20261214T140642Z
+  artifacts_ts: 20261214T140642Z
+  signals: [rqa_det_m3_dev, rqa_lam_m4_dev, rqa_ent_m5_dev, rqa_det_m6_dev, rqa_det_m3_placebo, rqa_lam_m4_placebo, rqa_ent_m5_placebo, rqa_det_m6_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261443
+  standardization: {W_q: 256, fallback: 128}
+  rqa_params: {window_W_q: 256, fallback_W: 128, delay_tau: 1, eps_quantile: 0.05, l_min: 2, v_min: 2, norm: euclidean, scalar: rqa_det_lam_entr, embeddings_m: [3, 4, 5, 6], statistics: [det_m3, lam_m4, ent_m5, det_m6], measure_by_m: {'3': det, '4': lam, '5': ent, '6': det}, placebo: seeded_iid_permutation_of_standardized_returns}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'rqa_det_m3_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [rqa_det_m3_dev, rqa_lam_m4_dev, rqa_ent_m5_dev, rqa_det_m6_dev]
+  scripts_present: [scripts/build_c443_rqa_features.py, scripts/preflight_c443.py, scripts/run_c443_rqa_xsec_oos.py]
+  tests_present: [tests/test_preflight_c443.py, tests/test_c443_rqa_xsec_oos.py]
+  cache_present: data/cache/campaign443_rqa_5m
+  artifacts_present: [reports/campaign443_oos_sweep_20261214T140642Z.json, reports/campaign443_tradable_edge_registry_20261214T140642Z.json, reports/campaign443_summary_20261214T140642Z.json, reports/campaign443_verdict_20261214T140642Z.json, reports/campaign443_binding_constraint_20261214T140642Z.json]
+  sweep: COMPLETE (full literal-2592-config costed OOS sweep; 80/80 ckpts in data/cache/_ckpt_rqa_10x315648/; wrote campaign443_rqa_metrics.npz + 5 reports ts 20261214T140642Z)
+  artifacts:
+    oos_sweep: 'cfb9819a3ec3cb955a931e74f6f5c4294557e463feb4f1f16639496cdda2524e'
+    tradable_edge_registry: 'e9b499a659c637dff1d6a29458b890e410149ce7f748852a6a9990129345faa3'
+    summary: '31f8ab1ff9f7f645388849ed5cc89cccee9c5e4604ffbfbc5131410af4574ac9'
+    verdict: '4e9bb85207197bdcd700853fa5c3c7e5b9ef0e481430b05ec5d9e26f67f27435'
+    binding_constraint: '3b37f80be3599bd0d6b5b4f5aa7f6b2ba815121c8fa69db701e2d98c69de0570'
+  verdict: RETRACTED
+  edge_proven: false
+  binding_constraint: multiple_testing
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  n_deterministic_edge: 0
+  dominant_attribution: rqa_det_m6_placebo
+  dominant_share: 0.1723189996705502
+  attribution_ok: false
+  cache_shas:
+    meta: 'cb081a7660f78ef8f3fb4eb58ae26fec4ae6db4a24730ce5dff939bfd0387403'
+    provenance: '7cc47d035df02d6546c93f95c902a19d182f41e145e52e7d4b9d01cb2ec8f425'
+    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+    metrics: '4be47b1ded3185ab93dd382b63e72885dd6def3fed7fa4903039ffc36363f70e'
 
 c440_status:
   state: COMPLETE_FORMAL_NEGATIVE
