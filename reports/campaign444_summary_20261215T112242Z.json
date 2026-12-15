@@ -1,0 +1,208 @@
+{
+  "generated_at_utc": "20261215T112242Z",
+  "campaign": 444,
+  "part": "summary",
+  "analysis": "validation_summary",
+  "verdict": "RETRACTED",
+  "edge_proven": false,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "universe": {
+    "symbols": [
+      "ADAUSDT",
+      "AVAXUSDT",
+      "BNBUSDT",
+      "BTCUSDT",
+      "DOGEUSDT",
+      "DOTUSDT",
+      "ETHUSDT",
+      "LINKUSDT",
+      "SOLUSDT",
+      "XRPUSDT"
+    ],
+    "n_assets": 10,
+    "common_grid_bars": 315648,
+    "common_grid_start_utc": "2023-01-01 00:00:00+00:00",
+    "common_grid_end_utc": "2025-12-31 23:55:00+00:00",
+    "n_splits": 8
+  },
+  "config": {
+    "walk_forward": {
+      "train_m": 12,
+      "test_m": 3,
+      "roll_m": 3
+    },
+    "signals": [
+      "hfd_k4_dev",
+      "hfd_k8_dev",
+      "hfd_k12_dev",
+      "hfd_asym_dev",
+      "hfd_k4_placebo",
+      "hfd_k8_placebo",
+      "hfd_k12_placebo",
+      "hfd_asym_placebo"
+    ],
+    "lookbacks_bars": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances_bars": [
+      1,
+      4,
+      12
+    ],
+    "fee": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slippage": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "selection_frac": 0.3333333333333333,
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261444,
+    "min_periods_baseline": 3,
+    "alpha": 0.05,
+    "n_trials": 2592,
+    "total_runs": 2592,
+    "hfd_params": {
+      "window_W_q": 256,
+      "fallback_W": 128,
+      "k_max_values": [
+        4,
+        8,
+        12
+      ],
+      "asym_k_max": 8,
+      "method": "higuchi_curve_length_box_counting",
+      "normalization": "standard_higuchi_(W-1)/(k^2*floor((W-m)/k))",
+      "slope": "ln_L(k)_vs_ln(1/k)_least_squares_over_k=1..k_max",
+      "scalar": "hfd_k4_k8_k12_asym",
+      "measures": [
+        "hfd_k4",
+        "hfd_k8",
+        "hfd_k12",
+        "hfd_asym"
+      ],
+      "statistics": [
+        "hfd_k4",
+        "hfd_k8",
+        "hfd_k12",
+        "hfd_asym"
+      ],
+      "placebo": "seeded_iid_permutation_of_standardized_returns"
+    }
+  },
+  "gates": {
+    "fail_closed": true,
+    "multiple_testing": {
+      "holm_alpha": 0.05,
+      "bh_alpha": 0.05,
+      "n_survive_holm": 0,
+      "n_survive_bh": 0,
+      "n_survive_both": 0,
+      "n_edge_proven": 0
+    },
+    "hfd_mde": {
+      "n_splits": 8,
+      "mde_bps_mean": NaN,
+      "observed_mean_bps_per_split": 0.0
+    },
+    "stability": {
+      "reference_config": {
+        "signal": "hfd_k8_dev",
+        "L": 240,
+        "H": 4,
+        "fee": 0.0007,
+        "slip": 0.0001,
+        "cv": "taker"
+      },
+      "per_split_net": [
+        -1.597217133019761,
+        -1.6707904783480279,
+        -1.6414706884738466,
+        -1.4207209452071867,
+        -1.5841687306252008,
+        -1.5275155543914798,
+        -1.7129779054940573,
+        -1.7365004067694123
+      ],
+      "sign_consistency": 0.0,
+      "first_half_sharpe": -16.309357901530145,
+      "second_half_sharpe": -18.813058302755397,
+      "sharpe_corr": 0.997991229593039,
+      "stable": false
+    },
+    "attribution": {
+      "reference_config": {
+        "signal": "hfd_k8_dev",
+        "L": 240,
+        "H": 4,
+        "fee": 0.0007,
+        "slip": 0.0001,
+        "cv": "taker"
+      },
+      "hfd_k4_dev_net": -1.2126590039976188,
+      "hfd_k8_dev_net": -1.348692936875641,
+      "hfd_k12_dev_net": -1.3896985661194947,
+      "hfd_asym_dev_net": -1.4786448886904793,
+      "hfd_k4_placebo_net": -1.3183631103689915,
+      "hfd_k8_placebo_net": -1.4769920279950055,
+      "hfd_k12_placebo_net": -1.5573635262105539,
+      "hfd_asym_placebo_net": -1.7202883145228591,
+      "shares": {
+        "hfd_k4_dev": 0.10542383558982976,
+        "hfd_k8_dev": 0.11725009418939789,
+        "hfd_k12_dev": 0.12081496337472579,
+        "hfd_asym_dev": 0.1285476091194333,
+        "hfd_k4_placebo": 0.11461333758052074,
+        "hfd_k8_placebo": 0.12840391586878486,
+        "hfd_k12_placebo": 0.135391099888408,
+        "hfd_asym_placebo": 0.14955514438889975
+      },
+      "dominant": "hfd_asym_placebo",
+      "dominant_share": 0.14955514438889975,
+      "attribution_ok": false,
+      "placebo_seed": 20261444
+    },
+    "data_quality": {
+      "reference_signal": "hfd_k8_dev",
+      "reference_lookback": 240,
+      "reference_score_nan_share": 0.01997509884428228,
+      "note": "HFD NaN where t<W_q or any NaN/non-finite in window or sigma[t]<=0 or degenerate subseries or non-positive curve length or fewer than 2 usable k points."
+    }
+  },
+  "artifacts": {
+    "oos_sweep": {
+      "path": "reports/campaign444_oos_sweep_20261215T112242Z.json",
+      "sha256": "1f09b397e176653dfade65cbcc32a03a0ba10f397eb7dd6b3ffddf0da3f05b29"
+    },
+    "registry": {
+      "path": "reports/campaign444_tradable_edge_registry_20261215T112242Z.json",
+      "sha256": "2539765f8afdab782fb548642cfea3a884b79dfa46bf26df2d5806b20565eb5b"
+    }
+  },
+  "summary": {
+    "n_total_runs": 2592,
+    "n_with_exposure": 2592,
+    "n_edge_proven_deterministic": 0,
+    "n_survive_holm": 0,
+    "n_survive_bh": 0,
+    "n_survive_both": 0,
+    "verdict": "RETRACTED",
+    "edge_proven": false,
+    "binding_constraint": "multiple_testing"
+  },
+  "binding_constraint": "multiple_testing"
+}
