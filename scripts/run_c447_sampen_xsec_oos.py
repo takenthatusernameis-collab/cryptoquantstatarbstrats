@@ -125,6 +125,7 @@ SAMPEN_K128_W = 128
 SAMPEN_M = 2
 SAMPEN_M3 = 3
 SAMPEN_R = 0.2
+SAMPEN_B = 16  # histogram bin count (for report compatibility; not used in Richman-Moorman)
 EPS = 1e-12
 
 

@@ -369,6 +369,7 @@ def main(argv: list[str] | None = None) -> int:
             "template_m": 2,
             "template_m3": 3,
             "tolerance_r": 0.2,
+            "histogram_bins": 16,
             "sampen_definition": "SampEn = -ln(A/B), B=#length-m template pairs within Chebyshev r=r_tol*sigma, A=#length-(m+1) pairs within r",
             "asym_definition": "sampen_asym = SampEn(max(z,0)) - SampEn(max(-z,0))",
             "scalar": "sampen_m2_sampen_m3_sampen_k128_sampen_asym",
