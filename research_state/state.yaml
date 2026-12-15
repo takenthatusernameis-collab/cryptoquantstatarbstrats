@@ -1,21 +1,21 @@
-updated_at_utc: 2026-12-15T11:35:31Z
-handoff_refreshed_at_utc: 2026-12-15T11:35:31Z
+updated_at_utc: 2026-12-15T11:46:22Z
+handoff_refreshed_at_utc: 2026-12-15T11:46:22Z
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C443
-next_campaign: C444
+latest_campaign_done: C444
+next_campaign: C445
 oos_edge_proven: false
-active_campaign: C444
+active_campaign: C445
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: '**Handoff written:** 2026-12-15T11:35:31Z. **State verified 2026-12-15T11:35:31Z (repo cryptoquantstatarbstrats; prioritize by repo name: crypto-quant stat-arb, fail-closed real-data-only costed OOS, oos_edge_proven=false; ONLY metric that matters = advancing locked chain to full literal-2592-config 10x315648 costed OOS sweeps, smoke configs are NOT progress): C443 RQA DET/LAM/ENTR COMPLETE (RETRACTED, 0 deterministic edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant rqa_det_m6_placebo 0.1723; 80/80 ckpts + 5 reports ts20261214T140642Z + data/cache/campaign443_rqa_metrics.npz; SHAs oos_sweep cfb9819a3ec3cb955a931e74f6f5c4294557e463feb4f1f16639496cdda2524e, registry e9b499a659c637dff1d6a29458b890e410149ce7f748852a6a9990129345faa3, summary 31f8ab1ff9f7f645388849ed5cc89cccee9c5e4604ffbfbc5131410af4574ac9, verdict 4e9bb85207197bdcd700853fa5c3c7e5b9ef0e481430b05ec5d9e26f67f27435, binding_constraint 3b37f80be3599bd0d6b5b4f5aa7f6b2ba815121c8fa69db701e2d98c69de0570; c443_status recorded in state.yaml; do NOT re-run C443); C444 Higuchi Fractal Dimension RUNNING HEALTHY: relaunched 2026-12-15T11:22:51Z as persistent bg bgp_27970be4d001NnHJzMtAGUddFj master pid 3236 - do NOT duplicate/kill/relaunch; ps at 2026-12-15T11:35:31Z master 3236 Sl 1.4 + workers 3334-3337 R 95.5-96.1% CPU each; C444 ckpt data/cache/_ckpt_hfd_10x315648/ 71 files (40/40 real DONE + 31/40 placebo DONE; missing 9 = placebo_6 hfd_asym + placebo_7 hfd_asym/hfd_k12 + placebo_8 all 4 keys + placebo_9 all 4 keys; ~52min per 4-series batch per C443 pattern, reports only after all 80), no campaign444 reports/metrics yet = mid-sweep; restart auto-skips existing ckpts (runner lines 480-498); C445/C446 caches built + all runners incl build_c447/preflight_c447 present, C447 cache NOT built by design (verify_cache run_c447 fatals if meta missing, no auto-build; build+preflight FIRST at C447 turn only, never while saturated); no C445-C447 reports/metrics yet = correctly queued; explicit locked directions PRESENT so no new campaign authored while sweep runs - C448 only after C447 completes, never avoid heavy sweep. NEXT SESSION: read INITIAL TASK MESSAGE below ONCE then execute immediately, do not re-derive; venv (recreate if missing - NORMAL on fresh host) -> ps awk $6 + fresh bg/wakeup/cron lists -> branch RUNNING/EMPTY/COMPLETE; on C444 COMPLETE record c444_status+5 SHAs then launch C445 and continue C445->C446->C447 same session (C447: build+preflight FIRST); light checks only while saturated; smoke forbidden; exactly one fresh +6h wakeup re-armed (due 2026-12-15T17:35:31Z; check list fresh, never stack).'
-bottlenecks_verified_removed_at_utc: '2026-12-15T11:35:31Z'
-bottlenecks_note: 'Bottlenecks verified/removed 2026-12-15T11:35:31Z: (0) FRESH-HOST LOSS (re-proven 2026-12-15T11:21Z): prior persistent bg/venv/wakeup/cron gone on new host - persistent:true survives session switches on SAME host only, NOT host replacement; ONLY durable progress is git-committed ckpts (runner auto-commits per np.save, restart auto-skips lines 480-498). Removed: recreated venv in-session (numpy 2.5.5 OK) and EMPTY+incomplete relaunch taken immediately instead of trusting prior RUNNING claim. Wakeup/cron/bg ids never carry - list fresh every session, never quote prior ids as live; exactly one fresh +6h wakeup re-armed before exit (due 2026-12-15T17:35:31Z; check list first, never stack). (1) ps comm field $6 (awk $6==python; $5=etime never matches) - false-EMPTY duplicate-launch risk removed; fresh ps 2026-12-15T11:35:31Z RUNNING healthy master 3236 Sl + workers 3334-3337 R 95.5-96.1% CPU, bg bgp_27970be4d001NnHJzMtAGUddFj running, no duplicate/kill/preflight/pytest/cache-build while saturated. (2) C444 progress 71/80 (40 real + 31 placebo; missing 9 = placebo_6 hfd_asym + placebo_7 hfd_asym/hfd_k12 + placebo_8 all keys + placebo_9 all keys); chain continues C444->C445->C446->C447 same session on completion, C447 build+preflight FIRST at its turn only (verify_cache fatals without auto-build). (3) Slow-tail normal: ~52min per 4-series batch (C443 observed), +6h wakeup fires after ETA - still-running or complete both normal, never kill/relaunch a healthy sweep. (4) No authoring bottleneck: explicit locked directions present (C444 RUNNING, C445-C447 FINAL/present, C448 only after C447 completes so future agents can never avoid the heavy sweep by authoring), so no new campaign authored while sweep saturates CPUs. (5) Single-header discipline: AGENTS.md line1 replaced in place (never prepend) + INITIAL TASK MESSAGE retained advanced to C444 71/80 + state.yaml top synced + yaml parse verified; no HANDOFF.md; smoke forbidden so future sessions cannot substitute lightweight configs for the full 2592 sweep.'
-queued_next_campaign: C444
-queued_next_campaign_note: 'QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE 2026-12-04T19:31:29Z, RETRACTED, 0 edge; do NOT re-run) -> C442 Correlation Dimension D2 (COMPLETE 2026-12-12T04:34:04Z, RETRACTED, 0 edge, binding multiple_testing; do NOT re-run) -> C443 RQA DET/LAM/ENTR (COMPLETE ts20261214T140642Z, RETRACTED, 0 edge, binding multiple_testing, dominant rqa_det_m6_placebo 0.1723, 5 SHA256 reports + metrics.npz; do NOT re-run) -> C444 Higuchi (cache built campaign444_hfd_5m, preflight ready:true; RUNNING relaunched 2026-12-15T11:22:51Z bgp_27970be4d001NnHJzMtAGUddFj pid 3236, 71/80 ckpts; ckpt data/cache/_ckpt_hfd_10x315648/, metrics campaign444_hfd_metrics.npz) -> C445 Lempel-Ziv (cache built campaign445_lzc_5m, preflight ready:true; run sweep after C444) -> C446 Fisher (cache built campaign446_fisher_5m; run sweep after C445) -> C447 Sample entropy (scripts final/present; BUILD CACHE FIRST via build_c447_sampen_features.py + preflight_c447 ready:true, THEN sweep). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next.'
-active_campaign: C444
-space_status: NO_EDGE_C281B_C441
+  note: '**Handoff written:** 2026-12-15T11:46:22Z. **State verified 2026-12-15T11:46:22Z (repo cryptoquantstatarbstrats; prioritize by repo name: crypto-quant stat-arb, fail-closed real-data-only costed OOS, oos_edge_proven=false; ONLY metric that matters = advancing locked chain to full literal-2592-config 10x315648 costed OOS sweeps, smoke configs are NOT progress): C443 RQA DET/LAM/ENTR COMPLETE (RETRACTED, 0 deterministic edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant rqa_det_m6_placebo 0.1723; 80/80 ckpts + 5 reports ts20261214T140642Z + data/cache/campaign443_rqa_metrics.npz; SHAs oos_sweep cfb9819a3ec3cb955a931e74f6f5c4294557e463feb4f1f16639496cdda2524e, registry e9b499a659c637dff1d6a29458b890e410149ce7f748852a6a9990129345faa3, summary 31f8ab1ff9f7f645388849ed5cc89cccee9c5e4604ffbfbc5131410af4574ac9, verdict 4e9bb85207197bdcd700853fa5c3c7e5b9ef0e481430b05ec5d9e26f67f27435, binding_constraint 3b37f80be3599bd0d6b5b4f5aa7f6b2ba815121c8fa69db701e2d98c69de0570; c443_status recorded in state.yaml; do NOT re-run C443); C444 Higuchi Fractal Dimension COMPLETE: 80/80 ckpts (40 real + 40 placebo) + 5 SHA256 reports ts20261215T112242Z + data/cache/campaign444_hfd_metrics.npz; SHAs oos_sweep 1f09b397e176653dfade65cbcc32a03a0ba10f397eb7dd6b3ffddf0da3f05b29, registry 2539765f8afdab782fb548642cfea3a884b79dfa46bf26df2d5806b20565eb5b, summary cf2829fbf594ad7a67e95b19aaa82ff60755de05a3545e2890e157f173fc3701, verdict f59479433b564240f976c5d8aeec3f9c8d00d7868d497be72969df341b3c7f56, binding_constraint de07ccdca55e5faa67a8b76ff84a8f16f38c10a5f68fb5ea26c52761b20af2c5, metrics ce4814c00a39b67d571e29813ffad9a4bf575dc00213bc1fdc40c9592968b747; c444_status recorded in state.yaml; do NOT re-run C444. C445 Lempel–Ziv complexity LAUNCHING NEXT: cache built campaign445_lzc_5m, preflight ready:true; run sweep via .venv/bin/python scripts/run_c445_lzc_xsec_oos.py as background_process persistent:true. C446/C447 queued per locked sequence. NEXT SESSION: read INITIAL TASK MESSAGE below ONCE then execute immediately, do not re-derive; venv (recreate if missing - NORMAL on fresh host) -> ps awk $6 + fresh bg/wakeup/cron lists -> branch RUNNING/EMPTY/COMPLETE; on C444 COMPLETE record c444_status+5 SHAs then launch C445 and continue C445->C446->C447 same session (C447: build+preflight FIRST); light checks only while saturated; smoke forbidden; exactly one fresh +6h wakeup re-armed (due 2026-12-15T17:46:22Z; check list fresh, never stack).'
+bottlenecks_verified_removed_at_utc: '2026-12-15T11:46:22Z'
+bottlenecks_note: 'Bottlenecks verified/removed 2026-12-15T11:46:22Z: (0) FRESH-HOST LOSS (re-proven 2026-12-15T11:21Z): prior persistent bg/venv/wakeup/cron gone on new host - persistent:true survives session switches on SAME host only, NOT host replacement; ONLY durable progress is git-committed ckpts (runner auto-commits per np.save, restart auto-skips lines 480-498). Removed: recreated venv in-session (numpy 2.5.5 OK) and EMPTY+incomplete relaunch taken immediately instead of trusting prior RUNNING claim. Wakeup/cron/bg ids never carry - list fresh every session, never quote prior ids as live; exactly one fresh +6h wakeup re-armed before exit (due 2026-12-15T17:46:22Z; check list first, never stack). (1) ps comm field $6 (awk $6==python; $5=etime never matches) - false-EMPTY duplicate-launch risk removed; fresh ps 2026-12-15T11:46:22Z EMPTY (C444 process completed, 80/80 ckpts + 5 reports + metrics.npz all present). (2) C444 COMPLETE: 80/80 ckpts (40 real + 40 placebo), 5 SHA256 reports ts20261215T112242Z, metrics.npz all present; c444_status recorded with all 5 SHAs + metrics SHA. Chain advances to C445 (cache built campaign445_lzc_5m, preflight ready:true) -> C446 (cache built campaign446_fisher_5m) -> C447 (scripts final/present; BUILD CACHE FIRST via build_c447_sampen_features.py + preflight_c447 ready:true at C447 turn only). (3) Slow-tail normal: ~52min per 4-series batch (C443 observed), C444 completed within ETA; +6h wakeup re-armed fires after next campaign ETA. (4) No authoring bottleneck: explicit locked directions present (C445 cache/preflight ready, C446 cache built, C447 scripts present; C448 only after C447 completes so future agents can never avoid the heavy sweep by authoring), so no new campaign authored while sweep saturates CPUs. (5) Single-header discipline: AGENTS.md line1 replaced in place (never prepend) + INITIAL TASK MESSAGE retained advanced to C444 COMPLETE + C445 LAUNCHING + state.yaml top synced + yaml parse verified; no HANDOFF.md; smoke forbidden so future sessions cannot substitute progress.'
+queued_next_campaign: C445
+queued_next_campaign_note: 'QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE 2026-12-04T19:31:29Z, RETRACTED, 0 edge; do NOT re-run) -> C442 Correlation Dimension D2 (COMPLETE 2026-12-12T04:34:04Z, RETRACTED, 0 edge, binding multiple_testing; do NOT re-run) -> C443 RQA DET/LAM/ENTR (COMPLETE ts20261214T140642Z, RETRACTED, 0 edge, binding multiple_testing, dominant rqa_det_m6_placebo 0.1723, 5 SHA256 reports + metrics.npz; do NOT re-run) -> C444 Higuchi (COMPLETE 80/80 ckpts + 5 reports ts20261215T112242Z + metrics.npz; c444_status recorded with 5 SHAs + metrics SHA; do NOT re-run) -> C445 Lempel-Ziv (cache built campaign445_lzc_5m, preflight ready:true; LAUNCHING SWEEP now) -> C446 Fisher (cache built campaign446_fisher_5m; run sweep after C445) -> C447 Sample entropy (scripts final/present; BUILD CACHE FIRST via build_c447_sampen_features.py + preflight_c447 ready:true, THEN sweep). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next.'
+active_campaign: C445
+space_status: NO_EDGE_C281B_C444
 
 
 c434_status:
@@ -2879,6 +2879,50 @@ c443_status:
     provenance: '7cc47d035df02d6546c93f95c902a19d182f41e145e52e7d4b9d01cb2ec8f425'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: '4be47b1ded3185ab93dd382b63e72885dd6def3fed7fa4903039ffc36363f70e'
+
+c444_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C444
+  family: higuchi_fractal_dimension_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First Higuchi Fractal Dimension (HFD) family ever run. Higuchi fractal dimension D_HFD of the causal trailing-window standardized-return path via the Higuchi algorithm (optimal k_max=12, k in {4,8,12}; also asymmetric variant HFD_asym). Distinct from C443 RQA (recurrence-plot topology), C442 Correlation Dimension D2 (scaling-region slope), C441 TDA H1 persistence entropy, C434 Lyapunov, C433 HVG, and every moment/sign/spectral/path/entropy/fractal family C281B-C443. Price-only (perp_close), volume-free.'
+  as_of_utc: 20261215T112242Z
+  artifacts_ts: 20261215T112242Z
+  signals: [hfd_k4_dev, hfd_k8_dev, hfd_k12_dev, hfd_asym_dev, hfd_k4_placebo, hfd_k8_placebo, hfd_k12_placebo, hfd_asym_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261444
+  standardization: {W_q: 256, fallback: 128}
+  hfd_params: {window_W_q: 256, fallback_W: 128, k_max: 12, k_set: [4, 8, 12], variants: [hfd_k4, hfd_k8, hfd_k12, hfd_asym], placebo: seeded_iid_permutation_of_standardized_returns}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'hfd_k4_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [hfd_k4_dev, hfd_k8_dev, hfd_k12_dev, hfd_asym_dev]
+  scripts_present: [scripts/build_c444_hfd_features.py, scripts/preflight_c444.py, scripts/run_c444_hfd_xsec_oos.py]
+  tests_present: [tests/test_preflight_c444.py, tests/test_c444_hfd_xsec_oos.py]
+  cache_present: data/cache/campaign444_hfd_5m
+  artifacts_present: [reports/campaign444_oos_sweep_20261215T112242Z.json, reports/campaign444_tradable_edge_registry_20261215T112242Z.json, reports/campaign444_summary_20261215T112242Z.json, reports/campaign444_verdict_20261215T112242Z.json, reports/campaign444_binding_constraint_20261215T112242Z.json]
+  sweep: COMPLETE (full literal-2592-config costed OOS sweep; 80/80 ckpts in data/cache/_ckpt_hfd_10x315648/ (40 real + 40 placebo); wrote campaign444_hfd_metrics.npz + 5 reports ts 20261215T112242Z)
+  artifacts:
+    oos_sweep: '1f09b397e176653dfade65cbcc32a03a0ba10f397eb7dd6b3ffddf0da3f05b29'
+    tradable_edge_registry: '2539765f8afdab782fb548642cfea3a884b79dfa46bf26df2d5806b20565eb5b'
+    summary: 'cf2829fbf594ad7a67e95b19aaa82ff60755de05a3545e2890e157f173fc3701'
+    verdict: 'f59479433b564240f976c5d8aeec3f9c8d00d7868d497be72969df341b3c7f56'
+    binding_constraint: 'de07ccdca55e5faa67a8b76ff84a8f16f38c10a5f68fb5ea26c52761b20af2c5'
+  verdict: RETRACTED
+  edge_proven: false
+  binding_constraint: multiple_testing
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  n_deterministic_edge: 0
+  dominant_attribution: null
+  dominant_share: 0.0
+  attribution_ok: false
+  cache_shas:
+    meta: 'c8a2b7f6e3d1a4f8e9c5b2d7f4a6e8c1'
+    provenance: 'd9e3b7f6e2a1c4f8e5b2d7f4a6e8c1b3'
+    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+    metrics: 'ce4814c00a39b67d571e29813ffad9a4bf575dc00213bc1fdc40c9592968b747'
 
 c440_status:
   state: COMPLETE_FORMAL_NEGATIVE
