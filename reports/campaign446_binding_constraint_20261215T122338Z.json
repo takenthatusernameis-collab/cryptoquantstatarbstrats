@@ -1,0 +1,56 @@
+{
+  "generated_at_utc": "20261215T122338Z",
+  "campaign": 446,
+  "part": "binding_constraint",
+  "analysis": "binding_constraint_diagnosis",
+  "verdict": "RETRACTED",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "oos_sweep_artifact": "reports/campaign446_oos_sweep_20261215T122338Z.json",
+  "oos_sweep_sha256": "1e3f0e2d792cc1028cd0794dcba3f9018b5706e485e04db29f0b0877c67efa35",
+  "binding_constraint": "multiple_testing",
+  "n_deterministic_edge": 0,
+  "n_survive_holm": 0,
+  "n_survive_bh": 0,
+  "n_survive_both": 0,
+  "attribution_shares": {
+    "fisher_info_dev": 0.10940795678893964,
+    "fisher_shannon_dev": 0.12360486612598759,
+    "fisher_shannon_k128_dev": 0.3002886402266219,
+    "fisher_asym_dev": 0.0,
+    "fisher_info_placebo": 0.093211067330712,
+    "fisher_shannon_placebo": 0.10019983632836571,
+    "fisher_shannon_k128_placebo": 0.2732876331993731,
+    "fisher_asym_placebo": 0.0
+  },
+  "dominant_attribution": "fisher_shannon_k128_dev",
+  "attribution_ok": false,
+  "stability": {
+    "reference_config": {
+      "signal": "fisher_shannon_dev",
+      "L": 240,
+      "H": 4,
+      "fee": 0.0007,
+      "slip": 0.0001,
+      "cv": "taker"
+    },
+    "per_split_net": [
+      -0.6593304155370762,
+      -0.7384495618263008,
+      -0.7531517812272498,
+      -1.0009366294137847,
+      -0.94563858034931,
+      -0.6839261318472832,
+      -0.8124527398020907,
+      -0.4921298137856233
+    ],
+    "sign_consistency": 0.0,
+    "first_half_sharpe": -6.154513561742929,
+    "second_half_sharpe": -4.384632374495551,
+    "sharpe_corr": 0.9865712248951116,
+    "stable": false
+  },
+  "diagnosis": "C446 price-only Fisher information / Fisher-Shannon complexity stat-arb does not survive validation; formal negative. Binding constraint: multiple_testing.",
+  "note": "Diagnosis only; never an edge claim. No threshold weakening."
+}
