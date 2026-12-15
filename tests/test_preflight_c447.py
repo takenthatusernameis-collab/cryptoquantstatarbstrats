@@ -78,7 +78,7 @@ def test_cache_meta_sampen_params_distinct():
     assert list(sampen_p["signals_dev"]) == ["sampen_m2_dev", "sampen_m3_dev", "sampen_k128_dev", "sampen_asym_dev"]
     assert list(sampen_p["signals_placebo"]) == ["sampen_m2_placebo", "sampen_m3_placebo", "sampen_k128_placebo", "sampen_asym_placebo"]
     assert sampen_p["scalar"] == "sampen_m2_sampen_m3_sampen_k128_sampen_asym"
-    assert sampen_p["sampen_definition"] == "integral_(f_prime)^2/f dx via histogram central differences"
+    assert sampen_p["sampen_definition"] == "SampEn = -ln(A/B), B=#length-m template pairs within Chebyshev r=r_tol*sigma, A=#length-(m+1) pairs within r"
     for other in ("hfd_params", "lzc_params", "rqa_params", "corr_dim_params", "tda_params", "hsic_params", "te_params", "mi_params", "jsd_params", "lyap_params", "edfgof_params", "cq_params",
                   "perm_ent_params", "ker_params", "zcrpath_params", "qspread_params", "ddrun_params",
                   "signentropy_params", "hvg_params", "wass_params", "signature_params", "path_signature_params",

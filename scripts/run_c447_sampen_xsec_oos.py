@@ -5,9 +5,8 @@ Sample entropy stat-arb family on 10 USDT-M linear perps at native 5m
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign)
 ----------------------------------------------------------------
-C447 is the first campaign to use the Sample entropy of the causal
-trailing-window standardized-return density, plus the Sample entropy
-C_FS = I * H (Sample entropy x differential Shannon entropy), on 10 USDT-M
+C447 is the first campaign to use Sample entropy (Richman & Moorman template
+matching) of causal trailing-window standardized returns on 10 USDT-M
 perps. For each asset i and bar t, with W_q = 256 (fallback 128):
 
     r[t] = log(c[t]/c[t-1])                     (causal log-return, r[0]=0)
@@ -16,18 +15,17 @@ perps. For each asset i and bar t, with W_q = 256 (fallback 128):
     Causal trailing mean mu[t] and std sigma[t] of {r[t-W_q+1..t]}.
     Standardized return z[t] = (r[t]-mu[t])/sigma[t]  (z[t]=0 if sigma[t]<=0 or non-finite).
 
-    For each trailing window (length W = W_q, or 128 for the k128 variant), the
-    window's density f is estimated by a B=16-bin histogram over [min, max].
-    Sample entropy I = integral (f')^2/f dx via central differences of the
-    histogram densities; differential Shannon entropy H = -integral f log f dx;
-    Sample entropy C_FS = I * H.
+    For each trailing window (length W = W_q, or 128 for the k128 variant),
+    Sample entropy (Richman & Moorman 2000) with template length m and
+    tolerance r = 0.2 * sigma(window): SampEn = -ln(A/B), where B = #pairs of
+    length-m templates within Chebyshev distance r and A = #pairs of
+    length-(m+1) templates within r (self-pairs excluded).
 
-    NaN if t<W, any NaN/non-finite in window, sigma[t]<=0, zero range, or any
-    histogram bin empty (degenerate coarse-graining).
+    NaN if t<W, any NaN/non-finite in window, sigma(window)<=0, or B==0/A==0.
 
 4 dev signals = {sampen_m2_dev, sampen_m3_dev, sampen_k128_dev,
-sampen_asym_dev} (Sample entropy I; Sample-entropy C_FS=I*H; C_FS at W=128;
-asym = C_FS of up-returns max(z,0) minus C_FS of down-returns max(-z,0)).
+sampen_asym_dev} (SampEn m=2; SampEn m=3; SampEn m=2 at W=128;
+asym = SampEn(max(z,0)) minus SampEn(max(-z,0)), m=2).
 4 placebo signals = the same Sample-entropy measures on the seeded i.i.d.-permuted
 surrogate of the standardized returns (seed 20261447) =
 {sampen_m2_placebo, sampen_m3_placebo, sampen_k128_placebo,
@@ -125,7 +123,7 @@ SAMPEN_K128_W = 128
 SAMPEN_M = 2
 SAMPEN_M3 = 3
 SAMPEN_R = 0.2
-SAMPEN_B = 16  # histogram bin count (for report compatibility; not used in Richman-Moorman)
+SAMPEN_B = 16  # legacy report-compatibility constant (not used in Richman-Moorman SampEn)
 EPS = 1e-12
 
 
@@ -372,6 +370,70 @@ def _sampen_window_len(key: str, W_q: int) -> int:
     return int(W_q)
 
 
+def _sampen_entropy_batched(windows: np.ndarray, m: int, r_tol: float = SAMPEN_R) -> np.ndarray:
+    """Batched exact equivalent of _sampen_window over rows of `windows` (C, W):
+    identical integer template-pair counts (Chebyshev <= r_tol*sigma_window,
+    self-pairs excluded), so identical SampEn values; NaN where any value is
+    non-finite, sigma<=0/non-finite, or B==0 or A==0."""
+    windows = np.asarray(windows, dtype=float)
+    C = windows.shape[0]
+    out = np.full(C, np.nan, dtype=float)
+    if C == 0 or windows.shape[1] < m + 1:
+        return out
+    with np.errstate(invalid="ignore", divide="ignore"):
+        finite = np.isfinite(windows).all(axis=1)
+        sd = np.std(windows, axis=1, ddof=0) if C else np.empty(0)
+    valid = finite & np.isfinite(sd) & (sd > 0)
+    rows = np.where(valid)[0]
+    if len(rows) == 0:
+        return out
+    r_all = r_tol * sd
+
+    def _counts(mm: int) -> np.ndarray:
+        # Exact template-pair counting: sort templates by first coordinate per
+        # window; only pairs within r on coord 0 can match (Chebyshev <= r);
+        # candidates (superset via a relative margin) are rechecked exactly in
+        # float64 on all coordinates. Ordered-pair counts identical to naive.
+        win = np.ascontiguousarray(windows[rows])
+        templ = np.lib.stride_tricks.sliding_window_view(win, mm, axis=1)  # (R, N, mm)
+        Rr, N = templ.shape[0], templ.shape[1]
+        cnt = np.zeros(len(rows), dtype=np.int64)
+        if N < 2 or Rr == 0:
+            return cnt
+        order = np.argsort(templ[:, :, 0], axis=1, kind="mergesort")
+        Ts = np.take_along_axis(templ, order[:, :, None], axis=1)
+        first = Ts[:, :, 0]
+        r_rows = r_all[rows]
+        per = max(1, int(8_000_000 // max(1, N * N)))  # bound (R,N,N) float64 diff
+        for s in range(0, Rr, per):
+            e = min(s + per, Rr)
+            blk = Ts[s:e]
+            fblk = first[s:e]
+            tol = (r_rows[s:e] * (1.0 + 1e-9) + 1e-12)[:, None, None]
+            diff = fblk[:, None, :] - fblk[:, :, None]  # diff[c,i,j] = first_j - first_i
+            cand = (diff >= 0.0) & (diff <= tol)
+            ci, ii, jj = np.where(cand)
+            keep = jj > ii
+            ci, ii, jj = ci[keep], ii[keep], jj[keep]
+            if len(ci) == 0:
+                continue
+            dmax = np.max(np.abs(blk[ci, ii, :] - blk[ci, jj, :]), axis=1)
+            matched = dmax <= r_rows[s:e][ci]
+            if matched.any():
+                unordered = np.bincount(ci[matched], minlength=e - s)
+                cnt[s:e] += 2 * unordered  # ordered pairs (i,j) and (j,i)
+        return cnt
+
+    B = _counts(m)
+    A = _counts(m + 1)
+    ok = (B > 0) & (A > 0)
+    if ok.any():
+        with np.errstate(divide="ignore", invalid="ignore"):
+            out[rows[ok]] = -np.log(A[ok] / B[ok])
+    out[~np.isfinite(out)] = np.nan
+    return np.where(np.isfinite(out), out, np.nan)
+
+
 def _sampen_series_for_asset_key(z_asset: np.ndarray, W_q: int, key: str) -> np.ndarray:
     """Sample-entropy series (T,) for ONE asset's standardized return series
     z_asset and ONE base key (sampen_m2/sampen_m3/sampen_k128/sampen_asym).
@@ -386,25 +448,19 @@ def _sampen_series_for_asset_key(z_asset: np.ndarray, W_q: int, key: str) -> np.
         return out
     tuples = np.lib.stride_tricks.sliding_window_view(z_asset, W)   # (T-W+1, W)
     win_start = W - 1
-    for t in range(win_start, T):
-        window = tuples[t - win_start]
-        if not np.isfinite(window).all():
-            continue
+    BLOCK = 4096
+    for s in range(0, len(tuples), BLOCK):
+        e = min(s + BLOCK, len(tuples))
+        window_block = tuples[s:e]
         if key == "sampen_asym":
-            up = np.maximum(window, 0.0)
-            dn = np.maximum(-window, 0.0)
-            Iu, _, _ = _sampen_window(up, SAMPEN_M)
-            Id, _, _ = _sampen_window(dn, SAMPEN_M)
-            if np.isfinite(Iu) and np.isfinite(Id):
-                out[t] = Iu - Id
+            eu = _sampen_entropy_batched(np.maximum(window_block, 0.0), SAMPEN_M)
+            ed = _sampen_entropy_batched(np.maximum(-window_block, 0.0), SAMPEN_M)
+            vals = np.where(np.isfinite(eu) & np.isfinite(ed), eu - ed, np.nan)
         elif key == "sampen_m3":
-            I, _, _ = _sampen_window(window, SAMPEN_M3)
-            if np.isfinite(I):
-                out[t] = I
+            vals = _sampen_entropy_batched(window_block, SAMPEN_M3)
         else:  # sampen_m2 / sampen_k128
-            I, _, _ = _sampen_window(window, SAMPEN_M)
-            if np.isfinite(I):
-                out[t] = I
+            vals = _sampen_entropy_batched(window_block, SAMPEN_M)
+        out[win_start + s:win_start + e] = vals
     return out
 
 
@@ -421,7 +477,7 @@ def compute_sampen_metrics(log_return: np.ndarray, W_q: int = SAMPEN_W) -> dict:
     (n_assets, T) input matrix. Returns dict with matrices (n_assets, n_bars)
     for sampen_m2, sampen_m3, sampen_k128, sampen_asym (real)
     and the same four _placebo. NaN if t<W, any NaN/non-finite in window,
-    sigma[t]<=0, zero range, or empty histogram bin. Matches the independent
+    sigma(window)<=0, or B==0/A==0. Matches the independent
     naive explicit reference (maxdiff < 1e-12) in tests.
     """
     R = np.asarray(log_return, dtype=np.float64)
@@ -903,14 +959,13 @@ def main(argv: list[str] | None = None) -> int:
 
     sweep_obj = {
         "generated_at_utc": ts, "campaign": 447, "part": "oos_sweep",
-        "analysis": "c447_sampen_m2_shannon_asym_k128_xsec_stat_arb_oos_5m",
+        "analysis": "c447_sampen_m2_m3_asym_k128_xsec_stat_arb_oos_5m",
         "verdict": verdict, "edge_proven": edge_proven,
         "real_data_only": True, "fabricated_data": False, "executed_fills": False,
         "fail_closed": True,
         "mandate": (
-            "C447 — test the price-only Sample entropy / Sample-entropy "
-            "complexity (single-scale information-geometry measure of the causal "
-            "trailing-window standardized-return density) stat-arb family on 10 "
+            "C447 — test the price-only Sample entropy (Richman-Moorman "
+            "template-matching regularity) stat-arb family on 10 "
             "USDT-M linear perps at native 5m (2592 pre-registered configs). "
             "Per-bar primitives: perp_close real 5m kline close; "
             "log_return=log(c[t]/c[t-1]) (r[0]=0); abs_ret=|log_return|; "
@@ -919,11 +974,11 @@ def main(argv: list[str] | None = None) -> int:
             "sigma[t] of {r[t-W_q+1..t]}, W_q=256 (fallback 128). Standardized "
             "return z[t]=(r[t]-mu[t])/sigma[t] (z[t]=0 if sigma[t]<=0 or "
             "non-finite). For each trailing window (length W=W_q, or 128 for the "
-            "k128 variant) the density f is estimated by a B=16-bin histogram "
-            "over [min,max]; Sample entropy I = integral (f')^2/f dx via "
-            "central differences; differential Shannon entropy H = -integral f "
-            "log f dx; Sample entropy C_FS = I*H. NaN if t<W, any "
-            "NaN/non-finite in window, sigma[t]<=0, zero range, or empty bin. "
+            "k128 variant), Sample entropy SampEn=-ln(A/B) with tolerance "
+            "r=0.2*sigma(window): B=#length-m template pairs and A=#length-(m+1) "
+            "template pairs within Chebyshev distance r (self-pairs excluded); "
+            "m=2 (m2/k128/asym) or m=3 (m3). NaN if t<W, any "
+            "NaN/non-finite in window, sigma(window)<=0, or B==0/A==0. "
             "Seasonal baseline = trailing mean/std at same (weekday,tod) bucket "
             "from history strictly before bar t (causal shift(1)), NaN-aware, "
             "excluding NaN obs. Signals: 8 real+placebo (sampen_m2_dev, "
@@ -953,10 +1008,10 @@ def main(argv: list[str] | None = None) -> int:
             "min_periods_baseline": MIN_PERIODS_BASELINE,
             "alpha": ALPHA,             "n_trials": N_TRIALS, "total_runs": n_total,
             "sampen_params": {"window_W_q": SAMPEN_W, "fallback_W": SAMPEN_W_FALLBACK,
-                              "k128_window_W": SAMPEN_K128_W, "histogram_bins": FISHER_B,
-                              "sampen_definition": "integral_(f_prime)^2/f dx via histogram central differences",
-                              "shannon_definition": "differential entropy -integral f log f dx",
-                              "sampen_m3_definition": "C_FS = I * H",
+                              "k128_window_W": SAMPEN_K128_W, "template_m": [SAMPEN_M, SAMPEN_M3],
+                              "tolerance_r_frac_sigma": SAMPEN_R,
+                              "sampen_definition": "Richman-Moorman SampEn=-ln(A/B), Chebyshev template-pair counts, self-pairs excluded",
+                              "sampen_m3_definition": "same with template length m=3",
                               "scalar": "sampen_m2_sampen_m3_sampen_k128_sampen_asym",
                               "measures": list(SAMPEN_KEYS),
                               "placebo": "seeded_iid_permutation_of_standardized_returns"},
@@ -979,13 +1034,13 @@ def main(argv: list[str] | None = None) -> int:
             "data_quality": {
                 "reference_signal": ref_cfg["signal"], "reference_lookback": int(ref_cfg["L"]),
                 "reference_score_nan_share": sc_ref_nan_share,
-                "note": "Sample-entropy measures NaN where t<W (or t<128 for k128) or any NaN/non-finite in window or sigma[t]<=0 or zero range or empty histogram bin.",
+                "note": "SampEn measures NaN where t<W (or t<128 for k128) or any NaN/non-finite in window or sigma(window)<=0 or B==0/A==0.",
             },
         },
         "methodology": {
             "buckets": "(weekday,tod)=dayofweek*288+seconds-of-day//300 (0..2015), exact 288 bars per UTC day.",
             "raw_features": "perp_close real 5m kline close from C312 (strictly positive, gap-free); log_return=log(c[t]/c[t-1]) (r[0]=0); abs_ret=|log_return|; sign=sign(log_return) (+1/-1/0, sign[0]=0).",
-            "primitives": "causal trailing mean/std mu[t], sigma[t] of {r[t-W_q+1..t]}, W_q=256 (fallback 128); standardized return z[t]=(r[t]-mu[t])/sigma[t]; density f via B=16-bin histogram over [min,max]; Sample entropy I = integral (f')^2/f dx; Shannon entropy H = -integral f log f dx; Sample-entropy C_FS = I*H.",
+            "primitives": "causal trailing mean/std mu[t], sigma[t] of {r[t-W_q+1..t]}, W_q=256 (fallback 128); standardized return z[t]=(r[t]-mu[t])/sigma[t]; per trailing window (W=W_q or 128) SampEn=-ln(A/B), r=0.2*sigma(window), Chebyshev template-pair counts (m=2, m=3 for sampen_m3; asym=m2 up minus m2 down).",
             "signals": "sampen_m2_dev/sampen_m3_dev/sampen_k128_dev/sampen_asym_dev plus "
                        "i.i.d.-permutation-surrogate placebos over W_q=256 (seed 20261447); "
                        "score=-(v-m)/sd with m/sd trailing same-bucket mean/std "
@@ -1000,7 +1055,7 @@ def main(argv: list[str] | None = None) -> int:
             "attribution": "mean |OOS net| per signal across all its configs; shares=|mean|/sum(|means|) over all 8 signals incl. placebos; dominant must be a real (non-placebo) signal with share >= 0.5 for attribution_ok.",
             "stability": "sign consistency >= 0.70 of splits AND first/second-half Sharpe corr >= 0.5.",
             "placebo": "i.i.d. permutation (seed 20261447) of the standardized returns z before the Sample pipeline; same marginal distribution, destroyed serial/dependence geometry; deterministic seed recorded; never market data, never fabricated.",
-            "sampen_vectorization_note": "per-asset Sample series via sliding-window histogram density + central-difference Sample entropy, parallelized across (asset, key) with multiprocessing; results cached to campaign447_sampen_metrics.npz; validated against an independent naive explicit reference with maxdiff < 1e-12 in tests.",
+            "sampen_vectorization_note": "per-asset SampEn series via batched exact template-pair counting (identical integer counts to the naive per-window reference), parallelized across (asset, key) with multiprocessing; results cached to campaign447_sampen_metrics.npz; validated against an independent naive explicit reference with maxdiff < 1e-12 in tests.",
             "funding": "USDT-M funding unreachable (fapi 451) -> excluded (control leg).",
             "real_data_only": True, "fabricated_data": False, "executed_fills": False,
         },
@@ -1072,7 +1127,7 @@ def main(argv: list[str] | None = None) -> int:
         "analysis": "final_verdict", "verdict": verdict, "edge_proven": edge_proven,
         "real_data_only": True, "fabricated_data": False, "executed_fills": False,
         "finding": finding,
-        "basis": "c447_sampen_m2_shannon_asym_k128_xsec_stat_arb_costed_oos_5m",
+        "basis": "c447_sampen_m2_m3_asym_k128_xsec_stat_arb_costed_oos_5m",
         "dataset": dataset_block,
         "oos_sweep_artifact": str(op.relative_to(ROOT)), "oos_sweep_sha256": sweep_sha,
         "registry_artifact": str(op_reg.relative_to(ROOT)), "registry_sha256": reg_sha,

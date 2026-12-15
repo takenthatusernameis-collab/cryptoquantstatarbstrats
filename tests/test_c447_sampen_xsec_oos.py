@@ -162,47 +162,45 @@ def _rolling_mean_std_brute(r: np.ndarray, W_q: int):
     return mean, sd
 
 
-def _sampen_window_brute(window, B: int):
-    """Independent naive explicit Sample entropy of a B-bin histogram density
-    (central-difference score), plus Shannon entropy H and C_FS = I*H. No shared
-    code with the module."""
+def _sampen_window_brute(window, m: int):
+    """Independent naive explicit Richman-Moorman Sample entropy: explicit
+    double loop over template pairs, Chebyshev distance <= 0.2*sigma(window),
+    self-pairs excluded; SampEn = -ln(A/B). No shared code with the module."""
     x = np.asarray(window, float)
-    n = len(x)
     if not np.isfinite(x).all():
-        return (float("nan"), float("nan"), float("nan"))
-    xmin = float(np.min(x))
-    xmax = float(np.max(x))
-    if not (xmax > xmin):
-        return (float("nan"), float("nan"), float("nan"))
-    Delta = (xmax - xmin) / float(B)
-    counts, _ = np.histogram(x, bins=B, range=(xmin, xmax))
-    if int((counts == 0).sum()) > 0:
-        return (float("nan"), float("nan"), float("nan"))
-    p = counts.astype(float) / float(n)
-    f = p / Delta
-    fp = np.empty(B, dtype=float)
-    fp[0] = (f[1] - f[0]) / Delta
-    fp[B - 1] = (f[B - 1] - f[B - 2]) / Delta
-    if B > 2:
-        fp[1:B - 1] = (f[2:] - f[:-2]) / (2.0 * Delta)
-    I = float(np.sum(fp * fp / f) * Delta)
-    H = float(-np.sum(p * np.log(f)))
-    C = I * H
-    if not (math.isfinite(I) and math.isfinite(H) and math.isfinite(C)):
-        return (float("nan"), float("nan"), float("nan"))
-    return (I, H, C)
+        return float("nan")
+    sd = float(np.std(x, ddof=0))
+    if not math.isfinite(sd) or sd <= 0.0:
+        return float("nan")
+    r = 0.2 * sd
+
+    def _count(mm: int) -> int:
+        n = len(x) - mm + 1
+        c = 0
+        for i in range(n):
+            for j in range(n):
+                if i == j:
+                    continue
+                if max(abs(float(x[i + k]) - float(x[j + k])) for k in range(mm)) <= r:
+                    c += 1
+        return c
+
+    B = _count(m)
+    A = _count(m + 1)
+    if B == 0 or A == 0:
+        return float("nan")
+    return float(-math.log(A / B))
 
 
 def _sampen_series_from_z_brute(z, W_q, key):
-    """Independent brute-force per-window Sample measure for one base key, given
-    an already standardized (or permuted) series z. Explicit window extraction +
-    explicit histogram + explicit Sample entropy. Bin count matches the
-    module's adaptive rule B = min(16, max(2, ceil(sqrt(W))))."""
+    """Independent brute-force per-window SampEn for one base key, given an
+    already standardized (or permuted) series z. Explicit window extraction +
+    explicit template-pair loops. m=3 for sampen_m3, else m=2."""
     Rm = np.asarray(z, float)
     n_assets, n = Rm.shape
     out = np.full((n_assets, n), np.nan, float)
     W = R.SAMPEN_K128_W if key == "sampen_k128" else int(W_q)
-    B = int(max(2, min(R.FISHER_B, int(np.ceil(np.sqrt(float(W)))))))
+    m = 3 if key == "sampen_m3" else 2
     for i in range(n_assets):
         for t in range(W - 1, n):
             window = Rm[i, t - W + 1:t + 1]
@@ -211,22 +209,14 @@ def _sampen_series_from_z_brute(z, W_q, key):
             if key == "sampen_asym":
                 up = np.maximum(window, 0.0)
                 dn = np.maximum(-window, 0.0)
-                Iu, Hu, Cu = _sampen_window_brute(up, B)
-                Id, Hd, Cd = _sampen_window_brute(dn, B)
-                if math.isfinite(Cu) and math.isfinite(Cd):
-                    out[i, t] = Cu - Cd
-            elif key == "sampen_m3":
-                I, H, C = _sampen_window_brute(window, B)
-                if math.isfinite(C):
-                    out[i, t] = C
-            elif key == "sampen_k128":
-                I, H, C = _sampen_window_brute(window, B)
-                if math.isfinite(C):
-                    out[i, t] = C
-            else:  # sampen_m2
-                I, H, C = _sampen_window_brute(window, B)
-                if math.isfinite(I):
-                    out[i, t] = I
+                eu = _sampen_window_brute(up, 2)
+                ed = _sampen_window_brute(dn, 2)
+                if math.isfinite(eu) and math.isfinite(ed):
+                    out[i, t] = eu - ed
+            else:
+                v = _sampen_window_brute(window, m)
+                if math.isfinite(v):
+                    out[i, t] = v
     return out
 
 
@@ -354,7 +344,7 @@ def test_sampen_params():
     assert R.SAMPEN_W == 256
     assert R.SAMPEN_W_FALLBACK == 128
     assert R.SAMPEN_K128_W == 128
-    assert R.FISHER_B == 16
+    assert R.SAMPEN_B == 16
     assert tuple(R.SAMPEN_KEYS) == ("sampen_m2", "sampen_m3", "sampen_k128", "sampen_asym")
     assert float(R.EPS) == 1e-12
     assert R.PLACEBO_SEED == 20261447
