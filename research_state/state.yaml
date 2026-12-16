@@ -2969,6 +2969,53 @@ c445_status:
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: '9f2bdb73f9e90da2ea9f323a1243b0b3cb1eac2dc595eedc73dd1670e95f937b'
 
+c448_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C448
+  family: dispersion_entropy_rostaghi_azami_symbolic_amplitude_class_patterns_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First Dispersion Entropy (Rostaghi-Azami) family ever run. Symbolic equal-probability normal amplitude classes (c=3 thresholds {-0.4307267219,+0.4307267219}; c=5 thresholds {-0.8416212336,-0.2533471031,+0.2533471031,+0.8416212336}) of causal trailing standardized returns; overlapping m-tuples (delay 1) as base-c patterns; DE_norm=(-sum p_k ln p_k)/ln(c^m) in [0,1]. Variants: dispent_m2c3 (m=2,c=3,W256), dispent_m3c3 (m=3,c=3,W256), dispent_m3c5 (m=3,c=5,W256), dispent_m3c5_k128 (m=3,c=5,W128). 4 dev + 4 i.i.d.-permutation placebos (seed 20261448). Distinct from C447 SampEn (metric template matching), C446 Fisher (density gradient/H), C445 LZC (binary coarse-grained parse), C444 HFD (box-counting fractal), C349 permutation entropy (rank orderings only, amplitude-blind), C443 RQA/C442 corr-dim/C441 TDA, and every family C281B-C447. Price-only (perp_close), volume-free.'
+  as_of_utc: 20261216T071554Z
+  artifacts_ts: 20261216T071554Z
+  signals: [dispent_m2c3_dev, dispent_m3c3_dev, dispent_m3c5_dev, dispent_m3c5_k128_dev, dispent_m2c3_placebo, dispent_m3c3_placebo, dispent_m3c5_placebo, dispent_m3c5_k128_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261448
+  standardization: {W_q: 256, fallback: 128}
+  dispent_params: {window_W_q: 256, fallback_W: 128, k128_window_W: 128, classes_c: [3, 5], thresholds_c3: [-0.4307267219, 0.4307267219], thresholds_c5: [-0.8416212336, -0.2533471031, 0.2533471031, 0.8416212336], dispent_definition: DE_norm=(-sum_k_p_k_ln_p_k)/ln(c^m)_overlapping_m-tuples_equal-probability_normal_amplitude_classes_delay_1, scalar: dispent_m2c3_dispent_m3c3_dispent_m3c5_dispent_m3c5_k128, measures: [dispent_m2c3, dispent_m3c3, dispent_m3c5, dispent_m3c5_k128], placebo: seeded_iid_permutation_of_standardized_returns}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'dispent_m3c3_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [dispent_m2c3_dev, dispent_m3c3_dev, dispent_m3c5_dev, dispent_m3c5_k128_dev]
+  scripts_present: [scripts/build_c448_dispent_features.py, scripts/preflight_c448.py, scripts/run_c448_dispent_xsec_oos.py]
+  tests_present: [tests/test_preflight_c448.py, tests/test_c448_dispent_xsec_oos.py]
+  cache_present: data/cache/campaign448_dispent_5m
+  artifacts_present: [reports/campaign448_oos_sweep_20261216T071554Z.json, reports/campaign448_tradable_edge_registry_20261216T071554Z.json, reports/campaign448_summary_20261216T071554Z.json, reports/campaign448_verdict_20261216T071554Z.json, reports/campaign448_binding_constraint_20261216T071554Z.json]
+  preflight: ready:true (real_data_only:true, fabricated_data:false, executed_fills:false, interval=5m, source_campaign=312, no network/resample, all shards under push limit + budget, raw NaN total 0, funding all-NaN control)
+  tests_green: 50
+  brute_force_maxdiff: 'vectorized Dispersion Entropy (vectorized amplitude classification + base-c pattern ids + cumsum one-hot chunked rolling counts) == independent naive per-window Counter reference, maxdiff < 1e-12 for dispent_m2c3/dispent_m3c3/dispent_m3c5/dispent_m3c5_k128; NaN patterns identical; kernel-distinctness guards vs ALL prior families C281B-C447 (incl. C446 Fisher, C447 SampEn)'
+  sweep: COMPLETE (full literal-2592-config costed OOS sweep; 80/80 ckpts in data/cache/_ckpt_dispent_10x315648/ (40 real + 40 placebo); wrote campaign448_dispent_metrics.npz + 5 reports ts 20261216T071554Z)
+  artifacts:
+    oos_sweep: '48ca94666693c2665cfcc1832356cdf370ec13c5fd0ea85deb232e87176da78e'
+    tradable_edge_registry: 'abafea2ec3d203e2871d604d25a0c117768020adc8c00be06ec4218cb51e425d'
+    summary: '4dfbcd0d01bd77111e9979b88d2a0b7d537077a520d2c59f2086f9097a461240'
+    verdict: 'f6ca61a35a1d232f7ea68a3d0e0ef8931756c31509057fc1f552eea5cbc02b13'
+    binding_constraint: 'f42bb79a86d55c2b0e32ae2531cf6d1d68369e0f297cae7abdc3a6ad237d4692'
+  verdict: RETRACTED
+  edge_proven: false
+  binding_constraint: multiple_testing
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  n_deterministic_edge: 0
+  dominant_attribution: dispent_m3c5_k128_placebo
+  dominant_share: 0.1924490370318889
+  attribution_ok: false
+  cache_shas:
+    meta: '3dcc637b6e685114b328481a085bb60032d910d461b31e62f3e8b35d002320a9'
+    provenance: '13210b723a762b08156810b8062868c2740e27dade28d483e45d8650ce8e10b5'
+    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+    metrics: 'b2d0ae4581741b257e0d26e73c7765308e795219bf3c319ac6262356ed22bca6'
+
 c447_status:
   state: COMPLETE_FORMAL_NEGATIVE
   campaign: C447

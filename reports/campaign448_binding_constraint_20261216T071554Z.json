@@ -1,0 +1,56 @@
+{
+  "generated_at_utc": "20261216T071554Z",
+  "campaign": 448,
+  "part": "binding_constraint",
+  "analysis": "binding_constraint_diagnosis",
+  "verdict": "RETRACTED",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "oos_sweep_artifact": "reports/campaign448_oos_sweep_20261216T071554Z.json",
+  "oos_sweep_sha256": "48ca94666693c2665cfcc1832356cdf370ec13c5fd0ea85deb232e87176da78e",
+  "binding_constraint": "multiple_testing",
+  "n_deterministic_edge": 0,
+  "n_survive_holm": 0,
+  "n_survive_bh": 0,
+  "n_survive_both": 0,
+  "attribution_shares": {
+    "dispent_m2c3_dev": 0.09281754842326628,
+    "dispent_m3c3_dev": 0.09571580787736222,
+    "dispent_m3c5_dev": 0.10805354212354758,
+    "dispent_m3c5_k128_dev": 0.16748851417217375,
+    "dispent_m2c3_placebo": 0.10632041844145904,
+    "dispent_m3c3_placebo": 0.105600684033722,
+    "dispent_m3c5_placebo": 0.13155444789658033,
+    "dispent_m3c5_k128_placebo": 0.1924490370318889
+  },
+  "dominant_attribution": "dispent_m3c5_k128_placebo",
+  "attribution_ok": false,
+  "stability": {
+    "reference_config": {
+      "signal": "dispent_m3c3_dev",
+      "L": 240,
+      "H": 4,
+      "fee": 0.0007,
+      "slip": 0.0001,
+      "cv": "taker"
+    },
+    "per_split_net": [
+      -0.9964981396061988,
+      -0.7156931621441674,
+      -0.9275772646015557,
+      -1.0861479454696938,
+      -1.177144182348897,
+      -0.9121996634781873,
+      -0.8970678856679957,
+      -0.9014707579232634
+    ],
+    "sign_consistency": 0.0,
+    "first_half_sharpe": -6.814897754572626,
+    "second_half_sharpe": -8.196419085762326,
+    "sharpe_corr": 0.9956208694812099,
+    "stable": false
+  },
+  "diagnosis": "C448 price-only Dispersion Entropy (symbolic amplitude-class dispersion-pattern entropy) stat-arb does not survive validation; formal negative. Binding constraint: multiple_testing.",
+  "note": "Diagnosis only; never an edge claim. No threshold weakening."
+}
