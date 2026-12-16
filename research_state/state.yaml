@@ -1,7 +1,7 @@
-updated_at_utc: 2026-12-16T10:30:19Z
-handoff_refreshed_at_utc: 2026-12-16T10:30:19Z
+updated_at_utc: 2026-12-16T10:41:26Z
+handoff_refreshed_at_utc: 2026-12-16T10:41:26Z
 ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)"
-ckpt_fuzzyent_10x315648: "3/80 RUNNING at 2026-12-16T10:30:19Z; sweep RUNNING bgp_27e15c61e001Cls6LPQh1XxfrG pid 78685 @100% CPU since 09:01Z, fresh slow start NORMAL -- do NOT kill/relaunch; 80 total = 40 real + 40 placebo, per-(asset,key) auto-commit, restart auto-skips"
+ckpt_fuzzyent_10x315648: "3/80 RUNNING at 2026-12-16T10:41:26Z; sweep RUNNING bgp_27e15c61e001Cls6LPQh1XxfrG pid 78685 @100% CPU since 09:01Z, fresh slow start NORMAL -- do NOT kill/relaunch; 80 total = 40 real + 40 placebo, per-(asset,key) auto-commit, restart auto-skips"
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
 latest_campaign_done: C448
@@ -11,9 +11,9 @@ active_campaign: C449
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-16T10:30:19Z). C448 COMPLETE RETRACTED (c448_status below). C449 Fuzzy Entropy PRE-SPECIFIED in AGENTS.md -- cache BUILT, preflight ready:true, pytest 51 GREEN, sweep RUNNING bgp_27e15c61e001Cls6LPQh1XxfrG pid 78685 @100% CPU since 09:01Z, ckpt 3/80 fresh slow start NORMAL (do NOT kill/relaunch). C450 ApEn ALSO pre-specified concretely."
-bottlenecks_verified_at_utc: '2026-12-16T10:30:19Z'
-bottlenecks_note: "Refreshed 2026-12-16T10:30:19Z: (1) C448 COMPLETE RETRACTED verified -- fresh ps EMPTY, 80/80 ckpts + 5 reports + metrics.npz present; c448_status recorded. (2) C449 FuzzyEn cache BUILT (10 shards + meta+provenance at data/cache/campaign449_fuzzyent_5m.meta.json/.provenance.json), preflight ready:true, pytest 51 GREEN, sweep RUNNING bgp_27e15c61e001Cls6LPQh1XxfrG pid 78685 @100% CPU since 09:01Z, ckpt 3/80 fresh slow start NORMAL (real_0, real_1 fuzzy_asym) -- do NOT kill/relaunch; per-(asset,key) auto-commit is the durable progress unit. (3) Exactly ONE fresh +6h wakeup armed before exit (none carried; list checked, none pending). (4) C450 ApEn ALSO pre-specified concretely in AGENTS.md INITIAL TASK MESSAGE C450 block (seed 20261450). (5) One handoff refresh this session (AGENTS.md line 1 + lines 7/52 + state.yaml top); ckpt count advanced 2->3."
+  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-16T10:41:26Z). C448 COMPLETE RETRACTED (c448_status below). C449 FuzzyEn PRE-SPECIFIED in AGENTS.md -- cache BUILT, preflight ready:true, pytest 51 GREEN, sweep RUNNING bgp_27e15c61e001Cls6LPQh1XxfrG pid 78685 @100% CPU since 09:01Z, ckpt 3/80 fresh slow start NORMAL (do NOT kill/relaunch). C450 ApEn ALSO pre-specified concretely."
+bottlenecks_verified_at_utc: '2026-12-16T10:41:26Z'
+bottlenecks_note: "Refreshed 2026-12-16T10:41:26Z: (1) C448 COMPLETE RETRACTED verified -- fresh ps EMPTY, 80/80 ckpts + 5 reports + metrics.npz present; c448_status recorded. (2) C449 FuzzyEn cache BUILT (10 shards + meta+provenance at data/cache/campaign449_fuzzyent_5m.meta.json/.provenance.json), preflight ready:true, pytest 51 GREEN, sweep RUNNING bgp_27e15c61e001Cls6LPQh1XxfrG pid 78685 @100% CPU since 09:01Z, ckpt 3/80 fresh slow start NORMAL (real_0, real_1, real_2 fuzzy_asym) -- do NOT kill/relaunch; per-(asset,key) auto-commit is the durable progress unit. (3) Exactly ONE fresh +6h wakeup armed before exit (none carried; list checked, none pending). (4) C450 ApEn ALSO pre-specified concretely in AGENTS.md INITIAL TASK MESSAGE C450 block (seed 20261450). (5) One handoff refresh this session (AGENTS.md line 1 + lines 7/52 + state.yaml top); ckpt count advanced 2->3."
 queued_next_campaign: C449
 queued_next_campaign_note: "LOCKED QUEUE: C441-C448 COMPLETE RETRACTED (do NOT re-run; c441-c448_status in this file) -> C449 Fuzzy Entropy PRE-SPECIFIED seed 20261449 (spec in AGENTS.md, cache BUILT, preflight ready:true, pytest 51 GREEN, sweep LAUNCHED bgp_27e15c61e001Cls6LPQh1XxfrG) -> C450 Approximate Entropy PRE-SPECIFIED seed 20261450 (spec in AGENTS.md, author same session C449 completes; C449-completing session must pre-specify C451 likewise). Each: build if missing -> preflight ready:true -> pytest green (.venv/bin/python -m pytest) -> full literal 2592-config 10x315648 costed OOS -> 5 SHA256 reports + metrics.npz -> record c###_status + SHAs -> advance. Never stop at a completed campaign."
 active_campaign: C449
