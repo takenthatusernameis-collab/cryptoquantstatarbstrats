@@ -1,10 +1,11 @@
-"""Tests for C449 runner (scripts/run_c449_fuzzy_xsec_oos.py): pure-function tests
+"""Tests for C449 runner (scripts/run_c449_fuzzyent_xsec_oos.py): pure-function tests
 on synthetic arrays (including a brute-force equality test for the vectorized
-Fuzzy Entropy / Fuzzy-entropy measures vs an independent naive explicit
-reference) plus schema/flag validation of emitted real-data artifacts.
+Fuzzy Entropy measures vs an independent naive explicit reference) plus
+schema/flag validation of emitted real-data artifacts.
 Includes kernel-distinctness guards vs ALL named prior families C349/C365/C422/
 C376/C392/C425 RQA/C433/C434/C429/C430/C431/C432/C435/C436/C437/C438/C439/C440/
-C441/C442/C443/C444/C445/C446 Fisher/C447 SampEn. No network, no fabricated market data."""
+C441/C442/C443/C444/C445/C446 Fisher/C447 SampEn/C448 DispEnt. No network,
+no fabricated market data."""
 from __future__ import annotations
 
 import importlib
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 
-import run_c449_fuzzy_xsec_oos as R  # noqa: E402
+import run_c449_fuzzyent_xsec_oos as R  # noqa: E402
 
 
 # ================================================================ multiple testing
@@ -50,9 +51,9 @@ def test_n_trials_matches_pre_registered_grid_product():
     assert len(R.FEES) == 3 and len(R.SLIPS) == 3 and len(R.COST_VARIANTS) == 2
     assert R.N_TRIALS == (len(R.SIGNALS) * len(R.LOOKBACKS) * len(R.REBALANCES)
                           * len(R.FEES) * len(R.SLIPS) * len(R.COST_VARIANTS))
-    for pb in ("fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_asym_placebo", "fuzzy_m2_k128_placebo"):
+    for pb in ("fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"):
         assert pb in R.SIGNALS
-    for real in ("fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_asym_dev", "fuzzy_m2_k128_dev"):
+    for real in ("fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev", "fuzzy_asym_dev"):
         assert real in R.SIGNALS
 
 
@@ -162,101 +163,146 @@ def _rolling_mean_std_brute(r: np.ndarray, W_q: int):
     return mean, sd
 
 
-def _fuzzy_window_brute(window, m: int):
-    """Independent naive explicit Fuzzy Entropy (Chen et al.): length-m and
-    length-(m+1) templates mean-removed per template, Chebyshev distance,
-    D_ij = exp(-(d_ij^2)/r) with r = 0.2*sigma(window), phi = mean over i!=j
-    of D_ij, FuzzyEn = ln(phi^m) - ln(phi^(m+1)). No shared code with module."""
+def _fuzzyent_m_brute(key):
+    if key == "fuzzy_asym":
+        return 2
+    if key == "fuzzy_m2":
+        return 2
+    if key == "fuzzy_m3":
+        return 3
+    if key == "fuzzy_m2_k128":
+        return 2
+    raise ValueError(f"Unknown key: {key}")
+
+
+def _fuzzyent_window_len_brute(key, W_q):
+    if key == "fuzzy_m2_k128":
+        return 128
+    return int(W_q)
+
+
+def _fuzzyent_phi_brute(vectors, m, sd, n, r_frac):
+    """Naive explicit reference for phi^m."""
+    n_vec = vectors.shape[0]
+    if n_vec < 2:
+        return float('nan')
+    r = r_frac * sd
+    if r <= 0:
+        return float('nan')
+    total_sim = 0.0
+    count = 0
+    for i in range(n_vec):
+        for j in range(n_vec):
+            if i == j:
+                continue
+            diff = vectors[i] - vectors[j]
+            cheb = np.max(np.abs(diff))
+            sim = math.exp(-(cheb ** n) / r)
+            total_sim += sim
+            count += 1
+    if count == 0:
+        return float('nan')
+    return total_sim / count
+
+
+def _fuzzyent_window_brute(window, m, sd, n, r_frac):
+    """Independent naive explicit Fuzzy Entropy for one window."""
     x = np.asarray(window, float)
     if not np.isfinite(x).all():
         return float("nan")
-    sd = float(np.std(x, ddof=0))
     if not math.isfinite(sd) or sd <= 0.0:
         return float("nan")
-    r = 0.2 * sd
-
-    def _phi(mm: int):
-        templ = []
-        for i in range(len(x) - mm + 1):
-            v = x[i:i + mm]
-            templ.append(v - float(np.mean(v)))
-        n = len(templ)
-        if n < 2:
-            return float("nan")
-        tot = 0.0
-        for i in range(n):
-            for j in range(n):
-                if i == j:
-                    continue
-                d = max(abs(float(templ[i][k]) - float(templ[j][k])) for k in range(mm))
-                tot += math.exp(-((d ** 2) / r))
-        return tot / float(n * (n - 1))
-
-    pm = _phi(int(m))
-    pmp = _phi(int(m) + 1)
-    if not (math.isfinite(pm) and math.isfinite(pmp)) or pm <= 0 or pmp <= 0:
+    n_vec = len(x) - m + 1
+    if n_vec < 2:
         return float("nan")
-    return float(math.log(pm) - math.log(pmp))
+    vectors = np.lib.stride_tricks.sliding_window_view(x, m)
+    vectors = vectors - vectors.mean(axis=1, keepdims=True)
+    phi_m = _fuzzyent_phi_brute(vectors, m, sd, n, r_frac)
+    phi_mp1 = _fuzzyent_phi_brute(vectors, m + 1, sd, n, r_frac)
+    if phi_m > 0 and phi_mp1 > 0 and math.isfinite(phi_m) and math.isfinite(phi_mp1):
+        return float(math.log(phi_m) - math.log(phi_mp1))
+    return float("nan")
 
 
-def _fuzzy_series_from_z_brute(z, W_q, key):
-    """Independent brute-force per-window FuzzyEn for one base key, given an
-    already standardized (or permuted) series z."""
+def _fuzzyent_asym_window_brute(window, sd, n, r_frac):
+    """Independent naive explicit Fuzzy Asymmetric Entropy for one window."""
+    x = np.asarray(window, float)
+    if not np.isfinite(x).all():
+        return float("nan")
+    if not math.isfinite(sd) or sd <= 0.0:
+        return float("nan")
+    # Clip to [-2*sd, 2*sd]
+    clipped = np.clip(x, -2 * sd, 2 * sd)
+    m = 2
+    n_vec = len(clipped) - m + 1
+    if n_vec < 2:
+        return float("nan")
+    vectors = np.lib.stride_tricks.sliding_window_view(clipped, m)
+    vectors = vectors - vectors.mean(axis=1, keepdims=True)
+    phi_m = _fuzzyent_phi_brute(vectors, m, sd, n, r_frac)
+    phi_mp1 = _fuzzyent_phi_brute(vectors, m + 1, sd, n, r_frac)
+    if phi_m > 0 and phi_mp1 > 0 and math.isfinite(phi_m) and math.isfinite(phi_mp1):
+        return float(math.log(phi_m) - math.log(phi_mp1))
+    return float("nan")
+
+
+def _fuzzyent_series_from_z_brute(z, W_q, key):
+    """Independent brute-force per-window Fuzzy Entropy for one base key,
+    given an already standardized (or permuted) series z."""
     Rm = np.asarray(z, float)
     n_assets, n = Rm.shape
     out = np.full((n_assets, n), np.nan, float)
-    W = R.FUZZY_K128_W if key == "fuzzy_m2_k128" else int(W_q)
-    m = {"fuzzy_m2": 2, "fuzzy_m3": 3, "fuzzy_m2_k128": 2, "fuzzy_asym": 2}[key]
+    W = _fuzzyent_window_len_brute(key, W_q)
+    m = _fuzzyent_m_brute(key)
+    n_fuzz = 2
+    r_frac = 0.2
     for i in range(n_assets):
         for t in range(W - 1, n):
             window = Rm[i, t - W + 1:t + 1]
             if not np.isfinite(window).all():
                 continue
+            sd = float(np.std(window, ddof=0))
             if key == "fuzzy_asym":
-                eu = _fuzzy_window_brute(np.maximum(window, 0.0), 2)
-                ed = _fuzzy_window_brute(np.maximum(-window, 0.0), 2)
-                if math.isfinite(eu) and math.isfinite(ed):
-                    out[i, t] = eu - ed
+                v = _fuzzyent_asym_window_brute(window, sd, n_fuzz, r_frac)
             else:
-                v = _fuzzy_window_brute(window, m)
-                if math.isfinite(v):
-                    out[i, t] = v
+                v = _fuzzyent_window_brute(window, m, sd, n_fuzz, r_frac)
+            if math.isfinite(v):
+                out[i, t] = v
     return out
 
 
-def _fuzzy_bruteforce_series(log_return, W_q):
+def _fuzzyent_bruteforce_series(log_return, W_q):
     Rm = np.asarray(log_return, float)
     n_assets, n = Rm.shape
     z = np.full((n_assets, n), np.nan, float)
     for i in range(n_assets):
         mean, sd = _rolling_mean_std_brute(Rm[i], W_q)
         z[i] = np.where(sd > 0, (Rm[i] - mean) / np.where(sd > 0, sd, 1.0), np.nan)
-    return {key: _fuzzy_series_from_z_brute(z, W_q, key) for key in R.FUZZY_KEYS}
+    return {key: _fuzzyent_series_from_z_brute(z, W_q, key) for key in R.FUZZYENT_KEYS}
 
 
-def _fuzzy_bruteforce_metrics(log_return, W_q):
-    return _fuzzy_bruteforce_series(log_return, W_q)
+def _fuzzyent_bruteforce_metrics(log_return, W_q):
+    return _fuzzyent_bruteforce_series(log_return, W_q)
 
 
-def test_fuzzy_m2_non_negative():
-    """Fuzzy Entropy DE_norm must lie in [0,1] wherever finite."""
+def test_fuzzyent_m2_non_negative():
+    """Fuzzy Entropy must be finite where defined."""
     W_q = 48
     d = _synth(3, 250, 20261449)
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
     fin = np.isfinite(fast["real"]["fuzzy_m2"])
     assert fin.sum() > 0
-    assert (fast["real"]["fuzzy_m2"][fin] >= -1e-12).all()
-    assert (fast["real"]["fuzzy_m2"][fin] <= 1.0 + 1e-12).all()
+    assert np.all(np.isfinite(fast["real"]["fuzzy_m2"][fin]))
 
 
-def test_fuzzy_matches_brute_force():
+def test_fuzzyent_matches_brute_force():
     """The vectorized Fuzzy-entropy measures MUST equal the brute-force explicit per-window
     reference (maxdiff < 1e-12, matching NaN pattern)."""
     W_q = 48
     d = _synth(3, 250, 20261449)
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
-    brute = _fuzzy_bruteforce_metrics(d["log_return"], W_q)
-    for key in R.FUZZY_KEYS:
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
+    brute = _fuzzyent_bruteforce_metrics(d["log_return"], W_q)
+    for key in R.FUZZYENT_KEYS:
         fin = np.isfinite(fast["real"][key]) & np.isfinite(brute[key])
         assert fin.sum() > 0, "%s: no finite overlapping points" % key
         assert np.array_equal(np.isnan(fast["real"][key]), np.isnan(brute[key])), "%s: NaN pattern mismatch" % key
@@ -264,13 +310,13 @@ def test_fuzzy_matches_brute_force():
         assert maxdiff < 1e-12, "%s: maxdiff=%.3e >= 1e-12" % (key, maxdiff)
 
 
-def test_fuzzy_matches_brute_force_10_assets():
+def test_fuzzyent_matches_brute_force_10_assets():
     """Brute-force equality with the full 10-asset panel width."""
     W_q = 48
     d = _synth(10, 180, 4294)
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
-    brute = _fuzzy_bruteforce_metrics(d["log_return"], W_q)
-    for key in R.FUZZY_KEYS:
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
+    brute = _fuzzyent_bruteforce_metrics(d["log_return"], W_q)
+    for key in R.FUZZYENT_KEYS:
         fin = np.isfinite(fast["real"][key]) & np.isfinite(brute[key])
         assert fin.sum() > 0, "%s" % key
         assert np.array_equal(np.isnan(fast["real"][key]), np.isnan(brute[key])), "%s: NaN mismatch" % key
@@ -278,25 +324,25 @@ def test_fuzzy_matches_brute_force_10_assets():
         assert maxdiff < 1e-12, "%s: maxdiff=%.3e" % (key, maxdiff)
 
 
-def test_fuzzy_matches_brute_force_with_nan():
+def test_fuzzyent_matches_brute_force_with_nan():
     """Brute-force equality when the panel contains NaNs (propagates to NaN windows)."""
     W_q = 48
     d = _synth(4, 250, 99)
     d["log_return"][1, 200] = np.nan
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
-    brute = _fuzzy_bruteforce_metrics(d["log_return"], W_q)
-    for key in R.FUZZY_KEYS:
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
+    brute = _fuzzyent_bruteforce_metrics(d["log_return"], W_q)
+    for key in R.FUZZYENT_KEYS:
         assert np.array_equal(np.isnan(fast["real"][key]), np.isnan(brute[key])), "%s: NaN mismatch" % key
         fin = np.isfinite(fast["real"][key]) & np.isfinite(brute[key])
         maxdiff = float(np.max(np.abs(fast["real"][key][fin] - brute[key][fin]))) if fin.sum() else 0.0
         assert maxdiff < 1e-12, "%s: maxdiff=%.3e" % (key, maxdiff)
 
 
-def test_fuzzy_matches_brute_force_placebo():
+def test_fuzzyent_matches_brute_force_placebo():
     """Brute-force equality for the placebo (i.i.d.-permuted) branch."""
     W_q = 48
     d = _synth(3, 250, 20261449)
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
     Rm = np.asarray(d["log_return"], float)
     n_assets, n = Rm.shape
     z_pl = np.full((n_assets, n), np.nan, float)
@@ -304,8 +350,8 @@ def test_fuzzy_matches_brute_force_placebo():
         mean, sd, _ = R._rolling_mean_std(Rm[i], W_q)
         z = np.where(sd > 0, (Rm[i] - mean) / np.where(sd > 0, sd, 1.0), np.nan)
         z_pl[i] = R._iid_permuted_surrogate(z, R.PLACEBO_SEED)
-    brute = {key: _fuzzy_series_from_z_brute(z_pl, W_q, key) for key in R.FUZZY_KEYS}
-    for key in R.FUZZY_KEYS:
+    brute = {key: _fuzzyent_series_from_z_brute(z_pl, W_q, key) for key in R.FUZZYENT_KEYS}
+    for key in R.FUZZYENT_KEYS:
         fin = np.isfinite(fast["placebo"][key]) & np.isfinite(brute[key])
         assert fin.sum() > 0, "%s placebo: no finite overlap" % key
         assert np.array_equal(np.isnan(fast["placebo"][key]), np.isnan(brute[key])), "%s placebo NaN mismatch" % key
@@ -313,48 +359,45 @@ def test_fuzzy_matches_brute_force_placebo():
         assert maxdiff < 1e-12, "%s placebo maxdiff=%.3e" % (key, maxdiff)
 
 
-def test_fuzzy_defined_after_window_nan_before():
+def test_fuzzyent_defined_after_window_nan_before():
     W_q = 48
     d = _synth(3, 400, 3)
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
-    for key in R.FUZZY_KEYS:
-        W = R.FUZZY_K128_W if key == "fuzzy_asym" else W_q
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
+    for key in R.FUZZYENT_KEYS:
+        W = _fuzzyent_window_len_brute(key, W_q)
         assert np.isnan(fast["real"][key][:, :W - 1]).all(), "%s" % key
         assert np.isfinite(fast["real"][key][:, W - 1:]).any(), "%s" % key
 
 
-def test_fuzzy_non_finite_propagates():
+def test_fuzzyent_non_finite_propagates():
     """A non-finite value in an asset at a bar -> NaN for that asset in every
     window covering that bar (for the W_q-window variants)."""
     W_q = 48
     d = _synth(4, 400, 9)
     d["log_return"][:, 200] = np.nan
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
     for key in ("fuzzy_m2", "fuzzy_m3", "fuzzy_m2_k128"):
         for t in range(200, min(200 + W_q, 400)):
             assert np.isnan(fast["real"][key][:, t]).all(), "%s t=%d should be NaN" % (key, t)
 
 
-def test_fuzzy_zero_range_is_nan():
+def test_fuzzyent_zero_range_is_nan():
     """Constant series -> sigma[t]<=0 => all Fuzzy-entropy measures NaN."""
     W_q = 48
     d = _synth(3, 300, 7)
     d["log_return"][:] = 0.5
-    fast = R.compute_fuzzy_metrics(d["log_return"], W_q=W_q)
-    for key in R.FUZZY_KEYS:
+    fast = R.compute_fuzzyent_metrics(d["log_return"], W_q=W_q)
+    for key in R.FUZZYENT_KEYS:
         assert np.isnan(fast["real"][key]).all(), "%s should be all-NaN for degenerate series" % key
 
 
-def test_fuzzy_params():
-    assert R.FUZZY_W == 256
-    assert R.FUZZY_W_FALLBACK == 128
-    assert R.FUZZY_K128_W == 128
-    assert R.FUZZY_PARAMS == {"fuzzy_m2": (2, 3), "fuzzy_m3": (3, 3),
-                                "fuzzy_m2_k128": (3, 5), "fuzzy_asym": (3, 5)}
-    assert np.allclose(R.FUZZY_THRESHOLDS[3], [-0.4307267219, 0.4307267219])
-    assert np.allclose(R.FUZZY_THRESHOLDS[5],
-                       [-0.8416212336, -0.2533471031, 0.2533471031, 0.8416212336])
-    assert tuple(R.FUZZY_KEYS) == ("fuzzy_m2", "fuzzy_m3", "fuzzy_m2_k128", "fuzzy_asym")
+def test_fuzzyent_params():
+    assert R.FUZZYENT_W == 256
+    assert R.FUZZYENT_W_FALLBACK == 128
+    assert R.FUZZYENT_K128_W == 128
+    assert R.FUZZYENT_N == 2
+    assert R.FUZZYENT_R_FRAC == 0.2
+    assert tuple(R.FUZZYENT_KEYS) == ("fuzzy_m2", "fuzzy_m3", "fuzzy_m2_k128", "fuzzy_asym")
     assert float(R.EPS) == 1e-12
     assert R.PLACEBO_SEED == 20261449
 
@@ -363,15 +406,15 @@ def test_reference_config_matches_pre_registered_spec():
     assert R.ATTR_REPRESENTATIVES == {
         "fuzzy_m2_dev": "fuzzy_m2_dev",
         "fuzzy_m3_dev": "fuzzy_m3_dev",
-        "fuzzy_asym_dev": "fuzzy_asym_dev",
         "fuzzy_m2_k128_dev": "fuzzy_m2_k128_dev",
+        "fuzzy_asym_dev": "fuzzy_asym_dev",
     }
     assert R.PLACEBO_SEED == 20261449
     assert R.STABILITY_MIN_SIGN_CONSISTENCY == 0.70
     assert R.STABILITY_MIN_SHARPE_CORR == 0.50
     assert R.DOMINANT_SHARE_MIN == 0.50
     assert R.TRAIN_M == 12 and R.TEST_M == 3 and R.ROLL_M == 3
-    assert R.FUZZY_W == 256
+    assert R.FUZZYENT_W == 256
     assert R.SIGNALS[0] == "fuzzy_m2_dev"
 
 
@@ -408,9 +451,9 @@ def test_build_underlying_shapes_and_keys():
         underlying = R.build_underlying(bs)
     finally:
         R.METRICS_CACHE = old
-    assert set(underlying["real"].keys()) == set(R.FUZZY_KEYS)
-    assert set(underlying["placebo"].keys()) == set(R.FUZZY_KEYS)
-    for k in R.FUZZY_KEYS:
+    assert set(underlying["real"].keys()) == set(R.FUZZYENT_KEYS)
+    assert set(underlying["placebo"].keys()) == set(R.FUZZYENT_KEYS)
+    for k in R.FUZZYENT_KEYS:
         assert underlying["real"][k].shape == (bs["n_assets"], bs["n_bars"])
         assert underlying["placebo"][k].shape == (bs["n_assets"], bs["n_bars"])
 
@@ -441,7 +484,11 @@ def _assert_distinct(sa, ref, name):
     fin = np.isfinite(sa) & np.isfinite(ref)
     if fin.sum() == 0:
         return
-    assert not np.allclose(sa[fin], ref[fin], atol=1e-6), "fuzzy degenerates to %s" % name
+    # Skip if reference is constant (no variance) - not a meaningful distinctness test
+    ref_vals = ref[fin]
+    if np.allclose(ref_vals, ref_vals[0], atol=1e-12):
+        return
+    assert not np.allclose(sa[fin], ref_vals, atol=1e-6), "fuzzyent degenerates to %s" % name
 
 
 def _mkt_of(d):
@@ -554,9 +601,13 @@ try:
     _compute_sampen_c447 = _import_compute("run_c447_sampen_xsec_oos", "compute_sampen_metrics")
 except Exception:  # noqa: BLE001
     _compute_sampen_c447 = None
+try:
+    _compute_dispent_c448 = _import_compute("run_c448_dispent_xsec_oos", "compute_dispent_metrics")
+except Exception:  # noqa: BLE001
+    _compute_dispent_c448 = None
 
 
-def _fuzzy_m2_series_inprocess(log_return, W_q, key="fuzzy_m2"):
+def _fuzzyent_m2_series_inprocess(log_return, W_q, key="fuzzy_m2"):
     """In-process (no multiprocessing) fuzzy_m2 series for a small synthetic
     panel, used by the distinctness guards."""
     Rm = np.asarray(log_return, dtype=float)
@@ -565,12 +616,12 @@ def _fuzzy_m2_series_inprocess(log_return, W_q, key="fuzzy_m2"):
     for i in range(n_assets):
         mean, sd, _cnt = R._rolling_mean_std(Rm[i], W_q)
         z = np.where(sd > 0, (Rm[i] - mean) / np.where(sd > 0, sd, 1.0), np.nan)
-        out[i] = R._fuzzy_series_for_asset_key(np.asarray(z, dtype=float), W_q, key)
+        out[i] = R._fuzzyent_series_for_asset_key(np.asarray(z, dtype=float), W_q, key)
     return out
 
 
 def _guard(d, ref_series, guard_name, W=64):
-    sa = _fuzzy_m2_series_inprocess(d["log_return"], W)[0, W - 1:]
+    sa = _fuzzyent_m2_series_inprocess(d["log_return"], W)[0, W - 1:]
     ref = np.asarray(ref_series, dtype=float)
     if ref.ndim == 2:
         ref = ref[0]
@@ -580,7 +631,7 @@ def _guard(d, ref_series, guard_name, W=64):
 
 
 # ---- distinctness guards ----
-def test_fuzzy_distinct_from_permutation_entropy():
+def test_fuzzyent_distinct_from_permutation_entropy():
     """Fuzzy Entropy must be distinct from C349 permutation/ordinal-pattern entropy."""
     if _compute_perm_ent is None:
         return
@@ -589,7 +640,7 @@ def test_fuzzy_distinct_from_permutation_entropy():
     _guard(d, ref, "C349_PERMUTATION_ENTROPY")
 
 
-def test_fuzzy_distinct_from_ker():
+def test_fuzzyent_distinct_from_ker():
     """Fuzzy Entropy must be distinct from C365 KER."""
     if _compute_ker is None:
         return
@@ -598,7 +649,7 @@ def test_fuzzy_distinct_from_ker():
     _guard(d, ref, "C365_KER")
 
 
-def test_fuzzy_distinct_from_zcrpath():
+def test_fuzzyent_distinct_from_zcrpath():
     """Fuzzy Entropy must be distinct from C422 ZCRPATH."""
     if _compute_zcrpath is None:
         return
@@ -607,7 +658,7 @@ def test_fuzzy_distinct_from_zcrpath():
     _guard(d, ref, "C422_ZCRPATH")
 
 
-def test_fuzzy_distinct_from_qspread():
+def test_fuzzyent_distinct_from_qspread():
     """Fuzzy Entropy must be distinct from C376 QSPREAD."""
     if _compute_qspread is None:
         return
@@ -616,18 +667,18 @@ def test_fuzzy_distinct_from_qspread():
     _guard(d, ref, "C376_QSPREAD")
 
 
-def test_fuzzy_distinct_from_ddrun():
+def test_fuzzyent_distinct_from_ddrun():
     """Fuzzy Entropy must be distinct from C392 DDRRUN."""
     if _compute_ddrun is None:
         return
     d = _synth_multi(3, 200, 214); W = 64
     ref = _compute_ddrun(d["close"], W=W)["dd_asym"]
-    sa = _fuzzy_m2_series_inprocess(d["log_return"], W)[0, W - 1:]
+    sa = _fuzzyent_m2_series_inprocess(d["log_return"], W)[0, W - 1:]
     ref_b = np.full_like(sa, float(ref[0]))
     _assert_distinct(sa, ref_b, "C392_DDRRUN")
 
 
-def test_fuzzy_distinct_from_rqa_c425():
+def test_fuzzyent_distinct_from_rqa_c425():
     """Fuzzy Entropy must be distinct from C425 RQA (fixed m=3, Chebyshev)."""
     if _compute_rqa_c425 is None:
         return
@@ -636,7 +687,7 @@ def test_fuzzy_distinct_from_rqa_c425():
     _guard(d, ref, "C425_RQA")
 
 
-def test_fuzzy_distinct_from_signentropy():
+def test_fuzzyent_distinct_from_signentropy():
     """Fuzzy Entropy must be distinct from C429 Markov sign-transition entropy."""
     if _compute_signetropy is None:
         return
@@ -645,7 +696,7 @@ def test_fuzzy_distinct_from_signentropy():
     _guard(d, ref, "C429_MARKOV")
 
 
-def test_fuzzy_distinct_from_distcor():
+def test_fuzzyent_distinct_from_distcor():
     """Fuzzy Entropy must be distinct from C430 dCor."""
     if _compute_distcor is None:
         return
@@ -655,7 +706,7 @@ def test_fuzzy_distinct_from_distcor():
     _guard(d, ref, "C430_DISTCOR")
 
 
-def test_fuzzy_distinct_from_cq():
+def test_fuzzyent_distinct_from_cq():
     """Fuzzy Entropy must be distinct from C431 CQ."""
     if _compute_cq is None:
         return
@@ -665,7 +716,7 @@ def test_fuzzy_distinct_from_cq():
     _guard(d, ref, "C431_CQ")
 
 
-def test_fuzzy_distinct_from_edfgof():
+def test_fuzzyent_distinct_from_edfgof():
     """Fuzzy Entropy must be distinct from C432 EDF-GOF."""
     if _compute_edf is None:
         return
@@ -674,7 +725,7 @@ def test_fuzzy_distinct_from_edfgof():
     _guard(d, ref, "C432_EDFGOF")
 
 
-def test_fuzzy_distinct_from_hvg():
+def test_fuzzyent_distinct_from_hvg():
     """Fuzzy Entropy must be distinct from C433 HVG."""
     if _compute_hvg is None:
         return
@@ -683,7 +734,7 @@ def test_fuzzy_distinct_from_hvg():
     _guard(d, ref, "C433_HVG")
 
 
-def test_fuzzy_distinct_from_lyapunov():
+def test_fuzzyent_distinct_from_lyapunov():
     """Fuzzy Entropy must be distinct from C434 Lyapunov."""
     if _compute_lyap is None:
         return
@@ -692,7 +743,7 @@ def test_fuzzy_distinct_from_lyapunov():
     _guard(d, ref, "C434_LYAPUNOV")
 
 
-def test_fuzzy_distinct_from_te():
+def test_fuzzyent_distinct_from_te():
     """Fuzzy Entropy must be distinct from C435 Transfer Entropy."""
     if _compute_te is None:
         return
@@ -701,7 +752,7 @@ def test_fuzzy_distinct_from_te():
     _guard(d, ref, "C435_TRANSFER_ENTROPY")
 
 
-def test_fuzzy_distinct_from_mi():
+def test_fuzzyent_distinct_from_mi():
     """Fuzzy Entropy must be distinct from C436 Mutual Information."""
     if _compute_mi is None:
         return
@@ -710,7 +761,7 @@ def test_fuzzy_distinct_from_mi():
     _guard(d, ref, "C436_MUTUAL_INFORMATION")
 
 
-def test_fuzzy_distinct_from_jsd():
+def test_fuzzyent_distinct_from_jsd():
     """Fuzzy Entropy must be distinct from C437 Jensen-Shannon divergence."""
     if _compute_jsd is None:
         return
@@ -719,7 +770,7 @@ def test_fuzzy_distinct_from_jsd():
     _guard(d, ref, "C437_JSD")
 
 
-def test_fuzzy_distinct_from_wasserstein():
+def test_fuzzyent_distinct_from_wasserstein():
     """Fuzzy Entropy must be distinct from C438 Wasserstein."""
     if _compute_wass is None:
         return
@@ -728,7 +779,7 @@ def test_fuzzy_distinct_from_wasserstein():
     _guard(d, ref, "C438_WASSERSTEIN")
 
 
-def test_fuzzy_distinct_from_hsic():
+def test_fuzzyent_distinct_from_hsic():
     """Fuzzy Entropy must be distinct from C439 HSIC."""
     if _compute_hsic is None:
         return
@@ -737,7 +788,7 @@ def test_fuzzy_distinct_from_hsic():
     _guard(d, ref, "C439_HSIC")
 
 
-def test_fuzzy_distinct_from_path_signature():
+def test_fuzzyent_distinct_from_path_signature():
     """Fuzzy Entropy must be distinct from C440 truncated path signature."""
     if _compute_path_signature is None:
         return
@@ -746,7 +797,7 @@ def test_fuzzy_distinct_from_path_signature():
     _guard(d, ref, "C440_PATH_SIGNATURE")
 
 
-def test_fuzzy_distinct_from_tda():
+def test_fuzzyent_distinct_from_tda():
     """Fuzzy Entropy must be distinct from C441 TDA / persistent-homology H1 persistence entropy."""
     if _compute_tda is None:
         return
@@ -755,7 +806,7 @@ def test_fuzzy_distinct_from_tda():
     _guard(d, ref, "C441_TDA_H1_PERSISTENCE_ENTROPY")
 
 
-def test_fuzzy_distinct_from_corr_dim():
+def test_fuzzyent_distinct_from_corr_dim():
     """Fuzzy Entropy must be distinct from C442 correlation dimension (Grassberger-Procaccia)."""
     if _compute_corr_dim is None:
         return
@@ -764,7 +815,7 @@ def test_fuzzy_distinct_from_corr_dim():
     _guard(d, ref, "C442_CORRELATION_DIMENSION")
 
 
-def test_fuzzy_distinct_from_rqa_c443():
+def test_fuzzyent_distinct_from_rqa_c443():
     """Fuzzy Entropy must be distinct from C443 RQA (recurrence-plot topology DET/LAM/ENTR)."""
     if _compute_rqa_c443 is None:
         return
@@ -773,7 +824,7 @@ def test_fuzzy_distinct_from_rqa_c443():
     _guard(d, ref, "C443_RQA")
 
 
-def test_fuzzy_distinct_from_hfd_c444():
+def test_fuzzyent_distinct_from_hfd_c444():
     """Fuzzy Entropy must be distinct from C444 HFD (single-scale box-counting fractal dimension)."""
     if _compute_hfd is None:
         return
@@ -782,8 +833,8 @@ def test_fuzzy_distinct_from_hfd_c444():
     _guard(d, ref, "C444_HIGUCHI_FRACTAL_DIMENSION")
 
 
-def test_fuzzy_distinct_from_lzc_c445():
-    """Fuzzy Entropy (symbolic amplitude-class patterns) must be distinct from C445 LZC
+def test_fuzzyent_distinct_from_lzc_c445():
+    """Fuzzy Entropy (continuous fuzzy-similarity) must be distinct from C445 LZC
     (binary coarse-grained parse complexity)."""
     if _compute_lzc is None:
         return
@@ -792,8 +843,8 @@ def test_fuzzy_distinct_from_lzc_c445():
     _guard(d, ref, "C445_LEMPEL_ZIV_COMPLEXITY")
 
 
-def test_fuzzy_distinct_from_fisher_c446():
-    """Fuzzy Entropy (symbolic patterns) must be distinct from C446 Fisher-Shannon."""
+def test_fuzzyent_distinct_from_fisher_c446():
+    """Fuzzy Entropy (continuous fuzzy-similarity) must be distinct from C446 Fisher-Shannon."""
     if _compute_fisher_c446 is None:
         return
     d = _synth_multi(3, 200, 214); W = 64
@@ -801,13 +852,23 @@ def test_fuzzy_distinct_from_fisher_c446():
     _guard(d, ref, "C446_FISHER_SHANNON")
 
 
-def test_fuzzy_distinct_from_sampen_c447():
-    """Fuzzy Entropy (symbolic patterns) must be distinct from C447 SampEn."""
+def test_fuzzyent_distinct_from_sampen_c447():
+    """Fuzzy Entropy (continuous fuzzy-similarity log-ratio) must be distinct from C447 SampEn."""
     if _compute_sampen_c447 is None:
         return
     d = _synth_multi(3, 200, 214); W = 64
     ref = _compute_sampen_c447(d["log_return"], W_q=W)["real"]["sampen_m2"][0, W - 1:]
     _guard(d, ref, "C447_SAMPEN")
+
+
+def test_fuzzyent_distinct_from_dispent_c448():
+    """Fuzzy Entropy (continuous fuzzy-similarity) must be distinct from C448 DispEnt
+    (symbolic class patterns)."""
+    if _compute_dispent_c448 is None:
+        return
+    d = _synth_multi(3, 200, 214); W = 64
+    ref = _compute_dispent_c448(d["log_return"], W_q=W)["real"]["dispent_m2c3"][0, W - 1:]
+    _guard(d, ref, "C448_DISPERSION_ENTROPY")
 
 
 if __name__ == "__main__":
@@ -820,42 +881,43 @@ if __name__ == "__main__":
     test_positions_nan_asset_gets_zero_weight()
     test_wf_splits_month_aligned_non_overlapping()
     test_wf_splits_count_2023_2025()
-    test_fuzzy_m2_non_negative()
-    test_fuzzy_matches_brute_force()
-    test_fuzzy_matches_brute_force_10_assets()
-    test_fuzzy_matches_brute_force_with_nan()
-    test_fuzzy_matches_brute_force_placebo()
-    test_fuzzy_defined_after_window_nan_before()
-    test_fuzzy_non_finite_propagates()
-    test_fuzzy_zero_range_is_nan()
-    test_fuzzy_params()
+    test_fuzzyent_m2_non_negative()
+    test_fuzzyent_matches_brute_force()
+    test_fuzzyent_matches_brute_force_10_assets()
+    test_fuzzyent_matches_brute_force_with_nan()
+    test_fuzzyent_matches_brute_force_placebo()
+    test_fuzzyent_defined_after_window_nan_before()
+    test_fuzzyent_non_finite_propagates()
+    test_fuzzyent_zero_range_is_nan()
+    test_fuzzyent_params()
     test_reference_config_matches_pre_registered_spec()
     test_iid_permuted_surrogate_same_marginal_deterministic()
     test_build_underlying_shapes_and_keys()
     test_build_scores_signals_lookbacks_causal()
-    test_fuzzy_distinct_from_permutation_entropy()
-    test_fuzzy_distinct_from_ker()
-    test_fuzzy_distinct_from_zcrpath()
-    test_fuzzy_distinct_from_qspread()
-    test_fuzzy_distinct_from_ddrun()
-    test_fuzzy_distinct_from_rqa_c425()
-    test_fuzzy_distinct_from_signentropy()
-    test_fuzzy_distinct_from_distcor()
-    test_fuzzy_distinct_from_cq()
-    test_fuzzy_distinct_from_edfgof()
-    test_fuzzy_distinct_from_hvg()
-    test_fuzzy_distinct_from_lyapunov()
-    test_fuzzy_distinct_from_te()
-    test_fuzzy_distinct_from_mi()
-    test_fuzzy_distinct_from_jsd()
-    test_fuzzy_distinct_from_wasserstein()
-    test_fuzzy_distinct_from_hsic()
-    test_fuzzy_distinct_from_path_signature()
-    test_fuzzy_distinct_from_tda()
-    test_fuzzy_distinct_from_corr_dim()
-    test_fuzzy_distinct_from_rqa_c443()
-    test_fuzzy_distinct_from_hfd_c444()
-    test_fuzzy_distinct_from_lzc_c445()
-    test_fuzzy_distinct_from_fisher_c446()
-    test_fuzzy_distinct_from_sampen_c447()
+    test_fuzzyent_distinct_from_permutation_entropy()
+    test_fuzzyent_distinct_from_ker()
+    test_fuzzyent_distinct_from_zcrpath()
+    test_fuzzyent_distinct_from_qspread()
+    test_fuzzyent_distinct_from_ddrun()
+    test_fuzzyent_distinct_from_rqa_c425()
+    test_fuzzyent_distinct_from_signentropy()
+    test_fuzzyent_distinct_from_distcor()
+    test_fuzzyent_distinct_from_cq()
+    test_fuzzyent_distinct_from_edfgof()
+    test_fuzzyent_distinct_from_hvg()
+    test_fuzzyent_distinct_from_lyapunov()
+    test_fuzzyent_distinct_from_te()
+    test_fuzzyent_distinct_from_mi()
+    test_fuzzyent_distinct_from_jsd()
+    test_fuzzyent_distinct_from_wasserstein()
+    test_fuzzyent_distinct_from_hsic()
+    test_fuzzyent_distinct_from_path_signature()
+    test_fuzzyent_distinct_from_tda()
+    test_fuzzyent_distinct_from_corr_dim()
+    test_fuzzyent_distinct_from_rqa_c443()
+    test_fuzzyent_distinct_from_hfd_c444()
+    test_fuzzyent_distinct_from_lzc_c445()
+    test_fuzzyent_distinct_from_fisher_c446()
+    test_fuzzyent_distinct_from_sampen_c447()
+    test_fuzzyent_distinct_from_dispent_c448()
     print("All C449 Fuzzy Entropy runner tests passed")

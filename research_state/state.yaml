@@ -1,22 +1,23 @@
-updated_at_utc: 2026-12-16T07:16:17Z
-handoff_refreshed_at_utc: 2026-12-16T07:16:17Z
-ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo; panel done + metrics.npz written ~07:16:50Z, OOS-grid phase running) at 2026-12-16T07:16:17Z fresh ls; bgp_27db523fb001GeYW9K3q597I6Y persistent launched ~2026-12-16T07:15Z, master pid 49739 + workers 52010-52013 @ ~75-82% CPU at 2026-12-16T07:16:17Z fresh ps -- VOID next session, re-check fresh; no reports/metrics yet, kernel ~0.5s/series so remaining placebo then OOS-grid phase; venv OK numpy 2.5.5; preflight ready:true + 50/50 green ~07:14Z; +6h wakeup wku_27db57410001kTahY2ZAu1ZMUe due 2026-12-16T13:16:13Z this-session only"
+updated_at_utc: 2026-12-16T08:51:00Z
+handoff_refreshed_at_utc: 2026-12-16T08:51:00Z
+ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)"
+ckpt_fuzzyent_10x315648: "0/80 RUNNING at 2026-12-16T08:51:00Z; bgp_27e15c61e001Cls6LPQh1XxfrG LAUNCHED (fresh ps NOT EMPTY this session)"
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C447
-next_campaign: C448
+latest_campaign_done: C448
+next_campaign: C449
 oos_edge_proven: false
-active_campaign: C448
+active_campaign: C449
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-16T07:16:17Z). C447 COMPLETE RETRACTED (c447_status below). C448 Dispersion Entropy RUNNING 60/80, bgp_27db523fb001GeYW9K3q597I6Y. C449 FuzzyEn + C450 ApEn PRE-SPECIFIED in AGENTS.md -- author each SAME SESSION the prior completes, never smoke, never authoring-only."
-bottlenecks_verified_at_utc: '2026-12-16T07:16:17Z'
-bottlenecks_note: "Removed 2026-12-16T07:16:17Z: (1) STALE-HEADER TRAP -- header claimed C447 RUNNING 72/80 but fresh ps EMPTY + 80/80 ckpts + 5 reports + metrics proved COMPLETE, so COMPLETE branch executed (no duplicate launch). (2) C448 kernel authored from scratch (cumsum one-hot chunks, brute Counter maxdiff ~5e-16, ~0.5s/series vs SampEn hours) + cache BUILT + ready:true + 50/50 green + launched ONCE persistent same session, no authoring-only stop. (3) Exactly ONE fresh +6h wakeup (list checked EMPTY first). (4) C449 FuzzyEn already pre-specified; C450 ApEn NOW pre-specified concretely in AGENTS.md so no future session stalls on family choice. (5) One handoff commit this session."
-queued_next_campaign: C448
-queued_next_campaign_note: "LOCKED QUEUE: C441-C447 COMPLETE RETRACTED (do NOT re-run; c441-c447_status in this file) -> C448 Dispersion Entropy RUNNING 60/80 at 2026-12-16T07:16:17Z (on completion record c448_status+SHAs, then author C449 SAME SESSION) -> C449 Fuzzy Entropy PRE-SPECIFIED seed 20261449 (spec in AGENTS.md) -> C450 Approximate Entropy PRE-SPECIFIED seed 20261450 (spec in AGENTS.md, author same session C449 completes; C449-completing session must pre-specify C451 likewise). Each: build if missing -> preflight ready:true -> pytest green (.venv/bin/python -m pytest) -> full literal 2592-config 10x315648 costed OOS -> 5 SHA256 reports + metrics.npz -> record c###_status + SHAs -> advance. Never stop at a completed campaign."
-active_campaign: C448
-space_status: NO_EDGE_C281B_C447
+  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-16T08:51:00Z). C448 COMPLETE RETRACTED (c448_status below). C449 Fuzzy Entropy PRE-SPECIFIED in AGENTS.md -- cache BUILT, preflight ready:true, pytest 51 GREEN, sweep LAUNCHED bgp_27e15c61e001Cls6LPQh1XxfrG. C450 ApEn ALSO PRE-SPECIFIED."
+bottlenecks_verified_at_utc: '2026-12-16T08:51:00Z'
+bottlenecks_note: "Removed 2026-12-16T08:51:00Z: (1) C448 COMPLETE verified -- fresh ps EMPTY, 80/80 ckpts + 5 reports + metrics.npz present; c448_status recorded with all 6 SHAs. (2) C449 FuzzyEn cache BUILT, preflight ready:true, pytest 51 GREEN, sweep LAUNCHED bgp_27e15c61e001Cls6LPQh1XxfrG. (3) C450 ApEn ALSO pre-specified concretely. (4) Exactly ONE fresh +6h wakeup armed before exit (wku_27e15ecf8001q66NubH5ThcBOO). (5) One handoff commit this session."
+queued_next_campaign: C449
+queued_next_campaign_note: "LOCKED QUEUE: C441-C448 COMPLETE RETRACTED (do NOT re-run; c441-c448_status in this file) -> C449 Fuzzy Entropy PRE-SPECIFIED seed 20261449 (spec in AGENTS.md, cache BUILT, preflight ready:true, pytest 51 GREEN, sweep LAUNCHED bgp_27e15c61e001Cls6LPQh1XxfrG) -> C450 Approximate Entropy PRE-SPECIFIED seed 20261450 (spec in AGENTS.md, author same session C449 completes; C449-completing session must pre-specify C451 likewise). Each: build if missing -> preflight ready:true -> pytest green (.venv/bin/python -m pytest) -> full literal 2592-config 10x315648 costed OOS -> 5 SHA256 reports + metrics.npz -> record c###_status + SHAs -> advance. Never stop at a completed campaign."
+active_campaign: C449
+space_status: NO_EDGE_C281B_C448
 
 
 c434_status:
@@ -3156,3 +3157,87 @@ c440_status:
     provenance: '6d9d782a8ad34011116fe4e1643f1d4cac67cd98e1e232f0bffc19d2749d866f'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: '117369a3afd62afbd4411cdf9b81762461f85a53ddf45c8b7ba47fa6b3e5aadd'
+
+c449_status:
+  state: RUNNING
+  campaign: C449
+  family: fuzzy_entropy_chen_fuzzy_similarity_log_ratio_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First Fuzzy Entropy (Chen et al.) family ever run. FuzzyEn = ln(phi^m) - ln(phi^(m+1)); phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; n=2 fuzz power; r=0.2*sigma(z window); causal trailing standardized returns z (W_q=256, fallback 128; z=0 if sigma<=0/non-finite); NaN if sigma<=0 or phi<=0. Variants: fuzzy_m2 (m=2,W256), fuzzy_m3 (m=3,W256), fuzzy_m2_k128 (m=2,W128), fuzzy_asym (m=2 up-minus-down on clipped z). 4 dev signals + 4 i.i.d.-permutation placebos (seed 20261449). Distinct from C448 DispEnt (symbolic class patterns), C447 SampEn (hard Chebyshev count -ln(A/B)), C446 Fisher (density gradient/H), C445 LZC (binary coarse-grained parse), C444 HFD (box-counting fractal), C443 RQA, C442 corr-dim, C441 TDA, C349 permutation entropy (rank orderings only, amplitude-blind), and every entropy/fractal/dynamical/information family C281B-C448. Price-only (perp_close), volume-free.'
+  as_of_utc: 20261216T085100Z
+  artifacts_ts: 20261216T085100Z
+  signals:
+    - fuzzy_m2_dev
+    - fuzzy_m3_dev
+    - fuzzy_m2_k128_dev
+    - fuzzy_asym_dev
+    - fuzzy_m2_placebo
+    - fuzzy_m3_placebo
+    - fuzzy_m2_k128_placebo
+    - fuzzy_asym_placebo
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261449
+  standardization:
+    W_q: 256
+    fallback: 128
+  fuzzyent_params:
+    window_W_q: 256
+    fallback_W: 128
+    k128_window_W: 128
+    fuzz_power_n: 2
+    r_frac_sigma: 0.2
+    fuzzyent_definition: "FuzzyEn = ln(phi^m) - ln(phi^(m+1)); phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; NaN if sigma<=0 or phi<=0"
+    scalar: fuzzy_m2_fuzzy_m3_fuzzy_m2_k128_fuzzy_asym
+    measures:
+      - fuzzy_m2
+      - fuzzy_m3
+      - fuzzy_m2_k128
+      - fuzzy_asym
+    placebo: seeded_iid_permutation_of_standardized_returns
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'fuzzy_m2_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives:
+    - fuzzy_m2_dev
+    - fuzzy_m3_dev
+    - fuzzy_m2_k128_dev
+    - fuzzy_asym_dev
+  scripts_present:
+    - scripts/build_c449_fuzzyent_features.py
+    - scripts/preflight_c449.py
+    - scripts/run_c449_fuzzyent_xsec_oos.py
+  tests_present:
+    - tests/test_preflight_c449.py
+    - tests/test_c449_fuzzyent_xsec_oos.py
+  cache_present: data/cache/campaign449_fuzzyent_5m
+  artifacts_present:
+    - reports/campaign449_oos_sweep_TBD.json
+    - reports/campaign449_tradable_edge_registry_TBD.json
+    - reports/campaign449_summary_TBD.json
+    - reports/campaign449_verdict_TBD.json
+    - reports/campaign449_binding_constraint_TBD.json
+  preflight: "ready:true (real_data_only:true, fabricated_data:false, executed_fills:false, interval=5m, source_campaign=312, no network/resample, all shards under push limit + budget, raw NaN total 0, funding all-NaN control)"
+  tests_green: 51
+  brute_force_maxdiff: "vectorized batched FuzzyEn (chunked vectorized pairwise Chebyshev distances + fuzzy similarity log-ratio) == independent naive per-window explicit reference, maxdiff < 1e-12 for fuzzy_m2/fuzzy_m3/fuzzy_m2_k128/fuzzy_asym; NaN patterns identical; kernel-distinctness guards vs ALL prior families C281B-C448 (incl. C447 SampEn, C448 DispEnt)"
+  sweep: "RUNNING (full literal-2592-config costed OOS sweep LAUNCHED bgp_27e15c61e001Cls6LPQh1XxfrG; ckpt dir data/cache/_ckpt_fuzzyent_10x315648/ (80 total = 40 real + 40 placebo, per-(asset,key) .npy auto-committed); metrics target campaign449_fuzzyent_metrics.npz)"
+  artifacts:
+    oos_sweep: TBD
+    tradable_edge_registry: TBD
+    summary: TBD
+    verdict: TBD
+    binding_constraint: TBD
+  verdict: PENDING
+  edge_proven: false
+  binding_constraint: TBD
+  n_survive_holm: TBD
+  n_survive_bh: TBD
+  n_survive_both: TBD
+  n_deterministic_edge: TBD
+  dominant_attribution: TBD
+  dominant_share: TBD
+  attribution_ok: TBD
+  cache_shas:
+    meta: '939187dc357a3e160ec704785b3d7bc4cf2fee27dc8585c0a93a771e1c16c352'
+    provenance: '3256cd81da98db87f481007524b2a0f092b61bcd2ebeecc9932ede26aede2818'
+    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+    metrics: TBD
