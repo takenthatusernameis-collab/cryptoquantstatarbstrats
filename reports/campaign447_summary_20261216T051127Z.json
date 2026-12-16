@@ -1,0 +1,201 @@
+{
+  "generated_at_utc": "20261216T051127Z",
+  "campaign": 447,
+  "part": "summary",
+  "analysis": "validation_summary",
+  "verdict": "RETRACTED",
+  "edge_proven": false,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "universe": {
+    "symbols": [
+      "ADAUSDT",
+      "AVAXUSDT",
+      "BNBUSDT",
+      "BTCUSDT",
+      "DOGEUSDT",
+      "DOTUSDT",
+      "ETHUSDT",
+      "LINKUSDT",
+      "SOLUSDT",
+      "XRPUSDT"
+    ],
+    "n_assets": 10,
+    "common_grid_bars": 315648,
+    "common_grid_start_utc": "2023-01-01 00:00:00+00:00",
+    "common_grid_end_utc": "2025-12-31 23:55:00+00:00",
+    "n_splits": 8
+  },
+  "config": {
+    "walk_forward": {
+      "train_m": 12,
+      "test_m": 3,
+      "roll_m": 3
+    },
+    "signals": [
+      "sampen_m2_dev",
+      "sampen_m3_dev",
+      "sampen_k128_dev",
+      "sampen_asym_dev",
+      "sampen_m2_placebo",
+      "sampen_m3_placebo",
+      "sampen_k128_placebo",
+      "sampen_asym_placebo"
+    ],
+    "lookbacks_bars": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances_bars": [
+      1,
+      4,
+      12
+    ],
+    "fee": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slippage": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "selection_frac": 0.3333333333333333,
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261447,
+    "min_periods_baseline": 3,
+    "alpha": 0.05,
+    "n_trials": 2592,
+    "total_runs": 2592,
+    "sampen_params": {
+      "window_W_q": 256,
+      "fallback_W": 128,
+      "k128_window_W": 128,
+      "template_m": [
+        2,
+        3
+      ],
+      "tolerance_r_frac_sigma": 0.2,
+      "sampen_definition": "Richman-Moorman SampEn=-ln(A/B), Chebyshev template-pair counts, self-pairs excluded",
+      "sampen_m3_definition": "same with template length m=3",
+      "scalar": "sampen_m2_sampen_m3_sampen_k128_sampen_asym",
+      "measures": [
+        "sampen_m2",
+        "sampen_m3",
+        "sampen_k128",
+        "sampen_asym"
+      ],
+      "placebo": "seeded_iid_permutation_of_standardized_returns"
+    }
+  },
+  "gates": {
+    "fail_closed": true,
+    "multiple_testing": {
+      "holm_alpha": 0.05,
+      "bh_alpha": 0.05,
+      "n_survive_holm": 0,
+      "n_survive_bh": 0,
+      "n_survive_both": 0,
+      "n_edge_proven": 0
+    },
+    "sampen_mde": {
+      "n_splits": 8,
+      "mde_bps_mean": NaN,
+      "observed_mean_bps_per_split": 0.0
+    },
+    "stability": {
+      "reference_config": {
+        "signal": "sampen_m3_dev",
+        "L": 240,
+        "H": 4,
+        "fee": 0.0007,
+        "slip": 0.0001,
+        "cv": "taker"
+      },
+      "per_split_net": [
+        -1.7459891871773956,
+        -1.7149379996209142,
+        -1.525716893802112,
+        -1.4782975335615858,
+        -1.4502566727255592,
+        -1.5841681961857206,
+        -1.4073449484652332,
+        -1.5109039735838294
+      ],
+      "sign_consistency": 0.0,
+      "first_half_sharpe": -13.93633915750152,
+      "second_half_sharpe": -22.369877305509668,
+      "sharpe_corr": 0.9996937920946399,
+      "stable": false
+    },
+    "attribution": {
+      "reference_config": {
+        "signal": "sampen_m3_dev",
+        "L": 240,
+        "H": 4,
+        "fee": 0.0007,
+        "slip": 0.0001,
+        "cv": "taker"
+      },
+      "sampen_m2_dev_net": -1.225445290426185,
+      "sampen_m3_dev_net": -1.452752899058504,
+      "sampen_k128_dev_net": -2.0014530129728105,
+      "sampen_asym_dev_net": -0.9936880090807532,
+      "sampen_m2_placebo_net": -1.401555401363286,
+      "sampen_m3_placebo_net": -1.473074141730676,
+      "sampen_k128_placebo_net": -2.0011405294738935,
+      "sampen_asym_placebo_net": -1.0542877536901842,
+      "shares": {
+        "sampen_m2_dev": 0.10561090742947814,
+        "sampen_m3_dev": 0.12520065411244513,
+        "sampen_k128_dev": 0.1724885399037354,
+        "sampen_asym_dev": 0.08563768057267768,
+        "sampen_m2_placebo": 0.1207883688542186,
+        "sampen_m3_placebo": 0.12695197250704793,
+        "sampen_k128_placebo": 0.17246160955757045,
+        "sampen_asym_placebo": 0.09086026706282678
+      },
+      "dominant": "sampen_k128_dev",
+      "dominant_share": 0.1724885399037354,
+      "attribution_ok": false,
+      "placebo_seed": 20261447
+    },
+    "data_quality": {
+      "reference_signal": "sampen_m3_dev",
+      "reference_lookback": 240,
+      "reference_score_nan_share": 0.020918238037307413,
+      "note": "SampEn measures NaN where t<W (or t<128 for k128) or any NaN/non-finite in window or sigma(window)<=0 or B==0/A==0."
+    }
+  },
+  "artifacts": {
+    "oos_sweep": {
+      "path": "reports/campaign447_oos_sweep_20261216T051127Z.json",
+      "sha256": "c2797156ed75e191464dc2bd132213b3968d3f6f2bc32a416b7259965806f907"
+    },
+    "registry": {
+      "path": "reports/campaign447_tradable_edge_registry_20261216T051127Z.json",
+      "sha256": "761d08bd41f2000358bc39004baf5c1cc49b64ad1841a71ebfd7ad849e281925"
+    }
+  },
+  "summary": {
+    "n_total_runs": 2592,
+    "n_with_exposure": 2592,
+    "n_edge_proven_deterministic": 0,
+    "n_survive_holm": 0,
+    "n_survive_bh": 0,
+    "n_survive_both": 0,
+    "verdict": "RETRACTED",
+    "edge_proven": false,
+    "binding_constraint": "multiple_testing"
+  },
+  "binding_constraint": "multiple_testing"
+}

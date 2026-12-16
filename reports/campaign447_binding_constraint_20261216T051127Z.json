@@ -1,0 +1,56 @@
+{
+  "generated_at_utc": "20261216T051127Z",
+  "campaign": 447,
+  "part": "binding_constraint",
+  "analysis": "binding_constraint_diagnosis",
+  "verdict": "RETRACTED",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "oos_sweep_artifact": "reports/campaign447_oos_sweep_20261216T051127Z.json",
+  "oos_sweep_sha256": "c2797156ed75e191464dc2bd132213b3968d3f6f2bc32a416b7259965806f907",
+  "binding_constraint": "multiple_testing",
+  "n_deterministic_edge": 0,
+  "n_survive_holm": 0,
+  "n_survive_bh": 0,
+  "n_survive_both": 0,
+  "attribution_shares": {
+    "sampen_m2_dev": 0.10561090742947814,
+    "sampen_m3_dev": 0.12520065411244513,
+    "sampen_k128_dev": 0.1724885399037354,
+    "sampen_asym_dev": 0.08563768057267768,
+    "sampen_m2_placebo": 0.1207883688542186,
+    "sampen_m3_placebo": 0.12695197250704793,
+    "sampen_k128_placebo": 0.17246160955757045,
+    "sampen_asym_placebo": 0.09086026706282678
+  },
+  "dominant_attribution": "sampen_k128_dev",
+  "attribution_ok": false,
+  "stability": {
+    "reference_config": {
+      "signal": "sampen_m3_dev",
+      "L": 240,
+      "H": 4,
+      "fee": 0.0007,
+      "slip": 0.0001,
+      "cv": "taker"
+    },
+    "per_split_net": [
+      -1.7459891871773956,
+      -1.7149379996209142,
+      -1.525716893802112,
+      -1.4782975335615858,
+      -1.4502566727255592,
+      -1.5841681961857206,
+      -1.4073449484652332,
+      -1.5109039735838294
+    ],
+    "sign_consistency": 0.0,
+    "first_half_sharpe": -13.93633915750152,
+    "second_half_sharpe": -22.369877305509668,
+    "sharpe_corr": 0.9996937920946399,
+    "stable": false
+  },
+  "diagnosis": "C447 price-only Sample entropy (template-matching nonlinear regularity) stat-arb does not survive validation; formal negative. Binding constraint: multiple_testing.",
+  "note": "Diagnosis only; never an edge claim. No threshold weakening."
+}
