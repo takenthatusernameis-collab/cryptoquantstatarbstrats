@@ -405,15 +405,18 @@ def _apen_series_for_asset_key(z_asset: np.ndarray, W_q: int, key: str) -> np.nd
 
         for t in valid_ts:
             window = z_asset[t - W + 1:t + 1]  # length W
+            sd_t = float(np.std(window, ddof=0))
+            if not np.isfinite(sd_t) or sd_t <= 0.0:
+                continue
             n_vec = W - m + 1
             if n_vec < 2:
                 continue
             # length-m templates (raw, NOT mean-removed -- standard ApEn)
             vectors_m = np.lib.stride_tricks.sliding_window_view(window, m)
-            phi_m = _apen_phi(vectors_m, sd, APEN_N, APEN_R_FRAC)
+            phi_m = _apen_phi(vectors_m, sd_t, APEN_N, APEN_R_FRAC)
             # length-(m+1) templates for the Phi^(m+1) term
             vectors_mp1 = np.lib.stride_tricks.sliding_window_view(window, m + 1)
-            phi_mp1 = _apen_phi(vectors_mp1, sd, APEN_N, APEN_R_FRAC)
+            phi_mp1 = _apen_phi(vectors_mp1, sd_t, APEN_N, APEN_R_FRAC)
             if np.isfinite(phi_m) and np.isfinite(phi_mp1):
                 out[t] = float(phi_m - phi_mp1)
 
