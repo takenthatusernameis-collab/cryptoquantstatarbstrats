@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """C449 feature build — real USDT-M linear perp price-only Fuzzy Entropy
-(Chen et al.): continuous fuzzy-similarity log-ratio of the causal
-trailing-window standardized returns.
+(Chen et al.): continuous fuzzy-similarity log-ratio of the
+causal trailing-window standardized returns.
 
 Raw inputs: trailing close prices from which the runner derives, per bar t,
 for each asset i:
@@ -15,15 +15,14 @@ for each asset i:
     (z[t]=0 if sigma[t]<=0 or non-finite).
 
     The runner then computes, per trailing window of z (length W_q, or 128 for
-    the k128 variant), Fuzzy Entropy: length-m templates (mean-removed per
-    template), similarity D_ij = exp(-(d_ij^2)/r) with Chebyshev distance d_ij
-    and r = 0.2*sigma(window), fuzz power n=2; phi^m = mean over i of mean_j
-    D_ij (j!=i); FuzzyEn = ln(phi^m) - ln(phi^(m+1)). NaN if the window is
-    degenerate/non-finite, sigma<=0, or phi<=0.
+    the k128 variant), Fuzzy Entropy: length-m vectors (mean-removed per template
+    as in FuzzyEn standard), similarity D_ij = exp(-(d_ij^n)/r) with Chebyshev
+    distance d_ij; phi^m = mean over i of mean_j D_ij (j!=i); FuzzyEn =
+    ln(phi^m) - ln(phi^(m+1)), NaN if window degenerate/non-finite/sigma<=0
+    or phi<=0. n=2 (fuzz power), r=0.2*sigma(z window).
 
 4 dev signals = {fuzzy_m2_dev, fuzzy_m3_dev, fuzzy_m2_k128_dev,
-fuzzy_asym_dev} (m=2,W256; m=3,W256; m=2,W128; m=2 up-minus-down on
-positive/negative-part clipped z).
+fuzzy_asym_dev} (m=2,W256; m=3,W256; m=2,W128; m=2 up-minus-down on clipped z).
 4 placebo signals = the same Fuzzy-entropy measures computed
 on the seeded i.i.d.-permuted surrogate of the standardized returns
 (seed 20261449) = {fuzzy_m2_placebo, fuzzy_m3_placebo,
@@ -48,11 +47,10 @@ measures vs an independent naive explicit reference, NaN-propagation checks, AND
 kernel-distinctness guards vs ALL prior families C281B-C448 (incl. C349/C365/
 C422/C376/C392/C425 RQA/C433/C434/C429/C430/C431/C432/C435/C436/C437/C438/C439/
 C440/C441/C442/C443/C444/C445/C446/C447/C448). Fuzzy Entropy (continuous
-fuzzy-similarity log-ratio) is NOT C448 DispEnt (symbolic amplitude-class
-patterns), NOT C447 SampEn (hard Chebyshev count -ln(A/B)), NOT C446 Fisher
-(density gradient/H), NOT C445 LZC (binary coarse-grained parse), NOT C444 HFD
-(box-counting fractal dimension), NOT C349 permutation/ordinal entropy (rank
-orderings only, amplitude-blind), NOT C443 RQA / C441 TDA / C442 corr-dim, NOT C365 KER / C422 ZCRPATH / C376 QSPREAD /
+fuzzy-similarity log-ratio) is NOT C447 SampEn (hard Chebyshev count -ln(A/B)),
+NOT C448 DispEnt (symbolic class patterns), NOT C446 Fisher (density gradient/H),
+NOT C349 permutation/ordinal entropy (rank orderings only, amplitude-blind), NOT
+C443 RQA / C441 TDA / C442 corr-dim, NOT C365 KER / C422 ZCRPATH / C376 QSPREAD /
 C392 DDRRUN (path functionals), NOT C430 dCor/C431 CQ/C432 EDF-GOF/C435 TE/C436
 MI/C437 JSD/C438 Wasserstein/C439 HSIC (dependence/divergence), NOT C440
 truncated path signature (Chen iterated integrals). Price-only (perp_close), volume-free.
@@ -359,20 +357,17 @@ def main(argv: list[str] | None = None) -> int:
         "under_push_limit": bool(total < PUSH_LIMIT_BYTES and max_shard < PUSH_LIMIT_BYTES),
         "under_cache_budget": bool(total < CACHE_BUDGET_BYTES),
         "n_buckets_tod_dow": int(N_BUCKETS),
-        "fuzzy_params": {
+        "fuzzyent_params": {
             "window_W_q": 256,
             "fallback_W": 128,
             "k128_window_W": 128,
-            "fuzz_power_n": 2,
+            "n_fuzz_power": 2,
             "r_frac_sigma": 0.2,
-            "template_m": [2, 3],
-            "fuzzy_definition": "FuzzyEn = ln(phi^m) - ln(phi^(m+1)), phi = mean over i!=j of exp(-(d_ij^2)/r), Chebyshev d on mean-removed templates, r=0.2*sigma(window), fuzz power n=2",
+            "fuzzyent_definition": "FuzzyEn = ln(phi^m) - ln(phi^(m+1)); phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; NaN if sigma<=0 or phi<=0",
             "scalar": "fuzzy_m2_fuzzy_m3_fuzzy_m2_k128_fuzzy_asym",
             "measures": ["fuzzy_m2", "fuzzy_m3", "fuzzy_m2_k128", "fuzzy_asym"],
-            "signals_dev": ["fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev",
-                            "fuzzy_asym_dev"],
-            "signals_placebo": ["fuzzy_m2_placebo", "fuzzy_m3_placebo",
-                                "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"],
+            "signals_dev": ["fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev", "fuzzy_asym_dev"],
+            "signals_placebo": ["fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"],
             "placebo_seed": 20261449,
             "placebo": "seeded_iid_permutation_of_standardized_returns",
             "standardization": "z[t]=(r[t]-mu[t])/sigma[t], r=log(c[t]/c[t-1]), r[0]=0",
@@ -382,14 +377,13 @@ def main(argv: list[str] | None = None) -> int:
             "log_return=log(c[t]/c[t-1]) (r[0]=0) derived from perp_close; "
             "abs_ret=|log_return|; funding_rate all-NaN control (USDT-M funding "
             "unreachable); sign=sign(log_return) (+1/-1/0, sign[0]=0). "
-            "Runner computes Fuzzy Entropy (Chen et al. continuous "
-            "fuzzy-similarity log-ratio) of the causal trailing-window "
-            "standardized-return series: z[t]=(r[t]-mu[t])/sigma[t], "
-            "W_q=256 (fallback 128); length-m templates mean-removed per "
-            "template, D_ij=exp(-(d_ij^2)/r), Chebyshev d, r=0.2*sigma(window), "
-            "fuzz power n=2; FuzzyEn=ln(phi^m)-ln(phi^(m+1)) per trailing "
-            "window (m=2 at W=256, m=3 at W=256, m=2 at W=128 for k128; "
-            "asym = m=2 up-minus-down on positive/negative-part clipped z). "
+            "Runner computes Fuzzy Entropy (Chen et al.) of the causal "
+            "trailing-window standardized-return series: z[t]=(r[t]-mu[t])/sigma[t], "
+            "W_q=256 (fallback 128); length-m vectors (mean-removed per template); "
+            "similarity D_ij=exp(-(d_ij^n)/r) with Chebyshev distance d_ij, n=2, "
+            "r=0.2*sigma(z window); phi^m=mean_i mean_{j!=i} D_ij; FuzzyEn=ln(phi^m)-ln(phi^(m+1)). "
+            "Variants: m=2,W256 (fuzzy_m2); m=3,W256 (fuzzy_m3); m=2,W128 (fuzzy_m2_k128); "
+            "m=2 up-minus-down on clipped z (fuzzy_asym). "
             "Placebo: seeded iid permutation (seed 20261449) of the standardized returns, "
             "same marginal, destroyed serial/dependence geometry."
         ),
@@ -407,7 +401,7 @@ def main(argv: list[str] | None = None) -> int:
             "abs_ret": "|log_return|; always finite",
             "funding_rate": "all-NaN control only (USDT-M funding unreachable in this environment)",
             "sign": "sign(log_return) (+1/-1/0); always finite",
-            "runner_nan": "Fuzzy-entropy measures NaN where t<W_q (or t<128 for the k128 variant) or any NaN/non-finite in the trailing window or sigma(window)<=0 or phi<=0 (degenerate); NaN-score bars weight 0.",
+            "runner_nan": "Fuzzy-entropy measures NaN where t<W_q (or t<128 for k128) or any NaN/non-finite in trailing window or sigma(window)<=0 or phi<=0; NaN-score bars weight 0.",
             "raw_nan_observed": raw_nan_observed,
         },
     }

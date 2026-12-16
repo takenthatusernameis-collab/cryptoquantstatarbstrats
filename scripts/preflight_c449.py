@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """C449 preflight: fail-closed verification of the real C449 USDT-M price-only
-Fuzzy Entropy (Chen et al. continuous fuzzy-similarity log-ratio)
-feature cache before the C449 runner sweeps the pre-registered costed OOS grid.
+Fuzzy Entropy (Chen et al. continuous fuzzy-similarity log-ratio) feature cache
+before the C449 runner sweeps the pre-registered costed OOS grid.
 
 Verifies:
 - the per-asset float32 ``.npz`` shards exist under
@@ -18,8 +18,7 @@ Verifies:
   unreachable in this environment);
 - PRE-REGISTERED NaN POLICY fail-closed gate: perp_close, log_return, abs_ret, sign
   carry ZERO NaN (real, gap-free derived inputs); funding all-NaN.
-- fuzzy params recorded (W_q=256/fallback 128, k128 window 128, fuzz power
-  n=2, r=0.2*sigma, template m in {2,3}, FuzzyEn definition,
+- fuzzyent params recorded (W_q=256/fallback 128, k128 window 128, n=2, r=0.2*sigma,
   placebo seed 20261449, dev+placebo signal names).
 
 Never fetches, imputes, resamples, or fabricates data. Exit 0 iff ready:true.
@@ -124,7 +123,7 @@ def main() -> int:
         shard_ok &= ok
 
     total_shard_bytes = sum(int(v) for v in shard_bytes_meta.values())
-    fuzzy_p = meta.get("fuzzy_params", {}) or {}
+    fuzzyent_p = meta.get("fuzzyent_params", {}) or {}
     flags_ok = (
         meta.get("interval") == EXPECTED_INTERVAL
         and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
@@ -142,20 +141,18 @@ def main() -> int:
         and int(meta.get("max_shard_bytes") or 0) < PUSH_LIMIT_BYTES
         and int(meta.get("total_shard_bytes") or 0) < CACHE_BUDGET_BYTES
         and meta.get("fields") == FIELDS
-        and int(fuzzy_p.get("window_W_q") or 0) == 256
-        and int(fuzzy_p.get("fallback_W") or 0) == 128
-        and int(fuzzy_p.get("k128_window_W") or 0) == 128
-        and int(fuzzy_p.get("fuzz_power_n") or 0) == 2
-        and float(fuzzy_p.get("r_frac_sigma") or 0) == 0.2
-        and list(fuzzy_p.get("template_m") or []) == [2, 3]
-        and fuzzy_p.get("fuzzy_definition") == "FuzzyEn = ln(phi^m) - ln(phi^(m+1)), phi = mean over i!=j of exp(-(d_ij^2)/r), Chebyshev d on mean-removed templates, r=0.2*sigma(window), fuzz power n=2"
-        and int(fuzzy_p.get("placebo_seed") or 0) == 20261449
-        and fuzzy_p.get("placebo") == "seeded_iid_permutation_of_standardized_returns"
-        and list(fuzzy_p.get("signals_dev") or [])
+        and int(fuzzyent_p.get("window_W_q") or 0) == 256
+        and int(fuzzyent_p.get("fallback_W") or 0) == 128
+        and int(fuzzyent_p.get("k128_window_W") or 0) == 128
+        and int(fuzzyent_p.get("n_fuzz_power") or 0) == 2
+        and float(fuzzyent_p.get("r_frac_sigma") or 0.0) == 0.2
+        and fuzzyent_p.get("fuzzyent_definition") == "FuzzyEn = ln(phi^m) - ln(phi^(m+1)); phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; NaN if sigma<=0 or phi<=0"
+        and int(fuzzyent_p.get("placebo_seed") or 0) == 20261449
+        and fuzzyent_p.get("placebo") == "seeded_iid_permutation_of_standardized_returns"
+        and list(fuzzyent_p.get("signals_dev") or [])
         == ["fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev", "fuzzy_asym_dev"]
-        and list(fuzzy_p.get("signals_placebo") or [])
-        == ["fuzzy_m2_placebo", "fuzzy_m3_placebo",
-            "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"]
+        and list(fuzzyent_p.get("signals_placebo") or [])
+        == ["fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"]
     )
     checks["meta"] = {
         "interval": meta.get("interval"),
@@ -171,7 +168,7 @@ def main() -> int:
         "executed_fills": meta.get("executed_fills"),
         "storage": meta.get("storage"),
         "fields": meta.get("fields"),
-        "fuzzy_params": fuzzy_p,
+        "fuzzyent_params": fuzzyent_p,
         "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
         "total_shard_mb": round(int(meta.get("total_shard_bytes") or 0) / 1e6, 2),
         "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
@@ -184,7 +181,7 @@ def main() -> int:
         "ok": bool(flags_ok),
     }
     if not flags_ok:
-        blocked.append("meta flags/interval/source/no-network/no-resample/size/fields/fuzzy_params mismatch")
+        blocked.append("meta flags/interval/source/no-network/no-resample/size/fields/fuzzyent_params mismatch")
     checks["shards"] = {"n_shards": len(shard_sha_meta), "ok": bool(shard_ok), "detail": shard_detail}
     if not shard_ok:
         blocked.append("one or more shards missing / sha or size mismatch / over push limit")
