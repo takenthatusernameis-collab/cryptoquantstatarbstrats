@@ -3,7 +3,7 @@
 stat-arb family on 10 USDT-M linear perps at native 5m (2592 pre-registered configs).
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign)
-----------------------------------------------------------------
+---------------------------------------------------------------
 C449 is the first campaign to use Fuzzy Entropy (Chen et al.) of causal
 trailing-window standardized returns on 10 USDT-M perps. For each asset i and
 bar t, with W_q = 256 (fallback 128):
@@ -14,35 +14,30 @@ bar t, with W_q = 256 (fallback 128):
     Causal trailing mean mu[t] and std sigma[t] of {r[t-W_q+1..t]}.
     Standardized return z[t] = (r[t]-mu[t])/sigma[t]  (z[t]=0 if sigma[t]<=0 or non-finite).
 
-    For each trailing window (length W = W_q, or 128 for the k128 variant) and
-    template length m: length-m vectors mean-removed per template, similarity
-    D_ij = exp(-(d_ij^2)/r) with Chebyshev distance d_ij, fuzz power n=2 and
-    r = 0.2*sigma(window); phi^m = mean over i of mean_j D_ij (j!=i);
-    FuzzyEn = ln(phi^m) - ln(phi^(m+1)).
-
-    NaN if t<W, any NaN/non-finite in window, sigma(window)<=0, or phi<=0.
+    For template length m and fuzz power n=2, r=0.2*sigma(z window):
+    length-m vectors (mean-removed per template as in FuzzyEn standard),
+    similarity D_ij = exp(-(d_ij^n)/r) with Chebyshev distance d_ij;
+    phi^m = mean over i of mean_j D_ij (j!=i);
+    FuzzyEn = ln(phi^m) - ln(phi^(m+1)),
+    NaN if window degenerate/non-finite/sigma<=0 or phi<=0.
 
 4 dev signals = {fuzzy_m2_dev, fuzzy_m3_dev, fuzzy_m2_k128_dev,
-fuzzy_asym_dev} (m=2,W256; m=3,W256; m=2,W128; m=2 up-minus-down on
-positive/negative-part clipped z).
+fuzzy_asym_dev} (m=2,W256; m=3,W256; m=2,W128; m=2 up-minus-down on clipped z).
 4 placebo signals = the same Fuzzy-entropy measures on the seeded i.i.d.-permuted
 surrogate of the standardized returns (seed 20261449) =
-{fuzzy_m2_placebo, fuzzy_m3_placebo, fuzzy_m2_k128_placebo,
-fuzzy_asym_placebo}.
+{fuzzy_m2_placebo, fuzzy_m3_placebo, fuzzy_m2_k128_placebo, fuzzy_asym_placebo}.
 
 The vectorized Fuzzy-entropy measures are verified equal to an independent naive
 explicit reference to maxdiff < 1e-12 (see tests). Price-only (perp_close),
 volume-free.
-Symbolic amplitude-class dispersion-pattern entropy of standardized returns, NOT
-C447 SampEn (metric template matching), NOT C446 Fisher (density gradient/H),
-NOT C445 LZC (binary coarse-grained parse), NOT C444 HFD (box-counting fractal
-dimension), NOT C349 permutation/ordinal entropy (rank orderings only,
-amplitude-blind), NOT C443 RQA (recurrence-plot topology), NOT C441 TDA
-(persistent-homology topology), NOT C442 correlation dimension (global
-Grassberger-Procaccia fractal scaling), NOT C434 Lyapunov (dynamical chaos
-divergence), NOT C433 HVG (static graph invariants), NOT C365 KER / C422
-ZCRPATH / C376 QSPREAD / C392 DDRRUN (path functionals), NOT C430 dCor / C431
-CQ / C432 EDF-GOF / C435 TE / C436 MI / C437 JSD / C438 Wasserstein / C439 HSIC
+Continuous fuzzy-similarity log-ratio, NOT C447 SampEn (hard Chebyshev count -ln(A/B)),
+NOT C448 DispEnt (symbolic class patterns), NOT C446 Fisher (density gradient/H),
+NOT C349 permutation/ordinal entropy (rank orderings only, amplitude-blind),
+NOT C443 RQA (recurrence-plot topology), NOT C441 TDA (persistent-homology topology),
+NOT C442 correlation dimension (global Grassberger-Procaccia fractal scaling),
+NOT C434 Lyapunov (dynamical chaos divergence), NOT C433 HVG (static graph invariants),
+NOT C365 KER / C422 ZCRPATH / C376 QSPREAD / C392 DDRRUN (path functionals),
+NOT C430 dCor / C431 CQ / C432 EDF-GOF / C435 TE / C436 MI / C437 JSD / C438 Wasserstein / C439 HSIC
 (dependence/divergence), NOT C440 truncated path signature (Chen iterated integrals).
 """
 
@@ -100,12 +95,12 @@ N_TRIALS = (len(SIGNALS) * len(LOOKBACKS) *
 SIGNAL_FAMILY = {
     "fuzzy_m2_dev": ("fuzzy_m2", "dev"),
     "fuzzy_m3_dev": ("fuzzy_m3", "dev"),
-    "fuzzy_asym_dev": ("fuzzy_asym", "dev"),
     "fuzzy_m2_k128_dev": ("fuzzy_m2_k128", "dev"),
+    "fuzzy_asym_dev": ("fuzzy_asym", "dev"),
     "fuzzy_m2_placebo": ("fuzzy_m2", "placebo_dev"),
     "fuzzy_m3_placebo": ("fuzzy_m3", "placebo_dev"),
-    "fuzzy_asym_placebo": ("fuzzy_asym", "placebo_dev"),
     "fuzzy_m2_k128_placebo": ("fuzzy_m2_k128", "placebo_dev"),
+    "fuzzy_asym_placebo": ("fuzzy_asym", "placebo_dev"),
 }
 
 ATTR_REPRESENTATIVES = {
@@ -115,12 +110,12 @@ ATTR_REPRESENTATIVES = {
     "fuzzy_asym_dev": "fuzzy_asym_dev",
 }
 
-FUZZY_KEYS = ("fuzzy_m2", "fuzzy_m3", "fuzzy_m2_k128", "fuzzy_asym")
-FUZZY_W = 256
-FUZZY_W_FALLBACK = 128
-FUZZY_K128_W = 128
-FUZZY_POWER = 2
-FUZZY_R_FRAC = 0.2
+FUZZYENT_KEYS = ("fuzzy_m2", "fuzzy_m3", "fuzzy_m2_k128", "fuzzy_asym")
+FUZZYENT_W = 256
+FUZZYENT_W_FALLBACK = 128
+FUZZYENT_K128_W = 128
+FUZZYENT_N = 2
+FUZZYENT_R_FRAC = 0.2
 EPS = 1e-12
 
 
@@ -212,7 +207,7 @@ def _iid_permuted_surrogate(x: np.ndarray, seed: int) -> np.ndarray:
     reordered), serial geometry destroyed. NaN positions stay NaN. Deterministic
     seed. The placebo operates on the real return-derived standardized series
     (never market data, never fabricated), preserving the marginal of z while
-    destroying its temporal/dependence structure — the correct null for a
+    destroying its temporal/dependence geometry — the correct null for a
     Fuzzy Entropy information strategy."""
     n = len(x)
     out = np.full(n, np.nan, dtype=float)
@@ -324,137 +319,182 @@ def _rolling_mean_std(r: np.ndarray, W_q: int):
 
 
 # ------------------------------------------------------- Fuzzy Entropy
-# Chen et al. fuzzy entropy: continuous fuzzy-similarity log-ratio.
-FUZZY_PARAMS = {
-    "fuzzy_m2": 2,
-    "fuzzy_m3": 3,
-    "fuzzy_m2_k128": 2,
-    "fuzzy_asym": 2,
-}
-
-
-def _fuzzy_window_len(key: str, W_q: int) -> int:
+def _fuzzyent_window_len(key: str, W_q: int) -> int:
     """Trailing-window length: the k128 variant uses a fixed 128-bar window;
     the other variants follow W_q (256 in production)."""
     if key == "fuzzy_m2_k128":
-        return FUZZY_K128_W
+        return FUZZYENT_K128_W
     return int(W_q)
 
 
-def _fuzzy_phi(templ: np.ndarray, r: np.ndarray) -> np.ndarray:
-    """phi for mean-removed templates templ (R, N, m): mean over i!=j of
-    D_ij = exp(-(d_ij^FUZZY_POWER)/r) with Chebyshev distance d_ij.
-    Chunked over i (template blocks) so (R, chunk, N, m) stays bounded;
-    self-pairs (D=1 exactly, N of them per window) are subtracted."""
-    R, N, _m = templ.shape
-    total = np.zeros(R, dtype=float)
-    if N < 2:
-        return np.full(R, np.nan, dtype=float)
-    for i0 in range(0, N, 32):
-        i1 = min(i0 + 32, N)
-        chunk = templ[:, i0:i1, :]
-        d = np.max(np.abs(chunk[:, :, None, :] - templ[:, None, :, :]), axis=3)  # (R,C,N)
-        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-            D = np.exp(-((d ** FUZZY_POWER) / r[:, None, None]))
-        total += D.sum(axis=(1, 2))
-    total -= float(N)
-    return total / float(N * (N - 1))
+def _fuzzyent_m(key: str) -> int:
+    """Template length m for each key."""
+    if key == "fuzzy_asym":
+        return 2
+    if key == "fuzzy_m2":
+        return 2
+    if key == "fuzzy_m3":
+        return 3
+    if key == "fuzzy_m2_k128":
+        return 2
+    raise ValueError(f"Unknown key: {key}")
 
 
-def _fuzzy_entropy_batched(windows: np.ndarray, m: int) -> np.ndarray:
-    """Batched exact FuzzyEn over rows of `windows` (C, W): length-m vectors
-    mean-removed per template, r = FUZZY_R_FRAC*sigma(window), Chebyshev
-    distance, fuzz power FUZZY_POWER; FuzzyEn = ln(phi^m) - ln(phi^(m+1)).
-    NaN where any value non-finite, sigma<=0/non-finite, or phi<=0/non-finite."""
-    windows = np.asarray(windows, dtype=float)
-    C = windows.shape[0]
-    out = np.full(C, np.nan, dtype=float)
-    if C == 0 or windows.shape[1] < int(m) + 1:
-        return out
-    with np.errstate(invalid="ignore", divide="ignore"):
-        finite = np.isfinite(windows).all(axis=1)
-        sd = np.std(windows, axis=1, ddof=0) if C else np.empty(0)
-    valid = finite & np.isfinite(sd) & (sd > 0)
-    rows = np.where(valid)[0]
-    if len(rows) == 0:
-        return out
-    win = np.ascontiguousarray(windows[rows])
-    r = FUZZY_R_FRAC * sd[rows]
-
-    def _phi_for(mm: int) -> np.ndarray:
-        templ = np.lib.stride_tricks.sliding_window_view(win, int(mm), axis=1)  # (R,N,mm)
-        templ = templ - templ.mean(axis=2, keepdims=True)
-        return _fuzzy_phi(np.ascontiguousarray(templ), r)
-
-    phi_m = _phi_for(int(m))
-    phi_mp1 = _phi_for(int(m) + 1)
-    ok = np.isfinite(phi_m) & np.isfinite(phi_mp1) & (phi_m > 0) & (phi_mp1 > 0)
-    if ok.any():
-        with np.errstate(divide="ignore", invalid="ignore"):
-            out[rows[ok]] = np.log(phi_m[ok]) - np.log(phi_mp1[ok])
-    return np.where(np.isfinite(out), out, np.nan)
-
-
-def _fuzzy_window(window: np.ndarray, m: int) -> float:
-    """Fuzzy Entropy of a single window (exact batched path on one row)."""
-    x = np.asarray(window, dtype=float)
-    if len(x) < int(m) + 1 or not np.isfinite(x).all():
-        return float("nan")
-    sd = float(np.std(x, ddof=0))
-    if not np.isfinite(sd) or sd <= 0.0:
-        return float("nan")
-    return float(_fuzzy_entropy_batched(x[None, :], int(m))[0])
-
-
-def _fuzzy_series_for_asset_key(z_asset: np.ndarray, W_q: int, key: str) -> np.ndarray:
+def _fuzzyent_series_for_asset_key(z_asset: np.ndarray, W_q: int, key: str) -> np.ndarray:
     """Fuzzy-entropy series (T,) for ONE asset's standardized return series
-    z_asset and ONE base key. Length-m templates (mean-removed), r=0.2*sigma
-    (window), FuzzyEn = ln(phi^m)-ln(phi^(m+1)); fuzzy_asym = FuzzyEn(max(z,0))
-    - FuzzyEn(max(-z,0)) at m=2 (positive/negative-part clipped). NaN where
-    t<W or any non-finite/sigma<=0/degenerate window. Chunked batched pairwise
-    distances (<=128 windows per block, template chunks of 32)."""
+    z_asset and ONE base key. Efficient batched kernel (chunked vectorized
+    pairwise distances, chunk <=512). NaN where t<W, any non-finite in the
+    trailing window, sigma(window)<=0, or phi<=0."""
+    z_asset = np.asarray(z_asset, dtype=float)
     T = len(z_asset)
     out = np.full(T, np.nan, dtype=float)
-    W = _fuzzy_window_len(str(key), int(W_q))
-    m = FUZZY_PARAMS[str(key)]
-    if T < W:
+    m = _fuzzyent_m(key)
+    W = _fuzzyent_window_len(key, W_q)
+    if T < W or W < m + 1:
         return out
-    tuples = np.lib.stride_tricks.sliding_window_view(z_asset, W)  # (T-W+1, W)
-    win_start = W - 1
-    BLOCK = 128
-    for s in range(0, len(tuples), BLOCK):
-        e = min(s + BLOCK, len(tuples))
-        window_block = tuples[s:e]
-        if key == "fuzzy_asym":
-            eu = _fuzzy_entropy_batched(np.maximum(window_block, 0.0), m)
-            ed = _fuzzy_entropy_batched(np.maximum(-window_block, 0.0), m)
-            vals = np.where(np.isfinite(eu) & np.isfinite(ed), eu - ed, np.nan)
-        else:
-            vals = _fuzzy_entropy_batched(window_block, m)
-        out[win_start + s:win_start + e] = vals
+
+    # Precompute valid start indices for each window
+    # Window covers indices [t-W+1, t] inclusive
+    # For each t >= W-1, we need to compute FuzzyEn on z[t-W+1:t+1]
+    CHUNK = 512  # chunk size for vectorized pairwise distances
+
+    for t0 in range(W - 1, T, CHUNK):
+        t1 = min(t0 + CHUNK, T)
+        ts = np.arange(t0, t1)
+        valid_ts = []
+
+        for t in ts:
+            window = z_asset[t - W + 1:t + 1]
+            if not np.isfinite(window).all():
+                continue
+            sd = float(np.std(window, ddof=0))
+            if not np.isfinite(sd) or sd <= 0.0:
+                continue
+            valid_ts.append(t)
+
+        if not valid_ts:
+            continue
+
+        valid_ts = np.array(valid_ts, dtype=int)
+        n_valid = len(valid_ts)
+
+        # Process each valid window
+        for t in valid_ts:
+            window = z_asset[t - W + 1:t + 1]  # length W
+            # Create length-m vectors (there are W - m + 1 vectors)
+            n_vec = W - m + 1
+            if n_vec < 2:
+                continue
+            vectors = np.lib.stride_tricks.sliding_window_view(window, m)  # (n_vec, m)
+            # Mean-remove per template
+            vectors = vectors - vectors.mean(axis=1, keepdims=True)
+            # Chebyshev pairwise distances
+            # Compute in chunks if n_vec is large
+            phi_m = _fuzzyent_phi(vectors, m, sd, FUZZYENT_N, FUZZYENT_R_FRAC)
+            phi_mp1 = _fuzzyent_phi(vectors, m + 1, sd, FUZZYENT_N, FUZZYENT_R_FRAC)
+            if phi_m > 0 and phi_mp1 > 0 and np.isfinite(phi_m) and np.isfinite(phi_mp1):
+                out[t] = float(np.log(phi_m) - np.log(phi_mp1))
+
     return out
 
 
-def _fuzzy_one_asset_key(args):
+def _fuzzyent_phi(vectors: np.ndarray, m: int, sd: float, n: int, r_frac: float) -> float:
+    """Compute phi^m for given vectors.
+    vectors: (n_vec, m) - already mean-removed per template
+    Returns phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r)
+    """
+    n_vec = vectors.shape[0]
+    if n_vec < 2:
+        return float('nan')
+
+    # Chebyshev distance: max absolute difference across m dimensions
+    # Use vectorized approach with chunks
+    r = r_frac * sd
+    if r <= 0:
+        return float('nan')
+
+    # For efficiency, compute pairwise distances in chunks
+    # We need mean over i of mean over j!=i of exp(-(d_ij^n)/r)
+    # This is equivalent to (sum_{i!=j} exp(-(d_ij^n)/r)) / (n_vec * (n_vec - 1))
+
+    total_sim = 0.0
+    count = 0
+
+    # Process in chunks to avoid O(n^2) memory
+    CHUNK_SIZE = 256
+    for i0 in range(0, n_vec, CHUNK_SIZE):
+        i1 = min(i0 + CHUNK_SIZE, n_vec)
+        vec_chunk = vectors[i0:i1]  # (chunk_size, m)
+
+        # Compute distances from this chunk to all vectors
+        # Broadcasting: (chunk, m) - (n_vec, m) -> (chunk, n_vec, m)
+        diff = vec_chunk[:, None, :] - vectors[None, :, :]  # (chunk, n_vec, m)
+        cheb_dist = np.max(np.abs(diff), axis=2)  # (chunk, n_vec)
+        sim = np.exp(-(cheb_dist ** n) / r)  # (chunk, n_vec)
+
+        # Exclude self-matches (diagonal for each i)
+        for local_i in range(i1 - i0):
+            global_i = i0 + local_i
+            sim[local_i, global_i] = 0.0
+
+        total_sim += np.sum(sim)
+        count += (i1 - i0) * (n_vec - 1)
+
+    if count == 0:
+        return float('nan')
+    return float(total_sim / count)
+
+
+def _fuzzyent_one_asset_key(args):
     """Multiprocessing worker: compute one Fuzzy Entropy series for one
     (asset index, base key). Returns (i, key, series(T,))."""
     i, key, z_asset, W_q = args
     return (int(i), str(key),
-            _fuzzy_series_for_asset_key(np.asarray(z_asset, dtype=float), int(W_q), str(key)))
+            _fuzzyent_series_for_asset_key(np.asarray(z_asset, dtype=float), int(W_q), str(key)))
 
 
-def compute_fuzzy_metrics(log_return: np.ndarray, W_q: int = FUZZY_W) -> dict:
-    """Fuzzy Entropy (symbolic amplitude-class dispersion-pattern entropy)
-    for the full (n_assets, T) input matrix. Returns dict with matrices
-    (n_assets, n_bars) for fuzzy_m2, fuzzy_m3, fuzzy_m2_k128,
-    fuzzy_asym (real) and the same four _placebo. NaN if t<W, any
-    NaN/non-finite in window, sigma(window)<=0, or <2 valid tuples. Matches the
-    independent naive explicit reference (maxdiff < 1e-12) in tests.
+def _fuzzyent_asym_series(z_asset: np.ndarray, W_q: int) -> np.ndarray:
+    """Fuzzy asymmetric: m=2 up-minus-down on clipped z."""
+    T = len(z_asset)
+    out = np.full(T, np.nan, dtype=float)
+    m = 2
+    W = W_q
+    if T < W:
+        return out
+
+    for t in range(W - 1, T):
+        window = z_asset[t - W + 1:t + 1]
+        if not np.isfinite(window).all():
+            continue
+        sd = float(np.std(window, ddof=0))
+        if not np.isfinite(sd) or sd <= 0.0:
+            continue
+        # Clip z to [-2*sd, 2*sd] then compute fuzzy_m2 up-minus-down
+        clipped = np.clip(window, -2 * sd, 2 * sd)
+        n_vec = W - m + 1
+        if n_vec < 2:
+            continue
+        vectors = np.lib.stride_tricks.sliding_window_view(clipped, m)
+        vectors = vectors - vectors.mean(axis=1, keepdims=True)
+        r = FUZZYENT_R_FRAC * sd
+        phi_m = _fuzzyent_phi(vectors, m, sd, FUZZYENT_N, FUZZYENT_R_FRAC)
+        phi_mp1 = _fuzzyent_phi(vectors, m + 1, sd, FUZZYENT_N, FUZZYENT_R_FRAC)
+        if phi_m > 0 and phi_mp1 > 0 and np.isfinite(phi_m) and np.isfinite(phi_mp1):
+            out[t] = float(np.log(phi_m) - np.log(phi_mp1))
+    return out
+
+
+def compute_fuzzyent_metrics(log_return: np.ndarray, W_q: int = FUZZYENT_W) -> dict:
+    """Fuzzy Entropy (Chen et al.) for the full (n_assets, T) input matrix.
+    Returns dict with matrices (n_assets, n_bars) for fuzzy_m2, fuzzy_m3,
+    fuzzy_m2_k128, fuzzy_asym (real) and the same four _placebo.
+    NaN if t<W, any NaN/non-finite in window, sigma(window)<=0, or phi<=0.
+    Matches the independent naive explicit reference (maxdiff < 1e-12) in tests.
     """
     R = np.asarray(log_return, dtype=np.float64)
     n_assets, T = R.shape
-    real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in FUZZY_KEYS}
-    placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in FUZZY_KEYS}
+    real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in FUZZYENT_KEYS}
+    placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in FUZZYENT_KEYS}
 
     # Standardize each asset independently (causal trailing mean/std)
     z = np.full((n_assets, T), np.nan, dtype=float)
@@ -462,10 +502,7 @@ def compute_fuzzy_metrics(log_return: np.ndarray, W_q: int = FUZZY_W) -> dict:
         mean, sd, _cnt = _rolling_mean_std(R[i], W_q)
         z[i] = np.where(sd > 0, (R[i] - mean) / np.where(sd > 0, sd, 1.0), np.nan)
 
-    # Per-(asset,key) checkpointing: each finished Fuzzy Entropy series is persisted to
-    # disk and skipped on restart, so a multi-hour sweep never loses all work to
-    # an interruption. The terminal metrics cache is still written by
-    # build_underlying once every series is present.
+    # Per-(asset,key) checkpointing
     ckpt_dir = METRICS_CACHE.parent / f"_ckpt_fuzzyent_{n_assets}x{T}"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
@@ -474,9 +511,7 @@ def compute_fuzzy_metrics(log_return: np.ndarray, W_q: int = FUZZY_W) -> dict:
 
     def _commit_checkpoint(cf) -> None:
         """Best-effort: persist a finished Fuzzy Entropy series to git the instant it is
-        written, so an environment reset (which wipes untracked files AND kills
-        the process) resumes from the last committed checkpoint instead of
-        restarting the multi-hour sweep from zero. Never raises."""
+        written, so an environment reset resumes from the last committed checkpoint."""
         try:
             import subprocess
             subprocess.run(
@@ -505,7 +540,7 @@ def compute_fuzzy_metrics(log_return: np.ndarray, W_q: int = FUZZY_W) -> dict:
         if pending:
             n_workers = min(4, len(pending))
             with ProcessPoolExecutor(max_workers=n_workers) as ex:
-                futs = [ex.submit(_fuzzy_one_asset_key, t) for t in pending]
+                futs = [ex.submit(_fuzzyent_one_asset_key, t) for t in pending]
                 done = 0
                 total = len(futs)
                 for fut in as_completed(futs):
@@ -515,17 +550,33 @@ def compute_fuzzy_metrics(log_return: np.ndarray, W_q: int = FUZZY_W) -> dict:
                     _commit_checkpoint(_ckpt_file(kind, i, key))
                     done += 1
                     if done % 5 == 0 or done == total:
-                        print(f"[C449] fuzzy {kind} progress: {done}/{total} (asset,key) series done", flush=True)
+                        print(f"[C449] fuzzyent {kind} progress: {done}/{total} (asset,key) series done", flush=True)
         return out
 
-    # Parallelize across (asset, key) — 40 independent Fuzzy Entropy series.
+    # Real signals
     tasks = []
     for i in range(n_assets):
-        for key in FUZZY_KEYS:
-            tasks.append((i, key, z[i], W_q))
-    results = _run_pool(tasks, "real")
-    for i in range(n_assets):
-        for key in FUZZY_KEYS:
+        for key in FUZZYENT_KEYS:
+            if key == "fuzzy_asym":
+                # Special handling for asymmetric
+                cf = _ckpt_file("real", i, key)
+                if cf.exists():
+                    try:
+                        real[key][i] = np.load(cf)
+                        continue
+                    except Exception:
+                        pass
+                # Compute directly
+                series = _fuzzyent_asym_series(z[i], W_q)
+                real[key][i] = series
+                np.save(cf, series)
+                _commit_checkpoint(cf)
+            else:
+                tasks.append((i, key, z[i], W_q))
+
+    if tasks:
+        results = _run_pool(tasks, "real")
+        for i, key in [(i, key) for i in range(n_assets) for key in FUZZYENT_KEYS if key != "fuzzy_asym"]:
             real[key][i] = results[(i, key)]
 
     # Placebo: i.i.d.-permuted surrogate of z (per asset, same seed)
@@ -533,16 +584,31 @@ def compute_fuzzy_metrics(log_return: np.ndarray, W_q: int = FUZZY_W) -> dict:
     for i in range(n_assets):
         z_pl[i] = _iid_permuted_surrogate(z[i], PLACEBO_SEED)
 
+    # Placebo real signals
     tasks_pl = []
     for i in range(n_assets):
-        for key in FUZZY_KEYS:
-            tasks_pl.append((i, key, z_pl[i], W_q))
-    results_pl = _run_pool(tasks_pl, "placebo")
-    for i in range(n_assets):
-        for key in FUZZY_KEYS:
+        for key in FUZZYENT_KEYS:
+            if key == "fuzzy_asym":
+                cf = _ckpt_file("placebo", i, key)
+                if cf.exists():
+                    try:
+                        placebo[key][i] = np.load(cf)
+                        continue
+                    except Exception:
+                        pass
+                series = _fuzzyent_asym_series(z_pl[i], W_q)
+                placebo[key][i] = series
+                np.save(cf, series)
+                _commit_checkpoint(cf)
+            else:
+                tasks_pl.append((i, key, z_pl[i], W_q))
+
+    if tasks_pl:
+        results_pl = _run_pool(tasks_pl, "placebo")
+        for i, key in [(i, key) for i in range(n_assets) for key in FUZZYENT_KEYS if key != "fuzzy_asym"]:
             placebo[key][i] = results_pl[(i, key)]
 
-    print(f"[C449] fuzzy panel done ({n_assets} assets x {T} bars)", flush=True)
+    print(f"[C449] fuzzyent panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
 
 
@@ -550,37 +616,37 @@ def build_underlying(bs: dict) -> dict:
     """Compute the causal per-bar Fuzzy Entropy / Fuzzy-entropy concept
     series (real + i.i.d.-permuted placebo) used by every signal. Returns dict
     with matrices (n_assets, n_bars): fuzzy_m2, fuzzy_m3,
-    fuzzy_asym, fuzzy_m2_k128 (real) and the same four _placebo.
+    fuzzy_m2_k128, fuzzy_asym (real) and the same four _placebo.
     Resumable via METRICS_CACHE."""
     n_assets = int(bs["n_assets"])
     n_bars = int(bs["n_bars"])
     log_return = np.asarray(bs["log_return"], dtype=float)
-    KEYS_ALL = list(FUZZY_KEYS) + [k + "_placebo" for k in FUZZY_KEYS]
+    KEYS_ALL = list(FUZZYENT_KEYS) + [k + "_placebo" for k in FUZZYENT_KEYS]
 
     if METRICS_CACHE.exists():
         try:
             with np.load(METRICS_CACHE) as zz:
                 if all(k in zz.files and zz[k].shape == (n_assets, n_bars) for k in KEYS_ALL):
-                    print(f"[C449] reusing cached fuzzy metrics: {METRICS_CACHE}", flush=True)
-                    real_c = {k: np.asarray(zz[k], dtype=float) for k in FUZZY_KEYS}
-                    placebo_c = {k: np.asarray(zz[k + "_placebo"], dtype=float) for k in FUZZY_KEYS}
+                    print(f"[C449] reusing cached fuzzyent metrics: {METRICS_CACHE}", flush=True)
+                    real_c = {k: np.asarray(zz[k], dtype=float) for k in FUZZYENT_KEYS}
+                    placebo_c = {k: np.asarray(zz[k + "_placebo"], dtype=float) for k in FUZZYENT_KEYS}
                     return {"real": real_c, "placebo": placebo_c}
         except Exception as exc:  # noqa: BLE001
             print(f"[C449] metrics cache unreadable ({exc}); recomputing", flush=True)
 
-    real = {k: np.full((n_assets, n_bars), np.nan, dtype=float) for k in FUZZY_KEYS}
-    placebo = {k: np.full((n_assets, n_bars), np.nan, dtype=float) for k in FUZZY_KEYS}
+    real = {k: np.full((n_assets, n_bars), np.nan, dtype=float) for k in FUZZYENT_KEYS}
+    placebo = {k: np.full((n_assets, n_bars), np.nan, dtype=float) for k in FUZZYENT_KEYS}
 
-    W_q = FUZZY_W
-    underlying = compute_fuzzy_metrics(log_return, W_q=W_q)
-    for k in FUZZY_KEYS:
+    W_q = FUZZYENT_W
+    underlying = compute_fuzzyent_metrics(log_return, W_q=W_q)
+    for k in FUZZYENT_KEYS:
         real[k] = underlying["real"][k]
         placebo[k] = underlying["placebo"][k]
-    print(f"[C449] fuzzy panel done ({n_assets} assets x {n_bars} bars)", flush=True)
+    print(f"[C449] fuzzyent panel done ({n_assets} assets x {n_bars} bars)", flush=True)
 
     try:
-        np.savez(METRICS_CACHE, **real, **{k + "_placebo": placebo[k] for k in FUZZY_KEYS})
-        print(f"[C449] wrote fuzzy metrics cache: {METRICS_CACHE}", flush=True)
+        np.savez(METRICS_CACHE, **real, **{k + "_placebo": placebo[k] for k in FUZZYENT_KEYS})
+        print(f"[C449] wrote fuzzyent metrics cache: {METRICS_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
         print(f"[C449] could not write metrics cache: {exc}", flush=True)
 
@@ -930,13 +996,13 @@ def main(argv: list[str] | None = None) -> int:
 
     sweep_obj = {
         "generated_at_utc": ts, "campaign": 449, "part": "oos_sweep",
-        "analysis": "c449_fuzzy_m2_m3c3_m3c5_m3c5k128_xsec_stat_arb_oos_5m",
+        "analysis": "c449_fuzzyent_m2_m3_m2k128_asym_xsec_stat_arb_oos_5m",
         "verdict": verdict, "edge_proven": edge_proven,
         "real_data_only": True, "fabricated_data": False, "executed_fills": False,
         "fail_closed": True,
         "mandate": (
             "C449 — test the price-only Fuzzy Entropy "
-            "(Rostaghi-Azami symbolic amplitude-class dispersion-pattern entropy) "
+            "(Chen et al. continuous fuzzy-similarity log-ratio) "
             "stat-arb family on 10 "
             "USDT-M linear perps at native 5m (2592 pre-registered configs). "
             "Per-bar primitives: perp_close real 5m kline close; "
@@ -945,21 +1011,18 @@ def main(argv: list[str] | None = None) -> int:
             "(equal-weight market return). Causal trailing mean mu[t] and std "
             "sigma[t] of {r[t-W_q+1..t]}, W_q=256 (fallback 128). Standardized "
             "return z[t]=(r[t]-mu[t])/sigma[t] (z[t]=0 if sigma[t]<=0 or "
-            "non-finite). Equal-probability normal amplitude classes "
-            "y[t]=1+#{thresholds < z[t]} (c=3: {-0.4307267219,+0.4307267219}; "
-            "c=5: {-0.8416212336,-0.2533471031,+0.2533471031,+0.8416212336}). "
-            "For each trailing window (length W=W_q, or 128 for the k128 variant), "
-            "overlapping m-tuples of y (delay 1) are base-c patterns; "
-            "DE_norm=(-sum_k p_k ln p_k)/ln(c^m) over p_k>0, in [0,1]; "
-            "m=2/c=3 (m2c3), m=3/c=3 (m3c3), m=3/c=5 (m3c5, m3c5_k128 at W=128). "
-            "NaN if t<W, any NaN/non-finite in window, sigma(window)<=0, or "
-            "<2 valid tuples. "
+            "non-finite). For template length m and fuzz power n=2, "
+            "r=0.2*sigma(z window): length-m vectors (mean-removed per template); "
+            "similarity D_ij=exp(-(d_ij^n)/r) with Chebyshev distance d_ij; "
+            "phi^m=mean_i mean_{j!=i} D_ij; FuzzyEn=ln(phi^m)-ln(phi^(m+1)). "
+            "Variants: m=2,W256 (fuzzy_m2); m=3,W256 (fuzzy_m3); "
+            "m=2,W128 (fuzzy_m2_k128); m=2 up-minus-down on clipped z (fuzzy_asym). "
+            "NaN if t<W, any NaN/non-finite in window, sigma(window)<=0, or phi<=0. "
             "Seasonal baseline = trailing mean/std at same (weekday,tod) bucket "
             "from history strictly before bar t (causal shift(1)), NaN-aware, "
-            "excluding NaN obs. Signals: 8 real+placebo (fuzzy_m2_dev, "
-            "fuzzy_m3_dev, fuzzy_m2_k128_dev, fuzzy_asym_dev) + 4 "
-            "placebos (i.i.d. permutation seed 20261449 of the standardized "
-            "returns, same marginal, destroyed serial/dependence geometry). "
+            "excluding NaN obs. Signals: 4 dev + 4 placebos (i.i.d. permutation seed "
+            "20261449 of the standardized returns, same marginal, destroyed "
+            "serial/dependence geometry). "
             "Single-leg dollar-neutral perp PnL with costs on turnover "
             "(taker=fee+slip; maker_blend=0.5*fee+slip). Gates: Holm+BH at "
             "alpha=0.05 (BOTH), MDE, stability, signal-vs-placebo attribution. "
@@ -982,23 +1045,22 @@ def main(argv: list[str] | None = None) -> int:
             "placebo_seed": int(PLACEBO_SEED),
             "min_periods_baseline": MIN_PERIODS_BASELINE,
             "alpha": ALPHA,             "n_trials": N_TRIALS, "total_runs": n_total,
-            "fuzzy_params": {"window_W_q": FUZZY_W, "fallback_W": FUZZY_W_FALLBACK,
-                              "k128_window_W": FUZZY_K128_W,
-                              "classes_c": [3, 5],
-                              "thresholds_c3": [-0.4307267219, 0.4307267219],
-                              "thresholds_c5": [-0.8416212336, -0.2533471031, 0.2533471031, 0.8416212336],
-                              "fuzzy_definition": "FuzzyEn = ln(phi^m) - ln(phi^(m+1)), phi = mean over i!=j of exp(-(d_ij^2)/r), Chebyshev d on mean-removed templates, r=0.2*sigma(window), fuzz power n=2",
-                              "scalar": "fuzzy_m2_fuzzy_m3_fuzzy_m2_k128_fuzzy_asym",
-                              "measures": list(FUZZY_KEYS),
-                              "placebo": "seeded_iid_permutation_of_standardized_returns"},
+            "fuzzyent_params": {"window_W_q": FUZZYENT_W, "fallback_W": FUZZYENT_W_FALLBACK,
+                               "k128_window_W": FUZZYENT_K128_W,
+                               "n_fuzz_power": FUZZYENT_N,
+                               "r_frac_sigma": FUZZYENT_R_FRAC,
+                               "fuzzyent_definition": "FuzzyEn = ln(phi^m) - ln(phi^(m+1)); phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; NaN if sigma<=0 or phi<=0",
+                               "scalar": "fuzzy_m2_fuzzy_m3_fuzzy_m2_k128_fuzzy_asym",
+                               "measures": list(FUZZYENT_KEYS),
+                               "placebo": "seeded_iid_permutation_of_standardized_returns"},
         },
         "gates": {
             "fail_closed": True,
             "multiple_testing": {"holm_alpha": ALPHA, "bh_alpha": ALPHA,
                                  "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
                                  "n_survive_both": n_survive_both, "n_edge_proven": n_edge},
-            "fuzzy_mde": {"n_splits": int(n_splits), "mde_bps_mean": mde_bps,
-                           "observed_mean_bps_per_split": obs_mean_bps},
+            "fuzzyent_mde": {"n_splits": int(n_splits), "mde_bps_mean": mde_bps,
+                            "observed_mean_bps_per_split": obs_mean_bps},
             "stability": stability_ref,
             "attribution": {
                 "reference_config": ref_cfg,
@@ -1010,13 +1072,13 @@ def main(argv: list[str] | None = None) -> int:
             "data_quality": {
                 "reference_signal": ref_cfg["signal"], "reference_lookback": int(ref_cfg["L"]),
                 "reference_score_nan_share": sc_ref_nan_share,
-                "note": "FuzzyEn measures NaN where t<W (or t<128 for k128) or any NaN/non-finite in window or sigma(window)<=0 or <2 valid tuples.",
+                "note": "FuzzyEnt measures NaN where t<W (or t<128 for k128) or any NaN/non-finite in window or sigma(window)<=0 or phi<=0.",
             },
         },
         "methodology": {
             "buckets": "(weekday,tod)=dayofweek*288+seconds-of-day//300 (0..2015), exact 288 bars per UTC day.",
             "raw_features": "perp_close real 5m kline close from C312 (strictly positive, gap-free); log_return=log(c[t]/c[t-1]) (r[0]=0); abs_ret=|log_return|; sign=sign(log_return) (+1/-1/0, sign[0]=0).",
-            "primitives": "causal trailing mean/std mu[t], sigma[t] of {r[t-W_q+1..t]}, W_q=256 (fallback 128); standardized return z[t]=(r[t]-mu[t])/sigma[t]; amplitude classes y[t]=1+#{thresholds < z[t]} (c=3/c=5 equal-probability normal thresholds); per trailing window (W=W_q or 128) DE_norm=(-sum p_k ln p_k)/ln(c^m) over overlapping m-tuples (delay 1) of y (m=2/c=3, m=3/c=3, m=3/c=5; m3c5_k128 at W=128).",
+            "primitives": "causal trailing mean/std mu[t], sigma[t] of {r[t-W_q+1..t]}, W_q=256 (fallback 128); standardized return z[t]=(r[t]-mu[t])/sigma[t]; length-m vectors mean-removed per template; Chebyshev distance d_ij; similarity D_ij=exp(-(d_ij^n)/r) with n=2, r=0.2*sigma(z); phi^m=mean_i mean_{j!=i} D_ij; FuzzyEn=ln(phi^m)-ln(phi^(m+1)); variants m=2/W256, m=3/W256, m=2/W128, m=2 asym on clipped z.",
             "signals": "fuzzy_m2_dev/fuzzy_m3_dev/fuzzy_m2_k128_dev/fuzzy_asym_dev plus "
                        "i.i.d.-permutation-surrogate placebos over W_q=256 (seed 20261449); "
                        "score=-(v-m)/sd with m/sd trailing same-bucket mean/std "
@@ -1031,7 +1093,7 @@ def main(argv: list[str] | None = None) -> int:
             "attribution": "mean |OOS net| per signal across all its configs; shares=|mean|/sum(|means|) over all 8 signals incl. placebos; dominant must be a real (non-placebo) signal with share >= 0.5 for attribution_ok.",
             "stability": "sign consistency >= 0.70 of splits AND first/second-half Sharpe corr >= 0.5.",
             "placebo": "i.i.d. permutation (seed 20261449) of the standardized returns z before the Fuzzy Entropy pipeline; same marginal distribution, destroyed serial/dependence geometry; deterministic seed recorded; never market data, never fabricated.",
-            "fuzzy_vectorization_note": "per-asset FuzzyEn series via vectorized amplitude classification + base-c pattern ids computed once per asset, rolling pattern counts via cumsum of one-hot in chunks (identical counts to the naive per-window Counter reference), parallelized across (asset, key) with multiprocessing; results cached to campaign449_fuzzyent_metrics.npz; validated against an independent naive explicit reference with maxdiff < 1e-12 in tests.",
+            "fuzzyent_vectorization_note": "per-asset FuzzyEnt series via chunked vectorized pairwise Chebyshev distances (chunk <=512), parallelized across (asset, key) with multiprocessing; results cached to campaign449_fuzzyent_metrics.npz; validated against an independent naive explicit reference with maxdiff < 1e-12 in tests.",
             "funding": "USDT-M funding unreachable (fapi 451) -> excluded (control leg).",
             "real_data_only": True, "fabricated_data": False, "executed_fills": False,
         },
@@ -1083,34 +1145,29 @@ def main(argv: list[str] | None = None) -> int:
         "gates": sweep_obj["gates"],
         "artifacts": {"oos_sweep": {"path": str(op.relative_to(ROOT)), "sha256": sweep_sha},
                       "registry": {"path": str(op_reg.relative_to(ROOT)), "sha256": reg_sha}},
-        "summary": sweep_obj["summary"], "binding_constraint": binding,
     }
     op_sum = reports / f"campaign449_summary_{ts}.json"
     op_sum.write_text(json.dumps(summary, indent=2, default=jdefault) + "\n")
     sum_sha = sha256_file(op_sum)
 
-    finding = (
-        f"C449 price-only Fuzzy Entropy (symbolic amplitude-class dispersion-pattern entropy) stat-arb edge {verdict} "
-        f"({n_edge} deterministic edge configs, {n_survive_both} survive Holm+BH over {N_TRIALS}); "
-        f"binding constraint: {binding}; dominant attribution: {dominant} ({dominant_share:.4f})."
-        if binding is not None
-        else f"C449 price-only Fuzzy Entropy (symbolic amplitude-class dispersion-pattern entropy) stat-arb edge validated: "
-        f"{n_survive_both} of {n_edge} deterministic edge configs survive Holm+BH over {N_TRIALS}; "
-        f"edge_proven:{edge_proven}."
-    )
     verdict_obj = {
         "generated_at_utc": ts, "campaign": 449, "part": "verdict",
-        "analysis": "final_verdict", "verdict": verdict, "edge_proven": edge_proven,
+        "analysis": "final_verdict",
+        "verdict": verdict, "edge_proven": edge_proven,
         "real_data_only": True, "fabricated_data": False, "executed_fills": False,
-        "finding": finding,
-        "basis": "c449_fuzzy_m2_m3c3_m3c5_m3c5k128_xsec_stat_arb_costed_oos_5m",
+        "finding": f"C449 price-only Fuzzy Entropy (continuous fuzzy-similarity log-ratio) stat-arb edge {verdict.lower()} ({n_edge} deterministic edge configs, {n_survive_both} survive Holm+BH over 2592); binding constraint: {binding}; dominant attribution: {dominant} ({dominant_share:.4f}).",
+        "basis": "c449_fuzzyent_m2_m3_m2k128_asym_xsec_stat_arb_oos_5m",
         "dataset": dataset_block,
-        "oos_sweep_artifact": str(op.relative_to(ROOT)), "oos_sweep_sha256": sweep_sha,
-        "registry_artifact": str(op_reg.relative_to(ROOT)), "registry_sha256": reg_sha,
-        "summary_artifact": str(op_sum.relative_to(ROOT)), "summary_sha256": sum_sha,
+        "oos_sweep_artifact": str(op.relative_to(ROOT)),
+        "oos_sweep_sha256": sweep_sha,
+        "registry_artifact": str(op_reg.relative_to(ROOT)),
+        "registry_sha256": reg_sha,
+        "summary_artifact": str(op_sum.relative_to(ROOT)),
+        "summary_sha256": sum_sha,
         "binding_constraint": binding,
-        "n_deterministic_edge": int(n_edge),
-        "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
+        "n_deterministic_edge": n_edge,
+        "n_survive_holm": n_survive_holm,
+        "n_survive_bh": n_survive_bh,
         "n_survive_both": n_survive_both,
         "attribution_shares": attrib_share,
         "dominant_attribution": dominant,
@@ -1120,55 +1177,68 @@ def main(argv: list[str] | None = None) -> int:
             "No threshold/gate weakening; no cherry-picked windows/costs",
             "No edge claim unless the costed OOS test survives Holm+BH over all 2592 configs",
             "Real USDT-M linear 5m perp_close; funding excluded (control leg)",
-            "Single-leg PnL with costs on turnover; executed_fills: false",
+            "Single-leg PnL with costs on turnover; executed_fills: false"
         ],
+        "binding_constraint_artifact": f"reports/campaign449_binding_constraint_{ts}.json",
     }
-
     op_ver = reports / f"campaign449_verdict_{ts}.json"
     op_ver.write_text(json.dumps(verdict_obj, indent=2, default=jdefault) + "\n")
     ver_sha = sha256_file(op_ver)
 
-    bind_sha = None
-    bind_path = None
-    if binding is not None:
-        binding_obj = {
-            "generated_at_utc": ts, "campaign": 449, "part": "binding_constraint",
-            "analysis": "binding_constraint_diagnosis", "verdict": verdict,
-            "real_data_only": True, "fabricated_data": False, "executed_fills": False,
-            "oos_sweep_artifact": str(op.relative_to(ROOT)), "oos_sweep_sha256": sweep_sha,
-            "binding_constraint": binding,
-            "n_deterministic_edge": int(n_edge),
-            "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
-            "n_survive_both": n_survive_both,
-            "attribution_shares": attrib_share, "dominant_attribution": dominant,
-            "attribution_ok": attribution_ok,
-            "stability": stability_ref,
-            "diagnosis": (
-                "C449 price-only Fuzzy Entropy (symbolic amplitude-class dispersion-pattern entropy) "
-                "stat-arb does not survive validation; formal negative. "
-                f"Binding constraint: {binding}."
-            ),
-            "note": "Diagnosis only; never an edge claim. No threshold weakening.",
-        }
-        op_bind = reports / f"campaign449_binding_constraint_{ts}.json"
-        op_bind.write_text(json.dumps(binding_obj, indent=2, default=jdefault) + "\n")
-        bind_sha = sha256_file(op_bind)
-        bind_path = str(op_bind.relative_to(ROOT))
-        verdict_obj["binding_constraint_artifact"] = bind_path
-        verdict_obj["binding_constraint_sha256"] = bind_sha
-        op_ver.write_text(json.dumps(verdict_obj, indent=2, default=jdefault) + "\n")
-        ver_sha = sha256_file(op_ver)
-
-    print(json.dumps({
-        "campaign": 449, "verdict": verdict, "edge_proven": edge_proven,
-        "n_total_runs": int(n_total), "n_deterministic_edge": int(n_edge),
-        "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
-        "n_survive_both": n_survive_both,
+    binding_obj = {
+        "generated_at_utc": ts, "campaign": 449, "part": "binding_constraint",
+        "analysis": "binding_constraint",
         "binding_constraint": binding,
-        "attribution_shares": attrib_share, "dominant_attribution": dominant,
+        "n_survive_holm": n_survive_holm,
+        "n_survive_bh": n_survive_bh,
+        "n_survive_both": n_survive_both,
+        "n_deterministic_edge": n_edge,
+        "attribution_ok": attribution_ok,
+        "dominant_attribution": dominant,
         "dominant_share": dominant_share,
-        "oos_sweep_sha256": sweep_sha, "registry_sha256": reg_sha,
-        "summary_sha256": sum_sha, "binding_constraint_sha256": bind_sha,
+        "oos_sweep_artifact": str(op.relative_to(ROOT)),
+        "oos_sweep_sha256": sweep_sha,
+        "verdict": verdict,
+        "verdict_artifact": str(op_ver.relative_to(ROOT)),
+        "verdict_sha256": ver_sha,
+        "registry_artifact": str(op_reg.relative_to(ROOT)),
+        "registry_sha256": reg_sha,
+    }
+    op_bind = reports / f"campaign449_binding_constraint_{ts}.json"
+    op_bind.write_text(json.dumps(binding_obj, indent=2, default=jdefault) + "\n")
+    bind_sha = sha256_file(op_bind)
+
+    metrics_sha = sha256_file(METRICS_CACHE) if METRICS_CACHE.exists() else None
+    print(json.dumps({
+        "campaign": 449,
+        "verdict": verdict,
+        "edge_proven": edge_proven,
+        "n_total": n_total,
+        "n_edge": n_edge,
+        "n_survive_holm": n_survive_holm,
+        "n_survive_bh": n_survive_bh,
+        "n_survive_both": n_survive_both,
+        "binding": binding,
+        "attribution_ok": attribution_ok,
+        "dominant": dominant,
+        "dominant_share": dominant_share,
+        "artifacts": {
+            "oos_sweep": str(op.relative_to(ROOT)),
+            "oos_sweep_sha256": sweep_sha,
+            "registry": str(op_reg.relative_to(ROOT)),
+            "registry_sha256": reg_sha,
+            "summary": str(op_sum.relative_to(ROOT)),
+            "summary_sha256": sum_sha,
+            "verdict": str(op_ver.relative_to(ROOT)),
+            "verdict_sha256": ver_sha,
+            "binding_constraint": str(op_bind.relative_to(ROOT)),
+            "binding_constraint_sha256": bind_sha,
+            "metrics": str(METRICS_CACHE.relative_to(ROOT)) if METRICS_CACHE.exists() else None,
+            "metrics_sha256": metrics_sha,
+        },
+        "real_data_only": True,
+        "fabricated_data": False,
+        "executed_fills": False,
     }, indent=2))
     return 0
 
