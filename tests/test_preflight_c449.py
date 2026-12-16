@@ -45,45 +45,43 @@ def test_preflight_artifact_flags():
     assert checks["meta"]["executed_fills"] is False
     assert checks["meta"]["under_push_limit"] is True
     assert checks["meta"]["under_cache_budget"] is True
-    fuzzy_p = checks["meta"]["fuzzy_params"]
-    assert int(fuzzy_p["window_W_q"]) == 256
-    assert int(fuzzy_p["fallback_W"]) == 128
-    assert int(fuzzy_p["k128_window_W"]) == 128
-    assert list(fuzzy_p["classes_c"]) == [3, 5]
-    assert list(fuzzy_p["thresholds_c3"]) == [-0.4307267219, 0.4307267219]
-    assert list(fuzzy_p["thresholds_c5"]) == [-0.8416212336, -0.2533471031, 0.2533471031, 0.8416212336]
-    assert fuzzy_p["fuzzy_definition"] == "FuzzyEn = ln(phi^m) - ln(phi^(m+1)), phi = mean over i!=j of exp(-(d_ij^2)/r), Chebyshev d on mean-removed templates, r=0.2*sigma(window), fuzz power n=2"
-    assert int(fuzzy_p["placebo_seed"]) == 20261449
-    assert fuzzy_p["placebo"] == "seeded_iid_permutation_of_standardized_returns"
-    assert list(fuzzy_p["signals_dev"]) == ["fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev", "fuzzy_asym_dev"]
-    assert list(fuzzy_p["signals_placebo"]) == ["fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"]
+    fuzzyent_p = checks["meta"]["fuzzyent_params"]
+    assert int(fuzzyent_p["window_W_q"]) == 256
+    assert int(fuzzyent_p["fallback_W"]) == 128
+    assert int(fuzzyent_p["k128_window_W"]) == 128
+    assert int(fuzzyent_p["n_fuzz_power"]) == 2
+    assert float(fuzzyent_p["r_frac_sigma"]) == 0.2
+    assert fuzzyent_p["fuzzyent_definition"] == "FuzzyEn = ln(phi^m) - ln(phi^(m+1)); phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; NaN if sigma<=0 or phi<=0"
+    assert int(fuzzyent_p["placebo_seed"]) == 20261449
+    assert fuzzyent_p["placebo"] == "seeded_iid_permutation_of_standardized_returns"
+    assert list(fuzzyent_p["signals_dev"]) == ["fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev", "fuzzy_asym_dev"]
+    assert list(fuzzyent_p["signals_placebo"]) == ["fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"]
     assert checks["feature_integrity"]["ok"] is True
     assert checks["feature_integrity"]["raw_nan_total"] == 0
     assert checks["per_symbol"]["ok"] is True
     assert checks["provenance"]["ok"] is True
 
 
-def test_cache_meta_fuzzy_params_distinct():
-    """Verify C449 cache meta has distinct fuzzy params (not other campaign params)."""
+def test_cache_meta_fuzzyent_params_distinct():
+    """Verify C449 cache meta has distinct fuzzyent params (not other campaign params)."""
     meta_path = ROOT / "data" / "cache" / "campaign449_fuzzyent_5m.meta.json"
     if not meta_path.exists():
         return
     meta = json.loads(meta_path.read_text())
     assert meta["campaign"] == 449
     assert meta["source_campaign"] == 312
-    fuzzy_p = meta["fuzzy_params"]
-    assert int(fuzzy_p["window_W_q"]) == 256
-    assert int(fuzzy_p["fallback_W"]) == 128
-    assert int(fuzzy_p["k128_window_W"]) == 128
-    assert list(fuzzy_p["classes_c"]) == [3, 5]
-    assert list(fuzzy_p["thresholds_c3"]) == [-0.4307267219, 0.4307267219]
-    assert list(fuzzy_p["thresholds_c5"]) == [-0.8416212336, -0.2533471031, 0.2533471031, 0.8416212336]
-    assert fuzzy_p["fuzzy_definition"] == "FuzzyEn = ln(phi^m) - ln(phi^(m+1)), phi = mean over i!=j of exp(-(d_ij^2)/r), Chebyshev d on mean-removed templates, r=0.2*sigma(window), fuzz power n=2"
-    assert int(fuzzy_p["placebo_seed"]) == 20261449
-    assert fuzzy_p["placebo"] == "seeded_iid_permutation_of_standardized_returns"
-    assert list(fuzzy_p["signals_dev"]) == ["fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev", "fuzzy_asym_dev"]
-    assert list(fuzzy_p["signals_placebo"]) == ["fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"]
-    assert fuzzy_p["scalar"] == "fuzzy_m2_fuzzy_m3_fuzzy_m2_k128_fuzzy_asym"
+    fuzzyent_p = meta["fuzzyent_params"]
+    assert int(fuzzyent_p["window_W_q"]) == 256
+    assert int(fuzzyent_p["fallback_W"]) == 128
+    assert int(fuzzyent_p["k128_window_W"]) == 128
+    assert int(fuzzyent_p["n_fuzz_power"]) == 2
+    assert float(fuzzyent_p["r_frac_sigma"]) == 0.2
+    assert fuzzyent_p["fuzzyent_definition"] == "FuzzyEn = ln(phi^m) - ln(phi^(m+1)); phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; NaN if sigma<=0 or phi<=0"
+    assert int(fuzzyent_p["placebo_seed"]) == 20261449
+    assert fuzzyent_p["placebo"] == "seeded_iid_permutation_of_standardized_returns"
+    assert list(fuzzyent_p["signals_dev"]) == ["fuzzy_m2_dev", "fuzzy_m3_dev", "fuzzy_m2_k128_dev", "fuzzy_asym_dev"]
+    assert list(fuzzyent_p["signals_placebo"]) == ["fuzzy_m2_placebo", "fuzzy_m3_placebo", "fuzzy_m2_k128_placebo", "fuzzy_asym_placebo"]
+    assert fuzzyent_p["scalar"] == "fuzzy_m2_fuzzy_m3_fuzzy_m2_k128_fuzzy_asym"
     for other in ("sampen_params", "fisher_params", "hfd_params", "lzc_params", "rqa_params", "corr_dim_params", "tda_params", "hsic_params", "te_params", "mi_params", "jsd_params", "lyap_params", "edfgof_params", "cq_params",
                   "perm_ent_params", "ker_params", "zcrpath_params", "qspread_params", "ddrun_params",
                   "signentropy_params", "hvg_params", "wass_params", "signature_params", "path_signature_params",
@@ -98,12 +96,12 @@ def test_cache_meta_fuzzy_params_distinct():
                   "tscale_params", "rar_params", "asymcurv_params", "betaasym_params", "beta_params",
                   "market_beta_params", "coskew_params", "cokurt_params", "xsrank_params", "signcomotion_params",
                   "rcf_params", "taildep_params", "tailbeta_params", "signpower_params", "semcorr_params",
-                  "coh_params"):
+                  "coh_params", "dispent_params"):
         assert other not in meta, f"meta must not contain {other} (prior campaign params)"
 
 
 if __name__ == "__main__":
     test_preflight_ready_true_on_real_cache()
     test_preflight_artifact_flags()
-    test_cache_meta_fuzzy_params_distinct()
+    test_cache_meta_fuzzyent_params_distinct()
     print("All C449 preflight tests passed")
