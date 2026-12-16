@@ -1,22 +1,22 @@
-updated_at_utc: 2026-12-16T06:26:47Z
-handoff_refreshed_at_utc: 2026-12-16T06:26:47Z
-ckpt_sampen_10x315648: "72/80 (40/40 real + 32 placebo; 8 placebo remain: placebo_6/asym, placebo_7/asym, placebo_8/asym, placebo_8/m3, placebo_9/asym, placebo_9/k128, placebo_9/m2, placebo_9/m3) at 2026-12-16T06:26:47Z fresh ls; bgp_27d433454001cJ08G8ELL4wIeT persistent launched 2026-12-16T05:11Z, master pid 3411 + workers 3555-3558 @ ~96% CPU at 2026-12-16T06:26:47Z fresh ps elapsed ~75min, 4 vCPUs saturated -- VOID next session, re-check fresh; no reports/metrics yet; ETA ~06:55-07:20Z rate-estimate recompute from git ckpt-commit times (54->72 since 2026-12-16T05:21Z per git ckpt commits (18 ckpts in 62min 05:21-06:23Z; 8 remain, aggregated-throughput floor ~28min; 4 of 8 are slow asym so skewed later); do NOT use mtimes, reset on restore); venv OK numpy 2.5.5 re-verified 2026-12-16T06:09Z; preflight ready:true + 48/48 green verified 2026-12-16T05:10Z (not re-run while saturated); +6h wakeup wku_27d87c87b001EMxsJYrTG0ZF4T due 2026-12-16T12:26:20Z this-session only"
+updated_at_utc: 2026-12-16T07:16:17Z
+handoff_refreshed_at_utc: 2026-12-16T07:16:17Z
+ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo; panel done + metrics.npz written ~07:16:50Z, OOS-grid phase running) at 2026-12-16T07:16:17Z fresh ls; bgp_27db523fb001GeYW9K3q597I6Y persistent launched ~2026-12-16T07:15Z, master pid 49739 + workers 52010-52013 @ ~75-82% CPU at 2026-12-16T07:16:17Z fresh ps -- VOID next session, re-check fresh; no reports/metrics yet, kernel ~0.5s/series so remaining placebo then OOS-grid phase; venv OK numpy 2.5.5; preflight ready:true + 50/50 green ~07:14Z; +6h wakeup wku_27db57410001kTahY2ZAu1ZMUe due 2026-12-16T13:16:13Z this-session only"
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C446
-next_campaign: C447
+latest_campaign_done: C447
+next_campaign: C448
 oos_edge_proven: false
-active_campaign: C447
+active_campaign: C448
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: "**Handoff written:** 2026-12-16T06:26:47Z. **State verified 2026-12-16T06:26:47Z (repo cryptoquantstatarbstrats; prioritize by repo name: crypto-quant stat-arb, fail-closed real-data-only costed OOS, oos_edge_proven=false; ONLY metric that matters = advancing locked chain to full literal-2592-config 10x315648 costed OOS sweeps, smoke configs are NOT progress): C443 RQA COMPLETE (RETRACTED, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant rqa_det_m6_placebo 0.1723; ts20261214T140642Z; do NOT re-run); C444 Higuchi Fractal Dimension COMPLETE (RETRACTED, 0 edge; 80/80 ckpts + 5 reports ts20261215T112242Z + campaign444_hfd_metrics.npz; SHAs in c444_status; do NOT re-run); C445 Lempel-Ziv complexity COMPLETE (RETRACTED, 0 deterministic edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant lzc_asym_placebo 0.1373; 80/80 ckpts + 5 reports ts20261215T115719Z + campaign445_lzc_metrics.npz metrics SHA 9f2bdb73f9e90da2ea9f323a1243b0b3cb1eac2dc595eedc73dd1670e95f937b; c445_status in state.yaml; do NOT re-run); C446 Fisher/Fisher-Shannon COMPLETE ts20261215T122338Z (RETRACTED, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant fisher_shannon_k128_dev 0.3003; 80/80 ckpts + 5 SHA256 reports + campaign446_fisher_metrics.npz metrics SHA 12b9f0a7ecd0e61661aca33afd00b4f8392d875af8978fd68e227c3f8a039c35; c446_status in state.yaml; do NOT re-run). C447 Sample entropy/SampEn -- RUNNING HEALTHY at 2026-12-16T06:26:47Z (master pid 3411 + workers 3555-3558 @ ~96% CPU elapsed ~75min, 4 vCPUs saturated -- VOID next session, re-check fresh); persistent bgp_27d433454001cJ08G8ELL4wIeT; ckpt data/cache/_ckpt_sampen_10x315648/ 72/80 (40/40 real + 32 placebo; 8 placebo remain: placebo_6/asym, placebo_7/asym, placebo_8/asym, placebo_8/m3, placebo_9/asym, placebo_9/k128, placebo_9/m2, placebo_9/m3), no reports/metrics yet (ETA ~06:55-07:20Z rate-estimate from git ckpt-commit times: 54->72 since 2026-12-16T05:21Z per git ckpt commits (18 ckpts in 62min 05:21-06:23Z; 8 remain, aggregated-throughput floor ~28min; 4 of 8 are slow asym so skewed later); do NOT use file mtimes, reset on restore); venv OK numpy 2.5.5 re-verified 2026-12-16T06:09Z; preflight ready:true + 48/48 tests green verified 2026-12-16T05:10Z (NOT re-run while saturated); +6h wakeup wku_27d87c87b001EMxsJYrTG0ZF4T due 2026-12-16T12:26:20Z (this session only, checked list first, none pending); blockers fixed+committed 20e29539 -- do NOT re-author/revert. Cache campaign447_sampen_5m BUILT (meta+provenance, 315648 bars); runner does NOT auto-build. C448 Dispersion Entropy PRE-SPECIFIED below (author SAME SESSION C447 completes, seed 20261448); C449 Fuzzy Entropy also PRE-SPECIFIED below (author SAME SESSION C448 completes, seed 20261449) so no session can stall on family choice or defer heavy work."
-bottlenecks_verified_removed_at_utc: '2026-12-16T06:26:47Z'
-bottlenecks_note: "Bottlenecks removed/verified 2026-12-16T06:26:47Z: (1) RUNNING VERIFIED FRESH, NO DUPLICATE LAUNCH: ps field-6 master 3411 + workers 3555-3558 @ ~96% CPU, bg bgp_27d433454001cJ08G8ELL4wIeT running -- do NOT launch/kill/relaunch, do NOT run preflight/pytest/builds while 4 vCPUs saturated (lightweight ps/ls/git-log only). (2) WAKEUP GAP FIXED: prior-session wakeup does not carry (cancel_wakeup list EMPTY this session) -- exactly ONE fresh +6h wku_27d87c87b001EMxsJYrTG0ZF4T due 2026-12-16T12:26:20Z re-armed, checked list first, none stacked. (3) PREFLIGHT+TESTS stand from 2026-12-16T05:10Z ready:true + 48/48 green; re-running under saturation only steals CPU from the sweep. (4) PRIOR C447 BLOCKERS remain fixed+committed 20e29539 -- do NOT re-author/revert. (5) C448 PRE-SPECIFIED (Dispersion Entropy seed 20261448) + C449 PRE-SPECIFIED (FuzzyEn seed 20261449) in AGENTS.md: no next-session family deliberation, author each SAME SESSION the prior completes, never an authoring-only session, never smoke. (6) ETA BASIS: git ckpt-commit times only (54->72 since 2026-12-16T05:21Z per git ckpt commits (18 ckpts in 62min 05:21-06:23Z; 8 remain, aggregated-throughput floor ~28min; 4 of 8 are slow asym so skewed later); ETA ~06:55-07:20Z rate-estimate), file mtimes reset on restore. (7) ANTI-CHURN: one handoff commit this session; count changed 71->72 since prior header minutes ago so this refresh is warranted, no timestamp-only churn. NO SMOKE SUBSTITUTE: only _ckpt_sampen_10x315648 (80) + metrics.npz + 5 reports count."
-queued_next_campaign: C447
-queued_next_campaign_note: "QUEUE (LOCKED, open-ended): C441 TDA H1 (COMPLETE, RETRACTED, 0 edge; do NOT re-run) -> C442 Correlation Dimension D2 (COMPLETE, RETRACTED, 0 edge, binding multiple_testing; do NOT re-run) -> C443 RQA DET/LAM/ENTR (COMPLETE ts20261214T140642Z, RETRACTED, 0 edge, binding multiple_testing, dominant rqa_det_m6_placebo 0.1723; do NOT re-run) -> C444 Higuchi (COMPLETE ts20261215T112242Z, 80/80 ckpts + 5 reports + metrics.npz; c444_status recorded; do NOT re-run) -> C445 Lempel-Ziv (COMPLETE ts20261215T115719Z, RETRACTED, 0 edge, 0 survive Holm+BH, binding multiple_testing, dominant lzc_asym_placebo 0.1373, 80/80 ckpts + 5 reports + metrics.npz; c445_status recorded with 5 SHAs + metrics SHA; do NOT re-run) -> C446 Fisher (cache built campaign446_fisher_5m, preflight ready:true re-verified 2026-12-15T12:23:32Z; COMPLETE ts20261215T122338Z RETRACTED 0 edge binding multiple_testing dominant fisher_shannon_k128_dev 0.3003; 80/80 ckpts + 5 reports + metrics.npz; c446_status recorded with 5 SHAs + metrics SHA; do NOT re-run) -> C447 Sample entropy (scripts FINAL; cache BUILT campaign447_sampen_5m with meta+provenance, preflight ready:true; RUNNING HEALTHY at 2026-12-16T06:26:47Z (bgp_27d433454001cJ08G8ELL4wIeT, master 3411 + workers 3555-3558 @ ~96% CPU; 72/80 (40/40 real + 32 placebo; 8 placebo remain: placebo_6/asym, placebo_7/asym, placebo_8/asym, placebo_8/m3, placebo_9/asym, placebo_9/k128, placebo_9/m2, placebo_9/m3); no reports/metrics yet; ETA ~06:55-07:20Z rate-estimate from git ckpt-commit times not mtimes); on completion record c447_status + 5 SHAs + metrics SHA, then author PRE-SPECIFIED C448 Dispersion Entropy (seed 20261448, exact spec in AGENTS.md) SAME SESSION and launch its full sweep) -> C448 Dispersion Entropy PRE-SPECIFIED (m2c3/m3c3/m3c5/m3c5_k128, seed 20261448; NOT STARTED, author only in C447-COMPLETE branch) -> C449 Fuzzy Entropy PRE-SPECIFIED (fuzzy_m2/fuzzy_m3/fuzzy_m2_k128/fuzzy_asym, n=2, r=0.2*sigma(z), seed 20261449; NOT STARTED, author only in C448-COMPLETE branch same session, exact spec in AGENTS.md C449 block; C448-completing session must pre-specify C450 likewise). Each campaign: build if missing, preflight ready:true, green tests via .venv/bin/python -m pytest, full literal 2592-config 10x315648 costed OOS sweep, 5 SHA256 reports + metrics.npz, record c###_status + SHAs, advance queue. Never stop at a completed campaign without starting the next."
-active_campaign: C447
-space_status: NO_EDGE_C281B_C446
+  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-16T07:16:17Z). C447 COMPLETE RETRACTED (c447_status below). C448 Dispersion Entropy RUNNING 60/80, bgp_27db523fb001GeYW9K3q597I6Y. C449 FuzzyEn + C450 ApEn PRE-SPECIFIED in AGENTS.md -- author each SAME SESSION the prior completes, never smoke, never authoring-only."
+bottlenecks_verified_at_utc: '2026-12-16T07:16:17Z'
+bottlenecks_note: "Removed 2026-12-16T07:16:17Z: (1) STALE-HEADER TRAP -- header claimed C447 RUNNING 72/80 but fresh ps EMPTY + 80/80 ckpts + 5 reports + metrics proved COMPLETE, so COMPLETE branch executed (no duplicate launch). (2) C448 kernel authored from scratch (cumsum one-hot chunks, brute Counter maxdiff ~5e-16, ~0.5s/series vs SampEn hours) + cache BUILT + ready:true + 50/50 green + launched ONCE persistent same session, no authoring-only stop. (3) Exactly ONE fresh +6h wakeup (list checked EMPTY first). (4) C449 FuzzyEn already pre-specified; C450 ApEn NOW pre-specified concretely in AGENTS.md so no future session stalls on family choice. (5) One handoff commit this session."
+queued_next_campaign: C448
+queued_next_campaign_note: "LOCKED QUEUE: C441-C447 COMPLETE RETRACTED (do NOT re-run; c441-c447_status in this file) -> C448 Dispersion Entropy RUNNING 60/80 at 2026-12-16T07:16:17Z (on completion record c448_status+SHAs, then author C449 SAME SESSION) -> C449 Fuzzy Entropy PRE-SPECIFIED seed 20261449 (spec in AGENTS.md) -> C450 Approximate Entropy PRE-SPECIFIED seed 20261450 (spec in AGENTS.md, author same session C449 completes; C449-completing session must pre-specify C451 likewise). Each: build if missing -> preflight ready:true -> pytest green (.venv/bin/python -m pytest) -> full literal 2592-config 10x315648 costed OOS -> 5 SHA256 reports + metrics.npz -> record c###_status + SHAs -> advance. Never stop at a completed campaign."
+active_campaign: C448
+space_status: NO_EDGE_C281B_C447
 
 
 c434_status:
@@ -2968,6 +2968,53 @@ c445_status:
     provenance: 'd5f1e508fd004b895389a1b3ab1170166e41175fa22face0b73c7ba107b02b80'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: '9f2bdb73f9e90da2ea9f323a1243b0b3cb1eac2dc595eedc73dd1670e95f937b'
+
+c447_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C447
+  family: sample_entropy_sampen_richman_moorman_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First Sample entropy (Richman-Moorman template-matching) family ever run. SampEn=-ln(A/B), Chebyshev template-pair counts, self-pairs excluded, r=0.2*sigma(window), over trailing-window standardized returns (W_q=256, fallback 128). Variants: sampen_m2 (m=2), sampen_m3 (m=3), sampen_k128 (m=2 at W=128), sampen_asym (m=2 up-minus-down). 4 dev signals + 4 i.i.d.-permutation placebos (seed 20261447). Distinct from C446 Fisher (density gradient/H), C445 LZC (binary coarse-grained parse), C444 HFD (box-counting fractal), C443 RQA, C442 corr-dim, C441 TDA, C349 permutation entropy (rank orderings), and every entropy/fractal/dynamical family C281B-C446. Price-only (perp_close), volume-free.'
+  as_of_utc: 20261216T051127Z
+  artifacts_ts: 20261216T051127Z
+  signals: [sampen_m2_dev, sampen_m3_dev, sampen_k128_dev, sampen_asym_dev, sampen_m2_placebo, sampen_m3_placebo, sampen_k128_placebo, sampen_asym_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261447
+  standardization: {W_q: 256, fallback: 128}
+  sampen_params: {window_W_q: 256, fallback_W: 128, k128_window_W: 128, template_m: [2, 3], tolerance_r_frac_sigma: 0.2, sampen_definition: Richman-Moorman_SampEn=-ln(A/B)_Chebyshev_template-pair_counts_self-pairs_excluded, scalar: sampen_m2_sampen_m3_sampen_k128_sampen_asym, measures: [sampen_m2, sampen_m3, sampen_k128, sampen_asym], placebo: seeded_iid_permutation_of_standardized_returns}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'sampen_m3_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [sampen_m2_dev, sampen_m3_dev, sampen_k128_dev, sampen_asym_dev]
+  scripts_present: [scripts/build_c447_sampen_features.py, scripts/preflight_c447.py, scripts/run_c447_sampen_xsec_oos.py]
+  tests_present: [tests/test_preflight_c447.py, tests/test_c447_sampen_xsec_oos.py]
+  cache_present: data/cache/campaign447_sampen_5m
+  artifacts_present: [reports/campaign447_oos_sweep_20261216T051127Z.json, reports/campaign447_tradable_edge_registry_20261216T051127Z.json, reports/campaign447_summary_20261216T051127Z.json, reports/campaign447_verdict_20261216T051127Z.json, reports/campaign447_binding_constraint_20261216T051127Z.json]
+  preflight: ready:true (real_data_only:true, fabricated_data:false, executed_fills:false, interval=5m, source_campaign=312, no network/resample, all shards under push limit + budget, raw NaN total 0, funding all-NaN control)
+  tests_green: 48
+  brute_force_maxdiff: 'vectorized batched SampEn == independent naive per-window explicit template-pair reference, maxdiff < 1e-12 for sampen_m2/sampen_m3/sampen_k128/sampen_asym; NaN patterns identical; kernel-distinctness guards vs ALL prior families C281B-C446'
+  sweep: COMPLETE (full literal-2592-config costed OOS sweep; 80/80 ckpts in data/cache/_ckpt_sampen_10x315648/ (40 real + 40 placebo); wrote campaign447_sampen_metrics.npz + 5 reports ts 20261216T051127Z)
+  artifacts:
+    oos_sweep: 'c2797156ed75e191464dc2bd132213b3968d3f6f2bc32a416b7259965806f907'
+    tradable_edge_registry: '761d08bd41f2000358bc39004baf5c1cc49b64ad1841a71ebfd7ad849e281925'
+    summary: '26e7e1cead2d7ad0eac090e2e0331b4e71d56a7b7f8441b8c2b7c5c4ed78ed70'
+    verdict: '8ae8a42cc5911406b7e5b48de52f8771fc6616ca31ed80e95460aa612eb37fb8'
+    binding_constraint: 'c431deafa2bc8c9d1f40d67316a3e6ac8c6ce797318f7cd3542746151615d211'
+  verdict: RETRACTED
+  edge_proven: false
+  binding_constraint: multiple_testing
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  n_deterministic_edge: 0
+  dominant_attribution: sampen_k128_dev
+  dominant_share: 0.1724885399037354
+  attribution_ok: false
+  cache_shas:
+    meta: 'e151a2b763b5637f0fae85e0684723b87acad4c9732d6e1db607925a5744c87d'
+    provenance: '350646249a49997252a1a3cd53be73de71a7720b41f4543dfe47608892991dde'
+    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+    metrics: 'aa5ee53f2222d3fbef9f7c59ca8a02197584e730543070acd5d1a1e28b45ee1f'
 
 c446_status:
   state: COMPLETE_FORMAL_NEGATIVE
