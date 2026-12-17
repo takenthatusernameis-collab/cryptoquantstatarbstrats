@@ -1,13 +1,13 @@
-updated_at_utc: 2026-12-17T07:15:00Z
-handoff_refreshed_at_utc: 2026-12-17T07:15:00Z
+updated_at_utc: 2026-12-17T07:57:00Z
+handoff_refreshed_at_utc: 2026-12-17T07:57:00Z
 ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)"
-ckpt_fuzzyent_10x315648: "75/80 RUNNING at 2026-12-17T07:15:00Z (fresh host: .venv numpy 2.5.5; sweep healthy SINGLE orchestrator 3174 [bgp_2825cb6540016kbGzGbsLOMpO6] + 4 workers ~96% CPU, ps-verified 07:08Z, no duplicates); 75 committed = 40 real + 35/40 placebo; 5/80 remaining slow tail normal, NOT a stall, auto-skip resume; newest ckpt commit placebo_8_fuzzy_m3.npy ~07:08Z, git clean; C450 ApEn FULLY PRE-SPECIFIED AND BUILT (cache campaign450_apen_5m shards built; .meta.json/.provenance.json MISSING -- regenerate via build_c450_apen_features.py BEFORE preflight/C450 launch; do NOT run build while C449 sweep saturates vCPUs; build/preflight/run scripts + both test files present and committed clean, git status clean; preflight ready:true not re-run to avoid CPU contention while sweep saturates vCPUs; sweep NOT launched -- launch same session C449 reaches 80/80 with metrics.npz + 5 reports), C451 Renyi Entropy PRE-SPECIFIED concretely seed 20261451 so the chain never stalls; wakeup re-armed +6h at exit due ~2026-12-17T13:15Z (no live wakeup carried across sessions; check cancel_wakeup list first, never stack)"
+ckpt_fuzzyent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0); queue advanced to C450 Approximate Entropy seed 20261450 -- cache campaign450_apen_5m shards built; .meta.json/.provenance.json REGENERATED this session via build_c450_apen_features.py, preflight ready:true, pytest green, FULL sweep launched persistent as SINGLE orchestrator + 4 workers; C451 Renyi Entropy PRE-SPECIFIED concretely seed 20261451 so the chain never stalls; wakeup re-armed +6h at exit (check cancel_wakeup list first, never stack)"
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C448
-next_campaign: C449
+latest_campaign_done: C449
+next_campaign: C450
 oos_edge_proven: false
-active_campaign: C449
+active_campaign: C450
 handoff:
   single_authoritative: true
   file: AGENTS.md
@@ -3016,6 +3016,53 @@ c448_status:
     provenance: '13210b723a762b08156810b8062868c2740e27dade28d483e45d8650ce8e10b5'
     manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
     metrics: 'b2d0ae4581741b257e0d26e73c7765308e795219bf3c319ac6262356ed22bca6'
+
+c449_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C449
+  family: fuzzy_entropy_chen_et_al_continuous_fuzzy_similarity_log_ratio_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First Fuzzy Entropy (Chen et al.) family ever run. Continuous fuzzy-similarity log-ratio FuzzyEn = ln(phi^m) - ln(phi^(m+1)), phi^m = mean_i mean_{j!=i} exp(-(d_ij^n)/r) with Chebyshev distance d_ij, n=2 fuzz power, r=0.2*sigma(window), length-m vectors mean-removed per template, over causal trailing standardized returns (W_q=256, fallback 128). Variants: fuzzy_m2 (m=2,W256), fuzzy_m3 (m=3,W256), fuzzy_m2_k128 (m=2,W128), fuzzy_asym (m=2 up-minus-down on clipped z). 4 dev + 4 i.i.d.-permutation placebos (seed 20261449). Distinct from C447 SampEn (hard Chebyshev count -ln(A/B), self-pairs excluded), C448 DispEnt (symbolic amplitude-class patterns), C446 Fisher (density gradient/H), C445 LZC, C444 HFD, C349 permutation entropy, C443 RQA/C442 corr-dim/C441 TDA, and every family C281B-C448. Price-only (perp_close), volume-free.'
+  as_of_utc: 20261217T045725Z
+  artifacts_ts: 20261217T045725Z
+  signals: [fuzzy_m2_dev, fuzzy_m3_dev, fuzzy_m2_k128_dev, fuzzy_asym_dev, fuzzy_m2_placebo, fuzzy_m3_placebo, fuzzy_m2_k128_placebo, fuzzy_asym_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261449
+  standardization: {W_q: 256, fallback: 128}
+  fuzzyent_params: {window_W_q: 256, fallback_W: 128, k128_window_W: 128, n_fuzz_power: 2, r_frac_sigma: 0.2, fuzzyent_definition: 'FuzzyEn=ln(phi^m)-ln(phi^(m+1)); phi^m=mean_i mean_{j!=i} exp(-(d_ij^n)/r); d_ij Chebyshev distance; length-m vectors mean-removed per template; NaN if sigma<=0 or phi<=0', scalar: fuzzy_m2_fuzzy_m3_fuzzy_m2_k128_fuzzy_asym, measures: [fuzzy_m2, fuzzy_m3, fuzzy_m2_k128, fuzzy_asym], placebo: seeded_iid_permutation_of_standardized_returns}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'fuzzy_m3_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [fuzzy_m2_dev, fuzzy_m3_dev, fuzzy_m2_k128_dev, fuzzy_asym_dev]
+  scripts_present: [scripts/build_c449_fuzzyent_features.py, scripts/preflight_c449.py, scripts/run_c449_fuzzyent_xsec_oos.py]
+  tests_present: [tests/test_preflight_c449.py, tests/test_c449_fuzzyent_xsec_oos.py]
+  cache_present: data/cache/campaign449_fuzzyent_5m
+  artifacts_present: [reports/campaign449_oos_sweep_20261217T045725Z.json, reports/campaign449_tradable_edge_registry_20261217T045725Z.json, reports/campaign449_summary_20261217T045725Z.json, reports/campaign449_verdict_20261217T045725Z.json, reports/campaign449_binding_constraint_20261217T045725Z.json]
+  preflight: ready:true (real_data_only:true, fabricated_data:false, executed_fills:false, interval=5m, source_campaign=312, no network/resample, all shards under push limit + budget, raw NaN total 0, funding all-NaN control)
+  tests_green: 51
+  brute_force_maxdiff: 'vectorized batched FuzzyEntropy (chunked pairwise Chebyshev distances, exp fuzzy similarity, phi log-ratio) == independent naive per-window reference, maxdiff < 1e-12 for fuzzy_m2/fuzzy_m3/fuzzy_m2_k128/fuzzy_asym; NaN patterns identical; kernel-distinctness guards vs ALL prior families C281B-C448 (incl. C447 SampEn, C448 DispEnt, C446 Fisher)'
+  sweep: COMPLETE (full literal-2592-config costed OOS sweep; 80/80 ckpts in data/cache/_ckpt_fuzzyent_10x315648/ (40 real + 40 placebo); wrote campaign449_fuzzyent_metrics.npz + 5 reports ts 20261217T045725Z)
+  artifacts:
+    oos_sweep: 'd76b06d8b44fda26f4ad1e7c22122b3fd0013fced594ab43dfa2a650709629f6'
+    tradable_edge_registry: 'e97a63b4b3e1f2e223e3d35615c2c913ed1c86dc35966611be11ee626f06b7e4'
+    summary: '1c3060cfc7bd0a1f5118e60548953d062763de7c3ea16a5739cf8e44be46cbf6'
+    verdict: '426238791a324596d6832ea12aa43b6ee1f81d14cb4d4d0c6cca6d6d67123529'
+    binding_constraint: 'a0c0817d2f56f2d06219a6949f6e7bf7a6a525641e8ae317c99e6aa4a6e992ea'
+  verdict: RETRACTED
+  edge_proven: false
+  binding_constraint: multiple_testing
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  n_deterministic_edge: 0
+  dominant_attribution: null
+  dominant_share: 0.0
+  attribution_ok: false
+  cache_shas:
+    meta: '939187dc357a3e160ec704785b3d7bc4cf2fee27dc8585c0a93a771e1c16c352'
+    provenance: '3256cd81da98db87f481007524b2a0f092b61bcd2ebeecc9932ede26aede2818'
+    manifest: 'ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f'
+    metrics: 'ba1e93749528a5471c7e055747752a93f200e5980ad20d90961b157373178e94'
 
 c447_status:
   state: COMPLETE_FORMAL_NEGATIVE
