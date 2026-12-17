@@ -381,6 +381,9 @@ def _fuzzyent_series_for_asset_key(z_asset: np.ndarray, W_q: int, key: str) -> n
         # Process each valid window
         for t in valid_ts:
             window = z_asset[t - W + 1:t + 1]  # length W
+            if key == "fuzzy_asym":
+                # Asymmetric: clip trailing window to +/-2*sd before templating
+                window = np.clip(window, -2.0 * sd, 2.0 * sd)
             # Create length-m vectors (there are W - m + 1 vectors)
             n_vec = W - m + 1
             if n_vec < 2:
@@ -553,60 +556,26 @@ def compute_fuzzyent_metrics(log_return: np.ndarray, W_q: int = FUZZYENT_W) -> d
                         print(f"[C449] fuzzyent {kind} progress: {done}/{total} (asset,key) series done", flush=True)
         return out
 
-    # Real signals
-    tasks = []
-    for i in range(n_assets):
-        for key in FUZZYENT_KEYS:
-            if key == "fuzzy_asym":
-                # Special handling for asymmetric
-                cf = _ckpt_file("real", i, key)
-                if cf.exists():
-                    try:
-                        real[key][i] = np.load(cf)
-                        continue
-                    except Exception:
-                        pass
-                # Compute directly
-                series = _fuzzyent_asym_series(z[i], W_q)
-                real[key][i] = series
-                np.save(cf, series)
-                _commit_checkpoint(cf)
-            else:
-                tasks.append((i, key, z[i], W_q))
-
+    # Real signals (all keys incl. fuzzy_asym via the batched pooled path)
+    tasks = [(i, key, z[i], W_q) for i in range(n_assets) for key in FUZZYENT_KEYS]
     if tasks:
         results = _run_pool(tasks, "real")
-        for i, key in [(i, key) for i in range(n_assets) for key in FUZZYENT_KEYS if key != "fuzzy_asym"]:
-            real[key][i] = results[(i, key)]
+        for i in range(n_assets):
+            for key in FUZZYENT_KEYS:
+                real[key][i] = results[(i, key)]
 
     # Placebo: i.i.d.-permuted surrogate of z (per asset, same seed)
     z_pl = np.full((n_assets, T), np.nan, dtype=float)
     for i in range(n_assets):
         z_pl[i] = _iid_permuted_surrogate(z[i], PLACEBO_SEED)
 
-    # Placebo real signals
-    tasks_pl = []
-    for i in range(n_assets):
-        for key in FUZZYENT_KEYS:
-            if key == "fuzzy_asym":
-                cf = _ckpt_file("placebo", i, key)
-                if cf.exists():
-                    try:
-                        placebo[key][i] = np.load(cf)
-                        continue
-                    except Exception:
-                        pass
-                series = _fuzzyent_asym_series(z_pl[i], W_q)
-                placebo[key][i] = series
-                np.save(cf, series)
-                _commit_checkpoint(cf)
-            else:
-                tasks_pl.append((i, key, z_pl[i], W_q))
-
+    # Placebo signals (all keys incl. fuzzy_asym via the batched pooled path)
+    tasks_pl = [(i, key, z_pl[i], W_q) for i in range(n_assets) for key in FUZZYENT_KEYS]
     if tasks_pl:
         results_pl = _run_pool(tasks_pl, "placebo")
-        for i, key in [(i, key) for i in range(n_assets) for key in FUZZYENT_KEYS if key != "fuzzy_asym"]:
-            placebo[key][i] = results_pl[(i, key)]
+        for i in range(n_assets):
+            for key in FUZZYENT_KEYS:
+                placebo[key][i] = results_pl[(i, key)]
 
     print(f"[C449] fuzzyent panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
