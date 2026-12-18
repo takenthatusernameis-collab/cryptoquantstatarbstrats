@@ -255,7 +255,11 @@ def _fractal_efficiency_measures(z: np.ndarray) -> dict:
     if n < 3:
         return out
     d = np.diff(z, prepend=z[0])                       # d[i] = z[i]-z[i-1], d[0]=0
+    d[0] = 0.0
     ad = np.abs(d)
+    ad = np.where(np.isfinite(ad), ad, 0.0)            # non-finite diffs (e.g. z[0] NaN)
+                                                        # do not poison the path denominator;
+                                                        # valid windows are gated by finite[z[t-5..t]]
     cad = np.concatenate([[0.0], np.cumsum(ad)])       # cad[k] = sum_{i=0}^{k-1} ad[i]
     finite = np.isfinite(z)
     max_b = 5
