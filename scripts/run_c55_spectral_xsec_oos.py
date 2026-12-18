@@ -381,61 +381,225 @@ def cost_rate(fee: float, slip: float, variant: str) -> float:
 
 
 # ------------------------------------------------------- seasonal baseline (weekday+tod)
-def seasonal_baseline(signal: np.ndarray, bucket: np.ndarray, min_periods: int = MIN_PERIODS_BASELINE):
-    """Causal seasonal mean/std per (weekday, tod) bucket, shift(1) to avoid look-ahead."""
-    n_assets, n_bars = signal.shape
-    base_mean = np.full((n_assets, n_bars), np.nan, dtype=float)
-    base_std = np.full((n_assets, n_bars), np.nan, dtype=float)
+# ------------------------------------------------------- causal same-bucket stats (vectorized, strictly previous)
+class _BucketIndex:
+    """Precomputed sorted order / segment boundaries for same-bucket expanding stats."""
+
+    def __init__(self, bucket: np.ndarray):
+        bucket = np.asarray(bucket, dtype=np.int64)
+        self.n = len(bucket)
+        self.order = np.argsort(bucket, kind="mergesort")
+        sb = bucket[self.order]
+        self.seg_start = np.concatenate([[0], np.nonzero(sb[1:] != sb[:-1])[0] + 1])
+        self.seg_id = np.repeat(np.arange(len(self.seg_start)),
+                                np.diff(np.concatenate([self.seg_start, [self.n]])))
+        self.local = np.arange(self.n) - self.seg_start[self.seg_id]
+        self.gstart = self.seg_start[self.seg_id]
+        self.inv = np.empty(self.n, dtype=np.int64)
+        self.inv[self.order] = np.arange(self.n)
+
+    def stats_prev(self, x: np.ndarray, min_periods: int = MIN_PERIODS_BASELINE):
+        """Expanding same-bucket mean/std using STRICTLY previous observations.
+
+        Equivalent to the original per-bar seasonal_baseline (bucket[:b], finite
+        only, ddof=0, min_periods) but O(n) per asset instead of O(n^2)."""
+        x = np.asarray(x, dtype=float)
+        n = len(x)
+        mean = np.full(n, np.nan, dtype=float)
+        sd = np.full(n, np.nan, dtype=float)
+        if n == 0:
+            return mean, sd
+        sx = x[self.order]
+        fin = np.isfinite(sx).astype(float)
+        sxf = np.where(np.isfinite(sx), sx, 0.0)
+        sx2f = np.where(np.isfinite(sx), sx * sx, 0.0)
+        cs = np.concatenate([[0.0], np.cumsum(sxf)])
+        cs2 = np.concatenate([[0.0], np.cumsum(sx2f)])
+        cc = np.concatenate([[0.0], np.cumsum(fin)])
+        valid = self.local > 0
+        end = np.where(valid, self.gstart + self.local, 0)
+        s1 = np.where(valid, cs[end] - cs[self.gstart], 0.0)
+        s2 = np.where(valid, cs2[end] - cs2[self.gstart], 0.0)
+        cnt = np.where(valid, cc[end] - cc[self.gstart], 0.0)
+        m = np.where(cnt >= min_periods, s1 / np.maximum(cnt, 1.0), np.nan)
+        var = s2 / np.maximum(cnt, 1.0) - m * m
+        sd_ = np.sqrt(np.maximum(var, 0.0))
+        sd_ = np.where((cnt >= min_periods) & (sd_ > 0), sd_, np.nan)
+        return m[self.inv], sd_[self.inv]
+
+
+def build_scores(underlying: dict, bucket: np.ndarray) -> dict:
+    """Causal score per (signal, lookback): (panel - seasonal_mean)/seasonal_std
+    with strictly-previous same-bucket stats. Matches the original C55 per-trial
+    score (no negation, no extra shift; the strategy applies pos[t-1] to r[t])."""
+    bx = _BucketIndex(bucket)
+    scores: dict = {}
+    for signal in SIGNALS:
+        base, kind = SIGNAL_FAMILY[signal]
+        surrogate = kind.startswith("placebo")
+        for L in LOOKBACKS:
+            v = underlying["placebo"][base] if surrogate else underlying["real"][base]
+            m = np.full_like(v, np.nan, dtype=float)
+            sd = np.full_like(v, np.nan, dtype=float)
+            for i in range(v.shape[0]):
+                m[i], sd[i] = bx.stats_prev(v[i])
+            with np.errstate(divide="ignore", invalid="ignore"):
+                raw = (v - m) / np.where(sd > 0, sd, np.nan)
+            scores[(signal, int(L))] = np.where(
+                np.isfinite(v) & np.isfinite(m) & np.isfinite(sd) & (sd > 0), raw, np.nan)
+    return scores
+
+
+def _seasonal_sharpe_corr(net_bar: np.ndarray, bx: _BucketIndex,
+                          min_periods: int = 20) -> float:
+    """Correlation between the expanding global per-bar Sharpe and the expanding
+    same-(weekday,tod) seasonal per-bar Sharpe (strictly previous observations).
+    Fixes the original scalar/array corrcoef crash by using two per-bar series."""
+    x = np.asarray(net_bar, dtype=float)
+    n = len(x)
+    if n < 2 * min_periods:
+        return float("nan")
+    idx = np.arange(n)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cs = np.concatenate([[0.0], np.cumsum(x)])
+        cs2 = np.concatenate([[0.0], np.cumsum(x * x)])
+        m = cs[idx] / np.maximum(idx, 1.0)
+        v = cs2[idx] / np.maximum(idx, 1.0) - m * m
+        sd = np.sqrt(np.maximum(v, 0.0))
+        glob = np.where((idx >= min_periods) & (sd > 0), m / sd, np.nan)
+        # seasonal, in sorted order then inverted back to time order
+        sx = x[bx.order]
+        fin = np.isfinite(sx).astype(float)
+        sxf = np.where(np.isfinite(sx), sx, 0.0)
+        csb = np.concatenate([[0.0], np.cumsum(sxf)])
+        csb2 = np.concatenate([[0.0], np.cumsum(sxf * sxf)])
+        ccb = np.concatenate([[0.0], np.cumsum(fin)])
+        valid = bx.local > 0
+        end = np.where(valid, bx.gstart + bx.local, 0)
+        s1 = np.where(valid, csb[end] - csb[bx.gstart], 0.0)
+        s2 = np.where(valid, csb2[end] - csb2[bx.gstart], 0.0)
+        cnt = np.where(valid, ccb[end] - ccb[bx.gstart], 0.0)
+        mb = np.where(cnt >= min_periods, s1 / np.maximum(cnt, 1.0), np.nan)
+        vb = s2 / np.maximum(cnt, 1.0) - mb * mb
+        sdb = np.sqrt(np.maximum(vb, 0.0))
+        seas_sorted = np.where((cnt >= min_periods) & (sdb > 0), mb / sdb, np.nan)
+    seas = np.empty(n, dtype=float)
+    seas[bx.inv] = seas_sorted
+    finm = np.isfinite(glob) & np.isfinite(seas)
+    if finm.sum() < 20:
+        return float("nan")
+    if float(np.std(glob[finm])) <= 0 or float(np.std(seas[finm])) <= 0:
+        return float("nan")
+    return float(np.corrcoef(glob[finm], seas[finm])[0, 1])
+
+
+# ------------------------------------------------------- C55 feature checkpoints (per-(asset,key))
+def _ckpt_dir(n_assets: int, n_bars: int) -> Path:
+    return METRICS_CACHE.parent / f"_ckpt_spectral_{n_assets}x{n_bars}"
+
+
+def _commit_checkpoint(cf: Path) -> None:
+    """Best-effort: persist a finished Spectral Entropy series to git the instant
+    it is written, so a reset resumes from the last committed checkpoint."""
+    try:
+        import subprocess
+        subprocess.run(["git", "add", "-f", str(cf)], cwd=str(ROOT),
+                       check=True, capture_output=True, timeout=120)
+        subprocess.run(["git", "commit", "-m", f"ckpt(c55): {cf.name}", "--quiet"],
+                       cwd=str(ROOT), check=True, capture_output=True, timeout=120)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _spectral_one_asset_key(args: tuple) -> tuple:
+    """(i, kind, key, series) for one (asset, kind, key) Spectral Entropy series."""
+    i, kind, key, z, W, moment = args
+    return (int(i), str(kind), str(key),
+            _spectral_ent_vectorized(np.asarray(z, dtype=float), int(W), int(moment)))
+
+
+def build_underlying(log_return: np.ndarray, W_q: int = SPECTRAL_W,
+                    n_workers: int = 4) -> dict:
+    """Compute (or resume) the real + i.i.d.-permuted-placebo Spectral Entropy
+    panels with per-(asset,key) git-committed checkpoints (80 total = 40 real +
+    40 placebo) and a combined metrics npz cache."""
+    R = np.asarray(log_return, dtype=np.float64)
+    n_assets, T = R.shape
+    cd = _ckpt_dir(n_assets, T)
+    cd.mkdir(parents=True, exist_ok=True)
+    KEYS_ALL = list(SPECTRAL_KEYS) + [k + "_placebo" for k in SPECTRAL_KEYS]
+
+    if METRICS_CACHE.exists():
+        try:
+            with np.load(METRICS_CACHE) as zz:
+                if all(k in zz.files and zz[k].shape == (n_assets, T) for k in KEYS_ALL):
+                    print(f"[C55] reusing cached spectral metrics: {METRICS_CACHE}", flush=True)
+                    real = {k: np.asarray(zz[k], dtype=float) for k in SPECTRAL_KEYS}
+                    placebo = {k: np.asarray(zz[k + "_placebo"], dtype=float) for k in SPECTRAL_KEYS}
+                    return {"real": real, "placebo": placebo}
+        except Exception as exc:  # noqa: BLE001
+            print(f"[C55] metrics cache unreadable ({exc}); recomputing", flush=True)
+
+    # Causal trailing standardized returns (real + per-asset i.i.d.-permuted placebo)
+    z = np.full((n_assets, T), np.nan, dtype=float)
     for i in range(n_assets):
-        sig = signal[i]
-        for b in range(n_bars):
-            if b == 0:
+        mean, sd, _cnt = _rolling_mean_std(R[i], W_q)
+        z[i] = np.where(sd > 0, (R[i] - mean) / np.where(sd > 0, sd, 1.0), np.nan)
+    z_pl = np.full(z.shape, np.nan, dtype=float)
+    for i in range(n_assets):
+        z_pl[i] = _iid_permuted_surrogate(z[i], PLACEBO_SEED)
+
+    tasks = []
+    for i in range(n_assets):
+        for key in SPECTRAL_KEYS:
+            tasks.append((i, "real", key, z[i], SPECTRAL_WINDOWS[key], SPECTRAL_MOMENTS[key]))
+            tasks.append((i, "placebo", key, z_pl[i], SPECTRAL_WINDOWS[key], SPECTRAL_MOMENTS[key]))
+
+    def _cf(kind, i, key):
+        return cd / f"{kind}_{i}_{key}.npy"
+
+    results: dict = {}
+    pending = []
+    for t in tasks:
+        i, kind, key = t[0], t[1], t[2]
+        cf = _cf(kind, i, key)
+        if cf.exists():
+            try:
+                results[(i, kind, key)] = np.load(cf)
                 continue
-            # historical obs strictly before b with same bucket
-            mask = (bucket[:b] == bucket[b]) & np.isfinite(sig[:b])
-            if mask.sum() >= min_periods:
-                hist = sig[:b][mask]
-                base_mean[i, b] = float(np.mean(hist))
-                base_std[i, b] = float(np.std(hist, ddof=0))
-    return base_mean, base_std
+            except Exception:  # noqa: BLE001
+                pass
+        pending.append(t)
 
+    if pending:
+        n_workers = max(1, min(int(n_workers), len(pending)))
+        done = 0
+        total = len(pending)
+        with ProcessPoolExecutor(max_workers=n_workers) as ex:
+            futs = [ex.submit(_spectral_one_asset_key, t) for t in pending]
+            for fut in as_completed(futs):
+                i, kind, key, series = fut.result()
+                results[(i, kind, key)] = series
+                cf = _cf(kind, i, key)
+                np.save(cf, series)
+                _commit_checkpoint(cf)
+                done += 1
+                if done % 10 == 0 or done == total:
+                    print(f"[C55] spectral ckpt progress: {done}/{total} done "
+                          f"({len(list(cd.glob('*.npy')))}/{len(tasks)} files on disk)", flush=True)
 
-# ------------------------------------------------------- worker
-def _worker_task(args: tuple) -> dict:
-    """Compute one trial (signal, lookback, rebalance, fee, slip, cost_variant)."""
-    sig, L, H, fee, slip, cv = args
-    key, kind = SIGNAL_FAMILY[sig]
-    metric = compute_spectral_metrics(ARGS["log_return"], W_q=SPECTRAL_W)
-    panel = metric["real" if kind == "dev" else "placebo"][key]
-    base_mean, base_std = seasonal_baseline(panel, ARGS["bucket"])
-    score = np.where(base_std > 0, (panel - base_mean) / base_std, np.nan)
-    pos = xsec_positions(score, FRAC, H)
-    cost = cost_rate(fee, slip, cv)
-    ret = np.zeros_like(panel)
-    for t in range(1, panel.shape[1]):
-        if np.isfinite(pos[:, t]).any():
-            turnover = np.nansum(np.abs(pos[:, t] - pos[:, t - 1]))
-            ret[:, t] = pos[:, t - 1] * ARGS["log_return"][:, t] - cost * turnover / ARGS["n_assets"]
-    pnl = np.nansum(ret, axis=1)
-    sharpe = float(np.mean(pnl) / np.std(pnl)) if np.std(pnl) > 0 else np.nan
-    # seasonal Sharpe for stability
-    base_sharpe = np.full(n_bars, np.nan, dtype=float)
-    for b in range(1, n_bars):
-        if np.isfinite(pnl).all():
-            mask = (bucket[:b] == bucket[b]) & np.isfinite(pnl[:b])
-            if mask.sum() >= 20:
-                base_sharpe[b] = float(np.mean(pnl[:b][mask]) / np.std(pnl[:b][mask]))
-    return {
-        "signal": sig,
-        "lookback": L,
-        "rebalance": H,
-        "fee": fee,
-        "slip": slip,
-        "cost_variant": cv,
-        "sharpe": sharpe,
-        "pnl": pnl.tolist(),
-        "seasonal_sharpe_corr": float(np.corrcoef(sharpe, base_sharpe)[0, 1]) if np.isfinite(sharpe) and np.isfinite(base_sharpe).any() else np.nan,
-    }
+    real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in SPECTRAL_KEYS}
+    placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in SPECTRAL_KEYS}
+    for (i, kind, key), series in results.items():
+        (real if kind == "real" else placebo)[key][i] = series
+    try:
+        np.savez_compressed(METRICS_CACHE, **real,
+                            **{k + "_placebo": placebo[k] for k in SPECTRAL_KEYS})
+        print(f"[C55] wrote spectral metrics cache: {METRICS_CACHE}", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[C55] could not write metrics cache: {exc}", flush=True)
+    print(f"[C55] spectral panel done ({n_assets} assets x {T} bars)", flush=True)
+    return {"real": real, "placebo": placebo}
 
 
 def main():
@@ -473,7 +637,35 @@ def main():
         "n_bars": n_bars,
     }
 
-    # Build trial list
+    # ---- features: computed ONCE, per-(asset,key) checkpoints (80 total) ----
+    underlying = build_underlying(log_return, W_q=SPECTRAL_W, n_workers=4)
+    scores = build_scores(underlying, bucket)
+    bx = _BucketIndex(bucket)
+    log_ret = log_return.astype(np.float64)
+
+    # ---- precompute per (signal, lookback, rebalance) gross/turnover, then the
+    # ---- 18 cost variants each: mathematically identical to the original per-
+    # ---- trial math but O(1) per variant instead of recomputing features and
+    # ---- the O(T^2) seasonal baseline on every one of the 2592 trials.
+    gross_turn_cache: dict = {}
+
+    def get_gross_turn(signal: str, L: int, H: int):
+        key = (signal, L, H)
+        if key in gross_turn_cache:
+            return gross_turn_cache[key]
+        pos = xsec_positions(scores[(signal, L)], FRAC, H)
+        prev = np.empty_like(pos)
+        prev[:, 0] = 0.0
+        prev[:, 1:] = pos[:, :-1]
+        gross_bar = np.nansum(prev * log_ret, axis=0)
+        dpos = np.abs(np.diff(pos, axis=1, prepend=pos[:, :1]))
+        turn_bar = np.nansum(dpos, axis=0)
+        gross_total = np.nansum(prev * log_ret, axis=1)
+        turn_total = float(turn_bar.sum())
+        gross_turn_cache[key] = (gross_bar, turn_bar, gross_total, turn_total)
+        return gross_turn_cache[key]
+
+    # Build trial list (2592 pre-registered configs)
     trials = []
     for sig in SIGNALS:
         for L in LOOKBACKS:
@@ -482,14 +674,28 @@ def main():
                     for slip in SLIPS:
                         for cv in COST_VARIANTS:
                             trials.append((sig, L, H, fee, slip, cv))
+    assert len(trials) == N_TRIALS == 2592
 
-    # Run trials
+    # Run trials (features precomputed; each config is O(T) over cached arrays)
     results = []
-    n_workers = args.workers or min(32, len(trials))
-    with ProcessPoolExecutor(max_workers=n_workers) as ex:
-        futures = [ex.submit(_worker_task, t) for t in trials]
-        for fut in as_completed(futures):
-            results.append(fut.result())
+    for sig, L, H, fee, slip, cv in trials:
+        gross_bar, turn_bar, gross_total, turn_total = get_gross_turn(sig, L, H)
+        cost = cost_rate(fee, slip, cv)
+        pnl = gross_total - cost * turn_total / n_assets
+        net_bar = gross_bar - cost * turn_bar / n_assets
+        sd = float(np.std(pnl))
+        sharpe = float(np.mean(pnl) / sd) if sd > 0 else np.nan
+        results.append({
+            "signal": sig,
+            "lookback": int(L),
+            "rebalance": int(H),
+            "fee": float(fee),
+            "slip": float(slip),
+            "cost_variant": cv,
+            "sharpe": sharpe,
+            "pnl": pnl.tolist(),
+            "seasonal_sharpe_corr": _seasonal_sharpe_corr(net_bar, bx),
+        })
 
     # Collect results
     sharpe_grid = {}

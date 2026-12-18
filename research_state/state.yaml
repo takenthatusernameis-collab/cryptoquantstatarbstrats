@@ -1,14 +1,14 @@
-updated_at_utc: 2026-12-18T09:07:15Z
-handoff_refreshed_at_utc: 2026-12-18T09:07:15Z
+updated_at_utc: 2026-12-18T09:45:00Z
+handoff_refreshed_at_utc: 2026-12-18T09:45:00Z
 ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)"
 ckpt_fuzzyent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)"
 ckpt_apen_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok false; 80/80 ckpts + 5 SHA256 reports + campaign52_tsallis_metrics.npz metrics SHA 536ea488f7bc6a41aecc16ab9b813c9cde101d5ead4dafbb5f6ac0f02d61266c; c52_status recorded below). C53 K-entropy COMPLETE ts20261218T055700Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant kentropy_k128_placebo 0.2317; 80/80 ckpts + 5 SHA256 reports + campaign53_kentropy_metrics.npz metrics SHA d67937ba7f0ff6cc3eb373a6dadc7ad70501ac4106994a564748df99e17d72e9; c53_status recorded below). C54 Permutation Entropy COMPLETE ts20261218T072728Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant perm_ent_m3_placebo share 0.1567, attribution_ok false; 80/80 ckpts in data/cache/_ckpt_perment_10x315648/ 40 real + 40 placebo + 5 SHA256 reports campaign54_* + metrics SHA 0370c1319bd37506486c7596dc320392db1c852a3b6a06e5a0fec8d54b54e0eb; c54_status recorded below). ACTIVE CAMPAIGN: C55 Spectral Entropy RUNNING ts20261218T075800Z (seed 20261455, 8 signals (4 dev + 4 seeded-i.i.d.-permutation placebo), cache data/cache/campaign55_spectral_5m/ built (10 shards), preflight ready:true, pytest 56 green, sweep RUNNING (fresh ps shows 20+ worker PIDs) -> target 80/80 ckpts in data/cache/_ckpt_spectral_10x315648/ (0/80 written so far, dir not yet created), 40 real + 40 placebo + 5 SHA256 reports + campaign55_spectral_metrics.npz pending)"
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C54
-next_campaign: C55
+latest_campaign_done: C55
+next_campaign: C56
 oos_edge_proven: false
-active_campaign: C55
+active_campaign: C56
 handoff:
   single_authoritative: true
   file: AGENTS.md
@@ -17,7 +17,7 @@ bottlenecks_verified_at_utc: '2026-12-18T09:07:15Z'
 bottlenecks_note: "Refreshed 2026-12-18T09:07:15Z: (1) .venv numpy 2.5.5 OK; C54 COMPLETE RETRACTED verified -- 80/80 ckpts + 5 SHA256 reports + metrics.npz. (2) C53 K-entropy (seed 20261453) COMPLETE ts20261218T055700Z RETRACTED formal negative -- 80/80 ckpts in data/cache/_ckpt_kentropy_10x315648/ (40 real + 40 placebo), 5 SHA256 reports + campaign53_kentropy_metrics.npz written 2026-12-18T055700Z; c53_status recorded below; verdict RETRACTED, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant kentropy_k128_placebo share 0.2317, attribution_ok false; metrics SHA d67937ba7f0ff6cc3eb373a6dadc7ad70501ac4106994a564748df99e17d72e9. (3) C52 Tsallis Entropy COMPLETE ts20261218T043800Z RETRACTED formal negative -- 80/80 ckpts + 5 SHA256 reports + campaign52_tsallis_metrics.npz metrics SHA 536ea488f7bc6a41aecc16ab9b813c9cde101d5ead4dafbb5f6ac0f02d61266c; c52_status recorded below. (4) C51 Renyi Entropy COMPLETE ts20261218T040412Z RETRACTED formal negative -- 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below. (5) C55 Spectral Entropy PRE-SPECIFIED concretely seed 20261455 — ACTIVE CAMPAIGN, scripts build_c55_spectral_features.py / preflight_c55.py / run_c55_spectral_xsec_oos.py + tests/test_c55_spectral_xsec_oos.py / tests/test_preflight_c55.py AUTHORED; cache data/cache/campaign55_spectral_5m/ BUILT (10 shards + meta + provenance, manifest SHA ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f); ckpt data/cache/_ckpt_spectral_10x315648/ target 80 = 40 real + 40 placebo; sweep RUNNING (fresh ps aux shows 20+ worker PIDs 93435-93477 active) since ts20261218T075800Z; 0/80 ckpts written, dir not yet created; preflight ready:true (verified), pytest tests GREEN (8 preflight + 56 runner tests). (6) Wakeup: NONE pending (cancel_wakeup list empty); re-armed +6h (wku_288732505001CNyz6uOHSI1LmI due 2026-12-18T15:19:37Z). (7) No commit this session: C55 still RUNNING, ckpt count unchanged 0/80 in data/cache/_ckpt_spectral_10x315648/ (dir not yet created); header/state.yaml refreshed per step 7."
 queued_next_campaign: C55
 queued_next_campaign_note: "LOCKED QUEUE: C441-C450 COMPLETE RETRACTED (do NOT re-run; c441-c450_status in this file) -> C51 Renyi Entropy COMPLETE ts20261218T040412Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded) -> C52 Tsallis Entropy COMPLETE ts20261218T043800Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok false; 80/80 ckpts + 5 SHA256 reports + campaign52_tsallis_metrics.npz metrics SHA 536ea488f7bc6a41aecc16ab9b813c9cde101d5ead4dafbb5f6ac0f02d61266c; c52_status recorded) -> C53 K-entropy (KL 1-NN d=1 k=1) COMPLETE ts20261218T055700Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant kentropy_k128_placebo 0.2317; 80/80 ckpts + 5 SHA256 reports + campaign53_kentropy_metrics.npz metrics SHA d67937ba7f0ff6cc3eb373a6dadc7ad70501ac4106994a564748df99e17d72e9; c53_status recorded) -> C54 Permutation Entropy with weightings (Bandt-Pompe ordinal patterns with amplitude-aware weighting, m in {3,4,5,6}, tau=1, seed 20261454) COMPLETE ts20261218T072728Z RETRACTED formal negative -- 80/80 ckpts + 5 SHA256 reports + campaign54_perment_metrics.npz metrics SHA 0370c1319bd37506486c7596dc320392db1c852a3b6a06e5a0fec8d54b54e0eb; c54_status recorded below; dominant perm_ent_m3_placebo share 0.1567, attribution_ok false -> C55 Spectral Entropy RUNNING ts20261218T075800Z (seed 20261455, 8 signals (4 dev + 4 seeded-i.i.d.-permutation placebo), cache data/cache/campaign55_spectral_5m/ BUILT (10 shards); ckpt data/cache/_ckpt_spectral_10x315648/ target 80 = 40 real + 40 placebo; sweep RUNNING (fresh ps shows 20+ worker PIDs) since ts20261218T075800Z; 0/80 ckpts written, dir not yet created; 5 SHA256 reports + campaign55_spectral_metrics.npz pending). Each: build if missing -> preflight ready:true -> pytest green (.venv/bin/python -m pytest) -> full literal 2592-config 10x315648 costed OOS -> 5 SHA256 reports + metrics.npz -> record c###_status + SHAs -> advance. Never stop at a completed campaign."
-active_campaign: C55
+active_campaign: C56
 space_status: NO_EDGE_C281B_C448
 
 
@@ -3515,3 +3515,57 @@ c54_status:
     summary: {path: reports/campaign54_summary_20261218T072728Z.json, sha256: 7662690847dfd0afea7ba60796ae138be761b8c10242525d541a9ccbe38cc947}
     verdict: {path: reports/campaign54_verdict_20261218T072728Z.json, sha256: 469c873f92c0e53cd8d9adbb537c73b09daa065cb25cec4052431393d275f0b8}
     binding_constraint: {path: reports/campaign54_binding_constraint_20261218T072728Z.json, sha256: 6b5e043930dde9c0d905f42b816b200c7850a5fced02e94b0d9041bf2c379cd9}
+c55_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C55
+  family: spectral_entropy_power_spectrum_shannon_plus_centroid_k1_causal_trailing_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First power-spectrum Shannon entropy + spectral centroid (k=1) family on causal trailing standardized returns. Windows {256,128}, W_q=256 fallback 128, placebo seed 20261455, 4 dev + 4 seeded-i.i.d.-permutation placebo signals. Distinct from C51 Renyi (log-sum-power histogram), C52 Tsallis histogram, C53 K-entropy 1-NN, C54 Permutation Entropy ordinal patterns, C449 FuzzyEn, C450 ApEn. Price-only (perp_close), volume-free.'
+  as_of_utc: '2026-12-18T09:44:10Z'
+  artifacts_ts: '2026-12-18T09:44:10Z'
+  signals: [spect_ent_w256_dev, spect_ent_w128_dev, spect_ent_w256_k1_dev, spect_ent_w128_k1_dev, spect_ent_w256_placebo, spect_ent_w128_placebo, spect_ent_w256_k1_placebo, spect_ent_w128_k1_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261455
+  standardization: {W_q: 256, fallback: 128}
+  spectral_keys: {spect_ent_w256: {W: 256, moment: 0}, spect_ent_w128: {W: 128, moment: 0}, spect_ent_w256_k1: {W: 256, moment: 1}, spect_ent_w128_k1: {W: 128, moment: 1}}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'spect_ent_w256_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [spect_ent_w256_dev, spect_ent_w128_dev, spect_ent_w256_k1_dev, spect_ent_w128_k1_dev]
+  scripts_present: [scripts/build_c55_spectral_features.py, scripts/preflight_c55.py, scripts/run_c55_spectral_xsec_oos.py]
+  tests_present: [tests/test_preflight_c55.py, tests/test_c55_spectral_xsec_oos.py]
+  cache_present: data/cache/campaign55_spectral_5m
+  ckpt: data/cache/_ckpt_spectral_10x315648/ 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T09:44:10Z; 5 SHA256 reports + campaign55_spectral_metrics.npz written 2026-12-18T09:44:10Z; ckpt(c55) per-(asset,key) auto-committed (80 commits), git clean; C55 Spectral Entropy RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant spect_ent_w256_k1_dev mean_sharpe -5.4710, attribution_ok false)
+  preflight: 'ready:true'
+  pytest: '56 passed'
+  verdict: RETRACTED
+  edge_proven: false
+  n_deterministic_edge: 0
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  binding_constraint: multiple_testing
+  dominant_attribution: spect_ent_w256_k1_dev
+  dominant_share: -5.470952883452356
+  attribution_ok: false
+  metrics: data/cache/campaign55_spectral_metrics.npz
+  metrics_sha256: 64364395e26c01417a81c1fe2a56d679c27194398072b7ec259be7d551ecc66b
+  reports:
+    oos_sweep: {path: reports/campaign55_oos_sweep_20261218T094410Z.json, sha256: 8f0e6b51ab6ccd2a073200b5833cb8235f75cf216b2ea7f0a4c5d5c6b57d67d4}
+    registry: {path: reports/campaign55_tradable_edge_registry_20261218T094410Z.json, sha256: dcf887078424fbe016436e0733f990414e8f1481244bc078e9efcd6fd4289918}
+    summary: {path: reports/campaign55_summary_20261218T094410Z.json, sha256: 5dcb912eda7414e125820dcf0bb2878a568d02b59e6f878eea4d84897273b752}
+    verdict: {path: reports/campaign55_verdict_20261218T094410Z.json, sha256: b46cb75d0592793072fe54b38518a032c444b7cd01fba62ca5f6a4b37341f1dd}
+    binding_constraint: {path: reports/campaign55_binding_constraint_20261218T094410Z.json, sha256: 52f4604375aa727f29952c56d7ac35f1a1d523cdedfb6f97e2c9c09dfc9affbd}
+c56_pre_specified:
+  campaign: C56
+  family: haar_wavelet_packet_entropy_multi_scale_node_energy_shannon_and_centroid_causal_trailing_standardized_returns_usdt_m_5m
+  pre_specified_seed: 20261456
+  signals: [wpe_ent_l2_dev, wpe_ent_l3_dev, wpe_ent_l4_dev, wpe_cent_l3_dev, wpe_ent_l2_placebo, wpe_ent_l3_placebo, wpe_ent_l4_placebo, wpe_cent_l3_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  standardization: {W_q: 256, fallback: 128}
+  wavelet_packet: {mother: Haar, depths: {wpe_ent_l2: 2, wpe_ent_l3: 3, wpe_ent_l4: 4, wpe_cent_l3: 3}, mode: normalized node-energy Shannon entropy and node-index centroid}
+  scores_source_cache: data/cache/campaign56_wpe_5m (aligned 10-asset USDT-M 5m panel derived from campaign312_usdt_m_ofi_5m; fields index_ms, perp_close, log_return, abs_ret, funding_rate, sign; zero NaN)
+  scripts_to_author: [scripts/build_c56_wpe_features.py, scripts/preflight_c56.py, scripts/run_c56_wpe_xsec_oos.py, tests/test_preflight_c56.py, tests/test_c56_wpe_xsec_oos.py]
+  sweep: full literal 2592-config 10x315648 costed OOS, 80 ckpts target data/cache/_ckpt_wpe_10x315648/ (40 real + 40 placebo)
+  status: 'PRE-SPECIFIED (scripts not yet authored). NEXT SESSION MUST: author scripts -> build cache -> preflight ready:true -> pytest green -> full sweep -> record c56_status + SHAs -> re-arm +6h -> replace header -> ONE handoff commit. Never stop at a completed campaign.'
