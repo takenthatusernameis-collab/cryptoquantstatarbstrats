@@ -29,3 +29,10 @@
 - Real 1h spot panel: data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl (5112 bars x 11 columns; 2026-04-01..2026-10-30; used by C61).
 - 10x315648 is not present locally; the full available real panels are 10x26208 (5m) and 10x5112 (1h). Always run the full literal 2592-config sweep on the largest real panel appropriate to the feature; document the actual shape.
 - Do not fabricate/proxy data. Do not weaken thresholds or add in-sample tuning. Verdict is RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+
+## SESSION UPDATE 2026-12-18T19:31Z (C69 in progress -- do not re-launch)
+
+- C69 sweep `bgp_28a95c25500167DsBs5NS3qOZZ` still RUNNING (4 workers, ~81% CPU each). At 19:28Z checkpoint progress was 4/10 real assets (16/80 .npy files) in data/cache/_ckpt_c69_correlation_dimension_10x26208/; ETA ~20:20Z for the 80/80 feature panel, then the literal 2592-config costed OOS sweep.
+- Exactly ONE wakeup re-armed: wku_28aa20a69001c7ehfOqxTGuWb2 due 2026-12-19T01:30:04Z. The prior wku_28a9d73c2001rR8VjS6dmPW1bu was not pending in this session (cancel_wakeup list was empty before scheduling); the "0/80, just started" and old wakeup id in the INITIAL TASK MESSAGE above are stale -- trust live logs/checkpoint counts, not this text.
+- When the sweep finishes: verify 80/80 checkpoints, confirm data/cache/campaign69_correlation_dimension_metrics.npz + 5 reports/campaign69_{binding_constraint,oos_sweep,summary,tradable_edge_registry,verdict}_<ts>.json, compute SHA256s, record c69_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + SHAs in research_state/state.yaml replacing c69_pre_specified with c69_status and adding c70_pre_specified (active_campaign C69, next_campaign C70), verify yaml parses, re-arm exactly ONE +6h wakeup, replace header/INITIAL TASK MESSAGE/campaigns list with fresh UTC + c59..c69 statuses + SHAs, ONE handoff commit, EXIT IMMEDIATELY.
+- Do NOT re-launch C69 while its process is alive. Do NOT re-run C59-C68. Do NOT use smoke configs.
