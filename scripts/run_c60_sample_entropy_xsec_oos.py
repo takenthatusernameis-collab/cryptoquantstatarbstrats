@@ -243,8 +243,8 @@ def _iid_permuted_surrogate(x: np.ndarray, seed: int) -> np.ndarray:
 # ------------------------------------------------------- data loading
 def load_spot():
     from data.real_feed_loader import validate_and_load_real_feed  # noqa: E402
-    pkl = CACHE_DIR / f"{SPOT_CACHE}.pkl"
-    meta = json.loads((CACHE_DIR / f"{SPOT_CACHE}.meta.json").read_text(encoding="utf-8"))
+    pkl = cache_dir / f"{SPOT_CACHE}.pkl"
+    meta = json.loads((cache_dir / f"{SPOT_CACHE}.meta.json").read_text(encoding="utf-8"))
     df = pd.read_pickle(pkl)  # noqa: S301 - cached artifact verified by sha256
     return df, meta
 
@@ -525,7 +525,7 @@ def main():
     common = sorted([a for a in spot_symbols if a in vol_symbols])
     ASSETS = common[:10]  # exactly 10 assets -> 40 real + 40 placebo = 80 checkpoints
     n_assets = len(ASSETS)
-    close = pd.to_numeric(spot_df[ASSETS], errors="coerce").astype(float)
+    close = spot_df[ASSETS].apply(pd.to_numeric, errors="coerce").astype(float)
     qv = vol_wide[ASSETS]
     common_idx = close.index.intersection(qv.index)
     close = close.reindex(common_idx)
@@ -535,8 +535,8 @@ def main():
     idx_ms = close.index.astype(np.int64).values // 1_000_000
     bucket = (idx_ms // BAR_MS) % (7 * 24)  # weekday * 24 + hour
     n_bars = len(common_idx)
-    R = ret1[ASSETS].astype(np.float64).values
-    Q = qv[ASSETS].astype(np.float64).values
+    R = ret1[ASSETS].astype(np.float64).values.T
+    Q = qv[ASSETS].astype(np.float64).values.T
     logger_assets = ",".join(ASSETS)
     print(f"[C60] assets={logger_assets} n_assets={n_assets} n_bars={n_bars}", flush=True)
 
