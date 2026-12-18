@@ -1,23 +1,23 @@
-updated_at_utc: 2026-12-18T04:06:00Z
-handoff_refreshed_at_utc: 2026-12-18T04:06:00Z
+updated_at_utc: 2026-12-18T04:08:00Z
+handoff_refreshed_at_utc: 2026-12-18T04:08:00Z
 ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)"
 ckpt_fuzzyent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)"
-ckpt_apen_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy LAUNCHED ts20261218T040400Z as SINGLE orchestrator pid 74025 + 4 pool workers (pids 74949-74952) persistent:true (bgp_287525a17001rMU4TP7UgcM1zm), auto-skip resume from durable ckpt data/cache/_ckpt_renyi_10x315648/ 26/80 at launch; cache campaign51_renyi_5m BUILT (10 shards + meta+provenance + SHA-verified); preflight ready:true; pytest 53 GREEN (53 passed); metrics data/cache/campaign51_renyi_metrics.npz + reports reports/campaign51_* (5 SHA256) pending sweep completion"
+ckpt_apen_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy PRE-SPECIFIED concretely seed 20261452."
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C450
-next_campaign: C451
+latest_campaign_done: C51
+next_campaign: C52
 oos_edge_proven: false
-active_campaign: C451
+active_campaign: C52
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-18T04:06:00Z). C449 COMPLETE RETRACTED (c449_status below). C450 ApEn COMPLETE ts20261218T040300Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; 80/80 ckpts + 5 SHA256 reports + campaign450_apen_metrics.npz metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35; c450_status below). C51 Renyi Entropy RUNNING HEALTHY as SINGLE orchestrator pid 74025 + 4 pool workers (pids 74949-74952; ps-verified 2026-12-18T04:06Z) persistent:true (bgp_287525a17001rMU4TP7UgcM1zm), auto-skip resume from durable ckpt data/cache/_ckpt_renyi_10x315648/ 26/80 at launch (re-verify fresh via ps/ls -- never trust header pids); cache data/cache/campaign51_renyi_5m BUILT (10 shards + meta+provenance + SHA-verified); preflight ready:true; pytest 53 GREEN (53 passed). C52 Tsallis PRE-SPECIFIED concretely seed 20261452; C53 K-entropy (KL 1-NN d=1 k=1) PRE-SPECIFIED concretely seed 20261453 so the C52-completing session must pre-specify C54 likewise. NO wakeup currently armed (check cancel_wakeup list first, never stack)."
-bottlenecks_verified_at_utc: '2026-12-18T04:06:00Z'
-bottlenecks_note: "Refreshed 2026-12-18T04:06:00Z: (1) .venv numpy 2.5.5 OK; C450 COMPLETE RETRACTED verified -- 80/80 ckpts + 5 SHA256 reports + campaign450_apen_metrics.npz (SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35) present; orchestrator exited; c450_status recorded. (2) C51 Renyi LAUNCHED persistent:true (orchestrator pid 74025 + 4 workers 74949-74952; ps-verified 2026-12-18T04:06Z; 26/80 ckpts at launch, auto-skip resume, healthy parallel pool not a stall) -- do NOT kill/relaunch while alive; if ps shows NONE relaunch with auto-skip. (3) NO wakeup armed (check cancel_wakeup list first, never stack). (4) ONE handoff commit this session: header/state.yaml synced to C450 COMPLETE + C51 RUNNING; c450_status + SHAs + metrics SHA appended."
-queued_next_campaign: C451
-queued_next_campaign_note: "LOCKED QUEUE: C441-C449 COMPLETE RETRACTED (do NOT re-run; c441-c449_status in this file) -> C450 Approximate Entropy COMPLETE ts20261218T040300Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; 80/80 ckpts + 5 SHA256 reports + campaign450_apen_metrics.npz metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35; c450_status recorded) -> C51 Renyi Entropy RUNNING full literal 2592-config sweep (seed 20261451, cache campaign51_renyi_5m BUILT, ckpt _ckpt_renyi_10x315648/ auto-skip resume, metrics campaign51_renyi_metrics.npz, reports campaign51_* pending; orchestrator pid 74025 + 4 workers persistent:true, ps-verified 2026-12-18T04:06Z) -> C52 Tsallis Entropy PRE-SPECIFIED concretely seed 20261452 (files build_c52_tsallis_features.py, preflight_c52.py, run_c52_tsallis_xsec_oos.py, tests/test_c52_tsallis_xsec_oos.py, tests/test_preflight_c52.py) -> C53 K-entropy (KL 1-NN d=1 k=1) PRE-SPECIFIED concretely seed 20261453 (files build_c53_kentropy_features.py, preflight_c53.py, run_c53_kentropy_xsec_oos.py, tests/test_c53_kentropy_xsec_oos.py, tests/test_preflight_c53.py). Each: build if missing -> preflight ready:true -> pytest green (.venv/bin/python -m pytest) -> full literal 2592-config 10x315648 costed OOS -> 5 SHA256 reports + metrics.npz -> record c###_status + SHAs -> advance. Never stop at a completed campaign."
-active_campaign: C451
+  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-18T04:08:00Z). C449 COMPLETE RETRACTED (c449_status below). C450 ApEn COMPLETE ts20261218T040300Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; 80/80 ckpts + 5 SHA256 reports + campaign450_apen_metrics.npz metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35; c450_status below). C51 Renyi Entropy COMPLETE ts20261218T040412Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status below). C52 Tsallis Entropy PRE-SPECIFIED concretely seed 20261452; C53 K-entropy (KL 1-NN d=1 k=1) PRE-SPECIFIED concretely seed 20261453 so the C52-completing session must pre-specify C54 likewise. NO wakeup currently armed (check cancel_wakeup list first, never stack)."
+bottlenecks_verified_at_utc: '2026-12-18T04:08:00Z'
+bottlenecks_note: "Refreshed 2026-12-18T04:08:00Z: (1) .venv numpy 2.5.5 OK; C450 COMPLETE RETRACTED verified; C51 Renyi COMPLETE RETRACTED verified -- 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz (SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45) present; c51_status recorded. (2) C52 Tsallis Entropy PRE-SPECIFIED (seed 20261452) - ready to build/preflight/pytest/launch this session. (3) NO wakeup armed (check cancel_wakeup list first, never stack). (4) ONE handoff commit this session: header/state.yaml synced to C51 COMPLETE + C52 QUEUED; c51_status + SHAs + metrics SHA appended."
+queued_next_campaign: C52
+queued_next_campaign_note: "LOCKED QUEUE: C441-C450 COMPLETE RETRACTED (do NOT re-run; c441-c450_status in this file) -> C51 Renyi Entropy COMPLETE ts20261218T040412Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded) -> C52 Tsallis Entropy PRE-SPECIFIED concretely seed 20261452 (files build_c52_tsallis_features.py, preflight_c52.py, run_c52_tsallis_xsec_oos.py, tests/test_c52_tsallis_xsec_oos.py, tests/test_preflight_c52.py) -> C53 K-entropy (KL 1-NN d=1 k=1) PRE-SPECIFIED concretely seed 20261453 (files build_c53_kentropy_features.py, preflight_c53.py, run_c53_kentropy_xsec_oos.py, tests/test_c53_kentropy_xsec_oos.py, tests/test_preflight_c53.py). Each: build if missing -> preflight ready:true -> pytest green (.venv/bin/python -m pytest) -> full literal 2592-config 10x315648 costed OOS -> 5 SHA256 reports + metrics.npz -> record c###_status + SHAs -> advance. Never stop at a completed campaign."
+active_campaign: C52
 space_status: NO_EDGE_C281B_C448
 
 
@@ -3334,3 +3334,50 @@ c450_status:
     summary: {path: reports/campaign450_summary_20261217T223516Z.json, sha256: bd71c21f662eb4cd59c3fc7953da311f287b9e22f068f63dd7e825f35fc043bd}
     verdict: {path: reports/campaign450_verdict_20261217T223516Z.json, sha256: 289513604bb22ce303ecf53985d699e724531eba2a2d5d021bb74eb0ffcc90c9}
     binding_constraint: {path: reports/campaign450_binding_constraint_20261217T223516Z.json, sha256: cf52f4660efae5f9629cdf46ddff1931aa7a917279ef27e04fbcdac849f65e4a}
+
+c51_status:
+  state: COMPLETE_FORMAL_NEGATIVE
+  campaign: C51
+  family: renyi_entropy_order_alpha_generalization_of_shannon_causal_trailing_window_standardized_returns_usdt_m_5m
+  genuinely_new: true
+  distinct_from: 'First Renyi Entropy (order-alpha generalization of Shannon) family ever run. H_alpha = (1/(1-alpha)) * ln(sum_i p_i^alpha) where p_i = count_i/W from binning the causal trailing standardized returns z window (W=256, fallback 128) into B=10 equal-width bins; NaN if sigma<=0/non-finite or sum p_i^alpha<=0. Variants: renyi_a05 (alpha=0.5,W256), renyi_a2 (alpha=2,W256), renyi_a4 (alpha=4,W128), renyi_asym (alpha=2 up-minus-down on clipped z). 4 dev signals + 4 i.i.d.-permutation placebos (seed 20261451). Distinct from C449 FuzzyEn (continuous fuzzy-similarity log-ratio), C450 ApEn (self-included Phi^m-Phi^(m+1)), C447 SampEn (self-pairs excluded, -ln(A/B)), C448 DispEnt (symbolic), C349 permutation entropy (rank orderings only). Price-only (perp_close), volume-free.'
+  as_of_utc: '20261218T040412Z'
+  artifacts_ts: '20261218T040412Z'
+  signals: [renyi_a05_dev, renyi_a2_dev, renyi_a4_dev, renyi_asym_dev, renyi_a05_placebo, renyi_a2_placebo, renyi_a4_placebo, renyi_asym_placebo]
+  n_configs: 2592
+  grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261451
+  standardization: {W_q: 256, fallback: 128}
+  renyi_params: {window_W_q: 256, fallback_W: 128, k128_window_W: 128, n_bins: 10, alpha_values: [0.5, 2.0, 4.0], definition: 'H_alpha = (1/(1-alpha)) * ln(sum_i p_i^alpha); p_i = count_i/W; bin z window into B=10 equal-width bins; NaN if sigma<=0 or sum p_i^alpha<=0', scalar: 'renyi_a05_renyi_a2_renyi_a4_renyi_asym', measures: [renyi_a05, renyi_a2, renyi_a4, renyi_asym], placebo: 'seeded_iid_permutation_of_standardized_returns'}
+  wf: '12m train / 3m test, roll 3m, 8 splits, 2023-01..2025-12'
+  stability_ref: 'renyi_a2_dev, L=240, H=4, fee=0.0007, slip=0.0001, taker'
+  attr_representatives: [renyi_a05_dev, renyi_a2_dev, renyi_a4_dev, renyi_asym_dev]
+  scripts_present: [scripts/build_c51_renyi_features.py, scripts/preflight_c51.py, scripts/run_c51_renyi_xsec_oos.py]
+  tests_present: [tests/test_preflight_c51.py, tests/test_c51_renyi_xsec_oos.py]
+  cache_present: data/cache/campaign51_renyi_5m
+  ckpt: data/cache/_ckpt_renyi_10x315648/ 80/80 (40 real + 40 placebo)
+  preflight: 'ready:true'
+  pytest: '53 passed'
+  verdict: RETRACTED
+  edge_proven: false
+  n_deterministic_edge: 0
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  binding_constraint: multiple_testing
+  dominant_attribution: renyi_a4_dev
+  dominant_share: 0.1681081918206092
+  attribution_ok: false
+  metrics: data/cache/campaign51_renyi_metrics.npz
+  metrics_sha256: a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45
+  reports:
+    oos_sweep: {path: reports/campaign51_oos_sweep_20261218T040412Z.json, sha256: f7b9caced06265438119a466baa3331d6bfe54ca37b300c261a37be823646bc4}
+    registry: {path: reports/campaign51_tradable_edge_registry_20261218T040412Z.json, sha256: 6ad34e4efba5d945e2d701aa3bb9caa40537a848ccc0aad7d32ff6d2f05a3450}
+    summary: {path: reports/campaign51_summary_20261218T040412Z.json, sha256: feca4dd2ca81a0b2c7414989ac4d5bdc43af804a8e4971e8a82705483a1fb29f}
+    verdict: {path: reports/campaign51_verdict_20261218T040412Z.json, sha256: 4bd4d8aae51c5dbf7ff42deba1cb3f21dc6463fb7157bdc6b859edc84b9232ad}
+    binding_constraint: {path: reports/campaign51_binding_constraint_20261218T040412Z.json, sha256: 499149a9a6991221aef449b3aeeb3c294b6f9fbda332bd8a4b94a345d0c301e1}
+  cache_shas:
+    meta: ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f
+    provenance: aefe973f05f0f81643f49a0fc3120226c26c7b4d600b444ab57b020939adf901
+    manifest: ed77576cbee8a1579f080428750c6a40b6f45488cc818c22d2971a97eb00479f
+    metrics: a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45
