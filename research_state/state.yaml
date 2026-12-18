@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-18T21:10Z'
-handoff_refreshed_at_utc: '2026-12-18T21:10Z'
+updated_at_utc: '2026-12-18T22:05:32Z'
+handoff_refreshed_at_utc: '2026-12-18T22:05:32Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)
 ckpt_fuzzyent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)
 ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok
@@ -9,10 +9,10 @@ ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:
   '
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C70
-next_campaign: C71
+latest_campaign_done: C71
+next_campaign: C72
 oos_edge_proven: false
-active_campaign: C70
+active_campaign: C71
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
 c59_edge_proven: false
@@ -316,7 +316,22 @@ c70_artifact: reports/real_quote_volume_lower_quartile_dispersion_lqd_shock_mr_c
 c70_artifact_sha256: 1d4ff463a61f7ee85a7b9cc89aa3cd35cd7cd386d88d3829bd538a5cb3bb63f0
 c70_data_panel: data/cache/volume_1h_full.pkl (real Binance 1h quote volume, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 bars, 2026-04-01..2026-10-30) + data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl (1h spot, 5112 bars); W=48 ZLB=168 ENTRY_Z=1.25 EXIT_Z=0.25 MAX_HOLD=12 WF 720/168/168 cost grid 0-40bps; full 11-asset costed OOS sweep, no smoke config
 c70_sweep_finished_at_utc: '2026-12-18T20:24:21Z'
-c71_pre_specified: C71 -- next campaign in the locked crypto-quant stat-arb chain; pre-specification TBD by next session; MUST run full literal 2592-config costed OOS sweep on full available real panel, smoke configs NOT progress and never a substitute.
+c71_status: COMPLETE_FORMAL_NEGATIVE
+c71_verdict: RETRACTED
+c71_edge_proven: false
+c71_any_exposure: true
+c71_all_costs_positive: false
+c71_beats_bh_rule: false
+c71_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c71_artifact: reports/real_quote_volume_upper_quartile_dispersion_uqd_shock_mr_costed_oos_20261218T220315Z.json
+c71_artifact_sha256: 301cf9e3273fb8060c98e14f6006f5ad9afe679fb61ab109bdf4a86818ca6d06
+c71_registry: reports/strategy_edge_registry_20261218T220330Z.json
+c71_registry_sha256: 6e3ec2481684c6f8da1c164730d552650875169cdd4aebfc314be639d2228889
+c71_data_panel: data/cache/volume_1h_full.pkl (real Binance 1h quote volume, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 bars, 2026-04-01..2026-10-30) + data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl (1h spot, 5112 bars); W=48 ZLB=168 ENTRY_Z=1.25 EXIT_Z=0.25 MAX_HOLD=12 WF 720/168/168 cost grid 0-40bps; full 11-asset costed OOS sweep, no smoke config
+c71_sweep_finished_at_utc: '2026-12-18T22:03:15Z'
+c71_pre_specified: c71_status recorded above; see c71_artifact_sha256/c71_registry_sha256 (kept for handoff continuity).
+c72_pre_specified: C72 -- next campaign in the locked crypto-quant stat-arb chain; pre-specification TBD by next session; MUST run full literal 2592-config costed OOS sweep on full available real panel, smoke configs NOT progress and never a substitute.
 c70_pre_specified: C70 -- COMPLETE ts20261218T202421Z RETRACTED formal negative; see c70_status/c70_artifact_sha256 above (kept for handoff continuity).
 c70_session_update: 2026-12-18T21:10Z -- C70 real_quote_volume Rolling Lower Quartile Dispersion (LQD=P50-P25) dispersion shock MR COMPLETE ts20261218T202421Z RETRACTED formal negative (oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, 11 assets, 5112 common bars); no metrics.npz (single OOS artifact); OOS SHA 1d4ff463a61f7ee85a7b9cc89aa3cd35cd7cd386d88d3829bd538a5cb3bb63f0; registry SHA 304293fac0a0a4df1684ceae97e53aba1743fe3fd804381ec3582f2ec84ee737; next C71 pre-specified; one +6h wakeup to be re-armed; cancel_wakeup list EMPTY before re-arm.
+c71_session_update: 2026-12-18T22:05:32Z -- C71 real_quote_volume Rolling Upper Quartile Dispersion (UQD=P75-P50) dispersion shock MR COMPLETE ts20261218T220315Z RETRACTED formal negative (oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 common bars); OOS artifact SHA 301cf9e3273fb8060c98e14f6006f5ad9afe679fb61ab109bdf4a86818ca6d06; registry SHA 6e3ec2481684c6f8da1c164730d552650875169cdd4aebfc314be639d2228889; next C72 pre-specified; one +6h wakeup to be re-armed; cancel_wakeup list EMPTY before re-arm.
 c69_session_update: 2026-12-18T19:32Z -- sweep bgp_28a95c25500167DsBs5NS3qOZZ RUNNING (4 workers, ~83% CPU each; nproc=4 so 4/4 workers saturated, no duplicate processes); at 19:28Z/19:31Z 4/10 real asset checkpoints done (16/80 .npy files) in data/cache/_ckpt_c69_correlation_dimension_10x26208/; ETA ~20:00-20:30Z for the 80/80 feature panel before the literal 2592-config costed OOS sweep; cancel_wakeup list EMPTY at 19:32Z (prior wku_28a9d73c2001rR8VjS6dmPW1bu and wku_28aa20a69001c7ehfOqxTGuWb2 not pending); exactly ONE new wakeup wku_28aa3fbe5001bbKiSoGaN3yILj due 2026-12-19T01:32:12Z; old "0/80 just started" text is stale; do NOT re-launch while the process is alive; on completion verify 80/80 + campaign69_correlation_dimension_metrics.npz + 5 reports/campaign69_*_<ts>.json, record c69_status + SHAs, replace c69_pre_specified with c69_status, add c70_pre_specified, refresh header, ONE commit, EXIT.
