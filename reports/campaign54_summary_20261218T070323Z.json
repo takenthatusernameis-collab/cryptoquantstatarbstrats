@@ -1,0 +1,189 @@
+{
+  "generated_at_utc": "20261218T070323Z",
+  "campaign": 54,
+  "part": "summary",
+  "analysis": "validation_summary",
+  "verdict": "RETRACTED",
+  "edge_proven": false,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "universe": {
+    "symbols": [
+      "ADAUSDT",
+      "AVAXUSDT",
+      "BNBUSDT",
+      "BTCUSDT",
+      "DOGEUSDT",
+      "DOTUSDT",
+      "ETHUSDT",
+      "LINKUSDT",
+      "SOLUSDT",
+      "XRPUSDT"
+    ],
+    "n_assets": 10,
+    "common_grid_bars": 315648,
+    "common_grid_start_utc": "2023-01-01 00:00:00+00:00",
+    "common_grid_end_utc": "2025-12-31 23:55:00+00:00",
+    "n_splits": 8
+  },
+  "config": {
+    "walk_forward": {
+      "train_m": 12,
+      "test_m": 3,
+      "roll_m": 3
+    },
+    "signals": [
+      "perm_ent_m3_dev",
+      "perm_ent_m4_dev",
+      "perm_ent_m5_dev",
+      "perm_ent_w_m4_dev",
+      "perm_ent_m3_placebo",
+      "perm_ent_m4_placebo",
+      "perm_ent_m5_placebo",
+      "perm_ent_w_m4_placebo"
+    ],
+    "lookbacks_bars": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances_bars": [
+      1,
+      4,
+      12
+    ],
+    "fee": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slippage": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "selection_frac": 0.3333333333333333,
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261454,
+    "min_periods_baseline": 3,
+    "alpha": 0.05,
+    "n_trials": 2592,
+    "total_runs": 2592,
+    "perment_params": {
+      "window_W_q": 256,
+      "fallback_W": 128,
+      "embedding_dims": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "delay_tau": 1,
+      "perment_definition": "H = -sum_i p_i ln p_i; p_i = count_i/(W-m+1) over ordinal patterns of length m (tau=1); weighted H_w = -sum_i w_i p_i ln p_i where w_i = mean(|z|) within pattern class; NaN if W-m+1 < 2 or degenerate",
+      "scalar": "perm_ent_m3_perm_ent_m4_perm_ent_m5_perm_ent_w_m4",
+      "measures": [
+        "perm_ent_m3",
+        "perm_ent_m4",
+        "perm_ent_m5",
+        "perm_ent_w_m4"
+      ],
+      "placebo": "seeded_iid_permutation_of_standardized_returns"
+    }
+  },
+  "gates": {
+    "fail_closed": true,
+    "multiple_testing": {
+      "holm_alpha": 0.05,
+      "bh_alpha": 0.05,
+      "n_survive_holm": 0,
+      "n_survive_bh": 0,
+      "n_survive_both": 0,
+      "n_edge_proven": 0
+    },
+    "perment_mde": {
+      "n_splits": 8,
+      "mde_bps_mean": NaN,
+      "observed_mean_bps_per_split": 0.0
+    },
+    "stability": {
+      "reference_config": {
+        "signal": "perm_ent_m4_dev",
+        "L": 240,
+        "H": 4,
+        "fee": 0.0007,
+        "slip": 0.0001,
+        "cv": "taker"
+      },
+      "per_split_net": [
+        -1.521309177419957,
+        -1.305800805390195,
+        -1.3465858504628776,
+        -1.457687725292534,
+        -1.176955081623495,
+        -1.4469215964894033,
+        -1.460157795800968,
+        -1.356818343587807
+      ],
+      "sign_consistency": 0.0,
+      "first_half_sharpe": -16.386894118240125,
+      "second_half_sharpe": -12.034183397901447,
+      "sharpe_corr": 0.9991523712978004,
+      "stable": false
+    },
+    "attribution": {
+      "reference_config": {
+        "signal": "perm_ent_m4_dev",
+        "L": 240,
+        "H": 4,
+        "fee": 0.0007,
+        "slip": 0.0001,
+        "cv": "taker"
+      },
+      "perm_ent_m3_dev_net": -1.3782261796352742,
+      "perm_ent_m4_dev_net": -1.232571128022325,
+      "perm_ent_m5_dev_net": -1.277436481247614,
+      "perm_ent_w_m4_dev_net": -0.4884621152161469,
+      "perm_ent_m3_placebo_net": -1.3998219331368713,
+      "perm_ent_m4_placebo_net": -1.2492338631937352,
+      "perm_ent_m5_placebo_net": -1.272031666970252,
+      "perm_ent_w_m4_placebo_net": -0.6372450868000058,
+      "shares": {
+        "perm_ent_m3_dev": 0.15424978070260054,
+        "perm_ent_m4_dev": 0.13794820400822302,
+        "perm_ent_m5_dev": 0.14296949223972136,
+        "perm_ent_w_m4_dev": 0.05466822156400916,
+        "perm_ent_m3_placebo": 0.15666675716912676,
+        "perm_ent_m4_placebo": 0.13981308169236023,
+        "perm_ent_m5_placebo": 0.14236459049765607,
+        "perm_ent_w_m4_placebo": 0.07131987212630277
+      },
+      "dominant": "perm_ent_m3_placebo",
+      "dominant_share": 0.15666675716912676,
+      "attribution_ok": false,
+      "placebo_seed": 20261454
+    },
+    "data_quality": {
+      "reference_signal": "perm_ent_m4_dev",
+      "reference_lookback": 240,
+      "reference_score_nan_share": 0.01997509884428228,
+      "note": "Permutation Entropy measures NaN where t<W_q (or t<128 for fallback) or any NaN/non-finite in window or sigma(window)<=0 or W-m+1<2 or degenerate."
+    }
+  },
+  "artifacts": {
+    "oos_sweep": {
+      "path": "reports/campaign54_oos_sweep_20261218T070323Z.json",
+      "sha256": "76a0fb4c62eabed65028dd9fe010cd20e1836f661cc55f82e8bee8d0d7b8426d"
+    },
+    "registry": {
+      "path": "reports/campaign54_tradable_edge_registry_20261218T070323Z.json",
+      "sha256": "8f320628884438ac94a93ac87cce25c45d7d4b0ae31ce208a10b002626821cc3"
+    }
+  }
+}
