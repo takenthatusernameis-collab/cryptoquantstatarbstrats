@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-18T18:15:28Z'
-handoff_refreshed_at_utc: '2026-12-18T18:15:28Z'
+updated_at_utc: '2026-12-18T18:24:07Z'
+handoff_refreshed_at_utc: '2026-12-18T18:24:07Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)
 ckpt_fuzzyent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)
 ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok
@@ -9,10 +9,10 @@ ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:
   '
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C66
-next_campaign: C67
+latest_campaign_done: C67
+next_campaign: C68
 oos_edge_proven: false
-active_campaign: C66
+active_campaign: C67
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
 c59_edge_proven: false
@@ -212,4 +212,29 @@ c66_features_path: data/cache/campaign66_hfd_features.npz
 c66_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T17:53:19Z in data/cache/_ckpt_hfd_10x26208/
 c66_sweep_finished_at_utc: '2026-12-18T17:53:19Z'
 c66_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); full literal 2592-config sweep run on full available real 10x26208 panel
-c67_pre_specified: C67 Variance Ratio (Lo–MacKinlay) random-walk deviation (price-only 5m) queued; author scripts/run_c67_varratio_xsec_oos.py (SIGNALS=("vr4_dev","vr8_dev","vr16_dev","vr32_dev","vr4_placebo","vr8_placebo","vr16_placebo","vr32_placebo"), LOOKBACKS=(60,120,240,480,960,1920), REBALANCES=(1,4,12), FEES=(0.0004,0.0007,0.0010), SLIPS=(0.0,0.0001,0.0002), COST_VARIANTS=("taker","maker_blend"), PLACEBO_SEED=20261467); full literal 2592-config costed OOS sweep on the full available real panel required; advance only on edge_proven=true else record RETRACTED formal negative.
+c67_status: COMPLETE_FORMAL_NEGATIVE
+c67_verdict: RETRACTED
+c67_edge_proven: false
+c67_n_survive_holm: 0
+c67_n_survive_bh: 0
+c67_n_survive_both: 0
+c67_binding_constraint: multiple_testing
+c67_dominant_signal: vr32_dev
+c67_dominant_share: -1.8611716030501724
+c67_stability_pass: false
+c67_mde_pass: false
+c67_attribution_ok: false
+c67_metrics_sha256: b99363cd4487ef5865bb7d2510fda0011be05d3dca80b5eba7cc7108a338bef3
+c67_reports_sha256:
+  binding_constraint: 1f1687a69fabd94dfa29e4e67ff34bb52110ccf70f651b1a81f9ea7b1f9b0a10
+  oos_sweep: fcad5659560d6ec8949167a70216c62e5d5242eed8ee45016baf2a4ec99a82e1
+  summary: 910f562c4212bac8a79b705fd77f75e0c6be6f2d53ced8433e7286694d615d35
+  tradable_edge_registry: 79ef45f2791551fe190a007f2966a5bde4a1eac6522d61083276038d7c21594a
+  verdict: 6bd748d2a77585d92d716904d6f420e5d51c654faf5a670ee19a213b6b9fd1d7
+c67_sweep_runner: scripts/run_c67_varratio_xsec_oos.py
+c67_metrics_path: data/cache/campaign67_varratio_metrics.npz
+c67_features_path: data/cache/campaign67_varratio_features.npz
+c67_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T18:21:10Z in data/cache/_ckpt_c67_varratio_10x26208/
+c67_sweep_finished_at_utc: '2026-12-18T18:21:10Z'
+c67_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); full literal 2592-config sweep run on full available real 10x26208 panel
+c68_pre_specified: C68 BDS (Brock–Dechert–Schindler) nonlinear-dependence / i.i.d.-ness deviation (price-only 5m) queued; author scripts/run_c68_bds_xsec_oos.py with SIGNALS=(bds_dev x4 lags + bds_placebo x4, seed 20261468), same 2592 grid (8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants), full literal costed OOS sweep required; advance only on edge_proven=true else record RETRACTED formal negative.
