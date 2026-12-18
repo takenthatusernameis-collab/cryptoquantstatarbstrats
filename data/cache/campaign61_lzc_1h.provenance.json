@@ -1,0 +1,21 @@
+{
+  "generated_at_utc": "20261218T160900Z",
+  "campaign": 61,
+  "part": "provenance",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "feature": "Lempel-Ziv LZ76 symbolic complexity of sign-binarized causal log-returns (C61)",
+  "universe_rule": "top 10 spot USDT symbols by quote volume from spot feed cache; price-only (spot_close), volume-free",
+  "n_symbols_selected": 10,
+  "selected_symbols": [
+    "ADA", "AVAX", "BNB", "BTC", "DOT", "ETH", "LINK", "LTC", "POL", "SOL", "XRP"
+  ],
+  "window_start_utc": "2026-04-01T00:00:00Z",
+  "window_end_utc": "2026-10-30T23:00:00Z",
+  "lzc_windows": [24, 48, 96, 192],
+  "placebo_seed": 20261461,
+  "grid": "8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592",
+  "checkpoints": "80 per-(asset,key) files (40 real + 40 placebo) in data/cache/_ckpt_lzc_10x315648/",
+  "metrics_cache": "data/cache/campaign61_lzc_metrics.npz",
+  "reports": "reports/campaign61_{oos_sweep,tradable_edge_registry,summary,verdict,binding_constraint}_<ts>.json"
+}
