@@ -76,5 +76,8 @@ reports/*.full.json
 # full-length float64 concept series exceed the 100 MB push limit, so never committed)
 data/cache/*_metrics.npz
 
+# Regenerable per-campaign feature cache (exceeds the 100 MB push limit; never committed)
+data/cache/*_features.npz
+
 # C441 sweep durable log (managed bg process also retains output)
 logs_c441_*.out
