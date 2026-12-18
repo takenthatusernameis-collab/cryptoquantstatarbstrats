@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-18T17:28:50Z'
-handoff_refreshed_at_utc: '2026-12-18T17:28:50Z'
+updated_at_utc: '2026-12-18T17:39:16Z'
+handoff_refreshed_at_utc: '2026-12-18T17:39:16Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)
 ckpt_fuzzyent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)
 ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok
@@ -9,10 +9,10 @@ ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:
   '
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C64
-next_campaign: C65
+latest_campaign_done: C65
+next_campaign: C66
 oos_edge_proven: false
-active_campaign: C64
+active_campaign: C65
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
 c59_edge_proven: false
@@ -162,4 +162,29 @@ c64_features_path: data/cache/campaign64_dfa_features.npz
 c64_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T17:28:50Z in data/cache/_ckpt_dfa_10x26208/
 c64_sweep_finished_at_utc: '2026-12-18T17:28:50Z'
 c64_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); full literal 2592-config sweep run on full available real 10x26208 panel
-c65_pre_specified: C65 next feature in locked chain after C64 Detrended Fluctuation Analysis (DFA) monofractal fluctuation-scaling exponent (RETRACTED formal negative). Full literal 2592-config 10x26208 costed OOS sweep REQUIRED (8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants); smoke configs are NOT progress and are never a substitute; Holm+BH + attribution + stability + MDE + verdict gating; advance only on edge_proven=true else record RETRACTED formal negative; next session MUST author scripts/run_c65_<feature>_xsec_oos.py (py_compile OK), launch full literal 2592-config costed OOS sweep as persistent background, verify 80/80 checkpoints, confirm campaign65_*_metrics.npz + 5 reports/campaign65_{binding_constraint,oos_sweep,summary,tradable_edge_registry,verdict}_<ts>.json, record c65_status + SHAs, replace c65_pre_specified with c65_status and add c66_pre_specified, re-arm +6h wakeup, replace AGENTS.md header/INITIAL TASK/queue, ONE handoff commit; never stop at a completed campaign.
+c65_status: COMPLETE_FORMAL_NEGATIVE
+c65_verdict: RETRACTED
+c65_edge_proven: false
+c65_n_survive_holm: 0
+c65_n_survive_bh: 0
+c65_n_survive_both: 0
+c65_binding_constraint: multiple_testing
+c65_dominant_signal: dma_fluct_mean_dev
+c65_dominant_share: -2.657134080126868
+c65_stability_pass: false
+c65_mde_pass: false
+c65_attribution_ok: false
+c65_metrics_sha256: 71be3402cb6e93f7cbe343a9a6854e8328c5c4e77d5571387b1d4599be271fe5
+c65_reports_sha256:
+  binding_constraint: e8048bc0cbee08009762b50916af6c514700dee81307615486e78a29f6fbed52
+  oos_sweep: a211f96d6a188e3259610adef09ddd2e297a40eaa7ab2687789c98ee1fd30719
+  summary: 58c98d0a79ef9f2fcb0ac810a761bddf373d01276a67302b87b53eab25e3226d
+  tradable_edge_registry: 5410c6ddaa4154fbe2b81b507e0ee3a83f791f47a569949bd3031e13b3baeec1
+  verdict: 8630c7bf6836e2fb41ff418143661cf529fe35f8aa90b7756f7f789bc94c8091
+c65_sweep_runner: scripts/run_c65_dma_xsec_oos.py
+c65_metrics_path: data/cache/campaign65_dma_metrics.npz
+c65_features_path: data/cache/campaign65_dma_features.npz
+c65_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T17:39:16Z in data/cache/_ckpt_dma_10x26208/
+c65_sweep_finished_at_utc: '2026-12-18T17:39:16Z'
+c65_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); full literal 2592-config sweep run on full available real 10x26208 panel
+c66_pre_specified: C66 next feature in locked chain after C65 Detrended Moving Average (DMA) fluctuation scaling exponent (RETRACTED formal negative; 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant dma_fluct_mean_dev share -2.657134080126868, attribution_ok false; 80/80 ckpts + 5 SHA256 reports + campaign65_dma_metrics.npz metrics SHA 71be3402cb6e93f7cbe343a9a6854e8328c5c4e77d5571387b1d4599be271fe5; c65_status recorded below). Full literal 2592-config 10x26208 costed OOS sweep REQUIRED (8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants); smoke configs are NOT progress and are never a substitute; Holm+BH + attribution + stability + MDE + verdict gating; advance only on edge_proven=true else record RETRACTED formal negative; next session MUST author scripts/run_c66_<feature>_xsec_oos.py (py_compile OK), launch full literal 2592-config costed OOS sweep as persistent background, verify 80/80 checkpoints, confirm campaign66_*_metrics.npz + 5 reports/campaign66_*_<ts>.json, record c66_status + SHAs, replace c66_pre_specified with c66_status and add c67_pre_specified, re-arm +6h wakeup, replace AGENTS.md header/INITIAL TASK/queue, ONE handoff commit; never stop at a completed campaign.
