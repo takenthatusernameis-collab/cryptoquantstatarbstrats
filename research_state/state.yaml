@@ -1,12 +1,12 @@
-updated_at_utc: 2026-12-18T12:46:06Z
-handoff_refreshed_at_utc: 2026-12-18T12:46:06Z
+updated_at_utc: 2026-12-18T12:57:21Z
+handoff_refreshed_at_utc: 2026-12-18T12:57:21Z
 ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)"
 ckpt_fuzzyent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)"
 ckpt_apen_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok false; 80/80 ckpts + 5 SHA256 reports + campaign52_tsallis_metrics.npz metrics SHA 536ea488f7bc6a41aecc16ab9b813c9cde101d5ead4dafbb5f6ac0f02d61266c; c52_status recorded below). C53 K-entropy COMPLETE ts20261218T055700Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant kentropy_k128_placebo 0.2317; 80/80 ckpts + 5 SHA256 reports + campaign53_kentropy_metrics.npz metrics SHA d67937ba7f0ff6cc3eb373a6dadc7ad70501ac4106994a564748df99e17d72e9; c53_status recorded below). C54 Permutation Entropy COMPLETE ts20261218T072728Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant perm_ent_m3_placebo share 0.1567, attribution_ok false; 80/80 ckpts in data/cache/_ckpt_perment_10x315648/ 40 real + 40 placebo + 5 SHA256 reports campaign54_* + metrics SHA 0370c1319bd37506486c7596dc320392db1c852a3b6a06e5a0fec8d54b54e0eb; c54_status recorded below). ACTIVE CAMPAIGN: C55 Spectral Entropy RUNNING ts20261218T075800Z (seed 20261455, 8 signals (4 dev + 4 seeded-i.i.d.-permutation placebo), cache data/cache/campaign55_spectral_5m/ built (10 shards), preflight ready:true, pytest 56 green, sweep RUNNING (fresh ps shows 20+ worker PIDs) -> target 80/80 ckpts in data/cache/_ckpt_spectral_10x315648/ (0/80 written so far, dir not yet created), 40 real + 40 placebo + 5 SHA256 reports + campaign55_spectral_metrics.npz pending)"
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C56
-next_campaign: C57
+latest_campaign_done: C57
+next_campaign: C58
 oos_edge_proven: false
 active_campaign: C57
 handoff:
@@ -3595,22 +3595,47 @@ c56_status:
     summary: {path: reports/campaign56_summary_20261218T105319Z.json, sha256: 17fbb94218228b7807685156dd6abe383b64596f193fd152bd60032cc6e17178}
     verdict: {path: reports/campaign56_verdict_20261218T105319Z.json, sha256: 488b946c12877812b7d17d739e83f91bfd7535773aff4dabaf7f9d1dfa4179aa}
     binding_constraint: {path: reports/campaign56_binding_constraint_20261218T105319Z.json, sha256: 2eeb7801b653e67e20edb3906e376bf1c6cbdbb5033d2365917103ea8101ab01}
-c57_pre_specified:
+c57_status:
+  state: COMPLETE_FORMAL_NEGATIVE
   campaign: C57
   family: excess_entropy_predictive_information_causal_trailing_standardized_returns_usdt_m_5m
-  pre_specified_seed: 20261457
+  genuinely_new: true
+  distinct_from: 'First Excess Entropy / Predictive Information (mutual information I(past block; future block) of causal trailing standardized returns) family on 10 USDT-M linear perps. Windows {256,128}, W_q=256 fallback 128, placebo seed 20261457, block lengths {2,3,4,5} x lag orders {1,2}, 4 dev + 4 seeded-i.i.d.-permutation placebo signals. Distinct from C51 Renyi, C52 Tsallis, C53 K-entropy, C54 Permutation Entropy, C55 Spectral Entropy, C56 Haar Wavelet-Packet Entropy (univariate entropy families), and C435 Transfer Entropy/C436 Mutual Information/C437 JSD/C438 Wasserstein/C439 HSIC (cross-asset dependence families). Price-only (perp_close), volume-free.'
+  as_of_utc: '2026-12-18T12:56:08Z'
+  artifacts_ts: '2026-12-18T12:56:08Z'
   signals: [e_b2_dev, e_b3_dev, e_b4_dev, e_b5_dev, e_b2_placebo, e_b3_placebo, e_b4_placebo, e_b5_placebo]
   n_configs: 2592
   grid_arithmetic: '8 signals = 4 dev (block lengths {2,3,4,5}, lag orders {1,2}) + 4 seeded-i.i.d.-permutation placebo (seed 20261457); 8 x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost_variants {taker,maker_blend} = 2592'
+  placebo_seed: 20261457
   standardization: {W_q: 256, fallback: 128}
-  excess_entropy: 'E(b,l) = H(past block length b) - H(past block | future block at lag l); block_lengths: 2,3,4,5; lag_orders: 1,2; measure = mean over lag orders of empirical Shannon-entropy excess; estimator = plug-in empirical block-joint histogram entropy; causal standardization z[t]=(r[t]-mu[t])/sigma[t]'
+  excess_entropy: 'E(b,l) = H(past block length b) - H(past block | future block at lag l) = I(P;F); block_lengths: 2,3,4,5; lag_orders: 1,2; measure = mean over lag orders of plug-in empirical block-joint histogram Shannon entropy excess; causal standardization z[t]=(r[t]-mu[t])/sigma[t]'
   scores_source_cache: data/cache/campaign57_excess_5m derived from data/cache/campaign312_usdt_m_ofi_5m
-  scripts_to_author: [scripts/build_c57_excess_features.py, scripts/preflight_c57.py, scripts/run_c57_excess_xsec_oos.py, tests/test_preflight_c57.py, tests/test_c57_excess_xsec_oos.py]
-  sweep: full literal 2592-config 10x315648 costed OOS, 80 ckpts target data/cache/_ckpt_excess_10x315648/ (40 real + 40 placebo)
-  sweep_bgp: bgp_2892f47a70016bCoU16ecY6vi7
-  sweep_pid: 338922
-  status: 'SWEEP_RUNNING (scripts AUTHORED: scripts/build_c57_excess_features.py + scripts/preflight_c57.py + scripts/run_c57_excess_xsec_oos.py + tests/test_preflight_c57.py + tests/test_c57_excess_xsec_oos.py; cache BUILT data/cache/campaign57_excess_5m/ 10 shards + meta + provenance from campaign312_usdt_m_ofi_5m; 80/80 ckpts COMMITTED data/cache/_ckpt_excess_10x315648/ git clean; preflight ready:true EXIT=0 raw NaN total 0; pytest 36/36 green brute-force EE equality + distinctness vs C435 TE/C436 MI/C51-C56 + Holm/BH/schema; full literal 2592-config sweep launched persistent bgp_2892f47a70016bCoU16ecY6vi7 pid 338922 -> campaign57_excess_metrics.npz + 5 campaign57_*_{ts}.json PENDING; NEXT SESSION MUST: poll for sweep completion -> record c57_status + SHAs -> advance to C58 -> re-arm +6h -> replace header -> ONE handoff commit. Never stop at a completed campaign.)'
+  scripts_present: [scripts/build_c57_excess_features.py, scripts/preflight_c57.py, scripts/run_c57_excess_xsec_oos.py]
+  tests_present: [tests/test_preflight_c57.py, tests/test_c57_excess_xsec_oos.py]
+  cache_present: data/cache/campaign57_excess_5m (10 shards + meta + provenance, derived from campaign312_usdt_m_ofi_5m)
+  ckpt: data/cache/_ckpt_excess_10x315648/ 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T12:56:08Z; 5 SHA256 reports + campaign57_excess_metrics.npz written 2026-12-18T12:56:08Z; ckpt(c57) per-(asset,key) auto-committed (80 commits), git clean; C57 Excess Entropy / Predictive Information RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant e_b3_dev mean_sharpe -2.887441339551326, attribution_ok false)
+  preflight: 'ready:true'
+  pytest: '36 passed'
+  brute_force_maxdiff: 'vectorized excess-entropy == naive explicit per-window reference: maxdiff < 1e-12; NaN patterns identical; kernel-distinctness guards vs C435 TE/C436 MI/C51-C56'
+  verdict: RETRACTED
+  edge_proven: false
+  n_deterministic_edge: 0
+  n_survive_holm: 0
+  n_survive_bh: 0
+  n_survive_both: 0
+  binding_constraint: multiple_testing
+  dominant_attribution: e_b3_dev
+  dominant_share: -2.887441339551326
+  attribution_ok: false
+  metrics: data/cache/campaign57_excess_metrics.npz
+  metrics_sha256: 827c66e6ec8bb6c04884208094404f12e473c5aa92dd4a9c8afe51f65375b120
+  reports:
+    oos_sweep: {path: reports/campaign57_oos_sweep_20261218T125608Z.json, sha256: e2b0d56efcfcce34299edde3e5c8e91a0e6a355122da05788c4eab8183b67ad2}
+    registry: {path: reports/campaign57_tradable_edge_registry_20261218T125608Z.json, sha256: 1ff4eca8ed4d80734a7e28f20e55f3fb0b0606df6abcf3c29d7620e9f5933fcd}
+    summary: {path: reports/campaign57_summary_20261218T125608Z.json, sha256: 2eb0298bc3207e16d8ccf49839a40831c48f3e95ecb76a36f866b2695c028b87}
+    verdict: {path: reports/campaign57_verdict_20261218T125608Z.json, sha256: 6e05bb39e1c8192a35085acd5bfa13c773b12b9a37c23ea6761ec02283066878}
+    binding_constraint: {path: reports/campaign57_binding_constraint_20261218T125608Z.json, sha256: efd5cd7e58c93c3beb946407968cd037384cfae526d16b36e62f9efb8bdb7751}
 c58_pre_specified:
   campaign: C58
   family: tbd
-  status: 'PRE-SPECIFIED (queued next after C57 completes the full literal 2592-config 10x315648 costed OOS sweep; author/build/preflight/pytest/full sweep -> record c58_status + SHAs -> advance. Never stop at a completed campaign.)'
+  status: 'PRE-SPECIFIED (C57 COMPLETE ts20261218T125608Z RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing); C58 is the next campaign in the locked queue -> author scripts/build_c58_*.py + scripts/preflight_c58.py + scripts/run_c58_*_xsec_oos.py + tests, build cache from campaign312_usdt_m_ofi_5m, preflight ready:true, pytest green, full literal 2592-config 10x315648 costed OOS sweep -> record c58_status + SHAs -> advance. Never stop at a completed campaign.)'

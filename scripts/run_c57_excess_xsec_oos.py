@@ -475,7 +475,7 @@ def _seasonal_sharpe_corr(net_bar: np.ndarray, bx: _BucketIndex,
         end = np.where(valid, bx.gstart + bx.local, 0)
         s1 = np.where(valid, csb[end] - csb[bx.gstart], 0.0)
         s2 = np.where(valid, csb2[end] - csb2[bx.gstart], 0.0)
-        cnt = np.where(valid, ccb[end] - cc[bx.gstart], 0.0)
+        cnt = np.where(valid, ccb[end] - ccb[bx.gstart], 0.0)
         mb = np.where(cnt >= min_periods, s1 / np.maximum(cnt, 1.0), np.nan)
         vb = s2 / np.maximum(cnt, 1.0) - mb * mb
         sdb = np.sqrt(np.maximum(vb, 0.0))
