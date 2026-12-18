@@ -370,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
             "node_energy": "E[j] = sum(coeffs^2) over packet node j at depth d",
             "total_energy": "E = sum_j E[j]",
             "node_probability": "p[j] = E[j] / E (p[j] > 0)",
-            "shannon_entropy": "H(d) = -sum_j p[j] ln p[j]",
+            "shannon_entropy": "Shannon entropy H(d) = -sum_j p[j] ln p[j]",
             "depth3_centroid": "C(3) = sum_j j * E[j] / E over depth-3 nodes j in {0..7}",
             "measures": ["wpe_d2", "wpe_d3", "wpe_d4", "wpe_d3_centroid"],
             "signals_dev": ["wpe_d2_dev", "wpe_d3_dev", "wpe_d4_dev", "wpe_d3_centroid_dev"],
