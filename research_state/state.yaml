@@ -1,5 +1,5 @@
-updated_at_utc: 2026-12-18T16:15:00Z
-handoff_refreshed_at_utc: 2026-12-18T16:15:00Z
+updated_at_utc: 2026-12-18T16:18:54Z
+handoff_refreshed_at_utc: 2026-12-18T16:18:54Z
 ckpt_dispent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)"
 ckpt_fuzzyent_10x315648: "80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)"
 ckpt_apen_10x315648: |
@@ -80,7 +80,7 @@ handoff:
   file: AGENTS.md
   note: |
     Single authoritative handoff is AGENTS.md top (written 2026-12-18T16:15:00Z). C59 COMPLETE RETRACTED ts20261218T143912Z recorded (metrics SHA 84ea3fba4b82edfc854f2be60864157fe2f9b080836cd4e87ce6b23cec97ab87). C60 COMPLETE RETRACTED ts20261218T154617Z recorded (metrics SHA 27d9afa8297f329e81c03f53d693446f5456502a955c3dc94d90099c755ab61c + 5 reports/campaign60_*_20261218T154617Z.json; c60_status COMPLETE_FORMAL_NEGATIVE). C61 Lempel-Ziv LZ76 symbolic complexity COMPLETE ts20261218T161241Z RETRACTED formal negative (metrics SHA 51f3c2db978b15d22b67b79dc9458c95f5921b3ed83d7d809b6f92484a9f8877 + 5 reports/campaign61_*_20261218T161241Z.json; c61_status COMPLETE_FORMAL_NEGATIVE, verdict RETRACTED, edge_proven=false, n_survive_holm=0, n_survive_bh=0, n_survive_both=0, binding multiple_testing, dominant lzc_w48_dev share -2.1383460166612944, attribution_ok false). Sweep scripts scripts/run_c61_lzc_xsec_oos.py authored and compiled OK; numpy 2.5.5 + pandas + scipy installed; campaign61_lzc_1h.meta.json/.provenance.json created; 80/80 checkpoints in data/cache/_ckpt_lzc_10x5112/; all artifacts written. Next campaign: C62.
-bottlenecks_verified_at_utc: '2026-12-18T16:15:00Z'
+bottlenecks_verified_at_utc: '2026-12-18T16:18:54Z'
 bottlenecks_note: |
   Refreshed 2026-12-18T16:15:00Z: BOTTLENECKS REMOVED. (1) numpy 2.5.5 + pandas 3.1.2 + scipy 1.18.1 installed (no .venv present; system python3 used). (2) Created missing data/cache/campaign61_lzc_1h.meta.json and .provenance.json (script fatally exited without them). (3) C61 sweep scripts scripts/run_c61_lzc_xsec_oos.py authored + py_compile OK. (4) C61 full literal 2592-config costed OOS sweep COMPLETE ts20261218T161241Z -- RETRACTED formal negative; 80/80 checkpoints (40 real + 40 placebo) in data/cache/_ckpt_lzc_10x5112/; metrics SHA 51f3c2db978b15d22b67b79dc9458c95f5921b3ed83d7d809b6f92484a9f8877 + 5 reports/campaign61_*_20261218T161241Z.json written. C61 recorded c61_status COMPLETE_FORMAL_NEGATIVE. Next bottleneck: none -- proceed to C62 sweep scripts.
 queued_next_campaign: C62
