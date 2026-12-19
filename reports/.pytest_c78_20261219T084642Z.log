@@ -1,0 +1,1043 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+...................................s.................................... [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................F............................... [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+.........................F........F.............F....................... [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+.......................................FFFF............................. [ 69%]
+...................................................FFFF.........FFF..... [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+......................................FFFF.............................. [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+.............s..............................................FF.......... [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+.................................F...................................... [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+.................s..................................FF.................. [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+______________ test_n_trials_matches_pre_registered_grid_product _______________
+[gw0] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_n_trials_matches_pre_registered_grid_product():
+>       assert R.N_TRIALS == 1296
+E       assert 1944 == 1296
+E        +  where 1944 = R.N_TRIALS
+
+tests/test_c407_xsrank_xsec_oos.py:42: AssertionError
+_________________________ test_rqa_matches_brute_force _________________________
+[gw0] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_rqa_matches_brute_force():
+        """The vectorized RQA measures MUST equal the brute-force explicit
+        per-window reference (maxdiff < 1e-12, matching NaN pattern)."""
+        W_q = 48
+        d = _synth(3, 250, 20261443)
+        fast = R.compute_rqa_metrics(d["log_return"], W_q=W_q)
+        brute = _rqa_bruteforce_metrics(d["log_return"], W_q)
+        for m in R.RQA_EMBEDDINGS:
+            key = f"{R.MEASURE_BY_M[m]}_m{m}"
+            fin = np.isfinite(fast["real"][key]) & np.isfinite(brute[m])
+            assert fin.sum() > 0, "%s: no finite overlapping points" % key
+            assert np.array_equal(np.isnan(fast["real"][key]), np.isnan(brute[m])), "%s: NaN pattern mismatch" % key
+            maxdiff = float(np.max(np.abs(fast["real"][key][fin] - brute[m][fin])))
+>           assert maxdiff < 1e-12, "%s: maxdiff=%.3e >= 1e-12" % (key, maxdiff)
+E           AssertionError: lam_m4: maxdiff=8.000e-02 >= 1e-12
+E           assert 0.07999999999999996 < 1e-12
+
+tests/test_c443_rqa_xsec_oos.py:299: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[C443] rqa panel done (3 assets x 250 bars)
+____________________ test_rqa_matches_brute_force_10_assets ____________________
+[gw0] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_rqa_matches_brute_force_10_assets():
+        """Brute-force equality with the full 10-asset panel width."""
+        W_q = 48
+        d = _synth(10, 180, 4294)
+        fast = R.compute_rqa_metrics(d["log_return"], W_q=W_q)
+        brute = _rqa_bruteforce_metrics(d["log_return"], W_q)
+        for m in R.RQA_EMBEDDINGS:
+            key = f"{R.MEASURE_BY_M[m]}_m{m}"
+            fin = np.isfinite(fast["real"][key]) & np.isfinite(brute[m])
+            assert fin.sum() > 0, "%s" % key
+            assert np.array_equal(np.isnan(fast["real"][key]), np.isnan(brute[m])), "%s: NaN mismatch" % key
+            maxdiff = float(np.max(np.abs(fast["real"][key][fin] - brute[m][fin])))
+>           assert maxdiff < 1e-12, "%s: maxdiff=%.3e" % (key, maxdiff)
+E           AssertionError: lam_m4: maxdiff=1.324e-01
+E           assert 0.1324137931034483 < 1e-12
+
+tests/test_c443_rqa_xsec_oos.py:314: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[C443] rqa panel done (10 assets x 180 bars)
+____________________ test_rqa_matches_brute_force_with_nan _____________________
+[gw0] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_rqa_matches_brute_force_with_nan():
+        """Brute-force equality when the panel contains NaNs (propagates to NaN windows)."""
+        W_q = 48
+        d = _synth(4, 250, 99)
+        d["log_return"][1, 200] = np.nan
+        fast = R.compute_rqa_metrics(d["log_return"], W_q=W_q)
+        brute = _rqa_bruteforce_metrics(d["log_return"], W_q)
+        for m in R.RQA_EMBEDDINGS:
+            key = f"{R.MEASURE_BY_M[m]}_m{m}"
+            assert np.array_equal(np.isnan(fast["real"][key]), np.isnan(brute[m])), "%s: NaN mismatch" % key
+            fin = np.isfinite(fast["real"][key]) & np.isfinite(brute[m])
+            maxdiff = float(np.max(np.abs(fast["real"][key][fin] - brute[m][fin]))) if fin.sum() else 0.0
+>           assert maxdiff < 1e-12, "%s: maxdiff=%.3e" % (key, maxdiff)
+E           AssertionError: lam_m4: maxdiff=1.262e-01
+E           assert 0.12620689655172415 < 1e-12
+
+tests/test_c443_rqa_xsec_oos.py:329: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[C443] rqa panel done (4 assets x 250 bars)
+_____________________ TestHealthChecks.test_liveness_probe _____________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________________ TestHealthChecks.test_readiness_probe_no_deps _________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_______________ TestHealthChecks.test_readiness_probe_with_deps ________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____________ TestHealthChecks.test_readiness_probe_critical_failure ____________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________________ TestPreflightChecker.test_preflight_check_pass ________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________________ TestPreflightChecker.test_preflight_check_fail ________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________________ TestPreflightChecker.test_preflight_check_skip ________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____________ TestPreflightChecker.test_preflight_non_critical_fail _____________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____________________ TestDryRunValidator.test_dry_run_pass _____________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____________________ TestDryRunValidator.test_dry_run_fail _____________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+______________ TestDryRunValidator.test_dry_run_non_critical_fail ______________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_____________________ test_preflight_exit_zero_ready_true ______________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_preflight_exit_zero_ready_true():
+>       out = _run_preflight()
+              ^^^^^^^^^^^^^^^^
+
+tests/test_preflight_c305.py:37:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _run_preflight():
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "preflight_c305.py"), "--json"],
+            capture_output=True, text=True,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError:
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+
+tests/test_preflight_c305.py:32: AssertionError
+__________ test_preflight_probe_evidence_sha_matches_state_and_bytes ___________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_preflight_probe_evidence_sha_matches_state_and_bytes():
+>       out = _run_preflight()
+              ^^^^^^^^^^^^^^^^
+
+tests/test_preflight_c305.py:46:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _run_preflight():
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "preflight_c305.py"), "--json"],
+            capture_output=True, text=True,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError:
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+
+tests/test_preflight_c305.py:32: AssertionError
+________________ test_preflight_path_b_and_genuinely_new_empty _________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_preflight_path_b_and_genuinely_new_empty():
+>       out = _run_preflight()
+              ^^^^^^^^^^^^^^^^
+
+tests/test_preflight_c305.py:60:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _run_preflight():
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "preflight_c305.py"), "--json"],
+            capture_output=True, text=True,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError:
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+
+tests/test_preflight_c305.py:32: AssertionError
+____________________ test_preflight_reachable_space_closed _____________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_preflight_reachable_space_closed():
+>       out = _run_preflight()
+              ^^^^^^^^^^^^^^^^
+
+tests/test_preflight_c305.py:72:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _run_preflight():
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "preflight_c305.py"), "--json"],
+            capture_output=True, text=True,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError:
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+
+tests/test_preflight_c305.py:32: AssertionError
+_____________ test_state_has_active_handoff_and_completed_campaign _____________
+[gw2] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_state_has_active_handoff_and_completed_campaign() -> None:
+        assert STATE.exists(), f"missing state file: {STATE}"
+        text = STATE.read_text(encoding="utf-8")
+        for key in REQUIRED_KEYS:
+>           assert key in text, f"state.yaml missing {key}"
+E           AssertionError: state.yaml missing active_initial_task
+E           assert 'active_initial_task' in "updated_at_utc: '2026-12-19T07:58:58Z'\nhandoff_refreshed_at_utc: '2026-12-19T07:58:58Z'\nckpt_dispent_10x315648: 80/...9_status + SHAs, replace c69_pre_specified with c69_status, add c70_pre_specified, refresh header, ONE commit, EXIT.\n"
+
+tests/test_campaign_resume.py:29: AssertionError
+_________________ test_handoff_forbids_duplicate_handoff_file __________________
+[gw2] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_handoff_forbids_duplicate_handoff_file() -> None:
+        agents = Path("AGENTS.md")
+        assert agents.exists(), "AGENTS.md is the single durable handoff"
+        text = agents.read_text(encoding="utf-8")
+>       assert "HANDOFF.md" in text, "AGENTS.md must explicitly forbid HANDOFF.md"
+E       AssertionError: AGENTS.md must explicitly forbid HANDOFF.md
+E       assert 'HANDOFF.md' in '**Handoff written:** 2026-12-19T07:58:58Z. **State verified** 2026-12-19T07:58:58Z (repo cryptoquantstatarbstrats; pr... suite runtime. cancel_wakeup list EMPTY; exactly ONE +6h wakeup to be re-armed after registry emission completes.\n\n'
+
+tests/test_campaign_resume.py:52: AssertionError
+_____________________ test_cache_meta_rqa_params_distinct ______________________
+[gw1] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_cache_meta_rqa_params_distinct():
+        """Verify C443 cache meta has distinct rqa params (not other campaign params)."""
+        meta_path = ROOT / "data" / "cache" / "campaign443_rqa_5m.meta.json"
+        if not meta_path.exists():
+            return
+        meta = json.loads(meta_path.read_text())
+        assert meta["campaign"] == 443
+        assert meta["source_campaign"] == 312
+        rqap = meta["rqa_params"]
+        assert int(rqap["window_W_q"]) == 256
+        assert int(rqap["fallback_W"]) == 128
+        assert int(rqap["delay_tau"]) == 1
+        assert list(rqap["embeddings_m"]) == [3, 4, 5, 6]
+        assert float(rqap["eps_quantile"]) == 0.05
+        assert int(rqap["l_min"]) == 2
+        assert int(rqap["v_min"]) == 2
+        assert int(rqap["placebo_seed"]) == 20261443
+        assert rqap["placebo"] == "seeded_iid_permutation_of_standardized_returns"
+        assert list(rqap["signals_dev"]) == ["rqa_det_m3_dev", "rqa_lam_m4_dev", "rqa_ent_m5_dev", "rqa_det_m6_dev"]
+        assert list(rqap["signals_placebo"]) == ["rqa_det_m3_placebo", "rqa_lam_m4_placebo", "rqa_ent_m5_placebo", "rqa_det_m6_placebo"]
+        assert rqap["scalar"] == "rqa_det_lam_entr"
+        assert rqap["norm"] == "euclidean"
+        for other in ("corr_dim_params", "hsic_params", "te_params", "mi_params", "jsd_params", "lyap_params", "edfgof_params", "cq_params",
+                      "perm_ent_params", "ker_params", "zcrpath_params", "qspread_params", "ddrun_params",
+                      "rqa_params", "signentropy_params", "hvg_params", "wass_params", "signature_params", "path_signature_params",
+                      "wlmf_params", "loctime_params", "ptlt_params", "iesd_params", "runlen_params", "autocf_params", "xcorr_params",
+                      "cdom_params", "ktrend_params", "cbreak_params", "specfm_params", "magnet_params",
+                      "ou_params", "qreg_params", "lvac_params", "hill_params", "rskek_params", "opte_params",
+                      "qatm_params", "dsrv_params", "domfreq_params", "bpv_params", "rmad_params", "gmd_params",
+                      "rskrkt_params", "tirv_params", "rlrv_params", "signrun_params", "acovk_params", "pslope_params",
+                      "vovr_params", "curv_params", "semicov_params", "tailmem_params", "turningpt_params",
+                      "extpos_params", "prrough_params", "halfrange_params", "bandx_params", "madr_params",
+                      "minrv_params", "xcoex_params", "xskew3_params", "ou_halflife_params", "lmom_params",
+                      "tscale_params", "rar_params", "asymcurv_params", "betaasym_params", "beta_params",
+                      "market_beta_params", "coskew_params", "cokurt_params", "xsrank_params", "signcomotion_params",
+                      "rcf_params", "taildep_params", "tailbeta_params", "signpower_params", "semcorr_params",
+                      "coh_params", "tda_params"):
+>           assert other not in meta, f"meta must not contain {other} (prior campaign params)"
+E           AssertionError: meta must not contain rqa_params (prior campaign params)
+E           assert 'rqa_params' not in {'generated_at_utc': '20261212T094746Z', 'campaign': 443, 'part': 'feature_build', 'interval': '5m', ...}
+
+tests/test_preflight_c443.py:103: AssertionError
+________________________ test_closure_audit_exits_zero _________________________
+[gw2] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_closure_audit_exits_zero():
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            capture_output=True, text=True,
+        )
+>       assert proc.returncode == 0, proc.stderr + proc.stdout
+E       AssertionError: {
+E           "reachable_space": "OPEN",
+E           "campaigns_aggregated": 36,
+E           "total_configs_recorded": 0,
+E           "edge_proven": false,
+E           "binding_constraint": "multiple_testing",
+E           "errors": 3,
+E           "artifact": {
+E             "path": "reports/program_closure_final_20261219T090700Z.json",
+E             "sha256": "c94e99467c67c4538118a9933b351f372c1c6867f77138a845f30cb4c932a410"
+E           }
+E         }
+E         closure audit FAIL: reports/program_closure_final_20261219T090700Z.json
+E
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...7138a845f30cb4c932a410"\n  }\n}\nclosure audit FAIL: reports/program_closure_final_20261219T090700Z.json\n', stderr='').returncode
+
+tests/test_run_final_program_closure_audit.py:44: AssertionError
+___________________ test_closure_report_is_terminal_negative ___________________
+[gw2] linux -- Python 3.12.3 /usr/bin/python3
+
+    def test_closure_report_is_terminal_negative():
+        report_path = _latest_closure_report()
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        assert report["analysis"] == "final_program_closure_audit"
+>       assert report["reachable_space"] == "CLOSED"
+E       AssertionError: assert 'OPEN' == 'CLOSED'
+E
+E         - CLOSED
+E         + OPEN
+
+tests/test_run_final_program_closure_audit.py:51: AssertionError
+=============================== warnings summary ===============================
+../../_temp/kilo-home/.local/lib/python3.12/site-packages/_pytest/config/__init__.py:1636
+../../_temp/kilo-home/.local/lib/python3.12/site-packages/_pytest/config/__init__.py:1636
+../../_temp/kilo-home/.local/lib/python3.12/site-packages/_pytest/config/__init__.py:1636
+../../_temp/kilo-home/.local/lib/python3.12/site-packages/_pytest/config/__init__.py:1636
+../../_temp/kilo-home/.local/lib/python3.12/site-packages/_pytest/config/__init__.py:1636
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+tests/test_observability.py:301
+tests/test_observability.py:301
+tests/test_observability.py:301
+tests/test_observability.py:301
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_observability.py:301: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_playbooks.py:29
+tests/test_playbooks.py:29
+tests/test_playbooks.py:29
+tests/test_playbooks.py:29
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_playbooks.py:29: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_playbooks.py:48
+tests/test_playbooks.py:48
+tests/test_playbooks.py:48
+tests/test_playbooks.py:48
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_playbooks.py:48: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_playbooks.py:68
+tests/test_playbooks.py:68
+tests/test_playbooks.py:68
+tests/test_playbooks.py:68
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_playbooks.py:68: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_playbooks.py:86
+tests/test_playbooks.py:86
+tests/test_playbooks.py:86
+tests/test_playbooks.py:86
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_playbooks.py:86: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_playbooks.py:281
+tests/test_playbooks.py:281
+tests/test_playbooks.py:281
+tests/test_playbooks.py:281
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_playbooks.py:281: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_playbooks.py:298
+tests/test_playbooks.py:298
+tests/test_playbooks.py:298
+tests/test_playbooks.py:298
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_playbooks.py:298: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_playbooks.py:313
+tests/test_playbooks.py:313
+tests/test_playbooks.py:313
+tests/test_playbooks.py:313
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_playbooks.py:313: PytestUnknownMarkWarning: Unknown pytest.mark.asyncio - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.asyncio
+
+tests/test_c358_mfdfa_xsec_oos.py::test_mfdfa_constant_series_all_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c358_mfdfa_xsec_oos.py:475: RuntimeWarning: divide by zero encountered in power
+    F2_pow = np.power(F2_boxes, q / 2.0)
+
+tests/test_c338_orderflow_entropy_xsec_oos.py::test_sign_categories_and_entropy_bounds
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c338_orderflow_entropy_xsec_oos.py:316: RuntimeWarning: invalid value encountered in cast
+    cat = np.where(fin, np.sign(sign).astype(np.int64) + 1, -1)
+
+tests/test_c338_orderflow_entropy_xsec_oos.py::test_sign_categories_and_entropy_bounds
+tests/test_c338_orderflow_entropy_xsec_oos.py::test_build_scores_signals_lookbacks_causal
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c338_orderflow_entropy_xsec_oos.py:307: RuntimeWarning: divide by zero encountered in log
+    np.multiply(p, np.log(p), out=H, where=ppos)
+
+tests/test_c378_vovr_xsec_oos.py::test_vovr_non_positive_price_in_window
+tests/test_c387_bandx_xsec_oos.py::test_bandx_non_finite_close_propagates
+tests/test_c419_rcf_xsec_oos.py::test_rcf_non_finite_return_propagates
+tests/test_c400_ktrend_xsec_oos.py::test_ktrend_non_finite_return_propagates
+tests/test_c405_coskew_xsec_oos.py::test_coskew_non_finite_return_propagates
+tests/test_c425_rqa_xsec_oos.py::test_rqa_non_finite_close_propagates
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/numpy/_core/_methods.py:188: RuntimeWarning: invalid value encountered in subtract
+    x = um.subtract(arr, arrmean, out=...)
+
+tests/test_c378_vovr_xsec_oos.py::test_vovr_non_positive_price_in_window
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c378_vovr_xsec_oos.py:386: RuntimeWarning: invalid value encountered in matmul
+    slope_vals = (brv_raw @ j_centered) / sxx_j  # (n_ts,)
+
+tests/test_c378_vovr_xsec_oos.py::test_vovr_non_positive_price_in_window
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c378_vovr_xsec_oos.py:390: RuntimeWarning: invalid value encountered in divide
+    trend_vals = slope_vals / m_safe
+
+tests/test_c411_semcorr_xsec_oos.py::test_semcorr_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c411_semcorr_xsec_oos.py:362: RuntimeWarning: invalid value encountered in subtract
+    var_up = sum2_up / cu_safe - mean_up * mean_up               # (n_assets, c)
+
+tests/test_c411_semcorr_xsec_oos.py::test_semcorr_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c411_semcorr_xsec_oos.py:365: RuntimeWarning: invalid value encountered in subtract
+    cov_up = pair_sum_up - mean_up.T[:, :, None] * mean_up.T[:, None, :]  # (c, n_assets, n_assets)
+
+tests/test_c411_semcorr_xsec_oos.py::test_semcorr_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c411_semcorr_xsec_oos.py:372: RuntimeWarning: invalid value encountered in multiply
+    sum_down = (rc * down_mask[None, :, :]).sum(axis=2)          # (n_assets, c)
+
+tests/test_c411_semcorr_xsec_oos.py::test_semcorr_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c411_semcorr_xsec_oos.py:373: RuntimeWarning: invalid value encountered in multiply
+    sum2_down = ((rc * down_mask[None, :, :]) ** 2).sum(axis=2)  # (n_assets, c)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_matches_brute_force_10_assets
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_kernel_distinct_from_xcorr
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:373: RuntimeWarning: invalid value encountered in divide
+    tb_low = np.where(valid_low, cov_low / varM_low, np.nan)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_matches_brute_force_10_assets
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:374: RuntimeWarning: invalid value encountered in divide
+    tb_high = np.where(valid_up, cov_up / varM_up, np.nan)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:358: RuntimeWarning: invalid value encountered in multiply
+    sXM_low = (XM * lower_mask).sum(axis=2)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:359: RuntimeWarning: invalid value encountered in multiply
+    sX_low = (rc * lower_mask).sum(axis=2)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:360: RuntimeWarning: invalid value encountered in multiply
+    sM_low = (mc_b * lower_mask).sum(axis=2)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:361: RuntimeWarning: invalid value encountered in multiply
+    sM2_low = ((mc_b * mc_b) * lower_mask).sum(axis=2)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:362: RuntimeWarning: invalid value encountered in multiply
+    sXM_up = (XM * upper_mask).sum(axis=2)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:364: RuntimeWarning: invalid value encountered in multiply
+    sM_up = (mc_b * upper_mask).sum(axis=2)
+
+tests/test_c413_tailbeta_xsec_oos.py::test_tailbeta_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c413_tailbeta_xsec_oos.py:365: RuntimeWarning: invalid value encountered in multiply
+    sM2_up = ((mc_b * mc_b) * upper_mask).sum(axis=2)
+
+tests/test_c387_bandx_xsec_oos.py::test_bandx_non_finite_close_propagates
+tests/test_c405_coskew_xsec_oos.py::test_coskew_non_finite_return_propagates
+tests/test_c409_residvol_xsec_oos.py::test_residvol_non_finite_return_propagates
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/numpy/_core/_methods.py:132: RuntimeWarning: invalid value encountered in reduce
+    ret = umr_sum(arr, axis, dtype, out, keepdims, where=where)
+
+tests/test_c387_bandx_xsec_oos.py::test_bandx_non_finite_close_propagates
+tests/test_c425_rqa_xsec_oos.py::test_rqa_non_finite_close_propagates
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/numpy/_core/_methods.py:168: RuntimeWarning: invalid value encountered in reduce
+    arrmean = umr_sum(arr, axis, dtype, keepdims=True, where=where)
+
+tests/test_c387_bandx_xsec_oos.py::test_bandx_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c387_bandx_xsec_oos.py:393: RuntimeWarning: invalid value encountered in subtract
+    z = (X - mu[:, None]) / np.maximum(sd[:, None], eps)
+
+tests/test_c392_ddrun_xsec_oos.py::test_ddrun_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c392_ddrun_xsec_oos.py:349: RuntimeWarning: All-NaN slice encountered
+    mdd = np.nanmax(dd, axis=1)
+
+tests/test_c392_ddrun_xsec_oos.py::test_ddrun_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c392_ddrun_xsec_oos.py:358: RuntimeWarning: invalid value encountered in add
+    denom = mdd + mru
+
+tests/test_c389_minrv_xsec_oos.py::test_minrv_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c389_minrv_xsec_oos.py:383: RuntimeWarning: invalid value encountered in divide
+    ratio = minrv / np.maximum(rv, eps)
+
+tests/test_c416_qreg_xsec_oos.py: 52 warnings
+tests/test_c430_distcor_xsec_oos.py: 6 warnings
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=51090) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/test_c419_rcf_xsec_oos.py::test_rcf_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c419_rcf_xsec_oos.py:345: RuntimeWarning: invalid value encountered in subtract
+    np.divide(w - mu, sd[:, None], out=z, where=ok[:, None])
+
+tests/test_c420_scoh_xsec_oos.py::test_scoh_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c420_scoh_xsec_oos.py:356: RuntimeWarning: invalid value encountered in subtract
+    segs_m_d = segs_m - segs_m.mean(axis=2, keepdims=True)
+
+tests/test_c420_scoh_xsec_oos.py::test_scoh_non_finite_return_propagates
+tests/test_c404_domfreq_xsec_oos.py::test_domfreq_non_finite_return_propagates
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/numpy/fft/_pocketfft.py:101: RuntimeWarning: invalid value encountered in rfft_n_even
+    return ufunc(a, fct, axes=[(axis,), (), (axis,)], out=out)
+
+tests/test_c420_scoh_xsec_oos.py::test_scoh_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c420_scoh_xsec_oos.py:368: RuntimeWarning: invalid value encountered in subtract
+    segs_x_d = segs_x - segs_x.mean(axis=2, keepdims=True)
+
+tests/test_c400_ktrend_xsec_oos.py::test_ktrend_constant_returns_edge_case
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c400_ktrend_xsec_oos.py:353: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+    rho, _ = stats.spearmanr(Xw, idx_win)
+
+tests/test_c400_ktrend_xsec_oos.py::test_ktrend_constant_returns_edge_case
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c400_ktrend_xsec_oos.py:319: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+    rho, _ = stats.spearmanr(Xw, KTREND_IDX[:W])
+
+tests/test_c400_ktrend_xsec_oos.py: 8 warnings
+tests/test_c401_rvquart_xsec_oos.py: 8 warnings
+tests/test_c431_cq_xsec_oos.py: 6 warnings
+tests/test_c432_edfgof_xsec_oos.py: 6 warnings
+tests/test_c433_hvg_xsec_oos.py: 6 warnings
+tests/test_c434_lyap_xsec_oos.py: 6 warnings
+tests/test_c58_fractal_efficiency_xsec_oos.py: 4 warnings
+tests/test_c59_hurst_xsec_oos.py: 4 warnings
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=51087) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/test_c402_tscale_xsec_oos.py: 8 warnings
+tests/test_c403_asymcurv_xsec_oos.py: 8 warnings
+tests/test_c404_domfreq_xsec_oos.py: 8 warnings
+tests/test_c405_coskew_xsec_oos.py: 8 warnings
+tests/test_c406_betaasym_xsec_oos.py: 8 warnings
+tests/test_c56_wpe_xsec_oos.py: 4 warnings
+tests/test_c57_excess_xsec_oos.py: 4 warnings
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=51081) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/test_c404_domfreq_xsec_oos.py::test_domfreq_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c404_domfreq_xsec_oos.py:359: RuntimeWarning: invalid value encountered in subtract
+    Y = window_mat - window_mat.mean(axis=1, keepdims=True)
+
+tests/test_c405_coskew_xsec_oos.py::test_coskew_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c405_coskew_xsec_oos.py:372: RuntimeWarning: invalid value encountered in subtract
+    dX = window_mat_X - mu_X
+
+tests/test_c406_betaasym_xsec_oos.py::test_betaasym_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c406_betaasym_xsec_oos.py:414: RuntimeWarning: invalid value encountered in subtract
+    cov_XM = xm_mean - mx * mm
+
+tests/test_c406_betaasym_xsec_oos.py::test_betaasym_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c406_betaasym_xsec_oos.py:433: RuntimeWarning: invalid value encountered in subtract
+    cov_XMu = XMu_sum / c_u - mu_Xu * mu_Mu
+
+tests/test_c408_leadlag_xsec_oos.py::test_leadlag_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c408_leadlag_xsec_oos.py:421: RuntimeWarning: invalid value encountered in subtract
+    cov = mean_ab - mean_a * mean_b[None, :]
+
+tests/test_c409_residvol_xsec_oos.py::test_residvol_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c409_residvol_xsec_oos.py:325: RuntimeWarning: invalid value encountered in subtract
+    xc = xw - mx[:, None]                                      # (n-W+1, W)
+
+tests/test_c409_residvol_xsec_oos.py::test_residvol_non_finite_return_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c409_residvol_xsec_oos.py:326: RuntimeWarning: invalid value encountered in subtract
+    mc = mw - mm[:, None]
+
+tests/test_c426_wlmf_xsec_oos.py::test_wlmf_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c426_wlmf_xsec_oos.py:345: RuntimeWarning: invalid value encountered in add
+    out = out + f[l] * np.roll(A, l, axis=-1)
+
+tests/test_c426_wlmf_xsec_oos.py::test_wlmf_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c426_wlmf_xsec_oos.py:428: RuntimeWarning: invalid value encountered in subtract
+    yc = logS - logS.mean(axis=-1, keepdims=True)
+
+tests/test_c426_wlmf_xsec_oos.py::test_wlmf_non_finite_close_propagates
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+    return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+
+tests/test_c425_rqa_xsec_oos.py::test_rqa_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c425_rqa_xsec_oos.py:392: RuntimeWarning: divide by zero encountered in log
+    Xi[1:] = np.log(Ri[1:] / Ri[:-1])
+
+tests/test_c425_rqa_xsec_oos.py::test_rqa_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/scripts/run_c425_rqa_xsec_oos.py:418: RuntimeWarning: invalid value encountered in subtract
+    diff_d = np.abs(E_chunk[:, :, d, None] - E_chunk[:, :, d][:, None, :])
+
+tests/test_c429_signet_xsec_oos.py::test_signetropy_matches_brute_force_with_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c429_signet_xsec_oos.py:179: RuntimeWarning: invalid value encountered in cast
+    sign = np.sign(log_ret).astype(int)
+
+tests/test_c429_signet_xsec_oos.py::test_signetropy_non_finite_close_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c429_signet_xsec_oos.py:218: RuntimeWarning: invalid value encountered in cast
+    sign = np.sign(log_ret).astype(int)
+
+tests/test_cli.py: 24 warnings
+tests/test_cointegration_diagnostics_schema.py: 3 warnings
+tests/test_ml_gated_pairs.py: 30 warnings
+tests/test_pairs_cost_sensitivity.py: 1 warning
+tests/test_pairs_real_market.py: 115 warnings
+tests/test_campaign10_wider_universe_causal_gates.py: 7 warnings
+tests/test_campaign11_rolling_stability_blocker.py: 8 warnings
+tests/test_campaign8_edge_robustness.py: 3 warnings
+tests/test_campaign9_causal_gate_edge_search.py: 7 warnings
+tests/test_strategies.py: 187 warnings
+tests/test_sweep_replay_best.py: 4 warnings
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/statsmodels/tsa/vector_ar/vecm.py:717: ComplexWarning: Casting complex values to real discards the imaginary part
+    lr1[i] = -t * np.sum(tmp, 0)
+
+tests/test_cli.py: 24 warnings
+tests/test_cointegration_diagnostics_schema.py: 3 warnings
+tests/test_ml_gated_pairs.py: 30 warnings
+tests/test_pairs_cost_sensitivity.py: 1 warning
+tests/test_pairs_real_market.py: 115 warnings
+tests/test_campaign10_wider_universe_causal_gates.py: 7 warnings
+tests/test_campaign11_rolling_stability_blocker.py: 8 warnings
+tests/test_campaign8_edge_robustness.py: 3 warnings
+tests/test_campaign9_causal_gate_edge_search.py: 7 warnings
+tests/test_strategies.py: 187 warnings
+tests/test_sweep_replay_best.py: 4 warnings
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/statsmodels/tsa/vector_ar/vecm.py:718: ComplexWarning: Casting complex values to real discards the imaginary part
+    lr2[i] = -t * np.log(1 - a[i])
+
+tests/test_cli.py: 24 warnings
+tests/test_cointegration_diagnostics_schema.py: 3 warnings
+tests/test_ml_gated_pairs.py: 30 warnings
+tests/test_pairs_cost_sensitivity.py: 1 warning
+tests/test_pairs_real_market.py: 115 warnings
+tests/test_campaign10_wider_universe_causal_gates.py: 7 warnings
+tests/test_campaign11_rolling_stability_blocker.py: 8 warnings
+tests/test_campaign8_edge_robustness.py: 3 warnings
+tests/test_campaign9_causal_gate_edge_search.py: 7 warnings
+tests/test_strategies.py: 187 warnings
+tests/test_sweep_replay_best.py: 4 warnings
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/utils/cointegration.py:209: ComplexWarning: Casting complex values to real discards the imaginary part
+    "eigenvalues": [float(x) for x in result.eig],
+
+tests/test_cli.py: 63 warnings
+tests/test_cointegration_diagnostics_schema.py: 10 warnings
+tests/test_pairs_cost_sensitivity.py: 3 warnings
+tests/test_pairs_real_market.py: 289 warnings
+tests/test_campaign10_wider_universe_causal_gates.py: 21 warnings
+tests/test_campaign11_rolling_stability_blocker.py: 24 warnings
+tests/test_campaign8_edge_robustness.py: 9 warnings
+tests/test_campaign9_causal_gate_edge_search.py: 21 warnings
+tests/test_strategies.py: 552 warnings
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/utils/cointegration.py:38: FutureWarning: adfuller currently returns a plain tuple whose length depends on the store and autolag arguments. In release 0.16 or after July 2027, whichever is later, the default behavior will switch to always returning an ADFullerResult. Set result_object=True to switch now, or result_object=False to keep the current behavior and silence this warning.
+    stat, pval, usedlag, nobs, crit_vals, _ = adfuller(
+
+tests/test_cli.py: 26 warnings
+tests/test_cointegration_diagnostics_schema.py: 5 warnings
+tests/test_pairs_cost_sensitivity.py: 2 warnings
+tests/test_pairs_real_market.py: 136 warnings
+tests/test_campaign10_wider_universe_causal_gates.py: 17 warnings
+tests/test_campaign11_rolling_stability_blocker.py: 18 warnings
+tests/test_campaign8_edge_robustness.py: 3 warnings
+tests/test_campaign9_causal_gate_edge_search.py: 17 warnings
+tests/test_strategies.py: 179 warnings
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/utils/cointegration.py:68: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+    stat, pval, lags, crit_vals = kpss(s.values, regression=regression, nlags=nlags)
+
+tests/test_cli.py: 63 warnings
+tests/test_cointegration_diagnostics_schema.py: 9 warnings
+tests/test_pairs_cost_sensitivity.py: 3 warnings
+tests/test_pairs_real_market.py: 289 warnings
+tests/test_campaign10_wider_universe_causal_gates.py: 21 warnings
+tests/test_campaign11_rolling_stability_blocker.py: 24 warnings
+tests/test_campaign8_edge_robustness.py: 9 warnings
+tests/test_campaign9_causal_gate_edge_search.py: 21 warnings
+tests/test_strategies.py: 552 warnings
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/utils/cointegration.py:68: FutureWarning: kpss currently returns a plain tuple whose length and layout depends on the store argument (and which silently drops `lags` when store=True). In release 0.16 or after July 2027, whichever is later, the default behavior will switch to always returning a KPSSResult. Set result_object=True to switch now, or result_object=False to keep the current behavior and silence this warning.
+    stat, pval, lags, crit_vals = kpss(s.values, regression=regression, nlags=nlags)
+
+tests/test_cli.py: 16 warnings
+tests/test_cointegration_diagnostics_schema.py: 1 warning
+tests/test_pairs_cost_sensitivity.py: 1 warning
+tests/test_pairs_real_market.py: 74 warnings
+tests/test_campaign11_rolling_stability_blocker.py: 1 warning
+tests/test_campaign8_edge_robustness.py: 3 warnings
+tests/test_strategies.py: 201 warnings
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/utils/cointegration.py:68: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+    stat, pval, lags, crit_vals = kpss(s.values, regression=regression, nlags=nlags)
+
+tests/test_cointegration_diagnostics_schema.py: 7 warnings
+tests/test_sweep_replay_best.py: 3 warnings
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/utils/cointegration.py:89: CollinearityWarning: y0 and y1 are (almost) perfectly colinear.Cointegration test is not reliable in this case.
+    score, pvalue, crit_vals = coint(p1.values, p2.values)
+
+tests/test_cointegration_diagnostics_schema.py::test_target_schema_structural_break_gate_present_when_unassessable
+tests/test_cointegration_diagnostics_schema.py::test_target_schema_structural_break_gate_present_when_unassessable
+tests/test_cointegration_diagnostics_schema.py::test_target_schema_structural_break_gate_present_when_unassessable
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/statsmodels/tsa/stattools/_stattools.py:149: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.
+    results[lag] = mod_instance.fit()
+
+tests/test_cointegration_diagnostics_schema.py::test_target_schema_structural_break_gate_present_when_unassessable
+tests/test_cointegration_diagnostics_schema.py::test_target_schema_structural_break_gate_present_when_unassessable
+tests/test_cointegration_diagnostics_schema.py::test_target_schema_structural_break_gate_present_when_unassessable
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/statsmodels/tsa/stattools/_stattools.py:432: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.
+    resols = OLS(xdshort, add_trend(xdall[:, : usedlag + 1], regression)).fit()
+
+tests/test_c430_distcor_xsec_oos.py::test_distcor_matches_brute_force_with_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c430_distcor_xsec_oos.py:149: RuntimeWarning: Mean of empty slice
+    out["dcor_serial"][i, t] = float(np.nanmean(s_parts))
+
+tests/test_c430_distcor_xsec_oos.py::test_distcor_matches_brute_force_with_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c430_distcor_xsec_oos.py:150: RuntimeWarning: Mean of empty slice
+    out["dcor_volserial"][i, t] = float(np.nanmean(v_parts))
+
+tests/test_portfolio_risk_controls.py: 144 warnings
+tests/test_regime_integration.py: 246 warnings
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/hmmlearn/utils.py:27: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+    a_sum.shape = shape
+
+tests/test_c430_distcor_xsec_oos.py::test_distcor_non_finite_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c430_distcor_xsec_oos.py:223: RuntimeWarning: Mean of empty slice
+    mkt = np.nanmean(d["log_return"], axis=0)
+
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_10_assets
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_with_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c431_cq_xsec_oos.py:196: RuntimeWarning: Mean of empty slice
+    "cq_serial": np.stack([np.nanmean(a, axis=0) for a in serial_per_asset]),
+
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_10_assets
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_with_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c431_cq_xsec_oos.py:197: RuntimeWarning: Mean of empty slice
+    "cq_volserial": np.stack([np.nanmean(a, axis=0) for a in vol_per_asset]),
+
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_10_assets
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_with_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c431_cq_xsec_oos.py:198: RuntimeWarning: Mean of empty slice
+    "cq_market": np.stack([np.nanmean(a, axis=0) for a in market_per_asset]),
+
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_10_assets
+tests/test_c431_cq_xsec_oos.py::test_cq_matches_brute_force_with_nan
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c431_cq_xsec_oos.py:199: RuntimeWarning: Mean of empty slice
+    "cq_signmag": np.stack([np.nanmean(a, axis=0) for a in signmag_per_asset]),
+
+tests/test_c431_cq_xsec_oos.py::test_cq_non_finite_propagates
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_c431_cq_xsec_oos.py:275: RuntimeWarning: Mean of empty slice
+    mkt = np.nanmean(d["log_return"], axis=0)
+
+tests/test_regime_integration.py::test_regime_mode_trend_flat_data_zeroes_weights
+tests/test_regime_integration.py::test_regime_mode_trend_flat_data_zeroes_weights
+  /home/runner/work/_temp/kilo-home/.local/lib/python3.12/site-packages/sklearn/base.py:1403: ConvergenceWarning: Number of distinct clusters (1) found smaller than n_clusters (3). Possibly due to duplicate points in X.
+    return fit_method(estimator, *args, **kwargs)
+
+tests/test_sweep_replay_best.py::test_replay_best_attaches_cointegration_pvalue_on_real_data
+tests/test_sweep_replay_best.py::test_replay_best_attaches_cointegration_pvalue_on_real_data
+tests/test_sweep_replay_best.py::test_replay_best_attaches_cointegration_pvalue_on_real_data
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/strategies/pairs_trading.py:212: CollinearityWarning: y0 and y1 are (almost) perfectly colinear.Cointegration test is not reliable in this case.
+    score, pvalue, _ = coint(aligned.iloc[:, 0], aligned.iloc[:, 1])
+
+tests/test_walk_forward_attribution.py: 4 warnings
+tests/test_walk_forward_benchmarks.py: 7 warnings
+tests/test_walk_forward_bootstrap.py: 8 warnings
+tests/test_walk_forward_compare.py: 4 warnings
+tests/test_walk_forward_cost_sensitivity.py: 15 warnings
+tests/test_walk_forward_is_oos.py: 9 warnings
+tests/test_walk_forward_live.py: 7 warnings
+tests/test_walk_forward_multi_horizon.py: 5 warnings
+tests/test_walk_forward_reoptimize.py: 18 warnings
+  /home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/loader.py:327: Pandas4Warning: 'd' is deprecated and will be removed in a future version, please use 'D' instead.
+    dates = pd.date_range(start_date, end_date, freq=freq)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_c407_xsrank_xsec_oos.py::test_n_trials_matches_pre_registered_grid_product - assert 1944 == 1296
+ +  where 1944 = R.N_TRIALS
+FAILED tests/test_c443_rqa_xsec_oos.py::test_rqa_matches_brute_force - AssertionError: lam_m4: maxdiff=8.000e-02 >= 1e-12
+assert 0.07999999999999996 < 1e-12
+FAILED tests/test_c443_rqa_xsec_oos.py::test_rqa_matches_brute_force_10_assets - AssertionError: lam_m4: maxdiff=1.324e-01
+assert 0.1324137931034483 < 1e-12
+FAILED tests/test_c443_rqa_xsec_oos.py::test_rqa_matches_brute_force_with_nan - AssertionError: lam_m4: maxdiff=1.262e-01
+assert 0.12620689655172415 < 1e-12
+FAILED tests/test_observability.py::TestHealthChecks::test_liveness_probe - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_observability.py::TestHealthChecks::test_readiness_probe_no_deps - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_observability.py::TestHealthChecks::test_readiness_probe_with_deps - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_observability.py::TestHealthChecks::test_readiness_probe_critical_failure - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_playbooks.py::TestPreflightChecker::test_preflight_check_pass - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_playbooks.py::TestPreflightChecker::test_preflight_check_fail - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_playbooks.py::TestPreflightChecker::test_preflight_check_skip - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_playbooks.py::TestPreflightChecker::test_preflight_non_critical_fail - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_playbooks.py::TestDryRunValidator::test_dry_run_pass - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_playbooks.py::TestDryRunValidator::test_dry_run_fail - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_playbooks.py::TestDryRunValidator::test_dry_run_non_critical_fail - Failed: async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+FAILED tests/test_preflight_c305.py::test_preflight_exit_zero_ready_true - AssertionError:
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+FAILED tests/test_preflight_c305.py::test_preflight_probe_evidence_sha_matches_state_and_bytes - AssertionError:
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+FAILED tests/test_preflight_c305.py::test_preflight_path_b_and_genuinely_new_empty - AssertionError:
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+FAILED tests/test_preflight_c305.py::test_preflight_reachable_space_closed - AssertionError:
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...ptoquantstatarbstrats/cryptoquantstatarbstrats/reports/c305_reachability_probe_20261115T030618Z.json"\n}\n', stderr='').returncode
+FAILED tests/test_campaign_resume.py::test_state_has_active_handoff_and_completed_campaign - AssertionError: state.yaml missing active_initial_task
+assert 'active_initial_task' in "updated_at_utc: '2026-12-19T07:58:58Z'\nhandoff_refreshed_at_utc: '2026-12-19T07:58:58Z'\nckpt_dispent_10x315648: 80/...9_status + SHAs, replace c69_pre_specified with c69_status, add c70_pre_specified, refresh header, ONE commit, EXIT.\n"
+FAILED tests/test_campaign_resume.py::test_handoff_forbids_duplicate_handoff_file - AssertionError: AGENTS.md must explicitly forbid HANDOFF.md
+assert 'HANDOFF.md' in '**Handoff written:** 2026-12-19T07:58:58Z. **State verified** 2026-12-19T07:58:58Z (repo cryptoquantstatarbstrats; pr... suite runtime. cancel_wakeup list EMPTY; exactly ONE +6h wakeup to be re-armed after registry emission completes.\n\n'
+FAILED tests/test_preflight_c443.py::test_cache_meta_rqa_params_distinct - AssertionError: meta must not contain rqa_params (prior campaign params)
+assert 'rqa_params' not in {'generated_at_utc': '20261212T094746Z', 'campaign': 443, 'part': 'feature_build', 'interval': '5m', ...}
+FAILED tests/test_run_final_program_closure_audit.py::test_closure_audit_exits_zero - AssertionError: {
+    "reachable_space": "OPEN",
+    "campaigns_aggregated": 36,
+    "total_configs_recorded": 0,
+    "edge_proven": false,
+    "binding_constraint": "multiple_testing",
+    "errors": 3,
+    "artifact": {
+      "path": "reports/program_closure_final_20261219T090700Z.json",
+      "sha256": "c94e99467c67c4538118a9933b351f372c1c6867f77138a845f30cb4c932a410"
+    }
+  }
+  closure audit FAIL: reports/program_closure_final_20261219T090700Z.json
+
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/script...7138a845f30cb4c932a410"\n  }\n}\nclosure audit FAIL: reports/program_closure_final_20261219T090700Z.json\n', stderr='').returncode
+FAILED tests/test_run_final_program_closure_audit.py::test_closure_report_is_terminal_negative - AssertionError: assert 'OPEN' == 'CLOSED'
+
+  - CLOSED
+  + OPEN
+24 failed, 6180 passed, 3 skipped, 4601 warnings in 1474.88s (0:24:34)
