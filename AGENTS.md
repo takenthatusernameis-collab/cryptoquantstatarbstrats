@@ -10,7 +10,7 @@
 >
 > **EXECUTE EXACTLY THE FOLLOWING SEQUENCE FOR C82 -- NO EXCEPTIONS:**
 >
-> 1. **C82 SCRIPTS TBD**: create scripts/run_c82_realized_kernel_shock_mr_costed_oos.py + scripts/generate_campaign82_artifacts.py + scripts/emit_campaign82_registry.py following the C81 template; py_compile OK; smoke-test OK on a real-panel slice. Do NOT use smoke configs for the real run. Proceed to step 2.
+> 1. **C82 SCRIPTS TBD**: create scripts/run_c82_realized_kernel_shock_mr_costed_oos.py + scripts/generate_campaign82_artifacts.py + scripts/emit_campaign82_registry.py following the C81 template; py_compile OK; smoke-test OK on a real-panel slice. Do NOT use smoke configs for the real run. **Bottleneck clarification:** scripts/run_c82_realized_quarticity_shock_mr_costed_oos.py already exists but implements Realized Quarticity (4th-power of returns), a DIFFERENT mechanic from the pre-specified C82 Realized Kernel (kernel-weighted sum of squared returns/autocovariances over trailing bandwidth H; Bartlett/Parzen/Tukey-Hanning; ZLB=168h). Do NOT substitute quarticity for kernel C82; create the kernel script per the C81 template as stated. Proceed to step 2.
 > 2. **RUN C82 ARTIFACTS**: python3 scripts/generate_campaign82_artifacts.py. Confirm reports/*costed_oos_<ts>.json exists with oos_edge_proven per pre-stated edge rule.
 > 3. **EMIT C82 REGISTRY**: python3 scripts/emit_campaign82_registry.py (runs pytest + writes reports/strategy_edge_registry_<ts>.json). Confirm pytest passes and registry written.
 > 4. **RECORD C82**: compute SHA256 of C82 OOS artifact + registry, add c82_status to research_state/state.yaml (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN), add c83_pre_specified. fresh UTC, active_campaign: C82, next_campaign: C83. Verify yaml parses.
