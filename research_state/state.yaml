@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-19T03:59:46Z'
-handoff_refreshed_at_utc: '2026-12-19T03:59:46Z'
+updated_at_utc: '2026-12-19T05:02:23Z'
+handoff_refreshed_at_utc: '2026-12-19T05:02:23Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)
 ckpt_fuzzyent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)
 ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok
@@ -9,10 +9,10 @@ ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:
   '
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C74
-next_campaign: C75
+latest_campaign_done: C75
+next_campaign: C76
 oos_edge_proven: false
-active_campaign: C74
+active_campaign: C75
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
 c59_edge_proven: false
@@ -377,6 +377,22 @@ c74_runner: scripts/generate_campaign74_artifacts.py
 c74_registry_emitter: scripts/emit_campaign74_registry.py
 c74_pre_specified: C74 -- COMPLETE ts20261219T035816Z RETRACTED formal negative; see c74_status/c74_artifact_sha256/c74_registry_sha256 above (kept for handoff continuity).
 c75_pre_specified: 'C75 -- next campaign in the locked crypto-quant stat-arb chain; Volume Herfindahl-Hirschman Index (HHI) concentration Shock Mean Reversion on real_quote_volume 1h panel (11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP on data/cache/volume_1h_full.pkl + data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl, 5112 common bars); W=48/ZLB=168/ENTRY_Z=1.25/EXIT_Z=0.25/MAX_HOLD=12/WF 720/168/168/cost grid fee=slip 0/5/10/20/40bps; full literal-2592-config costed OOS sweep, no smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Distinct from C70 LQD (P50-P25), C71 UQD (P75-P50), C72 Bowley quartile skewness, C73 Kelly decile skewness, C74 Theil T GE(1) inequality: HHI = sum((x_i/mu)^2) value-squared concentration index; d_z over ZLB -> fade shocks d_z>=1.25 SHORT, <=-1.25 LONG; t->t+1 exec. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
+c75_status: COMPLETE_FORMAL_NEGATIVE
+c75_verdict: RETRACTED
+c75_edge_proven: false
+c75_any_exposure: true
+c75_all_costs_positive: false
+c75_beats_bh_rule: false
+c75_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c75_artifact: reports/real_quote_volume_renyi2_collision_entropy_shock_mr_costed_oos_20261219T041136Z.json
+c75_artifact_sha256: 6ed8d9a52a90a6c6b4298e71b58451b0590589f8bbcb49d99160a65343c0dd72
+c75_registry: reports/strategy_edge_registry_20261219T041147Z.json
+c75_registry_sha256: 260aff82cf4d07fa29bdddcbbd8c25c46117308b78e794e7710baeea63dde72d
+c75_data_panel: data/cache/volume_1h_full.pkl (real Binance 1h quote volume, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 bars, 2026-04-01..2026-10-30) + data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl (1h spot, 5112 bars); W=48 ZLB=168 ENTRY_Z=1.25 EXIT_Z=0.25 MAX_HOLD=12 WF 720/168/168 cost grid 0-40bps; full 11-asset costed OOS sweep, no smoke config
+c75_sweep_finished_at_utc: '2026-12-19T04:11:36Z'
+c75_runner: scripts/generate_campaign75_artifacts.py
+c75_registry_emitter: scripts/emit_campaign75_registry.py
+c76_pre_specified: 'C76 -- next campaign in the locked crypto-quant stat-arb chain; full literal-2592-config costed OOS sweep on the full available real panel = 11 assets x cost grid, no smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Mechanic TBD -- must create scripts/generate_campaign76_artifacts.py + scripts/emit_campaign76_registry.py following the C74/C75 template, fail-closed, real data only. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
 c70_pre_specified: C70 -- COMPLETE ts20261218T202421Z RETRACTED formal negative; see c70_status/c70_artifact_sha256 above (kept for handoff continuity).
 c70_session_update: 2026-12-18T21:10Z -- C70 real_quote_volume Rolling Lower Quartile Dispersion (LQD=P50-P25) dispersion shock MR COMPLETE ts20261218T202421Z RETRACTED formal negative (oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, 11 assets, 5112 common bars); no metrics.npz (single OOS artifact); OOS SHA 1d4ff463a61f7ee85a7b9cc89aa3cd35cd7cd386d88d3829bd538a5cb3bb63f0; registry SHA 304293fac0a0a4df1684ceae97e53aba1743fe3fd804381ec3582f2ec84ee737; next C71 pre-specified; one +6h wakeup to be re-armed; cancel_wakeup list EMPTY before re-arm.
 c71_session_update: 2026-12-18T22:05:32Z -- C71 real_quote_volume Rolling Upper Quartile Dispersion (UQD=P75-P50) dispersion shock MR COMPLETE ts20261218T220315Z RETRACTED formal negative (oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 common bars); OOS artifact SHA 301cf9e3273fb8060c98e14f6006f5ad9afe679fb61ab109bdf4a86818ca6d06; registry SHA 6e3ec2481684c6f8da1c164730d552650875169cdd4aebfc314be639d2228889; next C72 pre-specified; one +6h wakeup to be re-armed; cancel_wakeup list EMPTY before re-arm.
