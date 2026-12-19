@@ -296,76 +296,81 @@ def _ckpt_dir(n_assets: int, n_bars: int) -> Path:
     return METRICS_CACHE.parent / f"_ckpt_c82_realized_kernel_{n_assets}x{n_bars}"
 
 
-def _rk_asset_kind(args: tuple) -> tuple:
-    i, kernel, ret, seed = args
-    base = {}
-    for L in LOOKBACKS:
-        base[int(L)] = _rk_series(ret, L, kernel)
-    if kernel.endswith("_placebo"):
-        pass  # placebo applied at panel level below
-    return int(i), str(kernel), base
+def _rk_asset_all_kernels(args: tuple) -> tuple:
+    """Compute, for one asset, the realized-kernel series for EVERY kernel x
+    EVERY bandwidth (the kernel dimension must not be dropped). Returns
+    (i, {kernel: {L: series}}). The placebo panel is derived at the assembly
+    step by i.i.d.-permuting each real (kernel, L) series."""
+    i, ret, seed = args
+    base: dict = {}
+    for kernel in KERNELS:
+        base[kernel] = {}
+        for L in LOOKBACKS:
+            base[kernel][int(L)] = _rk_series(ret, L, kernel)
+    return int(i), base
 
 
 def build_underlying(log_return: np.ndarray, n_workers: int = 4) -> dict:
     """Compute (or resume) real + i.i.d.-permuted-placebo realized-kernel panels
-    with per-(asset,key) checkpoints (480 total = 240 real + 240 placebo)
-    and a combined features npz cache."""
+    keyed by [kernel][L] with per-(asset,kernel,L) checkpoints
+    (4 kernels x 6 bandwidths x 10 assets = 240 real files) and a combined
+    features npz cache. Placebo is derived by i.i.d.-permuting each real
+    (kernel, L) series, preserving the marginal distribution."""
     R = np.asarray(log_return, dtype=np.float64)
     n_assets, T = R.shape
     cd = _ckpt_dir(n_assets, T)
     cd.mkdir(parents=True, exist_ok=True)
 
-    def _cf(kind, i, key):
-        return cd / f"{kind}_{i}_{key}.npy"
+    def _cf(i, kernel, L, kind):
+        return cd / f"{kind}_{kernel}_H{L}.npy"
 
     def _all_exist(i, kind):
-        return all(_cf(kind, i, f"H{L}").exists() for L in LOOKBACKS)
+        return all(_cf(i, kernel, L, kind).exists()
+                   for kernel in KERNELS for L in LOOKBACKS)
 
     def _load_all(i, kind):
-        return {int(L): np.load(_cf(kind, i, f"H{L}")) for L in LOOKBACKS}
+        return {kernel: {int(L): np.load(_cf(i, kernel, L, kind))
+                         for L in LOOKBACKS} for kernel in KERNELS}
 
     results: dict = {}
-    for kind in ("real", "placebo"):
-        pending = []
-        for i in range(n_assets):
-            if _all_exist(i, kind):
-                try:
-                    results[(i, kind)] = _load_all(i, kind)
-                    continue
-                except Exception:  # noqa: BLE001
-                    pass
-            pending.append((i, kind, R[i], PLACEBO_SEED))
-        if pending:
-            n_workers = max(1, min(int(n_workers), len(pending)))
-            done = 0
-            total = len(pending)
-            with ProcessPoolExecutor(max_workers=n_workers) as ex:
-                futs = [ex.submit(_rk_asset_kind, t) for t in pending]
-                for fut in as_completed(futs):
-                    i, kind_, base = fut.result()
-                    results[(i, kind_)] = base
-                    for k, v in base.items():
-                        np.save(_cf(kind_, i, f"H{int(k)}"), v)
-                    done += 1
-                    n_files = len(list(cd.glob("*.npy")))
-                    if done % 5 == 0 or done == total:
-                        print(f"[C82] rk ckpt progress: {done}/{total} ({kind}) "
-                              f"({n_files}/{len(LOOKBACKS) * n_assets * 2} files on disk)",
-                              flush=True)
+    pending = [i for i in range(n_assets) if not _all_exist(i, "real")]
+    if pending:
+        n_workers = max(1, min(int(n_workers), len(pending)))
+        done = 0
+        total = len(pending)
+        with ProcessPoolExecutor(max_workers=n_workers) as ex:
+            futs = [ex.submit(_rk_asset_all_kernels, (i, R[i], PLACEBO_SEED))
+                    for i in pending]
+            for fut in as_completed(futs):
+                i, base = fut.result()
+                results[(i, "real")] = base
+                for kernel in KERNELS:
+                    for L in LOOKBACKS:
+                        np.save(_cf(i, kernel, L, "real"), base[kernel][int(L)])
+                done += 1
+                n_files = len(list(cd.glob("*.npy")))
+                if done % 5 == 0 or done == total:
+                    print(f"[C82] rk ckpt progress: {done}/{total} "
+                          f"({n_files}/{len(KERNELS) * len(LOOKBACKS) * n_assets} "
+                          f"files on disk)", flush=True)
 
-    # Apply iid-permuted placebo to the realized-kernel panels (permute the
-    # kernel-volatility series itself, preserving the marginal distribution).
     all_keys = [int(L) for L in LOOKBACKS]
-    real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
-    placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
-    for k in all_keys:
-        for i in range(n_assets):
-            real[k][i] = results[(i, "real")][k]
-            base_pl = results[(i, "real")][k]
-            placebo[k][i] = _iid_permuted_surrogate(base_pl, PLACEBO_SEED)
+    real = {kernel: {int(L): np.full((n_assets, T), np.nan, dtype=float)
+                     for L in all_keys} for kernel in KERNELS}
+    placebo = {kernel: {int(L): np.full((n_assets, T), np.nan, dtype=float)
+                        for L in all_keys} for kernel in KERNELS}
+    for kernel in KERNELS:
+        for L in all_keys:
+            for i in range(n_assets):
+                real[kernel][int(L)][i] = results[(i, "real")][kernel][int(L)]
+                placebo[kernel][int(L)][i] = _iid_permuted_surrogate(
+                    results[(i, "real")][kernel][int(L)], PLACEBO_SEED)
     try:
-        save_dict = {f"H{L}": real[(int(L))] for L in LOOKBACKS}
-        save_dict.update({f"H{L}_placebo": placebo[(int(L))] for L in LOOKBACKS})
+        save_dict = {}
+        for kernel in KERNELS:
+            for L in all_keys:
+                save_dict[f"{kernel}_H{L}"] = real[kernel][int(L)]
+                save_dict[f"{kernel}_H{L}_placebo"] = placebo[kernel][int(L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
         print(f"[C82] wrote realized-kernel features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
@@ -420,10 +425,10 @@ def build_scores(underlying: dict, lookbacks: tuple) -> dict:
         for surrogate in (False, True):
             signal = f"{kernel}_{'placebo' if surrogate else 'dev'}"
             base = underlying["placebo"] if surrogate else underlying["real"]
-            n_assets, T = next(iter(base.values())).shape
+            n_assets, T = base[kernel][int(lookbacks[0])].shape
             for L in lookbacks:
                 z = np.full((n_assets, T), np.nan, dtype=float)
-                series = base[int(L)]
+                series = base[kernel][int(L)]
                 for i in range(n_assets):
                     _, z[i] = _trailing_z(series[i], ZLB_BARS)
                 scores[(signal, int(L))] = z
