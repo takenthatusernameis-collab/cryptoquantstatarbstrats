@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-19T22:03:04Z'
-handoff_refreshed_at_utc: '2026-12-19T22:03:04Z'
+updated_at_utc: '2026-12-19T22:40:00Z'
+handoff_refreshed_at_utc: '2026-12-19T22:40:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)
 ckpt_fuzzyent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)
 ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok
@@ -10,10 +10,10 @@ ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
 reachable_real_data_cross_sectional_stat_arb_space_scope: "USDT-M/spot/options C281B-C304 formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope CLOSED; C305 closure remains CLOSED regardless of later campaign counter"
-latest_campaign_done: C82
-next_campaign: C83
+latest_campaign_done: C83
+next_campaign: C84
 oos_edge_proven: false
-active_campaign: C82
+active_campaign: C83
 active_initial_task: "C82 COMPLETE ts20261219T21:36:28Z RETRACTED formal negative (oos_edge_proven=false; any_exposure=true; all_costs_positive=false; beats_bh_rule=false; 10 assets BTC/ETH/SOL/XRP/BNB/DOGE/ADA/LINK/AVAX/LTC on price-only 5m panel, 26208 bars, 2026-08-01..2026-10-30; ZLB=168h FRAC=1/3 exec t->t+1 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep; OOS artifact reports/real_price_realized_kernel_shock_mr_costed_oos_20261219T213628Z.json SHA 6552637c649e1ccd88dc538da0dc740d2307271790dd1f49af960ccd963605b9; registry reports/strategy_edge_registry_20261219T213849Z.json SHA 4758f5bc8025a5791168b58b90c828aecdcbcceb91be65059a958699a1bf2583; metrics cache SHA 3b2cbe974a5150865b71d99d7f2d1fa523d3a700aa966ac195fb7717cb239899; binding all_cost_slices_nonpositive_and_not_beating_bh). Next: C83 pre-specified below (full literal-2592-config costed OOS sweep on the full available real panel, real-data-only fail-closed edge validation, no smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Pre-specify C83 mechanic/scripts in the next session; active_campaign:C82 next_campaign:C83 fresh UTC -> verify yaml parses -> re-arm ONE +6h wakeup (check cancel_wakeup list first so you never stack two) -> replace AGENTS.md header + INITIAL TASK MESSAGE + campaigns list + top of state.yaml with fresh timestamp + c59_status/.../c82_status + SHAs -> ONE handoff commit -> EXIT SESSION IMMEDIATELY. Smoke configs are NOT progress. Future agents cannot avoid the heavy work: full costed OOS sweep on the real panel is the only progress metric."
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
