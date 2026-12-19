@@ -3,18 +3,19 @@
 
 Campaign 83 — Realized Quarticity (fourth-power sum / sample std / median
 absolute deviation / mean absolute deviation of fourth-powered simple returns
-over trailing lookback L) Shock Mean Reversion on validated real price-only 5m
-closes, NOT a rerun of C51-C82.
+over trailing lookback L) Shock Mean Reversion on validated real price-only
+5m closes, NOT a rerun of C51-C82.
 
 PRE-STATED HYPOTHESIS (fixed before seeing OOS results):
 "Realized Quarticity Shock Mean Reversion"
 
 Mechanic (pre-stated):
-- Causal trailing realized-quarticity: q[t] = r[t]**4; trailing measure over
-  lookback L: rq_sum4/rq_std4/rq_mad4/rq_meanabs4 of q. 4 measures x {dev,
-  iid-permuted placebo seed 20261471} = 8 signals.
-- z-score each over causal ZLB window (ZLB=168h = 2016 bars) -> d_z.
-- Mean-revert quarticity shock deviations (fade deviations): cross-sectional
+- Causal trailing realized-quarticity measures over lookback L:
+  rq_sum4[t] = sum q[k], rq_std4[t] = sample std(q), rq_mad4[t] = median|q-med|,
+  rq_meanabs4[t] = mean|q-mean| over trailing L, where q[k]=r[k]**4.
+- z-score each measure over its own causal trailing ZLB window (ZLB=168h =
+  2016 bars) -> d_z.
+- Mean-revert quarticity-shock deviations (fade deviations): cross-sectional
   ranks: top FRAC (abnormally high quarticity deviation) -> SHORT; bottom FRAC
   (abnormally low) -> LONG. exec t->t+1 (causal), rebalance every H bars.
 - WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps. B&H benchmark
@@ -34,14 +35,11 @@ FULL SWEEP SHAPE (this is the complete run; no smoke configs ever):
 
 Distinctness (pre-stated; differs from C51-C82):
 - C83 is the first campaign in the C59-C83 chain to trade a causal trailing
-  close-based fourth-power realized-quarticity deviation on the price-only 5m
-  panel. Not a close-based sum-of-squares RV (C81 rv_sumsq/rv_std/rv_mad/
-  rv_meanabs), not a kernel-weighted realized-vol deviation (C82 Bartlett/
-  Parzen/Tukey-Hanning/Rectangular), not an OHLC range-vol (C80 Parkinson/
-  GK/RS/ES), not a bipower variation (C79), not a volume statistic (C70-78),
-  not entropy/fractal/variance-ratio/BDS/CD (C51-69). The fourth-power
-  transform (kurtosis/jump-intensity) is genuinely distinct from the second-
-  power and kernel-weighted transforms of C81/C82.
+  close-based realized-quarticity (fourth-power) deviation on the price-only
+  5m panel. Not a realized-kernel-volatility (C82), not a close-based RV
+  (C81 sum-of-squares), not an OHLC range-vol (C80 Parkinson/GK/RS/ES),
+  not a bipower variation (C79), not a volume statistic (C70-78), not
+  entropy/fractal/variance-ratio/BDS/CD (C51-69).
 
 Edge rule (pre-stated, fail-closed): oos_edge_proven=true IFF executed
 exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
@@ -134,7 +132,6 @@ def main() -> int:
                 "beats_bh_rule", "binding_constraint"):
         if key not in d:
             problems.append(f"missing top-level field {key}")
-    # fail-closed: artifact must carry the pre-stated edge rule
     if not d.get("edge_rule_pre_stated"):
         problems.append("missing edge_rule_pre_stated")
 

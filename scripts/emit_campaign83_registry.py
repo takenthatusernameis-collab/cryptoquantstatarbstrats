@@ -2,10 +2,10 @@
 """Emit Campaign 83 strategy edge registry (fail-closed, supersedes C82).
 
 Records the C83 OOS result (from the full literal 2592-config costed OOS sweep
-on the full real price-only 5m panel, 10 assets x 26208 bars, realized-quarticity
-mechanic), the pending C82 continuity artifact, and the full pytest suite result.
-Fail-closed: oos_edge_proven is never hardcoded; it is read from the C83
-artifact and recomputed consistently.  Real data only, no proxies/fabrication/
+on the full real price-only 5m panel, 10 assets x 26208 bars, quarticity
+mechanic), the pending C82 continuity artifact, and the full pytest suite
+result. Fail-closed: oos_edge_proven is never hardcoded; it is read from the
+C83 artifact and recomputed consistently.  Real data only, no proxies/fabrication/
 threshold weakening.
 """
 from __future__ import annotations
@@ -194,7 +194,7 @@ def main() -> None:
                 "scripts/emit_campaign83_registry.py",
             ] if p
         ],
-        "c83_hypothesis": "real price Realized Quarticity (rq_sum4/rq_std4/rq_mad4/rq_meanabs4 of fourth-powered returns over trailing L) shock MR; causal trailing RQ measure z over ZLB=168h, fade shocks cross-sectionally FRAC=1/3, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; distinct from C51-C82 incl. C82 realized-kernel-volatility, C81 close-based RV (2nd power), C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD",
+        "c83_hypothesis": "real price Realized Quarticity (fourth-power sum / sample std / median absolute deviation / mean absolute deviation of fourth-powered simple returns over trailing lookback L) shock MR; causal trailing RQ measure z over ZLB=168h, fade shocks cross-sectionally FRAC=1/3, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; distinct from C51-C82 incl. C82 realized-kernel vol, C81 close-based RV, C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD",
         "c83_oos_result": c83,
         "c82_continuity": c82,
         "c83_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
