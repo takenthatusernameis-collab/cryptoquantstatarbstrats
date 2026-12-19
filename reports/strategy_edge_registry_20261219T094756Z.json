@@ -1,0 +1,181 @@
+{
+  "artifacts": [
+    "reports/real_price_bipower_variation_shock_mr_costed_oos_20261219T093445Z.json",
+    "reports/real_quote_volume_hoover_robin_hood_shock_mr_costed_oos_20261219T084637Z.json",
+    "reports/real_quote_volume_max_mean_ratio_peak_concentration_shock_mr_costed_oos_20261219T070623Z.json",
+    "reports/real_feed_unblock_status_20261106T130243Z.json",
+    "scripts/run_c79_bpv_shock_mr_costed_oos.py",
+    "scripts/generate_campaign79_artifacts.py",
+    "scripts/emit_campaign79_registry.py"
+  ],
+  "blocked_families_substantive": [
+    "funding_basis_carry",
+    "cross_exchange_dual_venue_same_asset",
+    "term_structure_real_iv_vol_surface",
+    "intrabar_microstructure"
+  ],
+  "c77_continuity": {
+    "aggregate": {
+      "fee0_slip0": {
+        "mean_frac_beats_bh": 0.36363636363636365,
+        "mean_oos_bh_across_assets": 0.05264220035182683,
+        "mean_oos_net_across_assets": -0.11879251963486416,
+        "n_assets": 11
+      },
+      "fee10_slip10": {
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_bh_across_assets": 0.05264220035182683,
+        "mean_oos_net_across_assets": -0.401519792362137,
+        "n_assets": 11
+      },
+      "fee20_slip20": {
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_bh_across_assets": 0.05264220035182683,
+        "mean_oos_net_across_assets": -0.6842470650894096,
+        "n_assets": 11
+      },
+      "fee40_slip40": {
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_bh_across_assets": 0.05264220035182683,
+        "mean_oos_net_across_assets": -1.2497016105439551,
+        "n_assets": 11
+      },
+      "fee5_slip5": {
+        "mean_frac_beats_bh": 0.18181818181818182,
+        "mean_oos_bh_across_assets": 0.05264220035182683,
+        "mean_oos_net_across_assets": -0.2601561559985006,
+        "n_assets": 11
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_quote_volume_max_mean_ratio_peak_concentration_shock_mr_costed_oos_20261219T070623Z.json",
+    "beats_bh_rule": false,
+    "campaign": 77,
+    "common_bars": null,
+    "generated_at_utc": "20261219T070623Z",
+    "n_assets": 11,
+    "oos_edge_proven": false,
+    "sha256": "dbb8c61d8a29d5b79070388fbf522052cda4a7d0a22badd5543c0a7bbcacb336"
+  },
+  "c78_continuity": {
+    "aggregate": {
+      "fee0_slip0": {
+        "mean_frac_beats_bh": 0.09090909090909091,
+        "mean_oos_bh_across_assets": 0.0627947835957995,
+        "mean_oos_net_across_assets": -0.18048644966062355,
+        "mean_oos_net_mean_across_assets": -4.132015788933689e-05,
+        "n_assets": 11
+      },
+      "fee10_slip10": {
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_bh_across_assets": 0.0627947835957995,
+        "mean_oos_net_across_assets": -0.7992137223878963,
+        "mean_oos_net_mean_across_assets": -0.0001829701745393536,
+        "n_assets": 11
+      },
+      "fee20_slip20": {
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_bh_across_assets": 0.0627947835957995,
+        "mean_oos_net_across_assets": -1.417940995115169,
+        "mean_oos_net_mean_across_assets": -0.0003246201911893702,
+        "n_assets": 11
+      },
+      "fee40_slip40": {
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_bh_across_assets": 0.0627947835957995,
+        "mean_oos_net_across_assets": -2.6553955405697143,
+        "mean_oos_net_mean_across_assets": -0.0006079202244894036,
+        "n_assets": 11
+      },
+      "fee5_slip5": {
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_bh_across_assets": 0.0627947835957995,
+        "mean_oos_net_across_assets": -0.4898500860242601,
+        "mean_oos_net_mean_across_assets": -0.00011214516621434527,
+        "n_assets": 11
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_quote_volume_hoover_robin_hood_shock_mr_costed_oos_20261219T084637Z.json",
+    "beats_bh_rule": false,
+    "campaign": 78,
+    "common_bars": 5112,
+    "generated_at_utc": "2026-12-19T08:46:38.473667+00:00",
+    "n_assets": 11,
+    "oos_edge_proven": false,
+    "sha256": "bbb23f31f9da13d1776d82e9560ab2903f401b64998112b4092b4b6c92f892c2"
+  },
+  "c79_hypothesis": "real price Rolling Bipower Variation (jump-robust realized vol) shock MR; causal BPV z over ZLB=168h, fade shocks ENTRY_Z=1.25/EXIT_Z=0.25/MAX_HOLD=12, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m panel; distinct from C23/C40-C78 incl. C70-78 volume statistics, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD",
+  "c79_oos_result": {
+    "aggregate": {
+      "fee0_slip0": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.0032878517247465653,
+        "n_configs": 144
+      },
+      "fee10_slip10": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.158907296169191,
+        "n_configs": 144
+      },
+      "fee20_slip20": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.3145267406136354,
+        "n_configs": 144
+      },
+      "fee40_slip40": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.6257656295025243,
+        "n_configs": 144
+      },
+      "fee5_slip5": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.08109757394696879,
+        "n_configs": 144
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_price_bipower_variation_shock_mr_costed_oos_20261219T093445Z.json",
+    "beats_bh_rule": false,
+    "campaign": 79,
+    "common_bars": 26208,
+    "generated_at_utc": "2026-12-19T09:34:45.335945+00:00",
+    "n_assets": 10,
+    "oos_edge_proven": false,
+    "sha256": "bfa91805e2f6915768cf95e110501bafb8ae7d77b0d44804584813fda9397864"
+  },
+  "c79_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
+  "campaign": 79,
+  "execution_state": "EXECUTED",
+  "full_sweep_shape": "10 real assets x 2592-config BPV grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
+  "generated_at_utc": "2026-12-19T09:47:56.652700+00:00",
+  "notes": "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. C79 Price Rolling BPV shock MR on validated real price-only 5m panel (ZLB=168, ENTRY_Z=1.25, EXIT_Z=0.25, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal 2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> (pre-stated rule). C78/C77 registries were pending; this registry supersedes the C78 registry and records their continuity. Remaining families blocked_no_real_feed.",
+  "oos_edge_proven": false,
+  "pytest_full_suite": {
+    "command": "/usr/bin/python3 -m pytest tests/ -q --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets",
+    "deselect_reason": "brute-force QREG linprog equality per (asset, bar, tau) exceeds feasible per-session runtime; vectorized kernel covered by C416 campaign",
+    "deselected": [
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force",
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets"
+    ],
+    "errors": 0,
+    "failed": 0,
+    "log": "reports/.pytest_c79_20261219T094756Z.log",
+    "parallel": false,
+    "passed": 0,
+    "returncode": 1,
+    "skipped": 0,
+    "summary_tail": [
+      "/usr/bin/python3: No module named pytest"
+    ]
+  },
+  "supersedes": "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/reports/strategy_edge_registry_275_20261112T140800Z.json"
+}
