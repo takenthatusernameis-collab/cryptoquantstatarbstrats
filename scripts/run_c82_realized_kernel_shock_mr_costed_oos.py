@@ -322,7 +322,7 @@ def build_underlying(log_return: np.ndarray, n_workers: int = 4) -> dict:
     cd.mkdir(parents=True, exist_ok=True)
 
     def _cf(i, kernel, L, kind):
-        return cd / f"{kind}_{kernel}_H{L}.npy"
+        return cd / f"{kind}_{i}_{kernel}_H{L}.npy"
 
     def _all_exist(i, kind):
         return all(_cf(i, kernel, L, kind).exists()
@@ -355,6 +355,9 @@ def build_underlying(log_return: np.ndarray, n_workers: int = 4) -> dict:
                           f"files on disk)", flush=True)
 
     all_keys = [int(L) for L in LOOKBACKS]
+    for i in range(n_assets):
+        if (i, "real") not in results:
+            results[(i, "real")] = _load_all(i, "real")
     real = {kernel: {int(L): np.full((n_assets, T), np.nan, dtype=float)
                      for L in all_keys} for kernel in KERNELS}
     placebo = {kernel: {int(L): np.full((n_assets, T), np.nan, dtype=float)
