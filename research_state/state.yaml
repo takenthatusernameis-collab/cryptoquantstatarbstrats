@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-19T05:02:23Z'
-handoff_refreshed_at_utc: '2026-12-19T05:02:23Z'
+updated_at_utc: '2026-12-19T06:40:00Z'
+handoff_refreshed_at_utc: '2026-12-19T06:40:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z; 5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z; c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY this session)
 ckpt_fuzzyent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-17T04:57:25Z; 5 SHA256 reports + campaign449_fuzzyent_metrics.npz written 2026-12-17T04:57:25Z; c449_status recorded below; ckpt(c449) per-(asset,key) auto-committed, git clean; C449 FuzzyEnt RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant none/share 0.0)
 ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:03:00Z; 5 SHA256 reports + campaign450_apen_metrics.npz written 2026-12-18T04:03:00Z; c450_status recorded below; ckpt(c450) per-(asset,key) auto-committed, git clean; C450 ApEn RETRACTED formal negative (0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant apen_m2_k128_dev 0.1621, attribution_ok false; metrics SHA ed0326efc49d4e1d068d2dc6671ef0f12867bee25bb130bf38c789a55fca3e35). C51 Renyi Entropy COMPLETE ts20261218T040412Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant renyi_a4_dev 0.1681; 80/80 ckpts + 5 SHA256 reports + campaign51_renyi_metrics.npz metrics SHA a58093066474d321768c9b2f688525c376f2a47252c60d7526019325531f9a45; c51_status recorded below). C52 Tsallis Entropy COMPLETE ts20261218T043800Z (RETRACTED formal negative, 0 edge, 0 survive Holm+BH over 2592, binding multiple_testing, dominant tsallis_q4_dev 0.2266, attribution_ok
@@ -9,10 +9,11 @@ ckpt_apen_10x315648: '80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-18T04:
   '
 repo: cryptoquantstatarbstrats
 focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS edge validation
-latest_campaign_done: C75
-next_campaign: C76
+reachable_real_data_cross_sectional_stat_arb_space_scope: "USDT-M/spot/options C281B-C304 formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope CLOSED; C305 closure remains CLOSED regardless of later campaign counter"
+latest_campaign_done: C76
+next_campaign: C77
 oos_edge_proven: false
-active_campaign: C75
+active_campaign: C76
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
 c59_edge_proven: false
@@ -288,13 +289,17 @@ c69_sweep_finished_at_utc: '2026-12-18T20:01:17Z'
 c69_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); full literal 2592-config sweep run on full available real 10x26208 panel
 c305_program_closure:
   integrity_audit_json:
-    path: reports/program_closure_integrity_audit_20261218T211211Z.json
+    path: reports/program_closure_integrity_audit_20261115T111757Z.json
+    sha256: 5d371f6b5b3301857b8826626fc1d2354b2b4b2910ffcd107ca04e50b4c9ec69
   integrity_audit_md:
-    path: reports/program_closure_integrity_audit_20261218T211211Z.md
+    path: reports/program_closure_integrity_audit_20261115T111757Z.md
+    sha256: 40d14e09aa42eb91880d66d9ebf454f1db0d733dc916cb90385d2d89ceacc79f
   closure_report_json:
-    path: reports/program_closure_final_20261218T211211Z.json
+    path: reports/program_closure_final_20261115T111757Z.json
+    sha256: 5b7d46b1c04c59887775f0a69cd379d377a13cf8be61a53caf14e4323f48c517
   closure_report_md:
-    path: reports/program_closure_final_20261218T211211Z.md
+    path: reports/program_closure_final_20261115T111757Z.md
+    sha256: 5541a435d509c5e8cd2042bb843d35ca3508d8c58db277672e7d6266b73d2ccd
 c305_reachability_probe:
   path: reports/c305_reachability_probe_20261115T030618Z.json
   report_sha256: 3a395393d08170976b95022e746fd890076bc6e3cdbada7e917019d402ef1c27
@@ -392,7 +397,29 @@ c75_data_panel: data/cache/volume_1h_full.pkl (real Binance 1h quote volume, 11 
 c75_sweep_finished_at_utc: '2026-12-19T04:11:36Z'
 c75_runner: scripts/generate_campaign75_artifacts.py
 c75_registry_emitter: scripts/emit_campaign75_registry.py
-c76_pre_specified: 'C76 -- next campaign in the locked crypto-quant stat-arb chain; full literal-2592-config costed OOS sweep on the full available real panel = 11 assets x cost grid, no smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Mechanic TBD -- must create scripts/generate_campaign76_artifacts.py + scripts/emit_campaign76_registry.py following the C74/C75 template, fail-closed, real data only. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
+c76_status: COMPLETE_FORMAL_NEGATIVE
+c76_verdict: RETRACTED
+c76_edge_proven: false
+c76_any_exposure: true
+c76_all_costs_positive: false
+c76_beats_bh_rule: false
+c76_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c76_n_survive_holm: 0
+c76_n_survive_bh: 0
+c76_n_survive_both: 0
+c76_stability_pass: false
+c76_mde_pass: false
+c76_attribution_ok: false
+c76_metrics_sha256: 2cd1eb76adf36ff0e1255e9a9c84680b4a30986f2e1e3c25d30f88c83bf79a83
+c76_artifact: reports/real_quote_volume_theil_l_ge0_mld_shock_mr_costed_oos_20261219T060452Z.json
+c76_artifact_sha256: 2cd1eb76adf36ff0e1255e9a9c84680b4a30986f2e1e3c25d30f88c83bf79a83
+c76_registry: reports/strategy_edge_registry_<pending>.json
+c76_registry_sha256: <pending>
+c76_data_panel: data/cache/volume_1h_full.pkl (real Binance 1h quote volume, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 bars, 2026-04-01..2026-10-30) + data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl (1h spot, 5112 bars); W=48 ZLB=168 ENTRY_Z=1.25 EXIT_Z=0.25 MAX_HOLD=12 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full 11-asset costed OOS sweep, no smoke config
+c76_sweep_finished_at_utc: '2026-12-19T06:04:52Z'
+c76_runner: scripts/generate_campaign76_artifacts.py
+c76_registry_emitter: scripts/emit_campaign76_registry.py
+c77_pre_specified: 'C77 -- next campaign in the locked crypto-quant stat-arb chain; full literal-2592-config costed OOS sweep on the full available real panel = 11 assets x cost grid, no smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Mechanic TBD -- must create scripts/generate_campaign77_artifacts.py + scripts/emit_campaign77_registry.py following the C76 template, fail-closed, real data only. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
 c70_pre_specified: C70 -- COMPLETE ts20261218T202421Z RETRACTED formal negative; see c70_status/c70_artifact_sha256 above (kept for handoff continuity).
 c70_session_update: 2026-12-18T21:10Z -- C70 real_quote_volume Rolling Lower Quartile Dispersion (LQD=P50-P25) dispersion shock MR COMPLETE ts20261218T202421Z RETRACTED formal negative (oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, 11 assets, 5112 common bars); no metrics.npz (single OOS artifact); OOS SHA 1d4ff463a61f7ee85a7b9cc89aa3cd35cd7cd386d88d3829bd538a5cb3bb63f0; registry SHA 304293fac0a0a4df1684ceae97e53aba1743fe3fd804381ec3582f2ec84ee737; next C71 pre-specified; one +6h wakeup to be re-armed; cancel_wakeup list EMPTY before re-arm.
 c71_session_update: 2026-12-18T22:05:32Z -- C71 real_quote_volume Rolling Upper Quartile Dispersion (UQD=P75-P50) dispersion shock MR COMPLETE ts20261218T220315Z RETRACTED formal negative (oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 common bars); OOS artifact SHA 301cf9e3273fb8060c98e14f6006f5ad9afe679fb61ab109bdf4a86818ca6d06; registry SHA 6e3ec2481684c6f8da1c164730d552650875169cdd4aebfc314be639d2228889; next C72 pre-specified; one +6h wakeup to be re-armed; cancel_wakeup list EMPTY before re-arm.
