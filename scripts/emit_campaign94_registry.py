@@ -3,10 +3,11 @@
 
 Records the C94 OOS result (from the full literal 2592-config costed OOS sweep
 on the full real price-only 5m panel, 10 assets x 26208 bars,
-sample-entropy mechanic), the pending C93 continuity artifact, and the full
-pytest suite result. Fail-closed: oos_edge_proven is never hardcoded; it is
-read from the C94 artifact and recomputed consistently. Real data only, no
-proxies/fabrication/threshold weakening.
+causal trailing Sample Entropy (Richman-Moorman 2000, self-matches excluded)
+of log returns Shock Mean Reversion), the pending C93 continuity artifact, and
+the full pytest suite result. Fail-closed: oos_edge_proven is never hardcoded;
+it is read from the C94 artifact and recomputed consistently. Real data only,
+no proxies/fabrication/threshold weakening.
 """
 from __future__ import annotations
 
@@ -170,6 +171,7 @@ def artifact_summary(path: str | None) -> dict | None:
         "any_exposure": d.get("any_exposure"),
         "all_costs_positive": d.get("all_costs_positive"),
         "beats_bh_rule": d.get("beats_bh_rule"),
+        "binding_constraint": d.get("binding_constraint"),
         "n_assets": len(d.get("data", {}).get("assets", []) or d.get("per_asset", {})),
         "common_bars": common_bars,
         "aggregate": d.get("aggregate"),
@@ -225,16 +227,16 @@ def main() -> None:
                 "scripts/emit_campaign94_registry.py",
             ] if p
         ],
-        "c94_hypothesis": "real price Rolling Sample Entropy (Richman-Moorman 2000) of log returns shock MR; causal trailing SampEn (conditional embeddings m/m+1, self-matches excluded, ln(B_m)-ln(A_m), Chebyshev r=r_frac*std(window)) of RAW log returns over trailing lookback L, z over ZLB=168h, fade extreme SampEn shocks cross-sectionally FRAC=1/3, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 SampEn (m,r_frac) configs x dev/placebo seed 20261471 x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; distinct from C60 Sample Entropy (conditional embeddings, real_quote_volume 1h), C92 Approximate Entropy (self-matches included), C93 Permutation Entropy (ordinal patterns, Bandt & Pompe), C91 spectral entropy, C90 dispersion entropy of price classes, C89 return sign-autocorrelation, C88 serial-correlation of r/r^2, C87 return-dispersion, C86 downside-risk, C85 ES/CVaR, C84 realized skew/kurtosis, C83 realized quarticity, C82 realized-kernel vol, C81 close-based RV, C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-69 entropy/fractal/variance-ratio/BDS/CD",
+        "c94_hypothesis": "real price Rolling Sample Entropy (Richman-Moorman 2000, conditional embeddings m/m+1, self-matches EXCLUDED, ln(B_m)-ln(A_m)) of log returns Shock Mean Reversion; causal trailing SampEn measure z over ZLB=168h, fade SampEn deviations cross-sectionally FRAC=1/3 (high->SHORT, low->LONG), exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 SampEn configs x dev/iid-permuted-placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; distinct from C51-C93 incl. C92 Approximate Entropy (self-matches included), C93 Permutation Entropy (ordinal patterns), C91 FFT spectral entropy, C90 dispersion entropy, C89 sign-autocorrelation, C88 r/r^2 autocorrelation, C87 return dispersion, C86 downside risk, C85 ES/CVaR, C84 realized skew/kurtosis, C83 realized quarticity, C82 realized-kernel vol, C81 close-based RV, C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD",
         "c94_oos_result": c94,
         "c93_continuity": c93,
         "c94_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
-        "full_sweep_shape": "10 real assets x 2592-config sample-entropy grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals (4 SampEn (m,r_frac) configs x dev/placebo) x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
+        "full_sweep_shape": "10 real assets x 2592-config Sample Entropy grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals (4 SampEn configs x dev/placebo) x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
         "execution_state": blocker_obj.get("status", "EXECUTED") if blocker_obj else "EXECUTED",
         "blocked_families_substantive": blocked,
         "notes": (
             "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. "
-            "C94 Rolling Sample Entropy (Richman-Moorman 2000) of log returns shock MR on validated real price-only 5m closes panel "
+            "C94 Rolling Sample Entropy (Richman-Moorman 2000, self-matches EXCLUDED) of log returns shock MR on validated real price-only 5m closes panel "
             "(ZLB=168, FRAC=1/3, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal "
             "2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> "
             "(pre-stated rule). C93 registry recorded for continuity. "
@@ -248,6 +250,7 @@ def main() -> None:
         "oos_edge_proven": out["oos_edge_proven"],
         "c94_artifact": c94_path and "reports/" + Path(c94_path).name,
         "c94_sha256": c94 and c94.get("sha256"),
+        "c93_artifact": c93_path and "reports/" + Path(c93_path).name,
         "pytest_returncode": pytest_res.get("returncode"),
         "pytest_passed": pytest_res.get("passed"),
         "pytest_failed": pytest_res.get("failed"),

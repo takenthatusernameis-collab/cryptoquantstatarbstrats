@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
 """Generate Campaign 94 artifacts (fail-closed, real data only).
 
-Campaign 94 — Rolling Sample Entropy (Richman-Moorman 2000) of log returns
-Shock Mean Reversion on validated real price-only 5m closes, NOT a rerun of
-C51-C93.
+Campaign 94 — Rolling Sample Entropy (Richman-Moorman 2000, conditional
+embeddings m/m+1, self-matches EXCLUDED, i != j) of log returns Shock Mean
+Reversion on validated real price-only 5m closes, NOT a rerun of C51-C93.
 
 PRE-STATED HYPOTHESIS (fixed before seeing OOS results):
-"Rolling Sample Entropy (Richman-Moorman 2000) of log returns Shock Mean Reversion"
+"Rolling Sample Entropy Shock Mean Reversion"
 
 Mechanic (pre-stated):
 - Causal trailing Sample Entropy over lookback L with embedding m and tolerance
   r = r_frac * std(window):
-    T_m(k) = [u(k), ..., u(k+m-1)]                       k = 0..L-m
-    B_m = #{(a,b): a != b, max_{d<m}|T_m(a)[d] - T_m(b)[d]| <= r}  (self excluded)
-    A_m = #{(a,b): a != b, max_{d<m+1}|T_{m+1}(a)[d] - T_{m+1}(b)[d]| <= r}
-    SampEn = ln(B_m) - ln(A_m)                            NaN if B_m==0 or A_m==0
+      B_m = #{(a,b): a != b, max_d|T_m(a)[d]-T_m(b)[d]| <= r}   (ordered pairs, self excluded)
+      A_m = #{(a,b): a != b, max_d|T_{m+1}(a)[d]-T_{m+1}(b)[d]| <= r}
+      SampEn = ln(B_m) - ln(A_m)                                NaN if B_m==0 or A_m==0
+  over configs (m, r_frac) in {(2,0.20),(2,0.25),(3,0.20),(3,0.25)}.
 - z-score each measure over its own causal trailing ZLB window (ZLB=168h =
-  2016 bars) -> sampen_z.
-- Mean-revert SampEn deviations (fade extreme entropy shocks):
-  cross-sectional ranks: top FRAC (abnormally high SampEn = more
-  random/less predictable -> SHORT [fade predictability]); bottom FRAC
-  (abnormally low SampEn = more deterministic -> LONG).
-  exec t->t+1 (causal), rebalance every H bars.
+  2016 bars) -> d_z.
+- Mean-revert SampEn deviations cross-sectionally: top FRAC (abnormally high
+  SampEn = more random/less predictable) SHORT; bottom FRAC (abnormally low
+  SampEn = more deterministic) LONG. exec t->t+1 (causal), rebalance every H
+  bars. iid-permuted placebo (seed 20261471) per signal.
 - WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps. B&H benchmark
   on the same OOS WF windows.
 
@@ -29,9 +28,9 @@ FULL SWEEP SHAPE (this is the complete run; no smoke configs ever):
   10 real assets (BTC/ETH/SOL/XRP/BNB/DOGE/ADA/LINK/AVAX/LTC) on
   data/cache/campaign290_ohlcv.pkl (real Binance 5m price panel, 26208 common
   bars, 2026-08-01..2026-10-30) x full literal 2592-config grid
-  (8 signals {4 SampEn (m,r_frac) configs x dev/iid-permuted-placebo seed
-  20261471} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3
-  fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
+  (8 signals {4 SampEn configs x dev/iid-permuted-placebo} x 6 lookbacks
+  {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
+  {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
   {taker, maker_blend} = 2592)
   executed cross-sectionally over the full available real price-only 5m panel.
   No smoke/partial configs, no fabricated data/proxies, no in-sample tuning,
@@ -39,23 +38,28 @@ FULL SWEEP SHAPE (this is the complete run; no smoke configs ever):
 
 Distinctness (pre-stated; differs from C51-C93):
 - C94 is causal trailing Sample Entropy (Richman-Moorman 2000, conditional
-  embeddings m/m+1, self-matches excluded, ln(B)-ln(A)) of RAW log returns over
-  trailing lookback L on the price-only 5m panel. Not Sample Entropy of
-  real_quote_volume 1h (C60), not Approximate Entropy self-matches-included
-  (C92), not Permutation Entropy ordinal patterns (C93), not FFT spectral
-  entropy (C91), not dispersion entropy of price classes (C90), not
-  sign-autocorrelation of returns (C89), not autocorrelation of r/r^2 (C88),
-  not return dispersion (C87), not downside risk (C86), not ES/CVaR (C85), not
-  realized skew/kurtosis (C84), not realized quarticity (C83), not
-  realized-kernel vol (C82), not close-based RV (C81), not OHLC range-vol
-  (C80), not bipower variation (C79), not volume statistics (C70-78), not
-  entropy/fractal/variance-ratio/BDS/CD (C51-69).
+  embeddings m/m+1, self-matches EXCLUDED, ln(B)-ln(A)) of RAW log returns
+  over trailing L on the price-only 5m panel. C60 = Sample Entropy of
+  real_quote_volume 1h (conditional embeddings, volume panel). C92 =
+  Approximate Entropy (self-matches INCLUDED, Phi^m-Phi^(m+1)). C93 =
+  Permutation Entropy (Bandt-Pompe ordinal patterns). C91 = FFT spectral
+  entropy. C90 = dispersion entropy of price classes. C89 = return
+  sign-autocorrelation. C88 = autocorrelation of r/r^2. C87 = close-based
+  return dispersion. C86 = downside risk. C85 = ES/CVaR. C84 = realized
+  skew/kurtosis. C83 = realized quarticity. C82 = realized-kernel vol.
+  C81 = close-based RV. C80 = OHLC range-vol. C79 = bipower variation.
+  C72/C73 = volume Bowley/Kelly skewness. C70/C71 = volume quartile
+  dispersion. C68 = BDS. C67 = variance ratio. C66 = HFD. C65 = DMA.
+  C64 = DFA. C63 = MSE. C62 = MF-DFA. C61 = Lempel-Ziv. C59 = Hurst.
+  C58 = Kaufman ER. C57 = excess entropy. C56 = wavelet-packet entropy.
+  C51-55 = Renyi/Tsallis/K/Permutation/Spectral entropy on the 315648-bar
+  space. None is causal trailing Sample Entropy of raw log returns with
+  self-matches excluded over trailing L on the price-only 5m panel.
 
 Edge rule (pre-stated, fail-closed): oos_edge_proven=true IFF executed
 exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
 WF windows. Else false. No in-sample tuning, no threshold weakening, no
-fabricated data/proxies. Price-only close/log-return-based Sample Entropy,
-volume-free.
+fabricated data/proxies.
 """
 from __future__ import annotations
 
@@ -102,7 +106,7 @@ def main() -> int:
     candidates = [
         q for q in REPORTS.glob(PATTERN)
         if q.stat().st_mtime >= start - 2
-        and q.stat().st_mtime <= start + 3600
+        and q.stat().st_mtime <= start + 120
     ]
     if not candidates:
         print(json.dumps({"ok": False, "reason": "no new C94 sample-entropy artifact produced"}))
@@ -164,10 +168,11 @@ def main() -> int:
         "binding_constraint": d.get("binding_constraint"),
         "n_assets": len(assets) if assets else None,
         "common_bars": bars,
-        "config_shape": ("10 assets x 2592-config sample-entropy grid on the full "
+        "config_shape": ("10 assets x 2592-config Sample Entropy grid on the full "
                          "real 10x26208 price-only 5m panel; no smoke configs; "
-                         "2592 = 8 signals (4 SampEn (m,r_frac) configs x dev/placebo) x 6 lookbacks "
-                         "x 3 rebalances x 3 fees x 3 slips x 2 cost variants"),
+                         "2592 = 8 signals (4 SampEn (m,r_frac) configs x "
+                         "dev/placebo) x 6 lookbacks x 3 rebalances x 3 fees "
+                         "x 3 slips x 2 cost variants"),
     }
     print(json.dumps(out, indent=2, sort_keys=True))
     return 0
