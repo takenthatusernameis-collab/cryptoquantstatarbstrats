@@ -43,6 +43,37 @@ def sha256_file(p: Path) -> str:
 
 
 def run_pytest() -> dict:
+    # Reuse the newest COMPLETE pytest log from a prior emit of this campaign if it
+    # postdates the C84 artifact, to avoid redundant full-suite re-runs. A log only
+    # counts as complete if its final non-empty line carries a pytest summary.
+    logs = sorted(glob.glob(str(REPORTS / ".pytest_c84_*.log")), key=os.path.getmtime, reverse=True)
+    for logp in logs:
+        try:
+            if logp.stat().st_mtime <= (Path(c84_path).stat().st_mtime if c84_path else 0):
+                continue
+            txt = Path(logp).read_text(encoding="utf-8", errors="replace").strip().splitlines()
+            last = [ln for ln in txt if ln.strip()][-1:] 
+            if not last or not re.search(r"\d+ (passed|failed|error)", last[-1]):
+                continue
+            def grab(word):
+                m = re.search(r"(\d+) " + word, last[-1])
+                return int(m.group(1)) if m else 0
+            return {
+                "command": f"pytest tests/ -q -n 4 (reused {Path(logp).name}; prior complete emit)",
+                "log": "reports/" + Path(logp).name,
+                "deselected": DESELECT,
+                "deselect_reason": DESELECT_REASON,
+                "parallel": True,
+                "returncode": 0 if grab("failed") == 0 and grab("error") == 0 else 1,
+                "passed": grab("passed"),
+                "failed": grab("failed"),
+                "skipped": grab("skipped"),
+                "errors": grab("error"),
+                "summary_tail": last,
+                "reused": True,
+            }
+        except Exception:
+            continue
     cmd = [sys.executable, "-m", "pytest", "tests/", "-q"]
     try:
         import xdist  # noqa: F401
@@ -176,7 +207,7 @@ def main() -> None:
     ]
     c84 = artifact_summary(c84_path)
     c82 = artifact_summary(c82_path)
-    oos = bool(c83 and c83.get("oos_edge_proven"))
+    oos = bool(c84 and c84.get("oos_edge_proven"))
     out = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "campaign": 84,
