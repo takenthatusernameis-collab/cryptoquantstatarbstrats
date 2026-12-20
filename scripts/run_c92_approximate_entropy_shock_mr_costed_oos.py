@@ -252,13 +252,56 @@ def _c92_apen_naive(x: np.ndarray, m: int, r_frac: float) -> float:
     return float(val)
 
 
-def _c92_apen_series(x: np.ndarray, m: int, r_frac: float, L: int) -> np.ndarray:
-    """Causal rolling ApEn over trailing lookback L for one asset series.
+def _c92_apen_series_all(x: np.ndarray, L: int) -> dict:
+    """All C92 ApEn configs for one trailing lookback L in a single pass.
 
-    For each bar t (window x[t-L+1:t+1]): compute ApEn(m, r=r_frac*std(win))
-    with Chebyshev distance and self-matches. NaN for first L-1 bars and for
-    any non-finite window / zero std. O(n * L log L) with KD-trees.
+    Shares the per-window std and the m=2/3/4 template trees across the
+    (m, r_frac) configs, so the ApEn definition (Chebyshev, self-matches
+    included, r = r_frac * std(window)) is identical to the per-config path
+    but the tree builds/queries are not duplicated. Returns
+    {config_name: series} with NaN for the first L-1 bars and for any
+    non-finite window / zero std.
     """
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    out = {name: np.full(n, np.nan, dtype=float) for name, _m, _r in C92_APEN_CONFIGS}
+    if n < L:
+        return out
+    configs = [(name, int(m), float(r)) for name, m, r in C92_APEN_CONFIGS]
+    tmax = max(m for _n, m, _r in configs) + 1
+    for t in range(L - 1, n):
+        window = x[t - L + 1:t + 1]
+        if not np.isfinite(window).all():
+            continue
+        sd = float(np.std(window, ddof=0))
+        if not np.isfinite(sd) or sd <= 0.0:
+            continue
+        trees = {}
+        for mm in range(2, tmax + 1):
+            n_vec = L - mm + 1
+            if n_vec < 2:
+                continue
+            vecs = sliding_window_view(window, mm)
+            trees[mm] = (cKDTree(vecs), vecs, n_vec)
+        for name, m, r_frac in configs:
+            m1 = m + 1
+            if m not in trees or m1 not in trees:
+                continue
+            phis = []
+            ok = True
+            for mm in (m, m1):
+                tree, vecs, n_vec = trees[mm]
+                counts = tree.query_ball_point(vecs, r_frac * sd, p=np.inf,
+                                               return_length=True)
+                counts = np.maximum(np.asarray(counts, dtype=np.float64), 1.0)
+                phis.append(float(np.mean(np.log(counts / float(n_vec)))))
+            if np.isfinite(phis[0]) and np.isfinite(phis[1]):
+                out[name][t] = float(phis[0] - phis[1])
+    return out
+
+
+def _c92_apen_single(x: np.ndarray, m: int, r_frac: float, L: int) -> np.ndarray:
+    """Single-config causal rolling ApEn over trailing lookback L (reference path)."""
     n = len(x)
     out = np.full(n, np.nan, dtype=float)
     if n < L or L < m + 2:
@@ -282,6 +325,24 @@ def _c92_apen_series(x: np.ndarray, m: int, r_frac: float, L: int) -> np.ndarray
         if np.isfinite(phi_m) and np.isfinite(phi_mp1):
             out[t] = float(phi_m - phi_mp1)
     return out
+
+
+def _c92_apen_series(x: np.ndarray, m: int, r_frac: float, L: int) -> np.ndarray:
+    """Causal rolling ApEn over trailing lookback L for one asset series.
+
+    For each bar t (window x[t-L+1:t+1]): compute ApEn(m, r=r_frac*std(win))
+    with Chebyshev distance and self-matches. NaN for first L-1 bars and for
+    any non-finite window / zero std. O(n * L log L) with KD-trees.
+
+    Uses the shared-tree multi-config path for C92 grid configs and the
+    single-config reference path otherwise (same definition).
+    """
+    if any(int(mm) == int(m) and float(rf) == float(r_frac)
+           for _n, mm, rf in C92_APEN_CONFIGS):
+        return _c92_apen_series_all(x, int(L))[
+            next(n for n, mm, rf in C92_APEN_CONFIGS
+                 if int(mm) == int(m) and float(rf) == float(r_frac))]
+    return _c92_apen_single(x, int(m), float(r_frac), int(L))
 
 
 def _c92_selftest() -> None:
@@ -365,9 +426,10 @@ def _ckpt_dir(n_assets: int, n_bars: int) -> Path:
 def _c92_asset_kind(args: tuple) -> tuple:
     i, kind, log_return, seed = args
     base = {}
-    for name, m, r_frac in C92_APEN_CONFIGS:
-        for L in LOOKBACKS:
-            base[(name, int(L))] = _c92_apen_series(log_return, m, r_frac, int(L))
+    for L in LOOKBACKS:
+        per_L = _c92_apen_series_all(log_return, int(L))
+        for name, _m, _r in C92_APEN_CONFIGS:
+            base[(name, int(L))] = per_L[name]
     if kind == "placebo":
         base = {k: _iid_permuted_surrogate(v, seed) for k, v in base.items()}
     return int(i), str(kind), base
@@ -396,35 +458,52 @@ def build_underlying(log_return: np.ndarray, n_workers: int = 4) -> dict:
                 for name, _m, _r in C92_APEN_CONFIGS for L in LOOKBACKS}
 
     results: dict = {}
-    for kind in ("real", "placebo"):
-        pending = []
-        for i in range(n_assets):
-            if _all_exist(i, kind):
-                try:
-                    results[(i, kind)] = _load_all(i, kind)
-                    continue
-                except Exception:  # noqa: BLE001
-                    pass
-            pending.append((i, kind, C[i], PLACEBO_SEED))
-        if pending:
-            n_workers = max(1, min(int(n_workers), len(pending)))
-            done = 0
-            total = len(pending)
-            with ProcessPoolExecutor(max_workers=n_workers) as ex:
-                futs = [ex.submit(_c92_asset_kind, t) for t in pending]
-                for fut in as_completed(futs):
-                    i, kind_, base = fut.result()
-                    results[(i, kind_)] = base
-                    for k, v in base.items():
-                        name, L = k
-                        np.save(_cf(kind_, i, f"{name}_L{L}"), v)
-                    done += 1
-                    n_files = len(list(cd.glob("*.npy")))
-                    if done % 5 == 0 or done == total:
-                        print(f"[C92] ApEn ckpt progress: {done}/{total} ({kind}) "
-                              f"({n_files}/"
-                              f"{len(C92_APEN_CONFIGS) * len(LOOKBACKS) * n_assets * 2} "
-                              f"files on disk)", flush=True)
+    # Phase 1: real ApEn panels (expensive KD-tree computation).
+    pending_real = []
+    for i in range(n_assets):
+        if _all_exist(i, "real"):
+            try:
+                results[(i, "real")] = _load_all(i, "real")
+                continue
+            except Exception:  # noqa: BLE001
+                pass
+        pending_real.append((i, "real", C[i], PLACEBO_SEED))
+    if pending_real:
+        nw = max(1, min(int(n_workers), len(pending_real)))
+        done = 0
+        total = len(pending_real)
+        with ProcessPoolExecutor(max_workers=nw) as ex:
+            futs = [ex.submit(_c92_asset_kind, t) for t in pending_real]
+            for fut in as_completed(futs):
+                i, kind_, base = fut.result()
+                results[(i, kind_)] = base
+                for k, v in base.items():
+                    name, L = k
+                    np.save(_cf(kind_, i, f"{name}_L{L}"), v)
+                done += 1
+                n_files = len(list(cd.glob("*.npy")))
+                if done % 5 == 0 or done == total:
+                    print(f"[C92] ApEn ckpt progress: {done}/{total} (real) "
+                          f"({n_files}/{len(C92_APEN_CONFIGS) * len(LOOKBACKS) * n_assets * 2} "
+                          f"files on disk)", flush=True)
+    # Phase 2: placebo panels = i.i.d. permutation of the real ApEn series.
+    # No ApEn recomputation: placebo reuses the real series (identical output,
+    # ~2x less KD-tree work), deterministic via PLACEBO_SEED.
+    for i in range(n_assets):
+        if _all_exist(i, "placebo"):
+            try:
+                results[(i, "placebo")] = _load_all(i, "placebo")
+                continue
+            except Exception:  # noqa: BLE001
+                pass
+        real_base = results.get((i, "real"))
+        if real_base is None:
+            real_base = _load_all(i, "real")
+        base = {k: _iid_permuted_surrogate(v, PLACEBO_SEED) for k, v in real_base.items()}
+        results[(i, "placebo")] = base
+        for k, v in base.items():
+            name, L = k
+            np.save(_cf("placebo", i, f"{name}_L{L}"), v)
 
     all_keys = [(name, int(L)) for name, _m, _r in C92_APEN_CONFIGS for L in LOOKBACKS]
     real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
