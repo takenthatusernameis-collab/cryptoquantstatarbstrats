@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-20T06:15:00Z'
-handoff_refreshed_at_utc: '2026-12-20T06:15:00Z'
+updated_at_utc: '2026-12-20T07:11:20Z'
+handoff_refreshed_at_utc: '2026-12-20T07:11:20Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,11 +40,11 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C90
-next_campaign: C91
+latest_campaign_done: C91
+next_campaign: C92
 oos_edge_proven: false
-active_campaign: C90
-active_initial_task: 'C91 Rolling Spectral Entropy (FFT-based power-spectrum Shannon entropy over trailing lookback L) Shock Mean Reversion -- scripts EXIST (scripts/run_c91_spectral_entropy_shock_mr_costed_oos.py + scripts/generate_campaign91_artifacts.py + scripts/emit_campaign91_registry.py, py_compile OK, smoke-validated on 300-bar real slice) -- run the FULL literal 2592-config costed OOS sweep on the full real price-only 5m panel (NO smoke configs), then emit the registry, record c91_status + SHAs + c92_pre_specified, active_campaign:C91 next_campaign:C92 fresh UTC. Fail-closed, real data only, full literal-2592-config costed OOS sweep on the full available real panel, no smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
+active_campaign: C91
+active_initial_task: 'C91 Rolling Spectral Entropy (FFT-based power-spectrum Shannon entropy over trailing lookback L) Shock Mean Reversion COMPLETE ts20261220T070709Z RETRACTED formal negative (OOS artifact reports/real_price_spectral_entropy_shock_mr_costed_oos_20261220T062919Z.json SHA dfcd2a91212608a1bb6b09c2f6cb21b83869642fba5a2d991223f328ec7e6805; registry reports/strategy_edge_registry_20261220T062928Z.json SHA 87a7a41a12b36ff3d2fcb60bedcd6a46c1383e4a67bdb243d95558ee16d93012; metrics SHA 90565ab67993f3852183c9783a6cc614a9a5ae424a4d2977a02679f8798a7649; oos_edge_proven=false; any_exposure=true; all_costs_positive=false; beats_bh_rule=false; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm=0 n_survive_bh=0 n_survive_both=0; stability_pass=false mde_pass=false attribution_ok=false; dominant se_hamm_dev share -1.8012365525896203; 10 assets BTC/ETH/SOL/XRP/BNB/DOGE/ADA/LINK/AVAX/LTC on price-only 5m panel, 26208 bars, 2026-08-01..2026-10-30; ZLB=168h FRAC=1/3 exec t->t+1 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep; no smoke configs). c91_status recorded in research_state/state.yaml; active_campaign:C91 next_campaign:C92. C92 is next in locked chain (scripts TBD -- scripts/run_c92_<name>_shock_mr_costed_oos.py + scripts/generate_campaign92_artifacts.py + scripts/emit_campaign92_registry.py MUST be built, py_compile OK, smoke-validated on a real slice before the real run; smoke config is NOT progress). Next session MUST build + smoke-validate C92 scripts, run the FULL literal 2592-config costed OOS sweep on the full real price-only 5m panel (NO smoke), then emit the registry, record c92_status + SHAs + c93_pre_specified, active_campaign:C92 next_campaign:C93 fresh UTC.'
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
 c59_edge_proven: false
@@ -1144,15 +1144,64 @@ c90_pre_specified_updated: 'C90 -- COMPLETE ts20261220T045009Z RETRACTED formal 
   (full literal 2592-config costed OOS sweep on the full real 10x26208 price-only
   5m panel, no smoke configs); see c90_status/c90_artifact_sha256/c90_registry_sha256
   above (kept for handoff continuity).'
-c91_pre_specified: 'C91 -- next campaign in the locked crypto-quant stat-arb chain;
-  scripts TBD -- MUST be built (scripts/run_c91_<name>_shock_mr_costed_oos.py +
-  scripts/generate_campaign91_artifacts.py + scripts/emit_campaign91_registry.py,
-  py_compile OK) and smoke-validated on a real slice before the real run; a smoke
-  config is NOT progress and NOT a substitute. Next session MUST build + smoke-validate
-  C91 scripts, then run the FULL literal 2592-config costed OOS sweep on the full
-  available real panel (NO smoke), then emit the registry, record, and hand off C92.
-  Fail-closed, real data only, full literal-2592-config costed OOS sweep on the full
-  available real panel, no smoke configs ever, no fabricated data/proxies, no in-sample
-  tuning, no threshold weakening. Edge rule (fail-closed): oos_edge_proven=true IFF
-  exposure>0 AND all cost-grid slices OOS net>0 AND beats B&H on same WF windows; else
-  COMPLETE_FORMAL_NEGATIVE.'
+c91_status: COMPLETE_FORMAL_NEGATIVE
+c91_verdict: RETRACTED
+c91_edge_proven: false
+c91_any_exposure: true
+c91_all_costs_positive: false
+c91_beats_bh_rule: false
+c91_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c91_n_survive_holm: 0
+c91_n_survive_bh: 0
+c91_n_survive_both: 0
+c91_stability_pass: false
+c91_mde_pass: false
+c91_attribution_ok: false
+c91_dominant_signal: se_hamm_dev
+c91_dominant_share: -1.8012365525896203
+c91_metrics_sha256: 90565ab67993f3852183c9783a6cc614a9a5ae424a4d2977a02679f8798a7649
+c91_reports_sha256:
+  binding_constraint: 5096c8bfeaff12637a6ca2dbc4eb8560837453ea1271faec41f29793458ab91f
+  oos_sweep: ecda45093fae524f88a26aa93c7342bf22b85a0b48ba044fb5c1d05eef152f82
+  summary: 99e5aeed3a492e580f7f0cbb06b5e255ffaea4fb7b02359da14232f59eb4bf13
+  tradable_edge_registry: 87a7a41a12b36ff3d2fcb60bedcd6a46c1383e4a67bdb243d95558ee16d93012
+  verdict: f6670095bb903f47fc92ee486000389c46784778fe08c0338c9eed227ac8f4eb
+c91_sweep_runner: scripts/run_c91_spectral_entropy_shock_mr_costed_oos.py
+c91_metrics_path: data/cache/campaign91_spectral_entropy_metrics.npz
+c91_features_path: data/cache/campaign91_spectral_entropy_features.npz
+c91_artifact: reports/real_price_spectral_entropy_shock_mr_costed_oos_20261220T062919Z.json
+c91_artifact_sha256: dfcd2a91212608a1bb6b09c2f6cb21b83869642fba5a2d991223f328ec7e6805
+c91_registry: reports/strategy_edge_registry_20261220T062928Z.json
+c91_registry_sha256: 87a7a41a12b36ff3d2fcb60bedcd6a46c1383e4a67bdb243d95558ee16d93012
+c91_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m price, 10 assets
+  BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 MAX_HOLD=12 WF
+  720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep,
+  no smoke config
+c91_sweep_finished_at_utc: '2026-12-20T07:07:09Z'
+c91_runner: scripts/run_c91_spectral_entropy_shock_mr_costed_oos.py
+c91_registry_emitter: scripts/emit_campaign91_registry.py
+c91_pre_specified_updated: 'C91 -- COMPLETE ts20261220T070709Z RETRACTED formal negative
+  (full literal 2592-config costed OOS sweep on the full real 10x26208 price-only
+  5m panel, no smoke configs); see c91_status/c91_artifact_sha256/c91_registry_sha256
+  above (kept for handoff continuity).'
+c92_pre_specified: 'C92 -- next campaign in the locked crypto-quant stat-arb chain;
+  Rolling Approximate Entropy (ApEn) of log returns Shock Mean Reversion on the
+  price-only 5m panel (10 assets BTC/ETH/SOL/XRP/BNB/DOGE/ADA/LINK/AVAX/LTC on
+  data/cache/campaign290_ohlcv.pkl, 26208 bars, 2026-08-01..2026-10-30), distinct
+  from C60 Sample Entropy (ApEn = average log of conditional probability counts over
+  all embeddings at tolerance r vs SampEn conditional-embedding approach) and C51-C91;
+  scripts TBD -- scripts/run_c92_<name>_shock_mr_costed_oos.py + scripts/generate_campaign92_artifacts.py
+  + scripts/emit_campaign92_registry.py MUST be built (py_compile OK) and smoke-validated
+  on a real slice before the real run; a smoke config is NOT progress and NOT a
+  substitute. Next session MUST build + smoke-validate C92 scripts, then run the FULL
+  literal 2592-config costed OOS sweep on the full available real panel (NO smoke
+  configs ever), then emit the registry, record c92_status + SHAs + c93_pre_specified,
+  active_campaign:C92 next_campaign:C93 fresh UTC, verify yaml parses, re-arm ONE
+  +6h wakeup (check cancel_wakeup list first), replace AGENTS.md header + INITIAL
+  TASK MESSAGE + campaigns list + top of state.yaml with fresh timestamp + c59_status/.../c91_status
+  + SHAs, ONE handoff commit, EXIT SESSION IMMEDIATELY. Fail-closed, real data only,
+  full literal-2592-config costed OOS sweep on the full available real panel, no
+  smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold
+  weakening. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all
+  cost-grid slices OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
