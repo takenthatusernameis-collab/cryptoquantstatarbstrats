@@ -2,19 +2,21 @@
 """Generate Campaign 91 artifacts (fail-closed, real data only).
 
 Campaign 91 — Rolling Spectral Entropy (FFT-based power-spectrum Shannon
-entropy over trailing lookback L) Mean Reversion on validated real
-price-only 5m log returns, NOT a rerun of C51-C90.
+entropy over trailing lookback L) Mean Reversion on validated real price-only
+5m closes, NOT a rerun of C51-C90.
 
 PRE-STATED HYPOTHESIS (fixed before seeing OOS results):
 "Rolling Spectral Entropy Shock Mean Reversion"
 
 Mechanic (pre-stated):
 - Causal trailing spectral entropy over lookback L:
-  apply taper (rectangular/hann/hamming/blackman) to trailing L log returns,
-  S[f] = |rfft|^2 power spectrum, p[f] = S/sum(S), se[t] = -sum p log p.
+  apply taper (rect/hann/hamming/blackman) to trailing L log returns,
+  S[f] = |rfft(r[window] * w)|^2 power spectrum,
+  p[f] = S[f] / sum_f S[f] normalized spectrum,
+  se[t] = -sum_f p[f] log p[f] Shannon entropy of the spectrum.
 - z-score each measure over its own causal trailing ZLB window (ZLB=168h =
-  2016 bars) -> d_z.
-- Mean-revert spectral-entropy deviations (fade extreme spectral shocks):
+  2016 bars) -> se_z.
+- Mean-revert spectral-entropy deviations (fade extreme entropy shocks):
   cross-sectional ranks: top FRAC (abnormally high spectral entropy =
   noise-like/unpredictable -> SHORT [fade noise]); bottom FRAC
   (abnormally low spectral entropy = tonal/periodic -> LONG).
@@ -36,7 +38,7 @@ FULL SWEEP SHAPE (this is the complete run; no smoke configs ever):
 
 Distinctness (pre-stated; differs from C51-C90):
 - C91 is the first campaign in the C59-C91 chain to trade a causal trailing
-  FFT spectral entropy (power-spectrum Shannon entropy) of log returns on the
+  FFT spectral-entropy (power-spectrum Shannon entropy) of log returns on the
   price-only 5m panel. Not dispersion entropy of price classes (C90), not
   sign-autocorrelation of returns (C89), not autocorrelation of r/r^2 (C88),
   not return dispersion (C87), not downside risk (C86), not ES/CVaR (C85),

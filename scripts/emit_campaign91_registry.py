@@ -225,7 +225,7 @@ def main() -> None:
                 "scripts/emit_campaign91_registry.py",
             ] if p
         ],
-        "c91_hypothesis": "real price Rolling Spectral Entropy (FFT-based power-spectrum Shannon entropy over trailing lookback L) shock MR; causal trailing spectral entropy z over ZLB=168h, fade extreme spectral shocks cross-sectionally FRAC=1/3, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 SE taper configs x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m log-returns panel; distinct from C51-C90 incl. C90 dispersion entropy of price classes, C89 return sign-autocorrelation, C88 serial-correlation of r/r^2 values, C87 return-dispersion (MAD/IQR/range), C86 downside-risk (min(r,0) semi-dev/MAD/LPM), C85 ES/CVaR tail-mean, C84 realized skew/kurtosis, C83 realized quarticity, C82 realized-kernel vol, C81 close-based RV, C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD",
+        "c91_hypothesis": "real price Rolling Spectral Entropy (FFT-based power-spectrum Shannon entropy over trailing lookback L) shock MR; causal trailing spectral entropy z over ZLB=168h, fade extreme entropy shocks cross-sectionally FRAC=1/3, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 SE taper configs x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; distinct from C51-C90 incl. C90 dispersion entropy of price classes, C89 return sign-autocorrelation, C88 serial-correlation of r/r^2 values, C87 return-dispersion (MAD/IQR/range), C86 downside-risk (min(r,0) semi-dev/MAD/LPM), C85 ES/CVaR tail-mean, C84 realized skew/kurtosis, C83 realized quarticity, C82 realized-kernel vol, C81 close-based RV, C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD",
         "c91_oos_result": c91,
         "c90_continuity": c90,
         "c91_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
@@ -234,7 +234,7 @@ def main() -> None:
         "blocked_families_substantive": blocked,
         "notes": (
             "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. "
-            "C91 Rolling Spectral Entropy shock MR on validated real price-only 5m log-returns panel "
+            "C91 Rolling Spectral Entropy shock MR on validated real price-only 5m closes panel "
             "(ZLB=168, FRAC=1/3, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal "
             "2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> "
             "(pre-stated rule). C90 registry recorded for continuity. "
