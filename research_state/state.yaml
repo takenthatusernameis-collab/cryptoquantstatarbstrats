@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-21T02:04:56Z'
-handoff_refreshed_at_utc: '2026-12-21T02:04:56Z'
+updated_at_utc: '2026-12-21T02:12:16Z'
+handoff_refreshed_at_utc: '2026-12-21T02:12:16Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -1353,46 +1353,74 @@ c94_artifact_sha256: effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a4
 c94_registry: reports/strategy_edge_registry_20261221T012935Z.json
 c94_registry_sha256: 026d14b44ff0b634d5b73f5937800bf75e3eceba5412cbd3e9120123e1aac302
 c94_registry_status: 'COMPLETE (supersedes reports/strategy_edge_registry_20261221T002543Z.json which was incomplete: stale SHA 2d9fba5=002504Z not canonical, pytest_timeout_3600s)'
-c95_status: RUNNING
-c95_sweep_refresh: '2026-12-21T02:05Z: C95 Rolling Spearman rank-autocorr (lag k {1,4,8,16}
-  over trailing L) of log returns Shock Mean Reversion. Scripts smoke-validated 2026-12-21T01:29Z
-  on real 300-bar slice (10 assets, 2592 trials, RETRACTED, edge-rule fields present:
-  oos_edge_proven=false/any_exposure=true/all_costs_positive=false/beats_bh_rule=false,
-  binding all_cost_slices_nonpositive_and_not_beating_bh, dominant spear_k1_dev share
-  -1.2452518771260035). FULL literal 2592-config costed OOS sweep RUNNING in background
-  (bgp_2965bee9d001vbfkQ5FcELWZlE; python3 scripts/generate_campaign95_artifacts.py
-  -> run_c95_spearman_rank_autocorr_shock_mr_costed_oos.py --workers 4 default) on
-  full real 10x26208 price-only 5m panel, NO smoke configs. On completion: run emit_campaign95_registry.py
-  (pytest + 2 brute-force QREG deselects, writes reports/strategy_edge_registry_<UTC>.json
-  superseding C94 registry), record c95_status + SHAs, add c96_pre_specified, active_campaign:C95
-  next:C96 fresh UTC, verify yaml, re-arm exactly ONE 2h wakeup, ONE commit, EXIT.'
-c95_pre_specified_updated: 'C95 -- ACTIVE (full 2592-config sweep RUNNING bg bgp_29637e4cc0014C1Yg2Mw8ia9va;
-  smoke-validated 2026-12-21T01:29Z on real 300-bar slice). Mechanic: causal trailing
-  Spearman rank-autocorrelation of RAW log returns over trailing lookback L at lag
-  k in {1,4,8,16} (X=r[t-L+1:t+1], Y=r[t-L+1-k:t+1-k], spear=Pearson(rankdata X,rankdata
-  Y)), z-scored over causal ZLB=168h (2016 bars); fade Spearman deviations cross-sectionally
-  FRAC=1/3 (high->SHORT, low->LONG), exec t->t+1, rebalance every H in {1,4,12}; iid-permuted
-  placebo seed 20261471; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; 2592
-  = 8 signals (4 lags x dev/placebo) x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances
-  x 3 fees x 3 slips x 2 cost variants; 10 assets on data/cache/campaign290_ohlcv.pkl
-  (26208 bars, 2026-08-01..2026-10-30). Distinct from C88 (Pearson autocorr of r/r^2),
-  C89 (sign autocorr), C437/C438/C446 (two-sample JSD/Wasserstein/Fisher), C94 (SampEn),
-  and all C51-C94. Edge rule (fail-closed, pre-stated): oos_edge_proven=true IFF exposure>0
-  AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else
-  COMPLETE_FORMAL_NEGATIVE. Real data only, no fabricated data/proxies, no in-sample
-  tuning, no threshold weakening. NO smoke configs for the real sweep (smoke is NOT
-  progress).'
-c96_pre_specified: 'C96 -- NEXT FOCUS (to finalize when C95 full sweep completes).
-  Candidate mechanic: Rolling Tail Dependence (copula upper/lower tail dependence
-  coefficient lambda_u/lambda_l of consecutive standardized log returns, e.g. 95%/99%
-  quantiles) Shock Mean Reversion -- genuinely new, distinct from all C51-C95 features
-  (not entropy, not volatility, not autocorrelation/sign, not two-sample JSD/Wasserstein/Fisher,
-  not RQA/LZC/path signature/HFD/corr-dim/OPTE, not volume statistics, not fractal/Hurst/DFA/DMA).
-  Full literal 2592-config costed OOS sweep on the full available real panel, NO smoke
-  configs ever, real data only, no in-sample tuning, no threshold weakening. Edge
-  rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices
-  OOS net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Scripts
-  TBD -- build run_c96_<name>_shock_mr_costed_oos.py + generate_campaign96_artifacts.py
-  + emit_campaign96_registry.py (py_compile OK), smoke-validate on a real slice, then
-  FULL 2592-config sweep, emit registry, record c96_status + SHAs, active_campaign:C96
-  next:C97 fresh UTC, verify yaml, re-arm ONE wakeup, ONE commit, EXIT.'
+c95_status: COMPLETE_FORMAL_NEGATIVE
+c95_verdict: RETRACTED
+c95_edge_proven: false
+c95_any_exposure: true
+c95_all_costs_positive: false
+c95_beats_bh_rule: false
+c95_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c95_n_survive_holm: 0
+c95_n_survive_bh: 0
+c95_n_survive_both: 0
+c95_stability_pass: false
+c95_mde_pass: false
+c95_attribution_ok: false
+c95_metrics_sha256: dc820ad0aa1604a5006dcea0b2f5b0899854bcd809ee11bdc62c893a2d76357b
+c95_reports_sha256:
+  oos_sweep: 583e89a0c7c9e5c7aaf0e16cd2d37da2290793788e89bcee8f9891e84f7e2210
+c95_artifact: reports/real_price_spearman_rank_autocorr_shock_mr_costed_oos_20261221T020904Z.json
+c95_artifact_sha256: 583e89a0c7c9e5c7aaf0e16cd2d37da2290793788e89bcee8f9891e84f7e2210
+c95_registry: reports/strategy_edge_registry_<pending>.json
+c95_registry_sha256: <pending>
+c95_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m price, 10 assets
+  BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 MAX_HOLD=12 WF
+  720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep,
+  no smoke config
+c95_sweep_finished_at_utc: '2026-12-21T02:09:04Z'
+c95_sweep_runner: scripts/run_c95_spearman_rank_autocorr_shock_mr_costed_oos.py
+c95_registry_emitter: scripts/emit_campaign95_registry.py
+c95_session_update: '2026-12-21T02:12Z: C95 Rolling Spearman rank-autocorr (lag k {1,4,8,16}
+  over trailing L) of log returns Shock Mean Reversion FULL SWEEP COMPLETE at
+  2026-12-21T02:09:04Z on the full real 10x26208 price-only 5m panel (10 assets, 26208
+  bars, NO smoke). 480/480 checkpoints (240 real + 240 placebo) in data/cache/_ckpt_c95_spearman_rank_autocorr_10x26208/.
+  Canonical artifact reports/real_price_spearman_rank_autocorr_shock_mr_costed_oos_20261221T020904Z.json
+  SHA 583e89a0c7c9e5c7aaf0e16cd2d37da2290793788e89bcee8f9891e84f7e2210 (014047Z
+  is an equivalent full RETRACTED retry). metrics_sha256 dc820ad0aa1604a5006dcea0b2f5b0899854bcd809ee11bdc62c893a2d76357b.
+  oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false
+  -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh;
+  n_survive_holm/bh/both=0; stability_pass=false mde_pass=false attribution_ok=false.
+  Registry NOT yet emitted (emit_campaign95_registry.py pytest full suite pending).
+  Bottleneck: full pytest suite (~45-60 min) required to write the C95 registry before
+  c95_status can be finalized with registry SHA. NEXT SESSION: run emit_campaign95_registry.py
+  (pytest + 2 brute-force QREG deselects) -> record c95_status/c95_registry_sha256
+  + replace c95_pre_specified_updated with c95_pre_specified_updated-final -> ensure
+  c96_pre_specified -> fresh UTC, active_campaign:C95 next_campaign:C96 -> verify yaml
+  parses -> re-arm exactly ONE 2h wakeup -> replace AGENTS.md header + INITIAL TASK MESSAGE
+  -> ONE handoff commit -> EXIT. Then C96 (build run_c96/generate/emit scripts, py_compile
+  OK, smoke-validate, FULL 2592-config sweep NO smoke). Fail-closed, real data only,
+  no smoke configs ever, no fabricated data/proxies, no in-sample tuning, no threshold
+  weakening. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
+c95_pre_specified_updated-final: 'C95 -- COMPLETE ts20261221T020904Z RETRACTED formal negative
+  (full literal 2592-config costed OOS sweep on the full real 10x26208 price-only
+  5m panel, no smoke configs); sweep artifact SHA 583e89a0c7c9e5c7aaf0e16cd2d37da2290793788e89bcee8f9891e84f7e2210,
+  metrics SHA dc820ad0aa1604a5006dcea0b2f5b0899854bcd809ee11bdc62c893a2d76357b,
+  registry <pending>. see c95_status/c95_artifact_sha256/c95_metrics_sha256 above (kept
+  for handoff continuity).'
+c96_pre_specified: 'C96 -- NEXT FOCUS (scripts TBD; to build when C95 registry emission
+  completes). Candidate mechanic: Rolling Tail Dependence (copula upper/lower tail
+  dependence coefficient lambda_u/lambda_l of consecutive standardized log returns,
+  e.g. 95%/99% quantiles) Shock Mean Reversion -- genuinely new, distinct from all
+  C51-C95 features (not entropy, not volatility, not autocorrelation/sign, not two-sample
+  JSD/Wasserstein/Fisher, not RQA/LZC/path signature/HFD/corr-dim/OPTE, not volume
+  statistics, not fractal/Hurst/DFA/DMA). Future agents cannot avoid the heavy work:
+  build scripts/run_c96_<name>_shock_mr_costed_oos.py + scripts/generate_campaign96_artifacts.py
+  + scripts/emit_campaign96_registry.py (py_compile OK), smoke-validate on a real
+  slice, then run the FULL literal 2592-config costed OOS sweep on the full available
+  real panel (NO smoke configs ever), emit registry, record c96_status + SHAs, active_campaign:C96
+  next:C97 fresh UTC, verify yaml, re-arm ONE wakeup, ONE commit, EXIT. Edge rule
+  (fail-closed): oos_edge_proven=true IFF exposure>0 AND all cost-grid slices OOS
+  net>0 AND beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Real data
+  only, no fabricated data/proxies, no in-sample tuning, no threshold weakening.'
