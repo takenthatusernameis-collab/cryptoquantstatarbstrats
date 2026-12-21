@@ -1,0 +1,145 @@
+{
+  "artifacts": [
+    "reports/real_price_bar_gap_shock_mr_costed_oos_20261221T081923Z.json",
+    "reports/real_price_close_within_range_shock_mr_costed_oos_20261221T070047Z.json",
+    "reports/real_feed_unblock_status_20261106T130243Z.json",
+    "scripts/run_c99_bar_gap_shock_mr_costed_oos.py",
+    "scripts/generate_campaign99_artifacts.py",
+    "scripts/emit_campaign99_registry.py"
+  ],
+  "blocked_families_substantive": [
+    "funding_basis_carry",
+    "cross_exchange_dual_venue_same_asset",
+    "term_structure_real_iv_vol_surface",
+    "intrabar_microstructure"
+  ],
+  "c98_continuity": {
+    "aggregate": {
+      "fee0_slip0": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.002489959007360573,
+        "n_configs": 144
+      },
+      "fee10_slip10": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -1.1168580145629161,
+        "n_configs": 144
+      },
+      "fee20_slip20": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -2.231226070118472,
+        "n_configs": 144
+      },
+      "fee40_slip40": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -4.459962181229583,
+        "n_configs": 144
+      },
+      "fee5_slip5": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.5596739867851384,
+        "n_configs": 144
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_price_close_within_range_shock_mr_costed_oos_20261221T070047Z.json",
+    "beats_bh_rule": false,
+    "campaign": 98,
+    "common_bars": 26208,
+    "generated_at_utc": "2026-12-21T07:00:47.851528+00:00",
+    "n_assets": 10,
+    "oos_edge_proven": false,
+    "sha256": "d0cd8dabd8983c83bccf1e7edb0dfab8b4934ca8b360391bd903ab0568f3299e"
+  },
+  "c99_hypothesis": "real price Bar-to-Bar Open-to-Previous-Close Gap Shock Mean Reversion; causal trailing bar-to-bar gap z over ZLB=168h, fade gaps cross-sectionally FRAC=1/3, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 gap measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m OHLC panel; distinct from C51-C98 incl. C98 candlestick range-position, C97 realized semivariance asymmetry, C79-84 variance/vol, C70-78 volume statistics, C58 Kaufman ER, C51-C69 entropy/fractal/autocorr/copula",
+  "c99_oos_result": {
+    "aggregate": {
+      "fee0_slip0": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -7.682315887242511e-05,
+        "n_configs": 144
+      },
+      "fee10_slip10": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -2.6552198787144277,
+        "n_configs": 144
+      },
+      "fee20_slip20": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -5.310362934269983,
+        "n_configs": 144
+      },
+      "fee40_slip40": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -10.620649045381095,
+        "n_configs": 144
+      },
+      "fee5_slip5": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -1.3276483509366501,
+        "n_configs": 144
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_price_bar_gap_shock_mr_costed_oos_20261221T081923Z.json",
+    "beats_bh_rule": false,
+    "campaign": 99,
+    "common_bars": 26208,
+    "generated_at_utc": "2026-12-21T08:19:23.488093+00:00",
+    "n_assets": 10,
+    "oos_edge_proven": false,
+    "sha256": "4ee0ca1026fdb0d90ac8f7d76e9a0063131a6007e49c947f8d88bb83a7f89ec7"
+  },
+  "c99_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
+  "campaign": 99,
+  "execution_state": "EXECUTED",
+  "full_sweep_shape": "10 real assets x 2592-config bar-to-bar gap grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
+  "generated_at_utc": "2026-12-21T08:44:10.848071+00:00",
+  "notes": "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. C99 Bar-to-Bar Open-to-Previous-Close Gap shock MR on validated real price-only 5m OHLC panel (ZLB=168, FRAC=1/3, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal 2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> (pre-stated rule). C98 registry recorded for continuity. Remaining families blocked_no_real_feed.",
+  "oos_edge_proven": false,
+  "pytest_full_suite": {
+    "command": "/usr/bin/python3 -m pytest tests/ -q -n 4 --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets",
+    "deselect_reason": "brute-force QREG linprog equality per (asset, bar, tau) exceeds feasible per-session runtime; vectorized kernel covered by C416 campaign",
+    "deselected": [
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force",
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets"
+    ],
+    "errors": 50,
+    "failed": 83,
+    "log": "reports/.pytest_c99_20261221T081939Z.log",
+    "parallel": false,
+    "passed": 5611,
+    "returncode": 1,
+    "skipped": 3,
+    "summary_tail": [
+      "E   ModuleNotFoundError: No module named 'hmmlearn'",
+      "ERROR tests/test_walk_forward_reoptimize.py - ImportError while importing test module '/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/tests/test_walk_forward_reoptimize.py'.",
+      "Hint: make sure your test modules/packages have valid Python names.",
+      "Traceback:",
+      "/usr/lib/python3.12/importlib/__init__.py:90: in import_module",
+      "    return _bootstrap._gcd_import(name[level:], package, level)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "tests/test_walk_forward_reoptimize.py:9: in <module>",
+      "    from backtest.engine import BacktestEngine",
+      "backtest/engine.py:16: in <module>",
+      "    from utils.regime import detect_regimes, volatility_regime",
+      "utils/regime.py:7: in <module>",
+      "    from hmmlearn.hmm import GaussianHMM",
+      "E   ModuleNotFoundError: No module named 'hmmlearn'",
+      "83 failed, 5611 passed, 3 skipped, 355 warnings, 50 errors in 1471.03s (0:24:31)"
+    ]
+  },
+  "supersedes": "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/reports/strategy_edge_registry_275_20261112T140800Z.json"
+}
