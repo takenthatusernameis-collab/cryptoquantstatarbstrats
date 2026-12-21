@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""C107 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
-Price Efficiency Ratio (Kaufman ER) Rank Shock Mean Reversion on 10 spot assets
-at native 5m (2592 pre-registered configs). GENUINELY NEW FAMILY (distinct from
+"""C107 -- rigorous costed out-of-sample test of Cross-Sectional Intraday Price
+Efficiency Ratio (Kaufman ER) Rank Shock Mean Reversion on 10 spot assets at
+native 5m (2592 pre-registered configs). GENUINELY NEW FAMILY (distinct from
 every C51-C106 campaign):
 
 Per bar t, for each asset i compute over trailing measure-window L the price
@@ -20,10 +20,10 @@ extreme -> SHORT the top FRAC=1/3 assets (most efficient/trending, fade trend
 exhaustion) and LONG the bottom FRAC=1/3 assets (least efficient/choppy, expect
 trend emergence); when er_z(t) <= -ENTRY_Z, flip direction; otherwise flat.
 Per-asset score s_i(t) = sign * |er_z(t) - ENTRY_Z| * rank_z_i(t) when active
-(sign=+1 on the +gate, sign=-1 on the -gate so the book flips), else 0. Exec
-t->t+1, rebalance every H bars; iid-permuted placebo (seed 20261483) per signal.
-WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps; B&H benchmark on
-same OOS WF windows.
+else 0 (sign=+1 on +gate, sign=-1 on -gate so the book flips). Exec t->t+1,
+rebalance every H bars; iid-permuted placebo (seed 20261483) per signal. WF
+rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps; B&H benchmark on same
+WF windows.
 
 Costed OOS: per-trial cost = cost_rate(fee, slip, variant); net PnL =
 gross - cost * turnover / n_assets; sharpe = mean(pnl)/std(pnl).
@@ -35,19 +35,20 @@ data/proxies. Price-only Kaufman ER cross-sectional rank shock MR.
 
 DIFFERS FROM C51-C106 (genuinely different transform/mechanic): C107 =
 CROSS-SECTIONAL INTRADAY PRICE EFFICIENCY RATIO (KAUFMAN ER) RANK SHOCK MEAN
-REVERSION (path-directness efficiency ratio over trailing L, cross-sectionally
-ranked, gated by a causal z of the cross-sectional efficiency spread). Not
-entropy (C51-C59/C90-C94), not fractal/Hurst/DFA/DMA/HFD/corr-dim (C59-C69),
-not volume statistics (C70-C78), not close-to-close variance/vol/realized
-kernels/quarticity/skew-kurt (C79-C84), not risk/dispersion/autocorr/sign
-(C85-C89), not candlestick range-position (C98), not turning-point-rate/bar-gap
-(C99-C100), not return moments/extremes (C101), not range-based realized vol
-estimators single-asset (C102), not cross-pair lead-lag (C103), not
-cross-sectional realized-vol dispersion IQR (C104), not cross-sectional
-rank-based relative-strength momentum shock MR (C105 = trailing-return momentum),
-not cross-sectional intraday VWAP-deviation rank shock MR (C106 = requires
-closes AND volumes). Kaufman ER rank shock MR is price-only and absent from
-every prior campaign.
+REVERSION (path directness = |net change| / sum of absolute step changes over
+trailing L, cross-sectionally ranked, gated by a causal z of the cross-sectional
+efficiency spread). Not entropy (C51-C59/C90-C94), not fractal/Hurst/DFA/DMA/
+HFD/corr-dim (C59-C69), not volume statistics (C70-C78), not close-to-close
+variance/vol/realized kernels/quarticity/skew-kurt (C79-C84), not
+risk/dispersion/autocorr/sign (C85-C89), not candlestick range-position (C98),
+not turning-point-rate/bar-gap (C99-C100), not return moments/extremes (C101),
+not range-based realized vol estimators single-asset (C102), not cross-pair
+lead-lag (C103), not cross-sectional realized-vol dispersion IQR (C104), not
+cross-sectional rank-based relative-strength momentum shock MR (C105 =
+trailing-return momentum), not cross-sectional intraday VWAP-deviation rank
+shock MR (C106 = z-scored signed close-VWAP deviation requiring closes AND
+volumes). Kaufman ER rank shock MR is price-only and absent from every prior
+campaign.
 """
 from __future__ import annotations
 
@@ -70,22 +71,22 @@ cache_dir = ROOT / "data" / "cache"
 
 # ---- pre-registered grid ----
 # 4 ER measure variants x {dev, iid-permuted-placebo} = 8 signals.
-# er_cc   : |close[t]-close[t-L]| / sum|close-to-close change| over trailing L
-# er_hl   : |close[t]-close[t-L]| / sum(high-low) over trailing L (intraday range path)
-# er_log  : |log close[t]-log close[t-L]| / sum|log-return change| over trailing L
-# er_range: (high[t]-low[t]) / mean(high-low) over trailing L (current range vs mean range)
+# er_cc      : |close[t] - close[t-L]| / sum |close[i]-close[i-1]| over L (Kaufman ER)
+# er_hl      : |close[t] - close[t-L]| / sum (high-low) over L
+# er_log     : |log(close[t]/close[t-L])| / sum |log(close[i]/close[i-1])| over L
+# er_range   : (high[t]-low[t]) / mean(high-low over L)
 C107_MEASURES = (
-    ("er_cc", "Kaufman ER close-to-close: |dc over L| / sum|dc| over trailing L"),
-    ("er_hl", "ER over intraday ranges: |dc over L| / sum(high-low) over trailing L"),
-    ("er_log", "Kaufman ER log-return: |dlogc over L| / sum|dlogc| over trailing L"),
-    ("er_range", "current range vs mean range: (high-low)[t] / mean(high-low) over trailing L"),
+    ("er_cc", "Kaufman ER on close-to-close: |cc change over L| / sum of abs cc changes over L"),
+    ("er_hl", "net close change over L divided by sum of intraday (high-low) ranges over L"),
+    ("er_log", "Kaufman ER on log close-to-close: |log cc change over L| / sum of abs log cc changes over L"),
+    ("er_range", "current bar (high-low) range divided by mean range over trailing L"),
 )
 SIGNALS = tuple(
     f"{name}_{kind}"
     for name, _ in C107_MEASURES
     for kind in ("dev", "placebo")
 )
-LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal measure window L
+LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal measure-window L
 REBALANCES = (1, 4, 12)                     # bars
 FEES = (0.0004, 0.0007, 0.0010)
 SLIPS = (0.0, 0.0001, 0.0002)
@@ -94,7 +95,7 @@ FRAC = 1.0 / 3.0
 ALPHA = 0.05
 MIN_PERIODS_BASELINE = 3
 PLACEBO_SEED = 20261483
-ENTRY_Z = 1.0                               # pre-stated ER-activation z
+ENTRY_Z = 1.0                               # pre-stated ER activation z
 
 STABILITY_MIN_SHARPE_CORR = 0.50
 STABILITY_MIN_SIGN_CONSISTENCY = 0.70
@@ -189,68 +190,60 @@ def _roll_causal(x: np.ndarray, window: int) -> np.ndarray:
     return cs[:, idx] - cs[:, lo]
 
 
-def _roll_mean(x: np.ndarray, window: int) -> np.ndarray:
-    """Causal trailing MEAN of x over the last `window` bars (inclusive)."""
-    x = np.asarray(x, dtype=np.float64)
-    n, T = x.shape
-    finite = np.isfinite(x)
-    xf = np.where(finite, x, 0.0)
-    cs = np.concatenate([np.zeros((n, 1)), np.cumsum(xf, axis=1)], axis=1)
-    cnt = np.concatenate([np.zeros((n, 1)), np.cumsum(finite.astype(float), axis=1)], axis=1)
-    idx = np.arange(1, T + 1)
-    lo = np.maximum(0, idx - window)
-    s1 = cs[:, idx] - cs[:, lo]
-    cnt_w = cnt[:, idx] - cnt[:, lo]
-    return np.where(cnt_w >= MIN_PERIODS_BASELINE, s1 / np.maximum(cnt_w, 1.0), np.nan)
-
-
 def _measure_for_L(closes: np.ndarray, highs: np.ndarray, lows: np.ndarray,
-                   L: int, meas: str) -> np.ndarray:
-    """Causal per-asset Kaufman ER measure over window L (inclusive of bar t).
+                   opens: np.ndarray, L: int, meas: str) -> np.ndarray:
+    """Causal per-asset price efficiency ratio measure over window L.
 
-    closes/highs/lows: (n_assets, T). Returns (n_assets, T) measure panel.
-    er_cc   = |c[t]-c[t-L]| / sum|dc| over t-L+1..t
-    er_hl   = |c[t]-c[t-L]| / sum(high-low) over t-L+1..t
-    er_log  = |logc[t]-logc[t-L]| / sum|dlogc| over t-L+1..t
-    er_range= (high-low)[t] / mean(high-low) over t-L+1..t
+    Returns (n_assets, T) measure panel.
+    er_cc      : |c[t] - c[t-L]| / sum |c[i]-c[i-1]| over L (Kaufman ER)
+    er_hl      : |c[t] - c[t-L]| / sum (high-low) over L
+    er_log     : |log(c[t]/c[t-L])| / sum |log(c[i]/c[i-1])| over L
+    er_range   : (high[t]-low[t]) / mean(high-low over L)
     """
     c = np.asarray(closes, dtype=np.float64)
     h = np.asarray(highs, dtype=np.float64)
     l = np.asarray(lows, dtype=np.float64)
+    o = np.asarray(opens, dtype=np.float64)
     n, T = c.shape
-    num = np.abs(c - np.roll(c, L, axis=1))
-    num[:, :L] = np.nan
     if meas == "er_cc":
-        ad = np.abs(np.diff(c, axis=1))                       # (n, T-1), step into bar m+1
-        ad_aligned = np.concatenate([np.zeros((n, 1)), ad], axis=1)  # ad_aligned[:,t]=|c[t]-c[t-1]|
-        denom = _roll_causal(ad_aligned, L)                   # sum over t-L+1..t
-    elif meas == "er_hl":
-        rng = h - l
-        denom = _roll_causal(rng, L)                          # sum of ranges over t-L+1..t
+        prev_c = np.roll(c, L, axis=1)
+        prev_c[:, :L] = np.nan
+        num = np.abs(c - prev_c)
+        r = np.abs(c - np.roll(c, 1, axis=1))
+        r[:, 0] = 0.0
+        den = _roll_causal(r, L)
+        out = np.where(den > 0, num / den, np.nan)
     elif meas == "er_log":
-        lc = np.log(c)
-        num = np.abs(lc - np.roll(lc, L, axis=1))
-        num[:, :L] = np.nan
-        ad = np.abs(np.diff(lc, axis=1))
-        ad_aligned = np.concatenate([np.zeros((n, 1)), ad], axis=1)
-        denom = _roll_causal(ad_aligned, L)
+        prev_c = np.roll(c, L, axis=1)
+        prev_c[:, :L] = np.nan
+        num = np.abs(np.log(c / prev_c))
+        lr = np.log(c / np.roll(c, 1, axis=1))
+        lr[:, 0] = 0.0
+        den = _roll_causal(np.abs(lr), L)
+        out = np.where(den > 0, num / den, np.nan)
+    elif meas == "er_hl":
+        prev_c = np.roll(c, L, axis=1)
+        prev_c[:, :L] = np.nan
+        num = np.abs(c - prev_c)
+        rng = h - l
+        den = _roll_causal(rng, L)
+        out = np.where(den > 0, num / den, np.nan)
     elif meas == "er_range":
         rng = h - l
         mean_rng = _roll_causal(rng, L) / float(L)
-        out = np.where(mean_rng > 0, rng / np.where(mean_rng > 0, mean_rng, np.nan), np.nan)
-        return out
+        out = np.where(mean_rng > 0, rng / mean_rng, np.nan)
     else:
         raise ValueError(f"unknown measure: {meas}")
-    out = np.where((denom > 0) & np.isfinite(num), num / np.where(denom > 0, denom, np.nan), np.nan)
     return out
 
 
 def _measure_asset_L(args: tuple) -> tuple:
-    L, closes, highs, lows, meas, seed = args
+    L, closes, highs, lows, opens, meas, seed = args
     closes = np.asarray(closes, dtype=np.float64)
     highs = np.asarray(highs, dtype=np.float64)
     lows = np.asarray(lows, dtype=np.float64)
-    real = _measure_for_L(closes, highs, lows, L, meas)
+    opens = np.asarray(opens, dtype=np.float64)
+    real = _measure_for_L(closes, highs, lows, opens, L, meas)
     placebo = np.empty_like(real)
     for i in range(closes.shape[0]):
         placebo[i] = _iid_permuted_surrogate(real[i], seed + 7919 * i + L)
@@ -258,18 +251,17 @@ def _measure_asset_L(args: tuple) -> tuple:
 
 
 def build_underlying(closes: np.ndarray, highs: np.ndarray, lows: np.ndarray,
-                     lookbacks: tuple, n_workers: int = 4) -> dict:
-    """Compute (or resume) per-measure ER panels (real + placebo) with
-    per-L checkpoints and a combined features npz cache.
+                     opens: np.ndarray, lookbacks: tuple,
+                     n_workers: int = 4) -> dict:
+    """Compute (or resume) per-measure ER panels (real + placebo) with per-L
+    checkpoints and a combined features npz cache.
 
-    closes/highs/lows: (n_assets, T). Returns {"real": {(meas,L): arr},
-    "placebo": {(meas,L): arr}} with arr shape (n_assets, T).
+    closes/highs/lows/opens: (n_assets, T). Returns
+    {"real": {(meas,L): arr}, "placebo": {(meas,L): arr}} with arr (n_assets, T).
     """
     METRICS_CACHE = cache_dir / "campaign107_price_efficiency_metrics.npz"
     FEATURES_CACHE = cache_dir / "campaign107_price_efficiency_features.npz"
     c = np.asarray(closes, dtype=np.float64)
-    h = np.asarray(highs, dtype=np.float64)
-    l = np.asarray(lows, dtype=np.float64)
     n_assets, T = c.shape
     cd = cache_dir / f"_ckpt_c107_price_efficiency_{n_assets}x{T}"
     cd.mkdir(parents=True, exist_ok=True)
@@ -307,7 +299,8 @@ def build_underlying(closes: np.ndarray, highs: np.ndarray, lows: np.ndarray,
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_measure_asset_L, (L, c, h, l, meas, PLACEBO_SEED))
+            futs = [ex.submit(_measure_asset_L,
+                            (L, c, highs, lows, opens, meas, PLACEBO_SEED))
                     for (L, meas) in pending]
             for fut in as_completed(futs):
                 L, meas, real, placebo = fut.result()
@@ -414,15 +407,15 @@ def _trailing_z(x: np.ndarray, window: int,
 
 def build_scores(underlying: dict, lookbacks: tuple) -> dict:
     """For each measure m and lookback L, build the cross-sectional rank-based
-    Kaufman ER shock score.
+    price efficiency ratio shock score.
 
-      rank_z_i(t) = cross-sectional z of asset i's rank of er at bar t
-      D(t)        = mean er of top tercile - mean er of bottom tercile
+      rank_z_i(t) = cross-sectional z of asset i's rank of ER at bar t
+      D(t)        = mean ER of top tercile - mean ER of bottom tercile
                     (cross-sectional efficiency spread)
       er_z(t)     = causal trailing z of D(t) over ZLB_BARS
-      score_i(t)  = sign * |er_z(t) - ENTRY_Z| * rank_z_i(t) when active
-                    (sign=+1 on +gate: short most efficient; sign=-1 on -gate:
-                    flip: long most efficient), else 0.
+      score_i(t)  = sign * |er_z(t) - ENTRY_Z| * rank_z_i(t) when
+                    |er_z| >= ENTRY_Z else 0; sign=+1 on +gate (short most
+                    efficient), sign=-1 on -gate (flip: short least efficient).
     """
     scores: dict = {}
     for m in range(len(C107_MEASURES)):
@@ -433,20 +426,20 @@ def build_scores(underlying: dict, lookbacks: tuple) -> dict:
             n_assets, T = next(iter(base.values())).shape
             for L in lookbacks:
                 meas = base[(int(m), int(L))]  # (n_assets, T)
-                # cross-sectional rank z of the measure at each bar
+                # cross-sectional rank z of the ER measure at each bar
                 finite = np.isfinite(meas)
                 s = np.where(finite, meas, np.nan)
-                order = np.argsort(s, axis=0)  # ascending measure
+                order = np.argsort(s, axis=0)  # ascending ER
                 rank = np.argsort(order, axis=0).astype(float)
                 rank[~finite] = np.inf
                 rmean = np.nanmean(rank, axis=0)
                 rstd = np.nanstd(rank, axis=0)
                 rank_z = (rank - rmean[None, :]) / np.where(rstd > 0, rstd, np.nan)[None, :]
                 rank_z = np.where(np.isfinite(rank_z), rank_z, np.nan)
-                # efficiency spread D(t) = top-tercile mean - bottom-tercile mean
+                # efficiency spread D(t) = top-tercile mean ER - bottom-tercile mean ER
                 n_side = max(1, int(round(FRAC * n_assets)))
-                top_mask = rank >= (n_assets - n_side)   # high er = most efficient
-                bot_mask = rank < n_side                 # low er = least efficient
+                top_mask = rank >= (n_assets - n_side)   # high ER = most efficient
+                bot_mask = rank < n_side                 # low ER = least efficient
                 top_sum = np.where(top_mask & finite, meas, 0.0).sum(axis=0)
                 bot_sum = np.where(bot_mask & finite, meas, 0.0).sum(axis=0)
                 top_cnt = (top_mask & finite).sum(axis=0).astype(float)
@@ -468,28 +461,31 @@ def build_scores(underlying: dict, lookbacks: tuple) -> dict:
 
 # ------------------------------------------------------- trial driver
 def _c107_selftest() -> None:
-    """Verify ER measure panels are finite and the gate is directionally
-    correct (active +gate: highest rank_z / most efficient gets positive/short
-    score; -gate flips; inactive: all-flat)."""
+    """Verify ER measure panels are finite and the bidirectional gate is
+    directionally correct (+gate: highest ER gets positive score; -gate flips;
+    inactive: all-flat)."""
     rng = np.random.default_rng(PLACEBO_SEED)
     n = 1500
     closes = np.empty((2, n))
     highs = np.empty((2, n))
     lows = np.empty((2, n))
+    opens = np.empty((2, n))
     closes[0] = np.cumprod(1.0 + rng.standard_normal(n) * 0.005 + 0.0002)
     closes[1] = np.cumprod(1.0 + rng.standard_normal(n) * 0.005 - 0.0002)
-    highs[0] = closes[0] * (1.0 + rng.standard_normal(n) * 0.002 + 0.003)
-    highs[1] = closes[1] * (1.0 + rng.standard_normal(n) * 0.002 + 0.003)
-    lows[0] = closes[0] * (1.0 - rng.standard_normal(n) * 0.002 - 0.003)
-    lows[1] = closes[1] * (1.0 - rng.standard_normal(n) * 0.002 - 0.003)
+    highs[0] = closes[0] * (1.0 + 0.001)
+    lows[0] = closes[0] * (1.0 - 0.001)
+    opens[0] = closes[0]
+    highs[1] = closes[1] * (1.0 + 0.001)
+    lows[1] = closes[1] * (1.0 - 0.001)
+    opens[1] = closes[1]
     for e, _ in C107_MEASURES:
-        m = _measure_for_L(closes, highs, lows, 24, e)
+        m = _measure_for_L(closes, highs, lows, opens, 24, e)
         assert np.isfinite(m).sum() > 0, f"no finite measure for {e}"
         assert m.shape == (2, n)
-    # gate direction: permanent ER gap, asset0 most efficient (high rank_z)
+    # gate direction: permanent ER gap, asset0 most efficient (high ER)
     meas = np.empty((2, n))
     meas[0] = np.linspace(0.8, 0.95, n)   # most efficient -> high rank_z
-    meas[1] = np.linspace(0.1, 0.25, n)   # least efficient -> low rank_z
+    meas[1] = np.linspace(0.05, 0.2, n)   # least efficient -> low rank_z
     rank = np.argsort(np.argsort(meas, axis=0), axis=0).astype(float)
     rmean = rank.mean(axis=0, keepdims=True)
     rstd = rank.std(axis=0, keepdims=True)
@@ -499,25 +495,23 @@ def _c107_selftest() -> None:
     strength = np.abs(er_z - ENTRY_Z)
     gate_pos = er_z >= ENTRY_Z
     manual = np.where(gate_pos[None, :], +strength[None, :] * rank_z, 0.0)
-    assert manual[0, -1] > manual[1, -1] and manual[0, -1] > 0, "most efficient should SHORT"
-    # -gate flips: LONG most efficient (high rank_z -> negative score -> long)
+    assert manual[0, -1] > manual[1, -1] and manual[0, -1] > 0, "most efficient should score high"
+    # -gate flips: score sign reverses
     er_z_neg = np.full(n, -5.0)
     gate_neg = er_z_neg <= -ENTRY_Z
     strength_neg = np.abs(er_z_neg - ENTRY_Z)
     manual_neg = np.where(gate_neg[None, :], -strength_neg[None, :] * rank_z, 0.0)
-    assert manual_neg[0, -1] < manual_neg[1, -1] and manual_neg[0, -1] < 0, "-gate should flip to LONG most efficient"
+    assert manual_neg[1, -1] > manual_neg[0, -1] and manual_neg[0, -1] < 0, "-gate should flip sign"
     inactive_z = np.full(n, 0.0)
-    strength_off = np.abs(inactive_z - ENTRY_Z)
     gate_off = (inactive_z >= ENTRY_Z) | (inactive_z <= -ENTRY_Z)
-    manual_off = np.where(gate_off[None, :], +strength_off[None, :] * rank_z, 0.0)
+    manual_off = np.where(gate_off[None, :], np.abs(inactive_z - ENTRY_Z)[None, :] * rank_z, 0.0)
     assert np.allclose(manual_off, 0.0), "inactive gate must be flat"
-    print("[C107] selftest: ER measure panels finite and gate directionally correct",
+    print("[C107] selftest: ER measure panels finite and bidirectional gate directionally correct",
           flush=True)
 
 
 def load_5m_ohlcv():
-    """Load the real 5m Binance spot OHLC panel used by C58-C106 (price-only;
-    closes + highs + lows, no volumes required for C107)."""
+    """Load the real 5m Binance spot OHLCV panel used by C58-C106 (OHLC, no volumes needed)."""
     OHLCV_META = cache_dir / "campaign290_ohlcv.meta.json"
     OHLCV_DICT = cache_dir / "campaign290_ohlcv.pkl"
     if not OHLCV_META.exists():
@@ -573,18 +567,20 @@ def main():
     if not OHLCV_META.exists() or not OHLCV_DICT.exists():
         raise SystemExit("FATAL: C107 5m panel cache missing")
 
-    o, h, l, closes, n_bars, meta = load_5m_ohlcv()
+    opens, highs, lows, closes, n_bars, meta = load_5m_ohlcv()
     if args.max_bars and args.max_bars > 0:
+        opens = opens[:, :args.max_bars]
+        highs = highs[:, :args.max_bars]
+        lows = lows[:, :args.max_bars]
         closes = closes[:, :args.max_bars]
-        h = h[:, :args.max_bars]
-        l = l[:, :args.max_bars]
         n_bars = args.max_bars
     n_assets, n_bars = closes.shape
     print(f"[C107] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta.get('interval')}", flush=True)
 
     # ---- features: computed ONCE, per-L checkpoints ----
-    underlying = build_underlying(closes, h, l, LOOKBACKS, n_workers=args.workers)
+    underlying = build_underlying(closes, highs, lows, opens, LOOKBACKS,
+                                  n_workers=args.workers)
     scores = build_scores(underlying, LOOKBACKS)
 
     gross_turn_cache: dict = {}
