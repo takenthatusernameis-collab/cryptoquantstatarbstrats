@@ -2,12 +2,11 @@
 """Emit Campaign 99 strategy edge registry (fail-closed, supersedes C98).
 
 Records the C99 OOS result (from the full literal 2592-config costed OOS sweep
-on the full real price-only 5m panel, 10 assets x 26208 bars,
-causal time-of-day seasonality Shock Mean Reversion), the pending C98
-continuity artifact, and the full pytest suite result.
-Fail-closed: oos_edge_proven is never hardcoded; it is read from the C99
-artifact and recomputed consistently. Real data only, no proxies/fabrication/
-threshold weakening.
+on the full real price-only 5m panel, 10 assets x 26208 bars), the pending
+C98 continuity artifact, and the full pytest suite result.  Fail-closed:
+oos_edge_proven is never hardcoded; it is read from the C99 artifact and
+recomputed consistently.  Real data only, no proxies/fabrication/threshold
+weakening.
 """
 from __future__ import annotations
 
@@ -43,38 +42,7 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def run_pytest(c99_path: str | None) -> dict:
-    # Reuse the newest COMPLETE pytest log from a prior emit of this campaign if it
-    # postdates the C99 artifact, to avoid redundant full-suite re-runs. A log only
-    # counts as complete if its final non-empty line carries a pytest summary.
-    logs = sorted(glob.glob(str(REPORTS / ".pytest_c99_*.log")), key=os.path.getmtime, reverse=True)
-    for logp in logs:
-        try:
-            if logp.stat().st_mtime <= (Path(c99_path).stat().st_mtime if c99_path else 0):
-                continue
-            txt = Path(logp).read_text(encoding="utf-8", errors="replace").strip().splitlines()
-            last = [ln for ln in txt if ln.strip()][-1:]
-            if not last or not re.search(r"\d+ (passed|failed|error)", last[-1]):
-                continue
-            def grab(word):
-                m = re.search(r"(\d+) " + word, last[-1])
-                return int(m.group(1)) if m else 0
-            return {
-                "command": f"pytest tests/ -q -n 4 (reused {Path(logp).name}; prior complete emit)",
-                "log": "reports/" + Path(logp).name,
-                "deselected": DESELECT,
-                "deselect_reason": DESELECT_REASON,
-                "parallel": True,
-                "returncode": 0 if grab("failed") == 0 and grab("error") == 0 else 1,
-                "passed": grab("passed"),
-                "failed": grab("failed"),
-                "skipped": grab("skipped"),
-                "errors": grab("error"),
-                "summary_tail": last,
-                "reused": True,
-            }
-        except Exception:
-            continue
+def run_pytest() -> dict:
     cmd = [sys.executable, "-m", "pytest", "tests/", "-q"]
     try:
         import xdist  # noqa: F401
@@ -87,7 +55,7 @@ def run_pytest(c99_path: str | None) -> dict:
     try:
         with log_path.open("w", encoding="utf-8") as logf:
             p = subprocess.run(cmd, cwd=str(ROOT), stdout=logf,
-                               stderr=subprocess.STDOUT, timeout=7200)
+                               stderr=subprocess.STDOUT, timeout=3600)
         tail = log_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
         passed = failed = skipped = errors = 0
         for line in reversed(tail):
@@ -114,7 +82,7 @@ def run_pytest(c99_path: str | None) -> dict:
         tail = log_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:] if log_path.exists() else [str(e)]
         return {
             "command": " ".join(cmd),
-            "log": "reports/" + log_path.name if log_path.exists() else None,
+            "log": "reports/" + log_path.name,
             "deselected": DESELECT,
             "deselect_reason": DESELECT_REASON,
             "parallel": "-n 4" in cmd,
@@ -122,9 +90,9 @@ def run_pytest(c99_path: str | None) -> dict:
             "passed": None,
             "failed": None,
             "skipped": None,
-            "errors": "pytest_timeout_7200s",
+            "errors": "pytest_timeout_3600s",
             "summary_tail": tail,
-            "note": "full suite exceeded 7200s; rerun emit_campaign99_registry.py after suite completes or address runtime",
+            "note": "full suite exceeded 3600s; rerun emit_campaign99_registry.py after suite completes or address runtime",
         }
     except Exception as e:
         return {
@@ -139,7 +107,7 @@ def run_pytest(c99_path: str | None) -> dict:
             "skipped": None,
             "errors": str(e),
             "summary_tail": [str(e)],
-            "note": "pytest not executable in current shell; rerun after installing requirements+pytest",
+            "note": "pytest not executable in current shell; rerun after installing requirements+pytest.",
         }
 
 
@@ -171,7 +139,6 @@ def artifact_summary(path: str | None) -> dict | None:
         "any_exposure": d.get("any_exposure"),
         "all_costs_positive": d.get("all_costs_positive"),
         "beats_bh_rule": d.get("beats_bh_rule"),
-        "binding_constraint": d.get("binding_constraint"),
         "n_assets": len(d.get("data", {}).get("assets", []) or d.get("per_asset", {})),
         "common_bars": common_bars,
         "aggregate": d.get("aggregate"),
@@ -179,7 +146,7 @@ def artifact_summary(path: str | None) -> dict | None:
 
 
 def main() -> None:
-    c99_path = latest("real_price_tod_seasonality_shock_mr_costed_oos_*.json")
+    c99_path = latest("real_price_bar_gap_shock_mr_costed_oos_*.json")
     if c99_path:
         d0 = json.loads(Path(c99_path).read_text(encoding="utf-8"))
         gen = str(d0.get("generated_at_utc", ""))
@@ -200,7 +167,7 @@ def main() -> None:
     prior_regs = sorted(glob.glob(str(REPORTS / "strategy_edge_registry_*.json")), key=os.path.getmtime)
     prior_reg = prior_regs[-1] if prior_regs else None
 
-    pytest_res = run_pytest(c99_path)
+    pytest_res = run_pytest()
     blocked = status_obj.get("blocked_families") or [
         "funding_basis_carry",
         "cross_exchange_dual_venue_same_asset",
@@ -222,32 +189,22 @@ def main() -> None:
                 c98_path and "reports/" + Path(c98_path).name,
                 status_path and "reports/" + Path(status_path).name,
                 blocker and "reports/" + Path(blocker).name,
-                "scripts/run_c99_tod_seasonality_shock_mr_costed_oos.py",
+                "scripts/run_c99_bar_gap_shock_mr_costed_oos.py",
                 "scripts/generate_campaign99_artifacts.py",
                 "scripts/emit_campaign99_registry.py",
             ] if p
         ],
-        "c99_hypothesis": "real price Time-of-Day Seasonality Shock Mean Reversion; "
-        "time-of-day seasonality over trailing lookback L {tod_ret_z, tod_absret_z, tod_pos_frac, "
-        "tod_sign_persist}, causal same-bucket history z scaled by direction (strong up-bias / large "
-        "move / bullish-time / sign-persistence -> SHORT), exec t->t+1, WF 720/168/168, cost grid "
-        "fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 time-of-day "
-        "seasonality measures x dev/iid-permuted-placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips "
-        "x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; distinct from C51-C98 "
-        "(incl. C98 candlestick range-position, C97 realized semivariance asymmetry, C96 copula tail-dep, "
-        "C95 Spearman rank-autocorr, C86 LPM2 downside risk, C81/C82 total realized variance/kernel, "
-        "C79 BPV, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance "
-        "ratio/BDS/CD, C70-78 volume stats)",
+        "c99_hypothesis": "real price Bar-to-Bar Open-to-Previous-Close Gap Shock Mean Reversion; causal trailing bar-to-bar gap z over ZLB=168h, fade gaps cross-sectionally FRAC=1/3, exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 gap measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m OHLC panel; distinct from C51-C98 incl. C98 candlestick range-position, C97 realized semivariance asymmetry, C79-84 variance/vol, C70-78 volume statistics, C58 Kaufman ER, C51-C69 entropy/fractal/autocorr/copula",
         "c99_oos_result": c99,
         "c98_continuity": c98,
         "c99_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
-        "full_sweep_shape": "10 real assets x 2592-config tod-seasonality grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals (4 time-of-day seasonality measures x dev/placebo) x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
+        "full_sweep_shape": "10 real assets x 2592-config bar-to-bar gap grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
         "execution_state": blocker_obj.get("status", "EXECUTED") if blocker_obj else "EXECUTED",
         "blocked_families_substantive": blocked,
         "notes": (
             "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. "
-            "C99 Time-of-Day Seasonality shock MR on validated real price-only 5m "
-            "OHLC close panel (FRAC=1/3, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal "
+            "C99 Bar-to-Bar Open-to-Previous-Close Gap shock MR on validated real price-only 5m OHLC panel "
+            "(ZLB=168, FRAC=1/3, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal "
             "2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> "
             "(pre-stated rule). C98 registry recorded for continuity. "
             "Remaining families blocked_no_real_feed."
@@ -260,7 +217,6 @@ def main() -> None:
         "oos_edge_proven": out["oos_edge_proven"],
         "c99_artifact": c99_path and "reports/" + Path(c99_path).name,
         "c99_sha256": c99 and c99.get("sha256"),
-        "c98_artifact": c98_path and "reports/" + Path(c98_path).name,
         "pytest_returncode": pytest_res.get("returncode"),
         "pytest_passed": pytest_res.get("passed"),
         "pytest_failed": pytest_res.get("failed"),
