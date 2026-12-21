@@ -11,14 +11,14 @@ PRE-STATED HYPOTHESIS (fixed before seeing OOS results):
 
 Mechanic (pre-stated):
 - Causal realized jump variation over lookback L:
-    window = r[t-L+1:t+1]; RV = sum(r^2); BV = (pi/2)*sum(|r_k|*|r_{k-1}|);
-    JV = max(RV - BV, 0); JA = JV/(RV+eps); JC = JV/(BV+eps); JL = log1p(JV)
+    window = r[t-L+1:t+1]; RV=sum(r^2); BV=(pi/2)*sum(|r_k|*|r_{k-1}|)
+    JV=max(RV-BV,0); JA=JV/(RV+eps); JC=JV/(BV+eps); JL=log1p(JV)
   over measures {jump_activity, jump_variation, jump_ratio, log_jump}
   x {dev, iid-permuted-placebo} = 8 signals.
 - z-score each measure over its own causal trailing ZLB window (ZLB=168h =
   2016 bars) -> d_z.
 - Mean-revert jump-activity deviations cross-sectionally: top FRAC (abnormally
-  high jump activity = stressed/jump regime) SHORT; bottom FRAC (abnormally
+  high jump activity = stressed jump regime) SHORT; bottom FRAC (abnormally
   low) LONG. exec t->t+1 (causal), rebalance every H bars. iid-permuted
   placebo (seed 20261471) per signal.
 - WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps. B&H benchmark
@@ -37,25 +37,24 @@ FULL SWEEP SHAPE (this is the complete run; no smoke configs ever):
   no threshold weakening.
 
 Distinctness (pre-stated; differs from C51-C96 and C437-C450):
-- C97 = causal realized jump variation (RV - BV jump decomposition) and jump
+- C97 = causal realized jump variation (RV-BV jump decomposition) and jump
   activity ratio of consecutive log returns over trailing L on the price-only
-  5m panel. C88 = Pearson autocorrelation of r/r^2. C89 = return sign
+  5m panel. C88 = Pearson autocorrelation of r/r^2. C89 = return sign-
   autocorrelation. C95 = Spearman rank-autocorrelation. C96 = rolling copula
-  tail dependence. C79 = bipower variation itself. C81 = close-based RV.
-  C83 = realized quarticity. C82 = realized-kernel vol. C80 = OHLC range-vol.
-  C79/C81/C83 test the raw variance estimators; C97 isolates the JUMP
-  component JV = RV - BV and jump activity ratio JA = JV/RV — a distinct
-  jump-decomposition mechanic, not tested by any of C51-C96. C437 = JSD.
-  C438 = Wasserstein. C446 = Fisher. C448 = dispersion entropy. C444 = HFD.
-  C443 = RQA. C440 = path signature. C445 = LZC. C442 = correlation dimension.
-  C94 = SampEn. C93 = Permutation Entropy. C92 = Approximate Entropy.
-  C91 = FFT spectral entropy. C90 = dispersion entropy. C87 = return dispersion.
-  C86 = downside risk. C85 = ES/CVaR. C84 = realized skew/kurt. C68 = BDS.
-  C67 = variance ratio. C66 = HFD. C65 = DMA. C64 = DFA. C63 = MSE. C62 =
-  MF-DFA. C61 = Lempel-Ziv. C60 = SampEn (volume). C59 = Hurst. C58 = Kaufman
-  ER. C57 = excess entropy. C56 = wavelet-packet entropy. C51-55 =
-  Renyi/Tsallis/K/Permutation/Spectral entropy on the 315648-bar space. None
-  is realized jump variation / jump activity decomposition.
+  tail dependence. C437 = JSD. C438 = Wasserstein. C446 = Fisher. C448 =
+  dispersion entropy. C444 = HFD. C443 = RQA. C440 = path signature. C445 =
+  LZC. C442 = correlation dimension. C359 = OPTE. C94 = SampEn. C93 =
+  Permutation Entropy. C92 = Approximate Entropy. C91 = FFT spectral entropy.
+  C90 = dispersion entropy. C87 = return dispersion. C86 = downside risk.
+  C85 = ES/CVaR. C84 = realized skew/kurt. C83 = quarticity. C82 =
+  realized-kernel vol. C81 = close-based RV. C80 = OHLC range-vol. C79 = BPV.
+  C72/C73 = volume Bowley/Kelly skewness. C70/C71 = volume quartile
+  dispersion. C68 = BDS. C67 = variance ratio. C66 = HFD. C65 = DMA. C64 =
+  DFA. C63 = MSE. C62 = MF-DFA. C61 = Lempel-Ziv. C60 = SampEn (volume).
+  C59 = Hurst. C58 = Kaufman ER. C57 = excess entropy. C56 = wavelet-packet
+  entropy. C51-55 = Renyi/Tsallis/K/Permutation/Spectral entropy on the
+  315648-bar space. None is realized jump variation / jump activity
+  decomposition.
 
 Edge rule (pre-stated, fail-closed): oos_edge_proven=true IFF executed
 exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
@@ -110,7 +109,7 @@ def main() -> int:
         and q.stat().st_mtime <= start + 120
     ]
     if not candidates:
-        print(json.dumps({"ok": False, "reason": "no new C97 jump-var artifact produced"}))
+        print(json.dumps({"ok": False, "reason": "no new C97 jump-variation artifact produced"}))
         return 1
     path = max(candidates, key=lambda q: q.stat().st_mtime)
     d = json.loads(path.read_text(encoding="utf-8"))
@@ -169,7 +168,7 @@ def main() -> int:
         "binding_constraint": d.get("binding_constraint"),
         "n_assets": len(assets) if assets else None,
         "common_bars": bars,
-        "config_shape": ("10 assets x 2592-config jump-var grid on the full "
+        "config_shape": ("10 assets x 2592-config jump-variation grid on the full "
                          "real 10x26208 price-only 5m panel; no smoke configs; "
                          "2592 = 8 signals (4 jump measures x dev/placebo) x 6 lookbacks x 3 rebalances "
                          "x 3 fees x 3 slips x 2 cost variants"),

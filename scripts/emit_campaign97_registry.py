@@ -3,8 +3,8 @@
 
 Records the C97 OOS result (from the full literal 2592-config costed OOS sweep
 on the full real price-only 5m panel, 10 assets x 26208 bars,
-causal realized jump variation (RV - BV jump decomposition) jump activity
-Shock Mean Reversion), the pending C96 continuity artifact, and the
+causal realized jump variation (RV-BV jump decomposition) jump activity
+ratio Shock Mean Reversion), the pending C96 continuity artifact, and the
 full pytest suite result. Fail-closed: oos_edge_proven is never hardcoded; it
 is read from the C97 artifact and recomputed consistently. Real data only, no
 proxies/fabrication/threshold weakening.
@@ -228,22 +228,22 @@ def main() -> None:
             ] if p
         ],
         "c97_hypothesis": "real price Realized Jump Variation (RV minus bipower-variation jump "
-        "decomposition; jump activity ratio JA = JV/(RV+eps), jump_variation JV, jump_ratio JC, "
-        "log_jump JL) Shock Mean Reversion; realized jump variation over consecutive returns in "
-        "trailing lookback L, causal trailing z over ZLB=168h, fade jump-activity deviations "
-        "cross-sectionally FRAC=1/3 (high->SHORT, low->LONG), exec t->t+1, WF 720/168/168, cost "
-        "grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid "
-        "(4 jump measures x dev/iid-permuted-placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 "
-        "slips x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; "
-        "distinct from C51-C96 incl. C96 Rolling Tail Dependence (copula lambda), C95 Spearman "
-        "rank-autocorr, C94 SampEn, C93 Permutation Entropy, C92 Approximate Entropy, C91 FFT "
-        "spectral entropy, C90 dispersion entropy, C89 sign-autocorrelation, C88 r/r^2 "
-        "autocorrelation, C87 return dispersion, C86 downside risk, C85 ES/CVaR, C84 realized "
-        "skew/kurtosis, C83 realized quarticity, C82 realized-kernel vol, C81 close-based RV, "
-        "C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-57/C60/C63/C69 entropy, "
-        "C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD and C437-C450 "
-        "(JSD C437, Wasserstein C438, Fisher C446, dispersion entropy C448, HFD C444, RQA C443, "
-        "path signature C440, LZC C445, corr dim C442)",
+        "decomposition; jump activity ratio JA and related jump measures JC/JV/JL) Shock Mean "
+        "Reversion; realized jump variation over trailing lookback L at measures "
+        "{jump_activity, jump_variation, jump_ratio, log_jump}, causal trailing z over "
+        "ZLB=168h, fade jump-activity deviations cross-sectionally FRAC=1/3 (high->SHORT, low->LONG), "
+        "exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; "
+        "full literal 2592-config grid (4 jump measures x dev/iid-permuted-placebo x 6 "
+        "lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on "
+        "10-asset price-only 5m closes panel; distinct from C51-C96 incl. C96 rolling copula "
+        "tail dependence, C95 Spearman rank-autocorr, C94 SampEn, C93 Permutation Entropy, "
+        "C92 Approximate Entropy, C91 FFT spectral entropy, C90 dispersion entropy, C89 sign-"
+        "autocorrelation, C88 r/r^2 autocorrelation, C87 return dispersion, C86 downside risk, "
+        "C85 ES/CVaR, C84 realized skew/kurtosis, C83 realized quarticity, C82 realized-kernel "
+        "vol, C81 close-based RV, C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, "
+        "C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance "
+        "ratio/BDS/CD and C437-C450 (JSD C437, Wasserstein C438, Fisher C446, dispersion entropy "
+        "C448, HFD C444, RQA C443, path signature C440, LZC C445, corr dim C442)",
         "c97_oos_result": c97,
         "c96_continuity": c96,
         "c97_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
@@ -252,8 +252,8 @@ def main() -> None:
         "blocked_families_substantive": blocked,
         "notes": (
             "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. "
-            "C97 Realized Jump Variation (RV - BV jump decomposition; jump activity ratio) shock "
-            "MR on validated real price-only 5m closes panel "
+            "C97 Realized Jump Variation (RV-BV jump decomposition; jump activity ratio) shock MR "
+            "on validated real price-only 5m closes panel "
             "(ZLB=168, FRAC=1/3, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal "
             "2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> "
             "(pre-stated rule). C96 registry recorded for continuity. "
