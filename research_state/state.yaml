@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-21T04:15:43Z'
-handoff_refreshed_at_utc: '2026-12-21T04:15:43Z'
+updated_at_utc: '2026-12-21T05:15:00Z'
+handoff_refreshed_at_utc: '2026-12-21T05:15:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -41,9 +41,9 @@ reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C2
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
 latest_campaign_done: C96
-next_campaign: C97
+next_campaign: C98
 oos_edge_proven: false
-active_campaign: C96
+active_campaign: C97
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
   \ + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact\
@@ -1413,27 +1413,6 @@ c95_pre_specified_updated-final: 'C95 -- COMPLETE ts20261221T020904Z RETRACTED f
   2026-12-21T03:01:53Z (pytest 5611 passed, supersedes invalid 20261221T022853Z);
   see c95_status/c95_artifact_sha256/c95_metrics_sha256 above (kept for handoff
   continuity). c95 DONE -> C96 is NEXT FOCUS.'
-c96_pre_specified: 'C96 -- NEXT FOCUS (scripts BUILT + py_compile OK + smoke-validated on
-  real 300-bar slice; RETRACTED as expected on slice, edge-rule fields present).
-  Mechanic: Rolling Tail Dependence (copula upper/lower tail dependence coefficient
-  lambda_u/lambda_l of consecutive standardized log returns) Shock Mean Reversion --
-  genuinely new, distinct from all C51-C95 features (not entropy, not volatility,
-  not autocorrelation/sign, not two-sample JSD/Wasserstein/Fisher, not RQA/LZC/path
-  signature/HFD/corr-dim/OPTE, not volume statistics, not fractal/Hurst/DFA/DMA).
-  Scripts exist: scripts/run_c96_tail_dependence_shock_mr_costed_oos.py +
-  scripts/generate_campaign96_artifacts.py + scripts/emit_campaign96_registry.py.
-  Future agents cannot avoid the heavy work: run the FULL literal 2592-config costed
-  OOS sweep on the full available real 10x26208 panel (NO smoke configs ever, smoke
-  is NOT progress) -> python3 scripts/generate_campaign96_artifacts.py -> confirm
-  reports/real_price_tail_dependence_shock_mr_costed_oos_<ts>.json with
-  oos_edge_proven per pre-stated rule -> python3 scripts/emit_campaign96_registry.py
-  (pytest + 2 brute-force QREG deselects) -> record c96_status + SHAs ->
-  active_campaign:C96 next:C97 fresh UTC -> verify yaml parses -> re-arm exactly ONE
-  2h wakeup -> replace AGENTS.md header + INITIAL TASK MESSAGE -> ONE handoff commit
-  ->   EXIT SESSION IMMEDIATELY. Edge rule (fail-closed): oos_edge_proven=true IFF
-  exposure>0 AND all cost-grid slices OOS net>0 AND OOS net beats B&H on same WF
-  windows; else COMPLETE_FORMAL_NEGATIVE. Real data only, no fabricated data/proxies,
-  no in-sample tuning, no threshold weakening.'
 
 c96_status: COMPLETE_FORMAL_NEGATIVE
 c96_verdict: RETRACTED
@@ -1491,3 +1470,26 @@ c96_pre_specified_updated-final: 'C96 -- COMPLETE ts20261221T031650Z RETRACTED f
   2026-12-21T03:50:46Z (pytest 5611 passed, supersedes C95 registry);
   see c96_status/c96_artifact_sha256/c96_metrics_sha256 above (kept for handoff
   continuity). c96 DONE -> C97 is NEXT FOCUS.'
+c97_pre_specified: 'C97 -- NEXT FOCUS (scripts TBD, build from scratch -- no scripts exist
+  yet for C97). Must be a GENUINELY NEW feature family distinct from ALL C51-C96
+  (not entropy/vol/autocorr/sign/two-sample JSD-Wasserstein-Fisher/RQA-LZC-path-sig/
+  HFD/corr-dim/OPTE/volume stats/fractal-Hurst-DFA-DMA/copula-tail-dep). Pre-register
+  the mechanic BEFORE seeing OOS results. Then: build scripts/run_c97_<feature>_shock_mr_
+  costed_oos.py + scripts/generate_campaign97_artifacts.py + scripts/emit_campaign97_
+  registry.py (py_compile OK), smoke-validate on a real 300-bar slice (RETRACTED as
+  expected, edge-rule fields present), then RUN THE FULL LITERAL 2592-CONFIG COSTED
+  OOS SWEEP on the full available real 10x26208 price-only 5m panel (NO smoke configs
+  ever -- smoke is NOT progress), confirm reports/real_price_<feature>_shock_mr_
+  costed_oos_<ts>.json with oos_edge_proven per the pre-stated fail-closed rule, then
+  python3 scripts/emit_campaign97_registry.py (pytest + 2 brute-force QREG deselects)
+  writes reports/strategy_edge_registry_<UTC>.json superseding the C96 registry
+  (reports/strategy_edge_registry_20261221T031714Z.json SHA 8f3d1b2b2bab8171f85b42d23728bcc0a40218827133757f9942e3661a746fa5).
+  Record c97_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + c97_artifact_
+  sha256/c97_metrics_sha256/c97_registry_sha256 -> fresh UTC, active_campaign:C97
+  next_campaign:C98, verify yaml parses, re-arm exactly ONE 2h wakeup, replace AGENTS.md
+  header + INITIAL TASK MESSAGE + top of state.yaml, ONE handoff commit, EXIT SESSION
+  IMMEDIATELY. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND ALL
+  cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else
+  COMPLETE_FORMAL_NEGATIVE. Real data only; no fabricated data/proxies; no in-sample
+  tuning; no threshold weakening. HANDOFF.md is forbidden; AGENTS.md is the single
+  authoritative handoff file.'
