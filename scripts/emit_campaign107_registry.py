@@ -162,7 +162,7 @@ def main() -> None:
     status_files = sorted(glob.glob(str(REPORTS / "real_feed_unblock_status_*.json")))
     status_path = status_files[-1] if status_files else None
     status_obj = json.loads(Path(status_path).read_text(encoding="utf-8")) if status_path else {}
-    blocker = latest("campaign106_execution_blocker_*.json")
+    blocker = latest("campaign107_execution_blocker_*.json")
     blocker_obj = json.loads(Path(blocker).read_text(encoding="utf-8")) if blocker else {}
 
     prior_regs = sorted(glob.glob(str(REPORTS / "strategy_edge_registry_*.json")), key=os.path.getmtime)
@@ -195,7 +195,7 @@ def main() -> None:
                 "scripts/emit_campaign107_registry.py",
             ] if p
         ],
-        "c107_hypothesis": "real price Cross-Sectional Intraday Price Efficiency Ratio (Kaufman ER) Rank Shock Mean Reversion; per bar each asset's ER over trailing window L (er_cc |cc change|/sum abs cc changes, er_hl |cc change|/sum intraday ranges, er_log |log cc change|/sum abs log cc changes, er_range current range/mean range) cross-sectionally ranked, z-scored, D(t)=top-tercile minus bottom-tercile efficiency spread, er_z over causal trailing ZLB=168h=2016 bars; when er_z >= ENTRY_Z SHORT top FRAC=1/3 most-efficient assets, LONG bottom FRAC=1/3 least-efficient assets (fade ER exhaustion); when er_z <= -ENTRY_Z flip direction; exec t->t+1, rebalance every H bars; iid-permuted placebo (seed 20261483) per signal; WF rolling 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; full literal 2592-config grid (4 ER measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) on 10-asset price-only 5m panel; distinct from C51-C106 incl. C106 cross-sectional intraday VWAP-deviation rank MR (VWAP-deviation requiring closes AND volumes), C105 cross-sectional rank-based relative-strength momentum, C104 cross-sectional realized-vol dispersion IQR, C103 cross-pair lead-lag, C102 range volatility, C101 return moments, C100 turning-point-rate, C99 bar-to-bar gap, C98 candlestick range-position, C97 realized semivariance asymmetry, C96 copula tail-dep, C95 Spearman rank-autocorr, C80 range-vol deviation, C79-84 close-to-close variance/vol, C70-78 volume statistics, C51-C69/C90-C94 entropy/fractal/autocorr",
+        "c107_hypothesis": "real price-only Cross-Sectional Intraday Price Efficiency Ratio (Kaufman ER) Rank Shock Mean Reversion; per bar each asset's trailing ER over window L (|net close change| / sum of abs step changes over L; 4 variants er_cc/er_hl/er_log/er_range) cross-sectionally ranked, D(t)=top-tercile minus bottom-tercile ER spread, er_z over causal trailing ZLB=168h=2016 bars; when er_z >= ENTRY_Z SHORT top FRAC=1/3 most-efficient assets, LONG bottom FRAC=1/3 least-efficient assets; when er_z <= -ENTRY_Z flip direction; else flat; exec t->t+1, rebalance every H bars; iid-permuted placebo (seed 20261483) per signal; WF rolling 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; full literal 2592-config grid (4 ER measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) on 10-asset price-only 5m panel; distinct from C51-C106 incl. C106 cross-sectional intraday VWAP-deviation rank shock MR, C105 cross-sectional rank-based relative-strength momentum shock MR, C104 cross-sectional realized-vol dispersion IQR, C103 cross-pair lead-lag, C102 range volatility, C101 return moments, C100 turning-point-rate, C99 bar-to-bar gap, C98 candlestick range-position, C97 realized semivariance asymmetry, C96 copula tail-dep, C95 Spearman rank-autocorr, C80 range-vol deviation, C79-84 close-to-close variance/vol, C70-78 volume statistics, C51-C69/C90-C94 entropy/fractal/autocorr",
         "c107_oos_result": c107,
         "c106_continuity": c106,
         "c107_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
@@ -204,11 +204,12 @@ def main() -> None:
         "blocked_families_substantive": blocked,
         "notes": (
             "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. "
-            "C107 Cross-Sectional Intraday Price Efficiency Ratio (Kaufman ER) Rank "
-            "shock MR (ER path directness over window L, z over ZLB=168h, "
-            "FRAC=1/3, WF 720/168/168, cost grid 0-40bps) full literal "
-            "2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> "
-            "(pre-stated rule). C106 registry recorded for continuity. Remaining "
+            "C107 Cross-Sectional Intraday Price Efficiency Ratio (Kaufman ER) Rank shock MR "
+            "(path directness = |net change| / sum of abs step changes over trailing L, "
+            "cross-sectionally ranked, D(t) top-minus-bottom tercile spread, er_z over "
+            "causal ZLB=168h, FRAC=1/3 with direction flip on negative gate, WF 720/168/168, "
+            "cost grid 0-40bps) full literal 2592-config costed OOS sweep; oos_edge_proven=<computed "
+            "from artifact> (pre-stated rule). C106 registry recorded for continuity. Remaining "
             "families blocked_no_real_feed."
         ),
     }
