@@ -9,26 +9,25 @@ PRE-STATED HYPOTHESIS (fixed before seeing OOS results):
 "Cross-Sectional Realized Volatility Dispersion Shock Mean Reversion"
 
 Mechanic (pre-stated):
-- Per bar t and asset i: realized volatility over trailing window L using one
-  of four estimators (RV = sum of squared 5-min log returns, RK =
-  realized-kernel flat-bandwidth autocovariance, BPV = bipower variation, EWMA =
-  exponentially-weighted squared returns). Cross-sectional dispersion D(t) =
-  IQR of per-asset realized vols across the 10 assets; vol_z_i(t) = cross-
-  sectional z of asset i's realized vol; disp_z(t) = causal trailing z of D(t)
-  over ZLB=168h=2016 bars.
-- When disp_z(t) >= ENTRY_Z (1.0): SHORT top FRAC=1/3 highest-vol assets and
-  LONG bottom FRAC=1/3 lowest-vol assets (fade vol leadership mean-reversion);
-  otherwise flat. Per-asset score s_i(t) = (disp_z(t) - ENTRY_Z) * vol_z_i(t)
-  when active else 0. Exec t->t+1, rebalance every H bars. iid-permuted
-  placebo (seed 20261483) per signal. WF rolling 720/168/168. Cost grid
-  fee=slip 0/5/10/20/40bps. B&H benchmark on same OOS WF windows.
+- Per bar t, for each asset i compute realized volatility over trailing
+  measure-window L using one of 4 estimators (RV sum of squared returns,
+  RK realized kernel, BPV bipower variation, EWMA squared returns).
+- D(t) = IQR of per-asset realized vols across the 10 assets (cross-sectional
+  dispersion of vol leadership).
+- disp_z(t) = causal trailing z-score of D(t) over ZLB=168h=2016 bars.
+- when disp_z(t) >= ENTRY_Z SHORT top FRAC=1/3 highest-vol assets, LONG bottom
+  FRAC=1/3 lowest-vol assets (fade vol leadership mean-revert cross-sectionally);
+  else flat. score_i(t) = (disp_z - ENTRY_Z) * vol_z_i when active else 0.
+  exec t->t+1, rebalance every H bars. iid-permuted placebo (seed 20261483)
+  per signal. WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps.
+  B&H benchmark on same OOS WF windows.
 
 FULL SWEEP SHAPE (this is the complete run; no smoke configs ever):
   10 real assets (BTC/ETH/SOL/XRP/BNB/DOGE/ADA/LINK/AVAX/LTC) on
   data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLC panel, 26208 common
   bars, 2026-08-01..2026-10-30) x full literal 2592-config grid
-  (8 signals {4 realized-vol estimators x dev/iid-permuted-placebo} x 6
-  lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
+  (8 signals {4 vol estimators x dev/iid-permuted-placebo} x 6 lookbacks
+  {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
   {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
   {taker, maker_blend} = 2592)
   executed cross-sectionally over the full available real price-only 5m panel.
@@ -36,15 +35,15 @@ FULL SWEEP SHAPE (this is the complete run; no smoke configs ever):
   no threshold weakening.
 
 Distinctness (pre-stated; differs from C51-C103):
-- C104 = cross-sectional dispersion (IQR) of per-asset realized volatility
-  over window L, z-scored over ZLB, gating a fade of cross-sectional vol
-  leadership (top-vol SHORT / bottom-vol LONG when dispersion is extreme).
-  C103 = causal cross-pair lead-lag co-movement. C102 = causal single-asset
-  range-based realized vol estimators (no cross-section, no dispersion gate).
-  C101 = return moment/extreme statistics. C100 = turning-point-rate topology;
-  C99 = bar-to-bar gap; C98 = candlestick range-position; C97 = realized
-  semivariance asymmetry; C96 = copula tail-dep; C95 = Spearman rank
-  autocorr; C80 = Parkinson/GK/RS/ES smoothed range-vol (no YZ); C79-84 =
+- C104 = the CROSS-SECTIONAL DISPERSION (IQR) of per-asset realized volatility
+  over window L, z-scored over ZLB, used as a gating shock that fades
+  cross-sectional vol leadership (top-vol SHORT / bottom-vol LONG when
+  dispersion is extreme). C103 = causal cross-pair lead-lag co-movement.
+  C102 = causal single-asset range-based realized vol estimators (no
+  cross-section, no dispersion gate). C101 = return moment/extreme statistics.
+  C100 = turning-point-rate topology; C99 = bar-to-bar gap; C98 = candlestick
+  range-position; C97 = realized semivariance asymmetry; C96 = copula tail-dep;
+  C95 = Spearman rank autocorr; C80 = range-vol deviation; C79-84 =
   close-to-close variance/vol; C70-78 = volume statistics;
   C51-C69/C90-C94 = entropy/fractal/Hurst/DFA/DMA/HFD/corr-dim/autocorr.
   Cross-sectional dispersion of realized vol (not a single-asset vol estimator,
@@ -166,8 +165,8 @@ def main() -> int:
         "n_assets": len(assets) if assets else None,
         "common_bars": bars,
         "config_shape": ("10 assets x 2592-config vol-dispersion shock MR grid on the full "
-                         "real 10x26208 price-only 5m log-return panel; no smoke configs; "
-                         "2592 = 8 signals (4 realized-vol estimators x dev/placebo) x 6 "
+                         "real 10x26208 price-only 5m panel; no smoke configs; "
+                         "2592 = 8 signals (4 vol estimators x dev/placebo) x 6 "
                          "lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants"),
     }
     print(json.dumps(out, indent=2, sort_keys=True))
