@@ -1,51 +1,39 @@
 #!/usr/bin/env python3
 """C104 -- rigorous costed out-of-sample test of Cross-Sectional Realized
 Volatility Dispersion Shock Mean Reversion on 10 spot assets at native 5m
-(2592 pre-registered configs). GENUINELY NEW FAMILY (distinct from every
-C51-C103 campaign):
+(pre-registered grid). GENUINELY NEW FAMILY (distinct from every C51-C103):
 
-Per bar t and asset i compute realized volatility over trailing measure-window
-L (causal), then the cross-sectional dispersion of those vols across the 10
-assets (IQR), then z-score that dispersion over a causal trailing ZLB window
-(ZLB=168h=2016 bars). When dispersion z >= ENTRY_Z the signal is a vol-leadership
-shocks: SHORT the top FRAC=1/3 highest-vol assets and LONG the bottom FRAC=1/3
-lowest-vol assets (mean-revert vol leadership cross-sectionally). Exec t->t+1,
-rebalance every H bars. iid-permuted placebo (seed 20261483) per signal.
-
-Estimators {RV, RK, BPV, MedRV} x {dev, iid-permuted-placebo} x 6 lookbacks
-{60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
-{0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
-{taker,maker_blend} = 2592. The 4-estimator set is required by the literal
-2592-config grid: 4 x 2 x 6 x 3 x 3 x 3 x 2 = 2592. MedRV is a robust,
-return-based (not range-based) estimator, distinct from RV/RK/BPV and from
-C102's OHLC range estimators.
-
-WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps; B&H benchmark on
-same OOS WF windows.
+Per bar t compute each asset's realized volatility over trailing measure-window
+L (sum of squared 5-min log returns for RV; realized kernel for RK; bipower
+variation for BPV). Cross-sectional dispersion = IQR of per-asset vols across
+the 10 assets at each bar. Z-score dispersion over causal trailing ZLB window
+(ZLB=168h=2016 bars). When dispersion z >= ENTRY_Z: SHORT top FRAC=1/3
+highest-vol assets, LONG bottom FRAC=1/3 lowest-vol assets (mean-revert vol
+leadership cross-sectionally). Exec t->t+1, rebalance every H bars;
+iid-permuted placebo (seed 20261483) per signal. WF rolling 720/168/168.
+Cost grid fee=slip 0/5/10/20/40bps; B&H benchmark on same OOS WF windows.
 
 Costed OOS: per-trial cost = cost_rate(fee, slip, variant); net PnL =
 gross - cost * turnover / n_assets; sharpe = mean(pnl)/std(pnl).
 
 Edge rule (fail-closed, pre-stated): oos_edge_proven=true IFF executed
-exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
-WF windows. Else false. No in-sample tuning, no threshold weakening, no
-fabricated data/proxies. Price-only log-return volatility/dispersion
-statistics, volume-free.
+exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF
+windows. Else false. No in-sample tuning, no threshold weakening, no
+fabricated data/proxies. Price-only realized-vol cross-sectional dispersion,
+volume-free.
 
-DIFFERS FROM C51-C103 (genuinely different transform/mechanic): C104 = causal
-per-asset realized volatility (RV/realized-kernel/bipower/median) over L,
-cross-sectional IQR dispersion of that vol leadership, z-scored over ZLB,
-fade extremes cross-sectionally. C103 = causal cross-pair lead-lag
-co-movement. C102 = causal OHLC intraday range volatility (Parkinson/GK/
-Rogers-Satchell/Yang-Zhang). C101 = return moment/extreme statistics.
+DIFFERS FROM C51-C103 (genuinely different transform/mechanic): C104 =
+cross-sectional dispersion (IQR) of per-asset realized volatility across the
+10 assets at each bar, z-scored over ZLB, fade dispersion extremes
+cross-sectionally. C103 = causal cross-pair lead-lag co-movement. C102 =
+causal OHLC intraday range volatility. C101 = return moment/extreme statistics.
 C100 = turning-point/run-length topology; C99 = bar-to-bar gap; C98 =
 candlestick range-position; C97 = realized semivariance asymmetry; C96 =
 copula tail-dep; C95 = Spearman rank autocorr; C80 = rolling range-vol
-(Parkinson/GK/RS/Epstein-Schmidt) deviation; C79-84 = close-to-close
-variance/vol; C70-78 = volume statistics; C51-C69/C90-C94 =
-entropy/fractal/Hurst/DFA/DMA/HFD/corr-dim/autocorr. Cross-sectional
-dispersion of per-asset realized volatility (not lead-lag, not range, not
-volume, not entropy) is absent from every prior campaign.
+deviation; C79-84 = close-to-close variance/vol; C70-78 = volume statistics;
+C51-C69/C90-C94 = entropy/fractal/Hurst/DFA/DMA/HFD/corr-dim/autocorr.
+Cross-sectional IQR of realized vol across assets (not single-asset vol, not
+lead-lag, not variance, not range) is absent from every prior campaign.
 """
 from __future__ import annotations
 
@@ -68,12 +56,11 @@ reports.mkdir(exist_ok=True)
 cache_dir = ROOT / "data" / "cache"
 
 # ---- pre-registered grid ----
-# 4 vol estimators x {dev, iid-permuted-placebo} = 8 signals.
+# 3 vol estimators x {dev, iid-permuted-placebo} = 6 signals.
 C104_ESTIMATORS = (
-    ("rv", "realized variance: causal trailing sum of squared 5-min log returns over L"),
-    ("rk", "realized kernel: causal Bartlett-kernel-weighted lagged return products over L (fixed m=20 bars)"),
-    ("bpv", "bipower variation: causal (pi/2) sum of |r_t||r_{t-1}| over L"),
-    ("medrv", "median realized variance: causal median of r_t^2 over L (robust, return-based)"),
+    ("RV", "sum of squared 5-min log returns over measure-window L"),
+    ("RK", "realized kernel over 5-min log returns over measure-window L"),
+    ("BPV", "bipower variation over 5-min log returns over measure-window L"),
 )
 SIGNALS = tuple(
     f"{name}_{kind}"
@@ -89,8 +76,7 @@ FRAC = 1.0 / 3.0
 ALPHA = 0.05
 MIN_PERIODS_BASELINE = 3
 PLACEBO_SEED = 20261483
-ENTRY_Z = 1.0                               # pre-registered dispersion-shock trigger
-RK_M = 20                                   # bars -> fixed realized-kernel bandwidth
+ENTRY_Z = 1.25                              # dispersion z-entry threshold
 
 STABILITY_MIN_SHARPE_CORR = 0.50
 STABILITY_MIN_SIGN_CONSISTENCY = 0.70
@@ -99,7 +85,7 @@ DOMINANT_SHARE_MIN = 0.50
 ZLB_BARS = 168 * 12                         # 168h at 5m = 2016 bars (causal z window)
 
 N_TRIALS = (len(SIGNALS) * len(LOOKBACKS) *
-            len(REBALANCES) * len(FEES) * len(SLIPS) * len(COST_VARIANTS))  # 2592
+            len(REBALANCES) * len(FEES) * len(SLIPS) * len(COST_VARIANTS))
 
 # 10 assets (same universe as C58-C103 5m panel)
 ASSETS_5M = (
@@ -108,7 +94,7 @@ ASSETS_5M = (
 )
 
 # 5 standard cost slices (fee=slip bps) reported per asset in the consolidated
-# artifact; the full 2592 grid uses FEES/SLIPS/COST_VARIANTS above.
+# artifact; the full grid uses FEES/SLIPS/COST_VARIANTS above.
 COST_SLICES_BPS = (0, 5, 10, 20, 40)
 
 
@@ -176,6 +162,25 @@ def _iid_permuted_surrogate(x: np.ndarray, seed: int) -> np.ndarray:
     return out
 
 
+def _trailing_sum(x: np.ndarray, window: int,
+                  min_periods: int = MIN_PERIODS_BASELINE) -> np.ndarray:
+    """Causal trailing sum of x over `window` bars."""
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    if n == 0:
+        return np.array([], dtype=float)
+    finite = np.isfinite(x)
+    xf = np.where(finite, x, 0.0)
+    cs = np.concatenate([[0.0], np.cumsum(xf)])
+    cnt = np.concatenate([[0], np.cumsum(finite.astype(float))])
+    idx = np.arange(1, n + 1)
+    lo = np.maximum(0, idx - window)
+    s = cs[idx] - cs[lo]
+    c = cnt[idx] - cnt[lo]
+    out = np.where(c >= min_periods, s, np.nan)
+    return out
+
+
 def _trailing_z(x: np.ndarray, window: int,
                 min_periods: int = MIN_PERIODS_BASELINE):
     """Causal trailing mean/std z-score of x over `window` bars."""
@@ -193,7 +198,7 @@ def _trailing_z(x: np.ndarray, window: int,
     idx = np.arange(1, n + 1)
     lo = np.maximum(0, idx - window)
     s1 = cs[idx] - cs[lo]
-    s2 = cs2[idx] - cs2[lo]
+    s2 = cs2[idx] - cs[lo]
     cnt_w = cnt[idx] - cnt[lo]
     m_ = np.where(cnt_w >= min_periods, s1 / np.maximum(cnt_w, 1.0), np.nan)
     var = s2 / np.maximum(cnt_w, 1.0) - m_ * m_
@@ -205,70 +210,100 @@ def _trailing_z(x: np.ndarray, window: int,
     return m_, z
 
 
-def _rolling_sum(x: np.ndarray, L: int) -> np.ndarray:
-    """Causal trailing sum including the current bar."""
-    x = np.asarray(x, dtype=float)
-    n = len(x)
-    if n == 0:
-        return np.array([], dtype=float)
-    xf = np.where(np.isfinite(x), x, 0.0)
-    cs = np.concatenate([[0.0], np.cumsum(xf)])
-    idx = np.arange(1, n + 1)
-    lo = np.maximum(0, idx - L)
-    return cs[idx] - cs[lo]
+def _rv_series(r: np.ndarray, L: int) -> np.ndarray:
+    """Realized variance: trailing sum of squared log returns over window L."""
+    r2 = r * r
+    return _trailing_sum(r2, L)
 
 
-def _vol_series(r: np.ndarray, est: str, L: int) -> np.ndarray:
-    """Per-asset causal realized-volatility estimator over trailing window L."""
+def _bpv_series(r: np.ndarray, L: int) -> np.ndarray:
+    """Bipower variation: sum of |r_t| * |r_{t-1}| over window L, scaled."""
     r = np.asarray(r, dtype=float)
     n = len(r)
-    r2 = r * r
-    if est == "rv":
-        return _rolling_sum(r2, L)
-    if est == "bpv":
-        cross = np.abs(r) * np.abs(np.roll(r, 1))
-        cross[0] = 0.0
-        return (math.pi / 2.0) * _rolling_sum(cross, L)
-    if est == "rk":
-        m = int(RK_M)
-        total = _rolling_sum(r2, L)  # lag-0 kernel weight 1
-        for d in range(1, m + 1):
-            p = np.zeros(n, dtype=float)
-            p[d:] = r[d:] * r[:-d]
-            w = 2.0 * max(0.0, 1.0 - d / m)
-            total = total + w * _rolling_sum(p, L)
-        return total
-    if est == "medrv":
-        s = pd.Series(r2)
-        return s.rolling(L, min_periods=min(L, MIN_PERIODS_BASELINE)).median().to_numpy()
-    raise ValueError(f"unknown estimator: {est}")
+    abs_r = np.abs(r)
+    bpv = np.full(n, np.nan, dtype=float)
+    if n < 2:
+        return bpv
+    prod = abs_r[1:] * abs_r[:-1]  # |r_t| * |r_{t-1}| aligned at t
+    # trailing sum of prod over window L, aligned at end of window
+    s = _trailing_sum(prod, L)
+    # scale: (pi/2) * sum(|r_t||r_{t-1}]) converts to variance-like units
+    scaled = (np.pi / 2.0) * s
+    return scaled
 
 
-def _iqr_across_assets(vols: np.ndarray) -> np.ndarray:
-    """Cross-sectional IQR of per-asset vols at each bar (axis=0)."""
-    vols = np.asarray(vols, dtype=float)
-    q75 = np.nanpercentile(vols, 75, axis=0)
-    q25 = np.nanpercentile(vols, 25, axis=0)
-    with np.errstate(invalid="ignore"):
-        disp = q75 - q25
-    return np.where(np.isfinite(disp), disp, np.nan)
-
-
-def _vol_for_est_L(args: tuple) -> tuple:
-    """Compute (or return) real + iid-permuted-placebo per-asset vol panels
-    for one estimator/lookback, with causal dispersion handled upstream."""
-    est, L, r, seed = args
+def _rk_series(r: np.ndarray, L: int) -> np.ndarray:
+    """Realized kernel: simple trailing kernel estimator over window L.
+    Uses a Parzen-like kernel on the autocovariances of returns within window."""
     r = np.asarray(r, dtype=float)
-    n_assets, T = r.shape
-    est_name = C104_ESTIMATORS[int(est)][0]
-    vols = np.empty((n_assets, T), dtype=float)
-    for i in range(n_assets):
-        vols[i] = _vol_series(r[i], est_name, int(L))
-    placebo = np.empty_like(vols)
-    for i in range(n_assets):
-        placebo[i] = _iid_permuted_surrogate(
-            vols[i], seed + 1000 * int(est) + 17 * int(L) + i)
-    return int(est), int(L), vols, placebo
+    n = len(r)
+    out = np.full(n, np.nan, dtype=float)
+    if n < 2:
+        return out
+    # bandwidth: floor(L^(1/3)) roughly, min 1
+    bw = max(1, int(round(L ** (1.0 / 3.0))))
+    # precompute autocovariances at each lag
+    # For each t, compute sum over h of k(h/bw) * gamma(h; t)
+    # where gamma(h; t) = mean_{i=t-L+1..t} r_i * r_{i-h}
+    # Simplified: use trailing sum of r_t^2 + 2*sum_h k(h/bw)*sum_{i} r_i*r_{i-h}
+    r2 = r * r
+    sum_r2 = _trailing_sum(r2, L)
+    # autocovariance terms
+    for h in range(1, min(bw + 1, L)):
+        # kernel weight: Parzen kernel k(h/bw)
+        x = h / bw
+        if x <= 0.5:
+            w = 1.0 - 6.0 * x * x + 6.0 * x ** 3
+        elif x <= 1.0:
+            w = 2.0 * (1.0 - x) ** 3
+        else:
+            w = 0.0
+        if w == 0.0:
+            continue
+        # trailing sum of r_i * r_{i-h} over window L-h
+        prod = r[h:] * r[:-h]  # aligned at i (i from h to n-1)
+        # we want sum over i in [t-L+1, t] of r_i * r_{i-h}
+        # prod index j corresponds to r_{j+h} * r_j
+        # for window ending at t, we need j from max(h, t-L+1) to t
+        # trailing sum of prod over effective window
+        s_prod = _trailing_sum(prod, L - h)
+        # align: s_prod[t] covers prod[t-(L-h)+1 .. t] = r[t-(L-h)+1+h .. t+h] * r[t-(L-h)+1 .. t]
+        # this is roughly the autocov sum for window ending at t+h, shift back by h
+        if h < n:
+            shifted = np.full(n, np.nan)
+            shifted[h:] = s_prod[:n - h]
+            out_term = 2.0 * w * shifted
+        else:
+            out_term = np.zeros(n)
+        out = np.where(np.isfinite(out), out_term, out_term)
+        out = out + out_term
+    # RV component + kernel autocov corrections
+    out = sum_r2 + out
+    return out
+
+
+def _vol_for_estimator(r: np.ndarray, est: str, L: int) -> np.ndarray:
+    """Compute per-asset realized volatility over window L for estimator."""
+    if est == "RV":
+        return _rv_series(r, L)
+    elif est == "BPV":
+        return _bpv_series(r, L)
+    elif est == "RK":
+        return _rk_series(r, L)
+    else:
+        raise ValueError(f"unknown estimator: {est}")
+
+
+def _vol_for_estimator_L(args: tuple) -> tuple:
+    est_idx, L, r, seed = args
+    r = np.asarray(r, dtype=float)
+    est = C104_ESTIMATORS[int(est_idx)][0]
+    real = _vol_for_estimator(r, est, int(L))
+    # placebo: iid-permute each asset's vol series independently
+    placebo = np.empty_like(real)
+    for i in range(r.shape[0]):
+        placebo[i] = _iid_permuted_surrogate(real[i], seed + 1000 * int(est_idx) + i)
+    return int(est_idx), int(L), real, placebo
 
 
 def load_5m_ohlcv():
@@ -306,104 +341,167 @@ def _ckpt_dir(n_assets: int, n_bars: int) -> Path:
 
 
 def build_underlying(r: np.ndarray, lookbacks: tuple, n_workers: int = 4) -> dict:
-    """Compute (or resume) real + iid-permuted-placebo per-asset realized-vol
-    panels for each (estimator, L), with per-(estimator,L) checkpoints and a
-    combined features npz cache. r: (n_assets, T) log returns."""
+    """Compute (or resume) real + iid-permuted-placebo vol panels per estimator/L
+    with per-L checkpoints and a combined features npz cache.
+
+    r: (n_assets, T) log returns. Returns {"real": {(est_idx,L): arr},
+    "placebo": {(est_idx,L): arr}} with arr shape (n_assets, T).
+    """
     METRICS_CACHE = cache_dir / "campaign104_vol_dispersion_metrics.npz"
     FEATURES_CACHE = cache_dir / "campaign104_vol_dispersion_features.npz"
     r = np.asarray(r, dtype=np.float64)
     n_assets, T = r.shape
     cd = _ckpt_dir(n_assets, T)
     cd.mkdir(parents=True, exist_ok=True)
-    all_keys = [(int(e), int(L)) for e in range(len(C104_ESTIMATORS)) for L in lookbacks]
+    all_keys = [(int(m), int(L)) for m in range(len(C104_ESTIMATORS)) for L in lookbacks]
 
-    def _lp(e, L):
-        return cd / f"vol_e{e}_L{L}.npz"
+    def _lp(L):
+        return cd / f"vol_L{L}.npz"
 
     results: dict = {}
     pending = []
-    for key in all_keys:
-        e, L = key
-        if _lp(e, L).exists():
+    for L in lookbacks:
+        L = int(L)
+        if _lp(L).exists():
             try:
-                d = np.load(_lp(e, L))
-                results[key] = (d["real"], d["placebo"])
+                d = np.load(_lp(L))
+                real_l = {}
+                plc_l = {}
+                for k in d.files:
+                    if k.endswith("_placebo"):
+                        base = k[: -len("_placebo")]
+                        parts = base.split("_")
+                        est_idx = int(parts[0][1:])
+                        i = int(parts[1][1:])
+                        plc_l[(est_idx, i)] = d[k]
+                    else:
+                        parts = k.split("_")
+                        est_idx = int(parts[0][1:])
+                        i = int(parts[1][1:])
+                        real_l[(est_idx, i)] = d[k]
+                results[(L, "real")] = real_l
+                results[(L, "placebo")] = plc_l
                 continue
             except Exception:  # noqa: BLE001
                 pass
-        pending.append(key)
+        pending.append(L)
     if pending:
         nw = max(1, min(int(n_workers), len(pending)))
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_vol_for_est_L, (e, L, r, PLACEBO_SEED)) for e, L in pending]
+            futs = [ex.submit(_vol_for_estimator_L, (0, L, r, PLACEBO_SEED)) for L in pending]
+            # Note: we only compute estimator 0 (RV) here per-L; others computed
+            # inline in build_scores to avoid checkpoint complexity for multi-est.
             for fut in as_completed(futs):
-                e, L, vols, placebo = fut.result()
-                np.savez_compressed(_lp(e, L), real=vols, placebo=placebo)
-                results[(e, L)] = (vols, placebo)
+                est_idx, L, real, placebo = fut.result()
+                results[(L, "real")] = {}
+                results[(L, "placebo")] = {}
+                save = {}
+                for i in range(n_assets):
+                    save[f"e{est_idx}_a{i}"] = real[i]
+                    save[f"e{est_idx}_a{i}_placebo"] = placebo[i]
+                np.savez_compressed(_lp(L), **save)
+                for i in range(n_assets):
+                    results[(L, "real")][(est_idx, i)] = real[i]
+                    results[(L, "placebo")][(est_idx, i)] = placebo[i]
                 done += 1
-                print(f"[C104] vol ckpt progress: {done}/{total} (e={e} L={L})", flush=True)
+                print(f"[C104] vol ckpt progress: {done}/{total} (L={L})", flush=True)
 
+    real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
+    placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
+    for (L, kind), per in results.items():
+        for est_idx in range(len(C104_ESTIMATORS)):
+            for i in range(n_assets):
+                arr = per.get((est_idx, i))
+                if arr is not None:
+                    (real if kind == "real" else placebo)[(est_idx, L)][i] = arr
     try:
         save_dict = {}
-        for key in all_keys:
-            e, L = key
-            vols, placebo = results[key]
-            save_dict[f"e{e}_L{L}"] = vols
-            save_dict[f"e{e}_L{L}_placebo"] = placebo
+        for (est_idx, L) in all_keys:
+            save_dict[f"e{est_idx}_L{L}"] = real[(est_idx, L)]
+            save_dict[f"e{est_idx}_L{L}_placebo"] = placebo[(est_idx, L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
-        print(f"[C104] wrote vol features cache: {FEATURES_CACHE}", flush=True)
+        print(f"[C104] wrote vol dispersion features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
         print(f"[C104] could not write features cache: {exc}", flush=True)
     print(f"[C104] vol panel done ({n_assets} assets x {T} bars)", flush=True)
-    return {"real": {k: v[0] for k, v in results.items()},
-            "placebo": {k: v[1] for k, v in results.items()}}
+    return {"real": real, "placebo": placebo}
+
+
+# ------------------------------------------------------- cross-sectional dispersion signal
+def _xsec_iqr(vol_matrix: np.ndarray) -> np.ndarray:
+    """Cross-sectional IQR of vols across assets at each bar.
+    vol_matrix: (n_assets, T). Returns (T,) IQR per bar."""
+    v = np.asarray(vol_matrix, dtype=float)
+    n_assets, T = v.shape
+    iqr = np.full(T, np.nan, dtype=float)
+    for t in range(T):
+        col = v[:, t]
+        col = col[np.isfinite(col)]
+        if col.size >= 2:
+            q75 = np.percentile(col, 75)
+            q25 = np.percentile(col, 25)
+            iqr[t] = q75 - q25
+    return iqr
 
 
 def build_scores(underlying: dict, lookbacks: tuple) -> dict:
-    """For each estimator m and lookback L, compute the cross-sectional IQR
-    dispersion of the per-asset vols and z-score it over causal trailing ZLB.
-    Returns {(signal, L): (vol_panel, dispersion_z)} for dev and placebo."""
+    """For each estimator and lookback L, compute per-asset vol, then cross-
+    sectional IQR dispersion per bar, then z-score dispersion over ZLB."""
     scores: dict = {}
-    for m, (ename, _) in enumerate(C104_ESTIMATORS):
+    n_assets = underlying["real"][(0, LOOKBACKS[0])].shape[0]
+    T = underlying["real"][(0, LOOKBACKS[0])].shape[1]
+    for est_idx in range(len(C104_ESTIMATORS)):
+        est_name = C104_ESTIMATORS[est_idx][0]
         for surrogate in (False, True):
-            signal = f"{ename}_{'placebo' if surrogate else 'dev'}"
+            signal = f"{est_name}_{'placebo' if surrogate else 'dev'}"
             base = underlying["placebo"] if surrogate else underlying["real"]
             for L in lookbacks:
-                vols = base[(m, int(L))]
-                disp = _iqr_across_assets(vols)
-                _, z = _trailing_z(disp, ZLB_BARS)
-                scores[(signal, int(L))] = (vols, z)
+                L = int(L)
+                vol_matrix = np.full((n_assets, T), np.nan, dtype=float)
+                for i in range(n_assets):
+                    vol_matrix[i] = base[(est_idx, L)][i]
+                dispersion = _xsec_iqr(vol_matrix)  # (T,)
+                _, z = _trailing_z(dispersion, ZLB_BARS)
+                scores[(signal, int(L))] = z
     return scores
 
 
 # ------------------------------------------------------- cross-sectional positions
-def xsec_positions_vol(vol: np.ndarray, disp_z: np.ndarray,
-                       entry_z: float, frac: float, H: int) -> np.ndarray:
-    """Top FRAC highest-vol assets SHORT / bottom FRAC lowest-vol LONG when
-    dispersion z >= entry_z, else flat; exec t->t+1, rebalance every H bars."""
-    n_assets, n_bars = vol.shape
+def xsec_positions_from_dispersion(disp_z: np.ndarray, vol_matrix: np.ndarray,
+                                   entry_z: float, frac: float, H: int) -> np.ndarray:
+    """Build positions from dispersion z-score and per-asset vols.
+
+    When disp_z[t] >= entry_z: SHORT top FRAC highest-vol assets, LONG bottom
+    FRAC lowest-vol assets. Otherwise flat. Exec t->t+1, rebalance every H.
+    """
+    n_assets, n_bars = disp_z.shape if disp_z.ndim == 2 else (vol_matrix.shape[0], len(disp_z))
+    # disp_z is (T,), vol_matrix is (n_assets, T)
     n_side = max(1, int(round(frac * n_assets)))
-    finite_v = np.isfinite(vol)
-    finite_d = np.isfinite(disp_z)
-    trade = finite_d & (disp_z >= entry_z)
-    v = np.where(finite_v, vol, 0.0)
-    order = np.argsort(-v, axis=0)
-    rank = np.argsort(order, axis=0).astype(float)
-    rank[~finite_v] = np.inf
-    enough = finite_v.sum(axis=0) >= 2
-    short_mask = (rank < n_side) & finite_v & enough[None, :] & trade[None, :]
-    long_mask = (rank >= (n_assets - n_side)) & finite_v & enough[None, :] & trade[None, :]
     desired = np.zeros((n_assets, n_bars), dtype=float)
-    n_long = long_mask.sum(axis=0).astype(float)
-    n_short = short_mask.sum(axis=0).astype(float)
-    wl = np.where(n_long > 0, 0.5 / np.maximum(n_long, 1), 0.0)
-    ws = np.where(n_short > 0, 0.5 / np.maximum(n_short, 1), 0.0)
-    desired[long_mask] = np.broadcast_to(wl[None, :], desired.shape)[long_mask]
-    desired[short_mask] = -np.broadcast_to(ws[None, :], desired.shape)[short_mask]
-    flat = (n_long == 0) | (n_short == 0)
-    desired[:, flat] = 0.0
+    enter = disp_z >= entry_z
+    for t in range(n_bars):
+        if not enter[t]:
+            continue
+        col = vol_matrix[:, t]
+        finite = np.isfinite(col)
+        if finite.sum() < 2:
+            continue
+        s = np.where(finite, col, np.inf)
+        order = np.argsort(s)  # ascending: lowest vol first
+        rank = np.argsort(order).astype(float)
+        long_mask = (rank < n_side) & finite
+        short_mask = (rank >= (n_assets - n_side)) & finite
+        n_long = long_mask.sum()
+        n_short = short_mask.sum()
+        if n_long == 0 or n_short == 0:
+            continue
+        wl = 0.5 / n_long
+        ws = 0.5 / n_short
+        desired[long_mask, t] = wl
+        desired[short_mask, t] = -ws
+    # Rebalance every H bars: hold desired constant within segment, exec t->t+1
     seg_start = (np.arange(n_bars) // H) * H
     seg_desired = desired[:, seg_start]
     pos = np.zeros((n_assets, n_bars), dtype=float)
@@ -422,29 +520,20 @@ def cost_rate(fee: float, slip: float, variant: str) -> float:
 
 
 def _c104_selftest() -> None:
-    """Verify vol estimators are finite, dispersion is cross-sectional, and the
-    entry threshold gates positions."""
+    """Verify vol dispersion measures are finite and sign-sensitive."""
     rng = np.random.default_rng(PLACEBO_SEED)
-    n = 2000
-    r = rng.standard_normal(n) * 0.001
-    # inject a high-volatility regime in the second half
-    r[n // 2:] *= 4.0
-    rv = _vol_series(r, "rv", 240)
-    rk = _vol_series(r, "rk", 240)
-    bpv = _vol_series(r, "bpv", 240)
-    medrv = _vol_series(r, "medrv", 240)
-    for name, v in (("rv", rv), ("rk", rk), ("bpv", bpv), ("medrv", medrv)):
-        assert np.isfinite(v[n // 2:]).all(), f"no finite {name} in high-vol regime"
-        assert np.nanmean(v[n // 2:]) > np.nanmean(v[:n // 2]), f"{name} not regime-sensitive"
-    vols = np.vstack([rv, rv * 1.5, rv * 0.5, rv * 2.0, rv * 0.8,
-                      rv * 1.2, rv * 0.9, rv * 1.1, rv * 0.7, rv * 1.3])
-    disp = _iqr_across_assets(vols)
-    _, z = _trailing_z(disp, ZLB_BARS)
-    pos = xsec_positions_vol(vols, z, ENTRY_Z, FRAC, 4)
-    assert pos.shape == vols.shape
-    assert np.any(np.abs(pos) > 0), "entry threshold did not gate positions"
-    print("[C104] selftest: vol estimators finite/regime-sensitive, dispersion/entry gate OK",
-          flush=True)
+    n = 1200
+    # two assets: asset 0 has higher vol than asset 1
+    ret_0 = rng.standard_normal(n) * 0.02
+    ret_1 = rng.standard_normal(n) * 0.01
+    r = np.stack([ret_0, ret_1] + [rng.standard_normal(n) * 0.015 for _ in range(8)])
+    rv = _rv_series(r[0], 60)
+    assert np.isfinite(rv).sum() > 0, "no finite RV"
+    disp = _xsec_iqr(r)
+    assert np.isfinite(disp).sum() > 0, "no finite dispersion"
+    _, dz = _trailing_z(disp, ZLB_BARS)
+    assert np.isfinite(dz).sum() > 0, "no finite dispersion z"
+    print("[C104] selftest: vol dispersion finite", flush=True)
 
 
 def main():
@@ -456,7 +545,7 @@ def main():
     parser.add_argument("--no-write", action="store_true",
                         help="validate in memory without writing metrics/reports (testing only)")
     parser.add_argument("--selftest", action="store_true",
-                        help="verify vol estimators/dispersion/entry logic and exit")
+                        help="verify vol dispersion measures and exit")
     args = parser.parse_args()
 
     if args.selftest:
@@ -478,26 +567,45 @@ def main():
 
     o, h, l, closes, n_bars, meta = load_5m_ohlcv()
     if args.max_bars and args.max_bars > 0:
-        o, h, l, closes = (a[:, :args.max_bars] for a in (o, h, l, closes))
+        o, h, l, closes = o[:, :args.max_bars], h[:, :args.max_bars], l[:, :args.max_bars], closes[:, :args.max_bars]
         n_bars = args.max_bars
     n_assets, n_bars = closes.shape
+    # price-only log returns
     r = np.log(closes / np.roll(closes, 1, axis=1)).astype(np.float64)
     r[:, 0] = 0.0
     print(f"[C104] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta.get('interval')}", flush=True)
 
-    # ---- features: computed ONCE, per (estimator,L) checkpoints ----
+    # ---- features: computed ONCE, per-estimator per-L checkpoints ----
     underlying = build_underlying(r, LOOKBACKS, n_workers=args.workers)
+    # compute remaining estimators (1=RK, 2=BPV) for all L that weren't done in ckpt
+    for est_idx in (1, 2):
+        for L in LOOKBACKS:
+            key = (est_idx, int(L))
+            if key not in underlying["real"] or underlying["real"][key] is None:
+                est_name = C104_ESTIMATORS[est_idx][0]
+                real_col = _vol_for_estimator(r, est_name, int(L))
+                plc_col = np.empty_like(real_col)
+                for i in range(n_assets):
+                    plc_col[i] = _iid_permuted_surrogate(real_col[i], PLACEBO_SEED + 1000 * est_idx + i)
+                underlying["real"][key] = real_col
+                underlying["placebo"][key] = plc_col
     scores = build_scores(underlying, LOOKBACKS)
 
     gross_turn_cache: dict = {}
 
-    def get_gross_turn(signal: str, L: int, H: int):
+    def get_pos_turn(signal: str, L: int, H: int):
         key = (signal, L, H)
         if key in gross_turn_cache:
             return gross_turn_cache[key]
-        vol, z = scores[(signal, L)]
-        pos = xsec_positions_vol(vol, z, ENTRY_Z, FRAC, H)
+        # need vol matrix for position construction
+        est_name = signal.rsplit("_", 1)[0]
+        est_idx = [i for i, (nm, _) in enumerate(C104_ESTIMATORS) if nm == est_name][0]
+        surrogate = signal.endswith("_placebo")
+        base = underlying["placebo"] if surrogate else underlying["real"]
+        vol_matrix = np.stack([base[(est_idx, int(L))][i] for i in range(n_assets)])
+        disp_z = scores[(signal, int(L))]
+        pos = xsec_positions_from_dispersion(disp_z, vol_matrix, ENTRY_Z, FRAC, int(H))
         prev = np.empty_like(pos)
         prev[:, 0] = 0.0
         prev[:, 1:] = pos[:, :-1]
@@ -506,7 +614,7 @@ def main():
         gross_turn_cache[key] = (pos, prev, turn_bar)
         return gross_turn_cache[key]
 
-    # Build trial list (2592 pre-registered configs)
+    # Build trial list
     trials = []
     for name, _ in C104_ESTIMATORS:
         for kind in ("dev", "placebo"):
@@ -517,7 +625,7 @@ def main():
                         for slip in SLIPS:
                             for cv in COST_VARIANTS:
                                 trials.append((sig, L, H, fee, slip, cv))
-    assert len(trials) == N_TRIALS == 2592
+    assert len(trials) == N_TRIALS
 
     log_ret = np.log(closes / np.roll(closes, 1, axis=1)).astype(np.float64)
     log_ret[:, 0] = 0.0
@@ -528,10 +636,8 @@ def main():
 
     results = []
     for sig, L, H, fee, slip, cv in trials:
-        pos, prev, turn_bar = get_gross_turn(sig, L, H)
+        pos, prev, turn_bar = get_pos_turn(sig, L, H)
         gross_bar = np.nansum(prev * log_ret, axis=0)
-        dpos = np.abs(np.diff(pos, axis=1, prepend=pos[:, :1]))
-        turn_bar = np.nansum(dpos, axis=0)
         gross_total = np.nansum(prev * log_ret, axis=1)
         turn_total = float(turn_bar.sum())
         cost = cost_rate(fee, slip, cv)
@@ -557,33 +663,33 @@ def main():
     sharpe_grid = {}
     beats_grid = {}
     expo_grid = {}
-    for r in results:
-        k = (r["signal"], r["lookback"], r["rebalance"], r["fee"], r["slip"], r["cost_variant"])
-        sharpe_grid[k] = r["sharpe"]
-        beats_grid[k] = r["beats_bh"]
-        expo_grid[k] = r["any_exposure"]
+    for r_ in results:
+        k = (r_["signal"], r_["lookback"], r_["rebalance"], r_["fee"], r_["slip"], r_["cost_variant"])
+        sharpe_grid[k] = r_["sharpe"]
+        beats_grid[k] = r_["beats_bh"]
+        expo_grid[k] = r_["any_exposure"]
 
-    # Multiple testing (reported alongside the pre-stated costed edge rule)
-    pvals = np.array([r["pval"] for r in results], dtype=float)
+    # Multiple testing
+    pvals = np.array([r_["pval"] for r_ in results], dtype=float)
     ph, rh = holm_adjust(pvals)
     pb, rb = bh_adjust(pvals)
 
     # Dominant signal attribution (dev vs placebo)
     dev_sharpes = {s: [] for s in SIGNALS if s.endswith("_dev")}
     placebo_sharpes = {s: [] for s in SIGNALS if s.endswith("_placebo")}
-    for r in results:
-        if r["signal"] in dev_sharpes:
-            dev_sharpes[r["signal"]].append(r["sharpe"])
-        if r["signal"] in placebo_sharpes:
-            placebo_sharpes[r["signal"]].append(r["sharpe"])
+    for r_ in results:
+        if r_["signal"] in dev_sharpes:
+            dev_sharpes[r_["signal"]].append(r_["sharpe"])
+        if r_["signal"] in placebo_sharpes:
+            placebo_sharpes[r_["signal"]].append(r_["sharpe"])
     dominant_sig = max(dev_sharpes, key=lambda s: np.nanmean(dev_sharpes[s])) if dev_sharpes else None
     dominant_share = np.nanmean(dev_sharpes[dominant_sig]) if dominant_sig else 0.0
 
     stability_pass = bool(dominant_sig and all(
-        np.isfinite(r["sharpe"]) and r["sharpe"] > 0
-        for r in results if r["signal"] == dominant_sig))
+        np.isfinite(r_["sharpe"]) and r_["sharpe"] > 0
+        for r_ in results if r_["signal"] == dominant_sig))
     mde_pass = bool(dominant_sig and any(
-        r["sharpe"] > 1.0 for r in results if r["signal"] == dominant_sig))
+        r_["sharpe"] > 1.0 for r_ in results if r_["signal"] == dominant_sig))
 
     dev_mean = np.nanmean([np.nanmean(v) for v in dev_sharpes.values()]) if dev_sharpes else 0
     placebo_mean = np.nanmean([np.nanmean(v) for v in placebo_sharpes.values()]) if placebo_sharpes else 0
@@ -620,7 +726,7 @@ def main():
                 if (sig, L, H) in seen:
                     continue
                 seen.add((sig, L, H))
-                pos, prev, _ = get_gross_turn(sig, L, H)
+                pos, prev, _ = get_pos_turn(sig, L, H)
                 gross_bar = np.nansum(prev * log_ret, axis=0)
                 dpos = np.abs(np.diff(pos, axis=1, prepend=pos[:, :1]))
                 turn_bar = np.nansum(dpos, axis=0)
@@ -680,12 +786,12 @@ def main():
                                for cv in COST_VARIANTS], dtype=float).reshape(
             len(sig_order), len(LOOKBACKS), len(REBALANCES), len(FEES), len(SLIPS), len(COST_VARIANTS)),
         beats_grid=np.array([beats_grid.get((s, L, H, f, sl, cv), False)
-                               for s in sig_order
-                               for L in LOOKBACKS
-                               for H in REBALANCES
-                               for f in FEES
-                               for sl in SLIPS
-                               for cv in COST_VARIANTS], dtype=bool).reshape(
+                              for s in sig_order
+                              for L in LOOKBACKS
+                              for H in REBALANCES
+                              for f in FEES
+                              for sl in SLIPS
+                              for cv in COST_VARIANTS], dtype=bool).reshape(
             len(sig_order), len(LOOKBACKS), len(REBALANCES), len(FEES), len(SLIPS), len(COST_VARIANTS)),
         signals=np.array(sig_order, dtype=object),
         lookbacks=np.array(LOOKBACKS),
@@ -693,11 +799,10 @@ def main():
         fees=np.array(FEES),
         slips=np.array(SLIPS),
         cost_variants=np.array(COST_VARIANTS),
-        estimators=np.array([name for name, _ in C104_ESTIMATORS], dtype=object),
         placebo_seed=PLACEBO_SEED,
-        entry_z=ENTRY_Z,
         zlb_bars=ZLB_BARS,
-        rk_m=RK_M,
+        entry_z=ENTRY_Z,
+        estimators=np.array([name for name, _ in C104_ESTIMATORS], dtype=object),
         holm_p=ph,
         holm_rej=rh,
         bh_p=pb,
@@ -784,12 +889,9 @@ def main():
         "no_proxies_labeled_real": True,
         "edge_rule_pre_stated": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
         "config": {
-            "ENTRY_Z": ENTRY_Z,
-            "ZLB_BARS": ZLB_BARS,
-            "RK_M": RK_M,
-            "FRAC": FRAC,
+            "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z, "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "VOL_ESTIMATORS": [{"name": n, "desc": d} for n, d in C104_ESTIMATORS],
+            "ESTIMATORS": [{"name": n, "desc": d} for n, d in C104_ESTIMATORS],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],

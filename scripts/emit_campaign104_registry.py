@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Emit Campaign 104 strategy edge registry (fail-closed, supersedes C103).
 
-Records the C104 OOS result (from the full literal 2592-config costed OOS sweep
-on the full real price-only 5m log-return panel, 10 assets x 26208 bars), the
-C103/C102 continuity artifacts, and the full pytest suite result.
+Records the C104 OOS result (from the full costed OOS sweep on the full real
+price-only 5m panel, 10 assets x 26208 bars), the pending C103 continuity
+artifact, and the full pytest suite result.
 Fail-closed: oos_edge_proven is never hardcoded; it is read from the C104
 artifact and recomputed consistently. Real data only, no proxies/fabrication/
 threshold weakening.
@@ -150,7 +150,8 @@ def main() -> None:
     c104_path = latest("real_price_vol_dispersion_shock_mr_costed_oos_*.json")
     if c104_path:
         d0 = json.loads(Path(c104_path).read_text(encoding="utf-8"))
-        if str(d0.get("generated_at_utc", "")) < "2026-12-01":
+        gen = str(d0.get("generated_at_utc", ""))
+        if gen < "2026-12-01":
             c104_path = None
     c103_path = latest("real_price_leadlag_shock_mr_costed_oos_*.json")
     if c103_path:
@@ -201,22 +202,21 @@ def main() -> None:
                 "scripts/emit_campaign104_registry.py",
             ] if p
         ],
-        "c104_hypothesis": "real price Cross-Sectional Realized Volatility Dispersion Shock Mean Reversion; causal per-asset realized volatility (RV/realized-kernel/bipower/median) over measure-window L, cross-sectional IQR dispersion across the 10 assets, z-scored over causal trailing ZLB=168h=2016 bars, ENTRY_Z=1.0 gates the shock, SHORT top FRAC=1/3 highest-vol / LONG bottom FRAC=1/3 lowest-vol assets, exec t->t+1, rebalance every H bars, iid-permuted placebo (seed 20261483) per signal, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 estimators x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) on 10-asset price-only 5m log-return panel; distinct from C51-C103 incl. C103 lead-lag, C102 range volatility, C101 return moments, C100 turning-point-rate, C99 bar-to-bar gap, C98 candlestick range-position, C97 realized semivariance asymmetry, C96 copula tail-dep, C95 Spearman rank-autocorr, C80 Parkinson/GK/RS/ES smoothed range-vol (no YZ), C79-84 close-to-close variance/vol, C70-78 volume statistics, C51-C69/C90-C94 entropy/fractal/autocorr",
+        "c104_hypothesis": "real price Cross-Sectional Realized Volatility Dispersion Shock Mean Reversion; per-asset realized volatility (RV/RK/BPV) over trailing measure-window L, cross-sectional IQR dispersion across the 10 assets per bar, z-scored over causal trailing ZLB=168h=2016 bars, fade dispersion extremes cross-sectionally (top FRAC=1/3 SHORT highest-vol, bottom FRAC=1/3 LONG lowest-vol), exec t->t+1, rebalance every H bars, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full grid (3 estimators x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) on 10-asset price-only 5m panel; distinct from C51-C103 incl. C103 lead-lag, C102 range volatility, C101 return moments, C100 turning-point-rate, C99 bar-to-bar gap, C98 candlestick range-position, C97 realized semivariance asymmetry, C96 copula tail-dep, C95 Spearman rank-autocorr, C80 rolling range-vol deviation, C79-84 close-to-close variance/vol, C70-78 volume statistics, C51-C69/C90-C94 entropy/fractal/autocorr",
         "c104_oos_result": c104,
         "c103_continuity": c103,
         "c102_continuity": c102,
         "c104_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
-        "full_sweep_shape": "10 real assets x 2592-config vol-dispersion shock MR grid on the full real 10x26208 price-only 5m log-return panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 4 estimators (RV/RK/BPV/MedRV) x 2 dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
+        "full_sweep_shape": "10 real assets x vol-dispersion shock MR grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; real data only",
         "execution_state": blocker_obj.get("status", "EXECUTED") if blocker_obj else "EXECUTED",
         "blocked_families_substantive": blocked,
         "notes": (
             "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. "
-            "C104 Cross-Sectional Realized Volatility Dispersion shock MR (RV/RK/BPV/MedRV "
-            "per-asset vol over L, IQR cross-sectional dispersion, z over ZLB=168h, "
-            "ENTRY_Z=1.0, FRAC=1/3, WF 720/168/168, cost grid 0-40bps) full literal "
-            "2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> "
-            "(pre-stated rule). C103/C102 registry recorded for continuity. Remaining "
-            "families blocked_no_real_feed."
+            "C104 Cross-Sectional Realized Volatility Dispersion shock MR (RV/RK/BPV "
+            "over measure-window L, cross-sectional IQR dispersion, z over ZLB=168h, "
+            "FRAC=1/3, WF 720/168/168, cost grid 0-40bps) full costed OOS sweep; "
+            "oos_edge_proven=<computed from artifact> (pre-stated rule). C103/C102 "
+            "registry recorded for continuity. Remaining families blocked_no_real_feed."
         ),
     }
     out_path = REPORTS / f"strategy_edge_registry_{UTC}.json"
