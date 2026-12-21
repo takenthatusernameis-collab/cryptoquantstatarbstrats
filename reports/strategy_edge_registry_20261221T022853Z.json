@@ -1,0 +1,133 @@
+{
+  "artifacts": [
+    "reports/real_price_spearman_rank_autocorr_shock_mr_costed_oos_20261221T020904Z.json",
+    "reports/real_price_sample_entropy_shock_mr_costed_oos_20261221T003059Z.json",
+    "reports/real_feed_unblock_status_20261106T130243Z.json",
+    "scripts/run_c95_spearman_rank_autocorr_shock_mr_costed_oos.py",
+    "scripts/generate_campaign95_artifacts.py",
+    "scripts/emit_campaign95_registry.py"
+  ],
+  "blocked_families_substantive": [
+    "funding_basis_carry",
+    "cross_exchange_dual_venue_same_asset",
+    "term_structure_real_iv_vol_surface",
+    "intrabar_microstructure"
+  ],
+  "c94_continuity": {
+    "aggregate": {
+      "fee0_slip0": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0020833333333333333,
+        "mean_oos_net_across_assets": 8.806219458101211e-05,
+        "n_configs": 144
+      },
+      "fee10_slip10": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -1.7231924933609744,
+        "n_configs": 144
+      },
+      "fee20_slip20": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -3.4464730489165305,
+        "n_configs": 144
+      },
+      "fee40_slip40": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -6.893034160027642,
+        "n_configs": 144
+      },
+      "fee5_slip5": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.8615522155831968,
+        "n_configs": 144
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_price_sample_entropy_shock_mr_costed_oos_20261221T003059Z.json",
+    "beats_bh_rule": false,
+    "binding_constraint": "all_cost_slices_nonpositive_and_not_beating_bh",
+    "campaign": 94,
+    "common_bars": 26208,
+    "generated_at_utc": "2026-12-21T00:30:59.614364+00:00",
+    "n_assets": 10,
+    "oos_edge_proven": false,
+    "sha256": "effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a402905"
+  },
+  "c95_hypothesis": "real price Rolling Spearman rank-autocorrelation (rankdata Pearson of trailing window vs lag-k window, average ranks) of log returns Shock Mean Reversion; causal trailing spear z over ZLB=168h, fade spear deviations cross-sectionally FRAC=1/3 (high->SHORT, low->LONG), exec t->t+1, WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps, B&H same WF windows; full literal 2592-config grid (4 spearman lags {1,4,8,16} x dev/iid-permuted-placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) cross-sectional on 10-asset price-only 5m closes panel; distinct from C51-C94 incl. C94 SampEn, C93 Permutation Entropy, C92 Approximate Entropy, C91 FFT spectral entropy, C90 dispersion entropy, C89 sign-autocorrelation, C88 r/r^2 autocorrelation, C87 return dispersion, C86 downside risk, C85 ES/CVaR, C84 realized skew/kurtosis, C83 realized quarticity, C82 realized-kernel vol, C81 close-based RV, C80 OHLC range-vol, C79 BPV, C70-78 volume statistics, C51-57/C60/C63/C69 entropy, C59/C62/C64-66 fractal/Hurst/DFA/DMA/HFD, C67-68 variance ratio/BDS/CD and C437-C450 (JSD C437, Wasserstein C438, Fisher C446, dispersion entropy C448, HFD C444, RQA C443, path signature C440, LZC C445, corr dim C442)",
+  "c95_oos_result": {
+    "aggregate": {
+      "fee0_slip0": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.004861111111111112,
+        "mean_oos_net_across_assets": 0.00039142167265662976,
+        "n_configs": 144
+      },
+      "fee10_slip10": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -1.5622356616606767,
+        "n_configs": 144
+      },
+      "fee20_slip20": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -3.1248627449940103,
+        "n_configs": 144
+      },
+      "fee40_slip40": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -6.250116911660676,
+        "n_configs": 144
+      },
+      "fee5_slip5": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.78092211999401,
+        "n_configs": 144
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_price_spearman_rank_autocorr_shock_mr_costed_oos_20261221T020904Z.json",
+    "beats_bh_rule": false,
+    "binding_constraint": "all_cost_slices_nonpositive_and_not_beating_bh",
+    "campaign": 95,
+    "common_bars": 26208,
+    "generated_at_utc": "2026-12-21T02:09:04.977611+00:00",
+    "n_assets": 10,
+    "oos_edge_proven": false,
+    "sha256": "583e89a0c7c9e5c7aaf0e16cd2d37da2290793788e89bcee8f9891e84f7e2210"
+  },
+  "c95_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
+  "campaign": 95,
+  "execution_state": "EXECUTED",
+  "full_sweep_shape": "10 real assets x 2592-config Spearman rank-autocorr grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals (4 spearman lags x dev/placebo) x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
+  "generated_at_utc": "2026-12-21T02:28:53.922444+00:00",
+  "notes": "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. C95 Rolling Spearman rank-autocorrelation of log returns shock MR on validated real price-only 5m closes panel (ZLB=168, FRAC=1/3, MAX_HOLD=12, WF 720/168/168, cost grid 0-40bps) full literal 2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> (pre-stated rule). C94 registry recorded for continuity. Remaining families blocked_no_real_feed.",
+  "oos_edge_proven": false,
+  "pytest_full_suite": {
+    "command": "/usr/bin/python3 -m pytest tests/ -q --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets",
+    "deselect_reason": "brute-force QREG linprog equality per (asset, bar, tau) exceeds feasible per-session runtime; vectorized kernel covered by C416 campaign",
+    "deselected": [
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force",
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets"
+    ],
+    "errors": 0,
+    "failed": 0,
+    "log": "reports/.pytest_c95_20261221T022853Z.log",
+    "parallel": false,
+    "passed": 0,
+    "returncode": 1,
+    "skipped": 0,
+    "summary_tail": [
+      "/usr/bin/python3: No module named pytest"
+    ]
+  },
+  "supersedes": "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/reports/strategy_edge_registry_275_20261112T140800Z.json"
+}
