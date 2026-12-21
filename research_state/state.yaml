@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-21T01:30:08Z'
-handoff_refreshed_at_utc: '2026-12-21T01:30:08Z'
+updated_at_utc: '2026-12-21T02:04:56Z'
+handoff_refreshed_at_utc: '2026-12-21T02:04:56Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -1350,15 +1350,9 @@ c94_reports_sha256:
   verdict: 6bbe7be3f89839dce99a06807906140c55802e5bfbe758b20beb74c13731194f
 c94_artifact: reports/real_price_sample_entropy_shock_mr_costed_oos_20261221T003059Z.json
 c94_artifact_sha256: effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a402905
-c94_registry: reports/strategy_edge_registry_<emit_in_progress>.json
-c94_registry_sha256: <pending>
-c94_registry_status: 'emitting in background (bgp_29637e37a001nsOW8RBQBGz0YO): patched
-  emit_campaign94_registry.py selects canonical full-shape artifact by max generated_at_utc
-  (003059Z SHA effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a402905),
-  pytest timeout raised 3600->7200s and -n4->-n2; two orphan pytest processes (ppid
-  1, 52-58min) KILLED to free 2 CPUs. Registry SHA to be recorded on completion; prior
-  registry reports/strategy_edge_registry_20261221T002543Z.json was incomplete (stale
-  SHA 2d9fba5 = 002504Z not canonical; pytest_timeout_3600s).'
+c94_registry: reports/strategy_edge_registry_20261221T012935Z.json
+c94_registry_sha256: 026d14b44ff0b634d5b73f5937800bf75e3eceba5412cbd3e9120123e1aac302
+c94_registry_status: 'COMPLETE (supersedes reports/strategy_edge_registry_20261221T002543Z.json which was incomplete: stale SHA 2d9fba5=002504Z not canonical, pytest_timeout_3600s)'
 c95_status: RUNNING
 c95_sweep_refresh: '2026-12-21T01:35Z: C95 Rolling Spearman rank-autocorr (lag k {1,4,8,16}
   over trailing L) of log returns Shock Mean Reversion. Scripts smoke-validated 2026-12-21T01:29Z
