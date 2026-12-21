@@ -1354,13 +1354,13 @@ c94_registry: reports/strategy_edge_registry_20261221T012935Z.json
 c94_registry_sha256: 026d14b44ff0b634d5b73f5937800bf75e3eceba5412cbd3e9120123e1aac302
 c94_registry_status: 'COMPLETE (supersedes reports/strategy_edge_registry_20261221T002543Z.json which was incomplete: stale SHA 2d9fba5=002504Z not canonical, pytest_timeout_3600s)'
 c95_status: RUNNING
-c95_sweep_refresh: '2026-12-21T01:35Z: C95 Rolling Spearman rank-autocorr (lag k {1,4,8,16}
+c95_sweep_refresh: '2026-12-21T02:05Z: C95 Rolling Spearman rank-autocorr (lag k {1,4,8,16}
   over trailing L) of log returns Shock Mean Reversion. Scripts smoke-validated 2026-12-21T01:29Z
   on real 300-bar slice (10 assets, 2592 trials, RETRACTED, edge-rule fields present:
   oos_edge_proven=false/any_exposure=true/all_costs_positive=false/beats_bh_rule=false,
   binding all_cost_slices_nonpositive_and_not_beating_bh, dominant spear_k1_dev share
   -1.2452518771260035). FULL literal 2592-config costed OOS sweep RUNNING in background
-  (bgp_29637e4cc0014C1Yg2Mw8ia9va; python3 scripts/generate_campaign95_artifacts.py
+  (bgp_2965bee9d001vbfkQ5FcELWZlE; python3 scripts/generate_campaign95_artifacts.py
   -> run_c95_spearman_rank_autocorr_shock_mr_costed_oos.py --workers 4 default) on
   full real 10x26208 price-only 5m panel, NO smoke configs. On completion: run emit_campaign95_registry.py
   (pytest + 2 brute-force QREG deselects, writes reports/strategy_edge_registry_<UTC>.json
