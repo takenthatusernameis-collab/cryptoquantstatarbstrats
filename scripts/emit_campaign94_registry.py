@@ -78,7 +78,7 @@ def run_pytest(c94_path: str | None) -> dict:
     cmd = [sys.executable, "-m", "pytest", "tests/", "-q"]
     try:
         import xdist  # noqa: F401
-        cmd += ["-n", "4"]
+        cmd += ["-n", "2"]
     except Exception:
         pass
     for d in DESELECT:
@@ -87,7 +87,7 @@ def run_pytest(c94_path: str | None) -> dict:
     try:
         with log_path.open("w", encoding="utf-8") as logf:
             p = subprocess.run(cmd, cwd=str(ROOT), stdout=logf,
-                               stderr=subprocess.STDOUT, timeout=3600)
+                               stderr=subprocess.STDOUT, timeout=7200)
         tail = log_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
         passed = failed = skipped = errors = 0
         for line in reversed(tail):
@@ -122,9 +122,9 @@ def run_pytest(c94_path: str | None) -> dict:
             "passed": None,
             "failed": None,
             "skipped": None,
-            "errors": "pytest_timeout_3600s",
+            "errors": "pytest_timeout_7200s",
             "summary_tail": tail,
-            "note": "full suite exceeded 3600s; rerun emit_campaign94_registry.py after suite completes or address runtime",
+            "note": "full suite exceeded 7200s; rerun emit_campaign94_registry.py after suite completes or address runtime",
         }
     except Exception as e:
         return {
@@ -148,6 +148,27 @@ def latest(pattern: str, after: str | None = None) -> str | None:
     if after:
         fs = [f for f in fs if Path(f).name > after]
     return fs[-1] if fs else None
+
+
+def latest_full(pattern: str) -> str | None:
+    # Pick the canonical full-shape real sweep by max generated_at_utc rather than
+    # lexicographic filename order (retries share the prefix; the newest full panel
+    # is authoritative). Requires 10+ assets and a single common 26208-bar panel.
+    best, best_gen = None, None
+    for f in sorted(glob.glob(str(REPORTS / pattern))):
+        try:
+            d = json.loads(Path(f).read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        pa = d.get("per_asset") or {}
+        n_assets = len(d.get("data", {}).get("assets", []) or pa)
+        bars = {v.get("n_bars") for v in pa.values() if v.get("n_bars")}
+        if not (n_assets >= 10 and bars == {26208}):
+            continue
+        gen = str(d.get("generated_at_utc", ""))
+        if best_gen is None or gen > best_gen:
+            best, best_gen = f, gen
+    return best
 
 
 def artifact_summary(path: str | None) -> dict | None:
@@ -179,7 +200,7 @@ def artifact_summary(path: str | None) -> dict | None:
 
 
 def main() -> None:
-    c94_path = latest("real_price_sample_entropy_shock_mr_costed_oos_*.json")
+    c94_path = latest_full("real_price_sample_entropy_shock_mr_costed_oos_*.json")
     if c94_path:
         d0 = json.loads(Path(c94_path).read_text(encoding="utf-8"))
         gen = str(d0.get("generated_at_utc", ""))
