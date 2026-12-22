@@ -228,10 +228,12 @@ def _divergence_for_variant(closes, highs, lows, opens, variant):
         overnight = np.log(prev_c / o)
         intraday = np.log(c / o)
         div = intraday - overnight
+        div[:, 0] = 0.0  # bar 0 has no prior bar; keep causal cumsum finite
         return np.abs(div)
     else:
         raise ValueError(f"unknown measure: {variant}")
     div = intraday - overnight
+    div[:, 0] = 0.0  # bar 0 has no prior bar; keep causal cumsum finite
     return div
 
 
