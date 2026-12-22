@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T19:42:43Z'
-handoff_refreshed_at_utc: '2026-12-22T19:42:43Z'
+updated_at_utc: '2026-12-22T19:56:36Z'
+handoff_refreshed_at_utc: '2026-12-22T19:56:36Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,46 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C135
-next_campaign: C136
+latest_campaign_done: C136
+next_campaign: C137
 oos_edge_proven: false
 active_campaign: C136
+c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
+c136_status: COMPLETE_FORMAL_NEGATIVE
+c136_verdict: RETRACTED
+c136_edge_proven: false
+c136_any_exposure: true
+c136_all_costs_positive: false
+c136_beats_bh_rule: false
+c136_n_trials: 2592
+c136_n_survive_holm: 0
+c136_n_survive_bh: 0
+c136_n_survive_both: 0
+c136_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c136_stability_pass: false
+c136_mde_pass: false
+c136_attribution_ok: false
+c136_dominant_signal: dd_duration_dev
+c136_dominant_share: -2.6949362202092297
+c136_grid_arithmetic: 4 drawdown measures {dd_depth, dd_duration, dd_volnorm, dd_rel} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c136_metrics_sha256: 14e544662a30557ab6f28466d1190994743212c0f083c075429b73be8f44e4b3
+c136_features_sha256: 34747b4e6e48b6b95f88681e96adadf566118b5299aa84be04b058f06f248e6e
+c136_artifact: reports/real_price_drawdown_duration_shock_mr_costed_oos_20261222T195636Z.json
+c136_artifact_sha256: 54cb6f7509ac6c5ed25e6f6d1518e0d40750a3435a0345a017a60b056f3a8866
+c136_sweep_runner: scripts/run_c136_drawdown_duration_shock_mr_costed_oos.py
+c136_sweep_script_sha256: 9c3bb32be47de2478f8c650919b6a18087117d6a5a0de211b6dcfbf79c770829
+c136_sweep_finished_at_utc: '2026-12-22T19:56:36Z'
+c136_metrics_path: data/cache/campaign136_drawdown_duration_metrics.npz
+c136_features_path: data/cache/campaign136_drawdown_duration_features.npz
+c136_checkpoints: data/cache/_ckpt_c136_drawdown_duration_10x26208/ (6 per-L npz, full 10x26208 panel)
+c136_reports_sha256:
+  binding_constraint: e2f4ee67e281e8bdce1e03992782da47f94b8cb0f6ff5cf86c4d7d08174c6994
+  oos_sweep: f3716bbcaeb6ea7be6330f448767761efc997882e4cebd591978d1fa792d6acf
+  summary: 0e3a6488054a8e0fedcbcb5d523cf55606c30476686619545778df78ccae8943
+  tradable_edge_registry: 8b7fd3aa29332a8c0485a4772a7d4ad5e42c5e6bfbb4e0da9a396b01a21c8358
+  verdict: 7b956d45e0f1ab7f1caba93a15a9a5c3c2eb3fef22fab5489e6357975d68dd5d
+c136_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c136_session_update: 'C136 DONE 20261222T195636Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c136_drawdown_duration_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_drawdown_duration_shock_mr_costed_oos_20261222T195636Z.json SHA 54cb6f75...; metrics data/cache/campaign136_drawdown_duration_metrics.npz SHA 14e54466...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant dd_duration_dev share -2.6949, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C136 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C136 NEXT_CAMPAIGN:C137 LATEST_CAMPAIGN_DONE:C136.'
 c133_status: COMPLETE_FORMAL_NEGATIVE
 c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
