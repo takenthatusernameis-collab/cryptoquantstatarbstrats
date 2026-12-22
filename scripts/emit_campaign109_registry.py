@@ -176,7 +176,7 @@ def main() -> None:
         "intrabar_microstructure",
     ]
     c108 = artifact_summary(c108_path)
-    c107 = artifact_summary(c107_path)
+    c107 = artifact_summary(c109_path)
     oos = bool(c109 and c109.get("oos_edge_proven"))
     out = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
