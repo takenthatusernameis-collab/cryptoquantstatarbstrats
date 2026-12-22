@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T08:05:00Z'
-handoff_refreshed_at_utc: '2026-12-22T08:05:00Z'
+updated_at_utc: '2026-12-22T08:17:55Z'
+handoff_refreshed_at_utc: '2026-12-22T08:17:55Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C115
-next_campaign: C116
+latest_campaign_done: C116
+next_campaign: C117
 oos_edge_proven: false
-active_campaign: C115
+active_campaign: C116
 c114_status: COMPLETE_FORMAL_NEGATIVE
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
@@ -2055,3 +2055,37 @@ c115_sweep_finished_at_utc: '2026-12-22T08:03:37Z'
 c115_sweep_validated_at_utc: '2026-12-22T08:03:37Z'
 c115_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
 c115_session_update: 'FINAL 2026-12-22T08:05Z: C115 Cross-Sectional Intraday Return-Skewness Shock Mean Reversion (skew) FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c115_skew_10x26208/ (24 per-L npz). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant skew_cc_dev share -1.4701. Artifact reports/real_price_return_skewness_shock_mr_costed_oos_20261222T080337Z.json SHA 46a3bff4..., metrics SHA 21b34499..., registry SHA 34356b10..., ingest SHA d8fe080b..., summary SHA f7f88a27.... C115 DONE -> C116 is NEXT FOCUS.'
+c116_status: COMPLETE_FORMAL_NEGATIVE
+c116_verdict: RETRACTED
+c116_edge_proven: false
+c116_any_exposure: true
+c116_all_costs_positive: false
+c116_beats_bh_rule: false
+c116_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c116_n_trials: 2592
+c116_grid_arithmetic: "4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps."
+c116_n_survive_holm: 0
+c116_n_survive_bh: 0
+c116_n_survive_both: 0
+c116_stability_pass: false
+c116_mde_pass: false
+c116_attribution_ok: false
+c116_dominant_signal: kurt_tp_dev
+c116_dominant_share: -0.22243789311783252
+c116_metrics_sha256: ce944a2d5b7f5b7de39aff52fbfc4c65a689ea70e0bf62c8b060297d8554214b
+c116_artifact: reports/real_price_return_kurtosis_shock_mr_costed_oos_20261222T081728Z.json
+c116_artifact_sha256: 6c97e6388b10e3efabedf730c9cc83b38cf54be520c325d74488b59709d1086b
+c116_sweep_runner: scripts/run_c116_return_kurtosis_shock_mr_costed_oos.py
+c116_artifacts_generator: scripts/generate_campaign116_artifacts.py (py_compile OK)
+c116_registry_emitter: scripts/emit_campaign116_registry.py (py_compile OK)
+c116_registry: reports/strategy_edge_registry_20261222T081755Z.json
+c116_registry_sha256: e07645369c4b6b9ca3595a8b3a5e69a8a0a1132a8be974eb471bae9999092a1e
+c116_registry_emitted_at_utc: '2026-12-22T08:17:55Z'
+c116_ingest: reports/real_feed_ingest_attempt_20261222T081753Z.json
+c116_ingest_sha256: 3261c83b252ab6e1c6ab36f35ad186569762b7573af51ec7689aba30bb2aaf8d
+c116_summary: reports/campaign116_execution_summary_20261222T081753Z.json SHA adf9d2cc1bb0695370d3a8ac5ae9f94911f407026cef57f96fcd09aee7289b25
+c116_sweep_status: COMPLETE
+c116_sweep_finished_at_utc: '2026-12-22T08:17:28Z'
+c116_sweep_validated_at_utc: '2026-12-22T08:17:28Z'
+c116_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c116_session_update: 'FINAL 2026-12-22T08:17Z: C116 Cross-Sectional Intraday Return-Kurtosis Shock Mean Reversion (kurt) FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c116_kurt_10x26208/ (24 per-L npz). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant kurt_tp_dev share -0.2224. Artifact reports/real_price_return_kurtosis_shock_mr_costed_oos_20261222T081728Z.json SHA 6c97e638..., metrics SHA ce944a2d..., registry SHA e0764536..., ingest SHA 3261c83b..., summary SHA adf9d2cc.... C116 DONE -> C117 is NEXT FOCUS.'
