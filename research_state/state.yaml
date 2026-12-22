@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T14:31:07Z'
-handoff_refreshed_at_utc: '2026-12-22T14:31:07Z'
+updated_at_utc: '2026-12-22T15:07:28Z'
+handoff_refreshed_at_utc: '2026-12-22T15:07:28Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C128
-next_campaign: C129
+latest_campaign_done: C129
+next_campaign: C130
 oos_edge_proven: false
-active_campaign: C128
+active_campaign: C129
 c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
   Reversion (adx) -- genuinely new feature family distinct from every C51-C119 campaign
@@ -223,8 +223,8 @@ bottlenecks_note: 'BOTTLENECKS REMOVED 2026-12-22T14:18:33Z: stale queued_next_c
   processes running. NEXT C128 KIP shock MR pre-specified; full literal 2592-config
   sweep required, no smoke configs as evidence. C112 CLOSED, C113-C126 DONE, C127
   DONE.'
-queued_next_campaign: C129
-queued_next_campaign_note: 'BOTTLENECK CLEARED 2026-12-22T15:00:48Z: stale queued_next_campaign=C128 (from C128 sweep completion) replaced with C129; C112 CLOSED, C113-C128 all COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592-config costed OOS sweeps on real 10x26208 5m panel unless noted). No sweep processes running. NEXT C129 = Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel), genuinely new family distinct from C51-C128 (Roll lag-1 return autocovariance implied effective spread; NOT return-on-flow price impact C128, NOT entropy/fractal/vol/volume-stats). Runner scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py written (py_compile OK, selftest OK). ONLY remaining work: RUN THE FULL literal 2592-config costed OOS sweep on full real 10x26208 5m panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30): python3 scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py NO smoke configs ever, NO --max-bars ever. Then confirm artifact n_trials=2592 + oos_edge_proven per fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c129_status + SHAs (active_campaign:C129 next_campaign:C130 latest_campaign_done:C129 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list; commit ONLY if explicitly requested; EXIT. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
+queued_next_campaign: C130
+queued_next_campaign_note: 'BOTTLENECK CLEARED 2026-12-22T15:07:28Z: C129 full literal 2592-config costed OOS sweep COMPLETE 20261222T150656Z on real 10x26208 5m panel (NO smoke configs, NO --max-bars). C129 = Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel), COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant roll_eff_dev share -2.0336, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign129_roll_metrics.npz SHA a3debf5cbc0bb6cb3ba8d4c6ac7e9a9e154fc823eedf7816508b81bef38182bc; artifact reports/real_price_roll_effective_spread_shock_mr_costed_oos_20261222T150656Z.json SHA b206172f353ca20a7f9770015f0865854115068ed7a073a30a0bf7b2a00d548a; report SHAs recorded below. C112 CLOSED, C113-C129 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. No sweep processes running. NEXT C130 = next genuinely new feature family distinct from C51-C129, pre-register BEFORE seeing OOS results, write runner (py_compile OK), smoke-validate on real slice (RETRACTED as expected, validation NOT progress), then RUN THE FULL literal 2592-config costed OOS sweep on the full real 10x26208 5m panel (NO smoke configs ever, NO --max-bars ever), confirm n_trials=2592 + oos_edge_proven per fail-closed rule, compute SHA256 of metrics.npz + artifact + every report, record c130_status + SHAs (active_campaign:C130 next_campaign:C131 latest_campaign_done:C130 fresh UTC), verify yaml parses, refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list, commit ONLY if explicitly requested, EXIT. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
 space_status: NO_EDGE_C281B_C448
 c62_status: COMPLETE_FORMAL_NEGATIVE
 c62_verdict: RETRACTED
@@ -3497,4 +3497,39 @@ c128_session_update: 'C128 DONE 20261222T142816Z (COMPLETE_FORMAL_NEGATIVE/RETRA
   oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false,
   n_survive_holm/bh/both=0, dominant kip_abs_dev share -1.6097, binding all_cost_slices_nonpositive_and_not_beating_bh,
   verdict RETRACTED. Stale 20261107 campaign128_execution_summary (old mislabeled
-  C128) moved to archive/stale_c128/ as non-evidence. NEXT: C129 (not yet pre-specified).'
+  C128) moved to archive/stale_c128/ as non-evidence. NEXT: C130.'
+
+c129_status: COMPLETE_FORMAL_NEGATIVE
+c129_verdict: RETRACTED
+c129_edge_proven: false
+c129_any_exposure: true
+c129_all_costs_positive: false
+c129_beats_bh_rule: false
+c129_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c129_n_trials: 2592
+c129_grid_arithmetic: 4 ROLL measures {roll_eff, roll_abs, roll_volnorm, roll_rel} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592
+c129_n_survive_holm: 0
+c129_n_survive_bh: 0
+c129_n_survive_both: 0
+c129_stability_pass: false
+c129_mde_pass: false
+c129_attribution_ok: false
+c129_dominant_signal: roll_eff_dev
+c129_dominant_share: -2.0336186164924372
+c129_metrics_sha256: a3debf5cbc0bb6cb3ba8d4c6ac7e9a9e154fc823eedf7816508b81bef38182bc
+c129_artifact: reports/real_price_roll_effective_spread_shock_mr_costed_oos_20261222T150656Z.json
+c129_artifact_sha256: b206172f353ca20a7f9770015f0865854115068ed7a073a30a0bf7b2a00d548a
+c129_sweep_runner: scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py
+c129_metrics_path: data/cache/campaign129_roll_metrics.npz
+c129_features_path: data/cache/campaign129_roll_features.npz
+c129_checkpoints: data/cache/_ckpt_c129_roll_10x26208/ (6 per-L npz, full 10x26208 panel)
+c129_reports_sha256:
+  campaign129_binding_constraint: f9f3cea9365439a492790cb74f5a7f0015f457411338bbca4261a7bc2f70e6f0
+  campaign129_oos_sweep: 005a31045982496d9778ed97ea866a55efa760ee981760935e6ba433c418b971
+  campaign129_summary: 7c1c0175b2bd4d645c3993c4baa5ea2ec09e974d11219f07245925cee4c352cb
+  campaign129_tradable_edge_registry: af0f9f265306f957b1bf2af5566859222f0b988fec9de9da55fea0014e934ee6
+  campaign129_verdict: 84c19aa7a45db7b223dc0312ab7e292cac3e2e49e7a33d24b701b924d751e1f8
+c129_sweep_finished_at_utc: '2026-12-22T15:06:56Z'
+c129_data_panel: data/cache/campaign290_ohlcv.pkl (10 assets, 26208 bars, 2026-08-01..2026-10-30)
+c129_pre_specified: 'Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel): causal rolling lag-1 return autocovariance -> Roll implied effective spread e=2*sqrt(-cov) where lag-1 return autocov<0; cross-sectionally rank assets by measure; D(t)=top-tercile minus bottom-tercile mean measure; roll_z=causal trailing z of D over ZLB=168h=2016 bars; gate |roll_z|>=ENTRY_Z=1.0, short top FRAC=1/3 / long bottom FRAC=1/3 when z>=+1, flip when z<=-1, else flat; per-asset score (abs(roll_z)-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261495 per signal; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; 4 measures x 2 x 6 L x 3 H x 3 fees x 3 slips x 2 variants = 2592 on full real 10x26208 panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); pre-registered BEFORE OOS results; genuinely new family distinct from every C51-C128 campaign (Roll lag-1 return autocovariance implied effective spread; NOT return-on-flow price impact C128, NOT entropy/fractal/vol/volume-stats). fail-closed edge rule.'
+c129_session_update: 'C129 DONE 20261222T150656Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_roll_effective_spread_shock_mr_costed_oos_20261222T150656Z.json SHA b206172f...; metrics data/cache/campaign129_roll_metrics.npz SHA a3debf5c...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant roll_eff_dev share -2.0336, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C129 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C129 NEXT_CAMPAIGN:C130 LATEST_CAMPAIGN_DONE:C129.'
