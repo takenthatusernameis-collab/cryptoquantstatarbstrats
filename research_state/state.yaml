@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T07:17:00Z'
-handoff_refreshed_at_utc: '2026-12-22T07:17:00Z'
+updated_at_utc: '2026-12-22T07:26:00Z'
+handoff_refreshed_at_utc: '2026-12-22T07:26:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -41,9 +41,11 @@ reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C2
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
 latest_campaign_done: C113
-next_campaign: C114
+next_campaign: C115
 oos_edge_proven: false
-active_campaign: C113
+active_campaign: C114
+c114_status: PRE_SPECIFIED_BUILD_READY (scripts/run_c114_return_volatility_correlation_shock_mr_costed_oos.py + scripts/generate_campaign114_artifacts.py + scripts/emit_campaign114_registry.py written; py_compile OK; selftest OK; full literal 2592-config costed OOS sweep on full real 10x26208 5m panel MANDATORY and QUEUED, not yet run; no smoke configs ever; no checkpoints yet).
+c114_next_required: run full literal 2592-config costed OOS sweep (NO smoke configs ever, NO --max-bars) -> oos_edge_proven per fail-closed rule -> generate_campaign114_artifacts.py + emit_campaign114_registry.py -> compute SHA256 of metrics.npz + reports + artifact + registry -> record c114_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + SHAs -> latest_campaign_done:C114.
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
   \ + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact\
