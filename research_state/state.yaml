@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T14:18:33Z'
-handoff_refreshed_at_utc: '2026-12-22T14:18:33Z'
+updated_at_utc: '2026-12-22T14:31:07Z'
+handoff_refreshed_at_utc: '2026-12-22T14:31:07Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,8 +40,8 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C127
-next_campaign: C128
+latest_campaign_done: C128
+next_campaign: C129
 oos_edge_proven: false
 active_campaign: C128
 c126_status: COMPLETE_FORMAL_NEGATIVE
@@ -3464,3 +3464,59 @@ c127_session_update: 'C127 DONE 20261222T141723Z (COMPLETE_FORMAL_NEGATIVE/RETRA
   RQA script, mislabeled C127) moved to archive/stale_c127/ as non-evidence; smoke
   artifacts and 10x300 checkpoint removed. NEXT: C128 Kyle price-impact shock MR,
   pre-specified in AGENTS.md; full literal 2592-config sweep required.'
+
+c128_status: COMPLETE_FORMAL_NEGATIVE
+c128_verdict: RETRACTED
+c128_edge_proven: false
+c128_any_exposure: true
+c128_all_costs_positive: false
+c128_beats_bh_rule: false
+c128_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c128_n_trials: 2592
+c128_grid_arithmetic: 4 KIP measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920}
+  x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002}
+  x 2 cost variants {taker,maker_blend} = 2592
+c128_n_survive_holm: 0
+c128_n_survive_bh: 0
+c128_n_survive_both: 0
+c128_stability_pass: false
+c128_mde_pass: false
+c128_attribution_ok: false
+c128_dominant_signal: kip_abs_dev
+c128_dominant_share: -1.6096879666318442
+c128_metrics_sha256: 963b09a25bc24ef1306d4ab9797aa6b66ebc2499079955a9de7579f21c9bbe85
+c128_artifact: reports/real_price_kyle_price_impact_shock_mr_costed_oos_20261222T142816Z.json
+c128_artifact_sha256: 4bd064fa78897dac1fafa657aaa04487bfdef317098d72eefa82bbe035e90b00
+c128_sweep_runner: scripts/run_c128_kyle_price_impact_shock_mr_costed_oos.py
+c128_metrics_path: data/cache/campaign128_kip_metrics.npz
+c128_features_path: data/cache/campaign128_kip_features.npz
+c128_checkpoints: data/cache/_ckpt_c128_kip_10x26208/ (6 per-L npz, full
+  10x26208 panel)
+c128_reports_sha256:
+  campaign128_binding_constraint: 06e8529fdb3d0b9ba35da87e8c33134cd4c17e90efb8f51b0dc4214ff827b24e
+  campaign128_oos_sweep: 7672f5412550ea2cf817bb6fffb478b060d0ac52079b4203fe80bbb656ffd19c
+  campaign128_summary: 1d9bdc62f6ddaa8bfde1d3c78213cdbd42f292c4c0d4a191ed1e5d75a2a6a0c5
+  campaign128_tradable_edge_registry: 13d4fb497720dddf8e0543c5f3dcf32fcc4f7da45d3fe4f6d5a74decf3ed0660
+  campaign128_verdict: 368f43d150c2db5bc1efd9076d4cfcd699dd45823fb382f6f97e9cc6b6858065
+c128_sweep_finished_at_utc: '2026-12-22T14:28:16Z'
+c128_data_panel: data/cache/campaign290_ohlcv.pkl (10 assets, 26208 bars, 2026-08-01..2026-10-30)
+c128_pre_specified: 'Cross-Sectional Intraday Kyle-Price-Impact (KIP) Shock Mean Reversion
+  (kip): per bar/asset causal rolling OLS slope of |return| on signed volume (Kyle
+  lambda, price impact per unit signed flow) over trailing L; measures kip_signed=beta,
+  kip_abs=|beta|, kip_volnorm=beta/vol_ret, kip_rel=beta/mean|sv|; cross-sectional
+  rank_z; D=top-tercile minus bottom-tercile mean; kip_z=causal trailing z over ZLB=2016
+  bars; gate |kip_z|>=ENTRY_Z=1.0, short top/long bottom when z>=+1, flip when z<=-1;
+  exec t->t+1, rebalance H; iid-permuted placebo seed 20261494 (permuted returns,
+  original volumes); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same
+  WF; 4 measures x 2 x 6 L x 3 H x 3 fees x 3 slips x 2 variants = 2592 on full real
+  10x26208 panel; pre-registered BEFORE OOS results; fail-closed edge rule.'
+c128_session_update: 'C128 DONE 20261222T142816Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED,
+  full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO
+  --max-bars). Runner scripts/run_c128_kyle_price_impact_shock_mr_costed_oos.py written,
+  py_compile OK, selftest OK, smoke-validated on real 300-bar slice (RETRACTED as
+  expected, validation NOT progress), then full sweep. Artifact reports/real_price_kyle_price_impact_shock_mr_costed_oos_20261222T142816Z.json
+  SHA 4bd064fa...; metrics data/cache/campaign128_kip_metrics.npz SHA 963b09a2...;
+  oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false,
+  n_survive_holm/bh/both=0, dominant kip_abs_dev share -1.6097, binding all_cost_slices_nonpositive_and_not_beating_bh,
+  verdict RETRACTED. Stale 20261107 campaign128_execution_summary (old mislabeled
+  C128) moved to archive/stale_c128/ as non-evidence. NEXT: C129 (not yet pre-specified).'
