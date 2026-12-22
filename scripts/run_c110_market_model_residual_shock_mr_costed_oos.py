@@ -1,33 +1,35 @@
 #!/usr/bin/env python3
 """C110 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
-Market-Model Residual Rank Shock Mean Reversion on 10 spot assets at
-native 5m (2592 pre-registered configs). GENUINELY NEW FAMILY (distinct from
-every C51-C109 campaign):
+Market-Model Residual Rank Shock Mean Reversion on 10 spot assets at native
+5m (2592 pre-registered configs). GENUINELY NEW FAMILY (distinct from every
+C51-C109 campaign):
 
 Per bar t and asset i, r_i(t)=log(close_i[t]/close_i[t-1]); market return
 r_m(t)=equal-weight cross-sectional mean of r_j[t] over the 10 assets. A
-causal market-model regression over lookback L gives beta_i(t) (OLS of r_i on
-r_m over the trailing L bars ending at t) and alpha_i(t)=trailing mean residual
-over the same window; residual e_i(t)=r_i(t)-(alpha_i(t)+beta_i(t)*r_m(t)).
-Four residual measure variants over lookback L:
-  resid_cum    = causal trailing sum of e over L bars
-  resid_abs_cum= |causal trailing sum of e over L bars|
-  resid_down   = causal trailing sum of min(e,0) over L bars (downside drift)
-  resid_vol    = causal trailing sample std of e over L bars
-Cross-sectionally rank assets by the measure; rank_z_i(t)=cross-sectional z of
-asset i's rank. D(t)=mean measure of top tercile minus mean measure of bottom
-tercile (the cross-sectional residual-drift spread). res_z(t)=causal trailing
+causal market-model regression over lookback L gives beta_i(t) (rolling
+cov/var of r_i on r_m) and alpha_i(t)=trailing mean residual over the same
+window; residual e_i(t)=r_i(t)-(alpha_i(t)+beta_i(t)*r_m(t)). Four residual
+measure variants over lookback L:
+  resid_cum    = causal trailing SUM of e over L
+  resid_abs_cum= |causal trailing SUM of e| over L
+  resid_down   = causal trailing SUM of min(e,0) over L
+  resid_vol    = causal trailing STD of e over L
+Each isolates persistent residual drift after removing equal-weight market
+co-motion. Cross-sectionally rank assets by the measure; rank_z_i(t)=cross-
+sectional z of asset i's rank. D(t)=top-tercile minus bottom-tercile mean
+measure (cross-sectional residual-drift dispersion). res_z(t)=causal trailing
 z-score of D(t) over ZLB=168h=2016 bars.
 
 Mechanic (pre-stated): when res_z(t)>=ENTRY_Z(1.0) the cross-section shows
 unusually strong residual-drift dispersion -> SHORT the top FRAC=1/3 assets
-(strongest residual drift, fade) and LONG the bottom FRAC=1/3 assets (weakest
-residual drift, expect reversion); when res_z(t)<=-ENTRY_Z flip direction;
-else flat. Per-asset score s_i(t)=(res_z(t)-ENTRY_Z)*sign*rank_z_i(t) when
-active, else 0 (sign=+1 on +gate, -1 on -gate so the book flips). Exec t->t+1,
-rebalance every H bars; iid-permuted placebo (seed 20261483 per signal) per
-signal. WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps; B&H
-benchmark on same OOS WF windows.
+(fade the strongest persistent residual drift) and LONG the bottom FRAC=1/3
+assets (weakest residual drift, expect reversion); when res_z(t)<=-ENTRY_Z
+flip direction; otherwise flat. Per-asset score
+s_i(t)=(res_z(t)-ENTRY_Z)*sign*rank_z_i(t) when active else 0 (sign=+1 on
++gate, -1 on -gate so the book flips). Exec t->t+1, rebalance every H bars;
+iid-permuted placebo (seed 20261483 per signal) per signal. WF rolling
+720/168/168. Cost grid fee=slip 0/5/10/20/40bps; B&H benchmark on same WF
+windows.
 
 Costed OOS: per-trial cost = cost_rate(fee, slip, variant); net PnL =
 gross - cost * turnover / n_assets; sharpe = mean(pnl)/std(pnl).
@@ -39,21 +41,23 @@ data/proxies. Price-only market-model residual cross-sectional rank shock MR.
 
 DIFFERS FROM C51-C109 (genuinely different transform/mechanic): C110 =
 CROSS-SECTIONAL INTRADAY MARKET-MODEL RESIDUAL RANK SHOCK MEAN REVERSION
-(residual from a causal equal-weight market-model regression over a lookback,
-four residual measures, cross-sectionally ranked, gated by a causal z of the
-cross-sectional residual-drift spread D(t)). Not entropy (C51-C59/C90-C94),
-not fractal/Hurst/DFA/DMA/HFD/corr-dim (C59-C69), not volume statistics
-(C70-C78), not close-to-close variance/vol/realized kernels/quarticity/skew-
-kurt (C79-C84), not risk/dispersion/autocorr/sign (C85-C89), not candlestick
-range-position (C98), not turning-point-rate/bar-gap (C99-C100), not return
-moments/extremes (C101), not range-based realized vol estimators single-asset
-(C102), not cross-pair lead-lag (C103), not cross-sectional realized-vol
-dispersion IQR (C104), not cross-sectional rank-based relative-strength
-momentum shock MR (C105), not cross-sectional intraday VWAP-deviation rank
-shock MR (C106), not cross-sectional intraday Kaufman ER rank shock MR (C107),
-not cross-sectional intraday overnight-intraday return divergence rank shock
-MR (C108), not cross-sectional intraday CUSUM drift rank shock MR (C109).
-Market-model residual rank shock MR is absent from every prior campaign.
+(equal-weight market co-motion removed via causal rolling market-model
+regression; four residual-measure variants over a causal lookback;
+cross-sectionally ranked; gated by a causal z of the cross-sectional residual
+dispersion D(t)). Not entropy (C51-C59/C90-C94), not fractal/Hurst/DFA/DMA/HFD/
+corr-dim (C59-C69), not volume statistics (C70-C78), not close-to-close
+variance/vol/realized kernels/quarticity/skew-kurt (C79-C84), not
+risk/dispersion/autocorr/sign (C85-C89), not candlestick range-position (C98),
+not turning-point-rate/bar-gap (C99-C100), not return moments/extremes (C101),
+not range-based realized vol estimators single-asset (C102), not cross-pair
+lead-lag (C103), not cross-sectional realized-vol dispersion IQR (C104), not
+cross-sectional rank-based relative-strength momentum shock MR (C105), not
+cross-sectional intraday VWAP-deviation rank shock MR (C106), not cross-
+sectional intraday Kaufman ER rank shock MR (C107), not cross-sectional
+intraday overnight-intraday return divergence rank shock MR (C108), not cross-
+sectional intraday CUSUM drift rank shock MR (C109). Removing equal-weight
+market co-motion before ranking residual drift is absent from every prior
+campaign.
 """
 from __future__ import annotations
 
@@ -78,22 +82,18 @@ cache_dir = ROOT / "data" / "cache"
 
 # ---- pre-registered grid ----
 # 4 residual-measure variants x {dev, iid-permuted-placebo} = 8 signals.
-# resid_cum    : causal trailing sum of market-model residual over L
-# resid_abs_cum: |causal trailing sum of residual over L|
-# resid_down   : causal trailing sum of min(residual,0) over L
-# resid_vol    : causal trailing sample std of residual over L
-RESID_MEASURES = (
-    ("resid_cum", "causal trailing sum of market-model residual e over L bars"),
-    ("resid_abs_cum", "|causal trailing sum of market-model residual e over L bars|"),
-    ("resid_down", "causal trailing sum of min(e,0) of market-model residual over L bars"),
-    ("resid_vol", "causal trailing sample std of market-model residual e over L bars"),
+C110_MEASURES = (
+    ("resid_cum", "causal trailing sum of market-model residual e over L"),
+    ("resid_abs_cum", "|causal trailing sum of market-model residual e| over L"),
+    ("resid_down", "causal trailing sum of min(e,0) over L (downside residual drift)"),
+    ("resid_vol", "causal trailing std of market-model residual e over L"),
 )
 SIGNALS = tuple(
     f"{name}_{kind}"
-    for name, _ in RESID_MEASURES
+    for name, _ in C110_MEASURES
     for kind in ("dev", "placebo")
 )
-LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal market-model lookback
+LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal market-model + measure window
 REBALANCES = (1, 4, 12)                     # bars
 FEES = (0.0004, 0.0007, 0.0010)
 SLIPS = (0.0, 0.0001, 0.0002)
@@ -137,18 +137,6 @@ def jdefault(o):
     raise TypeError(f"not serializable: {type(o)!r}")
 
 
-def _roll_causal_sum(x: np.ndarray, window: int) -> np.ndarray:
-    """Causal trailing SUM of x over the last `window` bars (inclusive).
-
-    x must be finite (non-finite entries are already zeroed by the caller).
-    """
-    n, T = x.shape
-    cs = np.concatenate([np.zeros((n, 1)), np.cumsum(x, axis=1)], axis=1)
-    idx = np.arange(1, T + 1)
-    lo = np.maximum(0, idx - window)
-    return cs[:, idx] - cs[:, lo]
-
-
 def _roll_causal_std(x: np.ndarray, window: int, min_periods: int) -> np.ndarray:
     """Causal trailing sample std of x over `window` bars (inclusive)."""
     x = np.asarray(x, dtype=np.float64)
@@ -169,81 +157,78 @@ def _roll_causal_std(x: np.ndarray, window: int, min_periods: int) -> np.ndarray
     return np.where((cw >= min_periods) & (std > 0), std, np.nan)
 
 
-def _log_returns(closes: np.ndarray) -> np.ndarray:
+def _market_model_residual(closes: np.ndarray, L: int) -> np.ndarray:
+    """Causal market-model residual panel e_i(t) = r_i(t) - (alpha_i(t) +
+    beta_i(t)*r_m(t)) over a trailing lookback L.
+
+    r_m(t) = equal-weight cross-sectional mean of r_j[t]. beta_i(t) = rolling
+    cov(r_i, r_m)/var(r_m) over the trailing L bars; alpha_i(t) = trailing
+    OLS intercept = mean(r_i) - beta*mean(r_m). All causal (inclusive window
+    ending at t), so e_i(t) uses only information up to bar t.
+    """
     c = np.asarray(closes, dtype=np.float64)
-    lr = np.zeros_like(c)
-    lr[:, 1:] = np.log(c[:, 1:] / c[:, :-1])
-    return np.nan_to_num(lr, nan=0.0, posinf=0.0, neginf=0.0)
+    r = np.zeros_like(c)
+    r[:, 1:] = np.log(c[:, 1:] / c[:, :-1])
+    r[:, 0] = 0.0
+    n, T = r.shape
+    r_m = np.nanmean(r, axis=0)  # equal-weight market return per bar
+    r_m = np.nan_to_num(r_m, nan=0.0, posinf=0.0, neginf=0.0)
+
+    idx = np.arange(1, T + 1)
+    lo = np.maximum(0, idx - L)
+    cnt = np.maximum(idx - lo, 1.0)
+
+    cs_r = np.concatenate([np.zeros((n, 1)), np.cumsum(r, axis=1)], axis=1)
+    cs_rm = np.concatenate([[0.0], np.cumsum(r_m)])
+    cs_rm2 = np.concatenate([[0.0], np.cumsum(r_m * r_m)])
+    cs_rrm = np.concatenate([np.zeros((n, 1)), np.cumsum(r * r_m[None, :], axis=1)], axis=1)
+
+    mean_r = (cs_r[:, idx] - cs_r[:, lo]) / cnt[None, :]
+    mean_rm = (cs_rm[idx] - cs_rm[lo]) / cnt
+    mean_rm2 = (cs_rm2[idx] - cs_rm2[lo]) / cnt
+    mean_rrm = (cs_rrm[:, idx] - cs_rrm[:, lo]) / cnt[None, :]
+
+    var_rm = mean_rm2 - mean_rm * mean_rm
+    cov_ir = mean_rrm - mean_r * mean_rm[None, :]
+    beta = np.where(var_rm > 0, cov_ir / np.maximum(var_rm, 1e-12), 0.0)
+    alpha = mean_r - beta * mean_rm[None, :]
+    e = r - (alpha + beta * r_m[None, :])
+    return np.nan_to_num(e, nan=0.0, posinf=0.0, neginf=0.0)
 
 
-def _placebo_residual(e: np.ndarray, seed: int) -> np.ndarray:
-    """Per-asset iid permutation of the market-model residual series."""
+def _resid_measure(e: np.ndarray, L: int, variant: str) -> np.ndarray:
+    """Residual measure over causal lookback L."""
+    if variant == "resid_cum":
+        return base._roll_causal(e, int(L))
+    if variant == "resid_abs_cum":
+        return np.abs(base._roll_causal(e, int(L)))
+    if variant == "resid_down":
+        return base._roll_causal(np.minimum(e, 0.0), int(L))
+    if variant == "resid_vol":
+        return _roll_causal_std(e, int(L), MIN_PERIODS_BASELINE)
+    raise ValueError(f"unknown residual measure: {variant}")
+
+
+def _placebo_e(e: np.ndarray, seed: int) -> np.ndarray:
+    """Per-asset iid permutation of the residual series."""
     out = np.empty_like(e)
     for i in range(e.shape[0]):
         out[i] = base._iid_permuted_surrogate(e[i], int(seed) + 7919 * i)
     return np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
 
 
-def _market_model_residual(lr: np.ndarray, rm: np.ndarray, L: int,
-                           min_periods: int) -> np.ndarray:
-    """Causal market-model residual e_i(t) = r_i(t) - (alpha_i(t) + beta_i(t)*r_m(t)).
-
-    beta_i(t) = OLS slope of r_i on r_m over the trailing L bars ending at t
-    (inclusive). alpha_i(t) = trailing mean residual over the same window
-    (= mean(r_i) - beta*mean(r_m) over the window). Fully causal: uses only
-    data up to bar t.
-    """
-    c = np.asarray(lr, dtype=np.float64)
-    y = np.asarray(rm, dtype=np.float64)
-    n, T = c.shape
-    yb = np.broadcast_to(y[None, :], c.shape).copy()
-    finite = np.isfinite(c) & np.isfinite(yb)
-    xf = np.where(finite, c, 0.0)
-    yf = np.where(finite, yb, 0.0)
-    cs_x = np.concatenate([np.zeros((n, 1)), np.cumsum(xf, axis=1)], axis=1)
-    cs_y = np.concatenate([np.zeros((n, 1)), np.cumsum(yf, axis=1)], axis=1)
-    cs_x2 = np.concatenate([np.zeros((n, 1)), np.cumsum(xf * xf, axis=1)], axis=1)
-    cs_y2 = np.concatenate([np.zeros((n, 1)), np.cumsum(yf * yf, axis=1)], axis=1)
-    cs_xy = np.concatenate([np.zeros((n, 1)), np.cumsum(xf * yf, axis=1)], axis=1)
-    cs_cnt = np.concatenate([np.zeros((n, 1)), np.cumsum(finite.astype(float), axis=1)], axis=1)
-    idx = np.arange(1, T + 1)
-    lo = np.maximum(0, idx - L)
-    s1 = cs_x[:, idx] - cs_x[:, lo]
-    s2 = cs_y[:, idx] - cs_y[:, lo]
-    s11 = cs_x2[:, idx] - cs_x2[:, lo]
-    s22 = cs_y2[:, idx] - cs_y2[:, lo]
-    s12 = cs_xy[:, idx] - cs_xy[:, lo]
-    cw = cs_cnt[:, idx] - cs_cnt[:, lo]
-    ok = cw >= min_periods
-    mx = np.where(ok, s1 / np.maximum(cw, 1.0), np.nan)
-    my = np.where(ok, s2 / np.maximum(cw, 1.0), np.nan)
-    cov = np.where(ok, s12 / np.maximum(cw, 1.0) - mx * my, np.nan)
-    var_y = np.where(ok, s22 / np.maximum(cw, 1.0) - my * my, np.nan)
-    beta = np.where(ok & (var_y > 0), cov / np.where(var_y > 0, var_y, np.nan), 0.0)
-    beta = np.nan_to_num(beta, nan=0.0, posinf=0.0, neginf=0.0)
-    alpha = np.where(ok, mx - beta * my, np.nan)  # trailing mean residual
-    alpha = np.nan_to_num(alpha, nan=0.0, posinf=0.0, neginf=0.0)
-    e = c - alpha - beta * yb[None, :] if False else c - alpha - beta * y
-    e = np.where(ok & finite, e, np.nan)
-    return e
-
-
-def build_market_model_features(lr: np.ndarray, lookbacks, n_workers: int = 4):
-    """Compute (or load) per-variant market-model residual panels (real +
-    iid-placebo).
+def build_mmr_features(closes: np.ndarray, lookbacks, n_workers: int = 4):
+    """Compute (or load) per-variant residual panels (real + iid-placebo).
 
     Returns {"real": {(variant_idx, L): arr}, "placebo": {(variant_idx, L): arr}}
-    with arr (n_assets, T).  The cache is keyed by a short hash of the log-return
-    panel so a stale cache from different data can never be reused.
+    with arr (n_assets, T). Cache keyed by a short hash of the closes panel so
+    a stale cache from different data can never be reused.
     """
-    c = np.asarray(lr, dtype=np.float64)
+    c = np.asarray(closes, dtype=np.float64)
     n_assets, T = c.shape
-    rm = np.nanmean(c, axis=0)  # equal-weight market return
-    rm = np.nan_to_num(rm, nan=0.0, posinf=0.0, neginf=0.0)
     panel_sha = hashlib.sha256(np.ascontiguousarray(c).tobytes()).hexdigest()[:16]
-    FEATURES_CACHE = cache_dir / f"campaign110_market_model_features_{panel_sha}.npz"
-    all_keys = [(int(e), int(L)) for e in range(len(RESID_MEASURES))
-                for L in lookbacks]
+    FEATURES_CACHE = cache_dir / f"campaign110_mmr_features_{panel_sha}.npz"
+    all_keys = [(int(e), int(L)) for e in range(len(C110_MEASURES)) for L in lookbacks]
     if FEATURES_CACHE.exists():
         try:
             d = np.load(FEATURES_CACHE, allow_pickle=True)
@@ -251,70 +236,54 @@ def build_market_model_features(lr: np.ndarray, lookbacks, n_workers: int = 4):
                all(f"e{e}_L{L}_placebo" in d.files for e, L in all_keys):
                 real = {k: d[f"e{e}_L{L}"] for e, L in all_keys}
                 placebo = {k: d[f"e{e}_L{L}_placebo"] for e, L in all_keys}
-                print(f"[C110] loaded market-model features cache: {FEATURES_CACHE}",
-                      flush=True)
+                print(f"[C110] loaded MMR features cache: {FEATURES_CACHE}", flush=True)
                 return {"real": real, "placebo": placebo}
         except Exception:  # noqa: BLE001
             pass
 
     real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
     placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
-    for e in range(len(RESID_MEASURES)):
+    for e_idx, (name, _) in enumerate(C110_MEASURES):
         for L in lookbacks:
             L = int(L)
-            res = _market_model_residual(c, rm, L, MIN_PERIODS_BASELINE)
-            res_p = _placebo_residual(res, PLACEBO_SEED + 7919 * L)
-            real[(e, L)] = res
-            placebo[(e, L)] = res_p
+            e = _market_model_residual(c, L)
+            real[(e_idx, L)] = _resid_measure(e, L, name)
+            placebo[(e_idx, L)] = _resid_measure(_placebo_e(e, PLACEBO_SEED + 7919 * L), L, name)
     try:
         save_dict = {}
-        for e, L in all_keys:
-            save_dict[f"e{e}_L{L}"] = real[(e, L)]
-            save_dict[f"e{e}_L{L}_placebo"] = placebo[(e, L)]
+        for e_idx, L in all_keys:
+            save_dict[f"e{e_idx}_L{L}"] = real[(e_idx, L)]
+            save_dict[f"e{e_idx}_L{L}_placebo"] = placebo[(e_idx, L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
-        print(f"[C110] wrote market-model features cache: {FEATURES_CACHE}", flush=True)
+        print(f"[C110] wrote MMR features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
         print(f"[C110] could not write features cache: {exc}", flush=True)
-    print(f"[C110] market-model residual panel done ({n_assets} assets x {T} bars)",
-          flush=True)
+    print(f"[C110] MMR panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
 
 
-def _resid_measure(e: np.ndarray, L: int, variant: str) -> np.ndarray:
-    """Market-model residual measure over causal lookback L."""
-    if variant == "resid_cum":
-        return _roll_causal_sum(e, int(L))
-    if variant == "resid_abs_cum":
-        return np.abs(_roll_causal_sum(e, int(L)))
-    if variant == "resid_down":
-        return _roll_causal_sum(np.minimum(e, 0.0), int(L))
-    if variant == "resid_vol":
-        return _roll_causal_std(e, int(L), MIN_PERIODS_BASELINE)
-    raise ValueError(f"unknown residual measure: {variant}")
-
-
-def build_scores_market_model(underlying, lookbacks):
+def build_scores_mmr(underlying, lookbacks):
     """Cross-sectional rank-based market-model residual shock score.
 
-      meas_L_i(t)   = residual measure at lookback L
-      rank_z_i(t)   = cross-sectional z of asset i's rank of meas_L at bar t
-      D(t)          = top-tercile mean meas_L - bottom-tercile mean meas_L
-      res_z(t)      = causal trailing z of D(t) over ZLB_BARS
-      score_i(t)    = (res_z(t)-ENTRY_Z) * sign * rank_z_i(t) when
-                      |res_z| >= ENTRY_Z else 0; sign=+1 on +gate (short
-                      strongest residual drift), sign=-1 on -gate (flip).
+      meas_L_i(t)     = residual measure at lookback L
+      rank_z_i(t)     = cross-sectional z of asset i's rank of meas_L at bar t
+      D(t)            = top-tercile mean meas_L - bottom-tercile mean meas_L
+      res_z(t)        = causal trailing z of D over ZLB_BARS
+      score_i(t)      = (res_z(t)-ENTRY_Z) * sign * rank_z_i(t) when
+                        |res_z| >= ENTRY_Z else 0; sign=+1 on +gate (short
+                        strongest residual drift), sign=-1 on -gate (flip).
     """
     scores = {}
-    for m in range(len(RESID_MEASURES)):
-        name = RESID_MEASURES[m][0]
+    for m in range(len(C110_MEASURES)):
+        name = C110_MEASURES[m][0]
         for surrogate in (False, True):
             signal = f"{name}_{'placebo' if surrogate else 'dev'}"
             base_map = underlying["placebo"] if surrogate else underlying["real"]
             n_assets, T = next(iter(base_map.values())).shape
             for L in lookbacks:
-                e = base_map[(int(m), int(L))]  # (n_assets, T) residual panel
-                finite = np.isfinite(e)
-                s = np.where(finite, e, np.nan)
+                meas = base_map[(int(m), int(L))]  # (n_assets, T)
+                finite = np.isfinite(meas)
+                s = np.where(finite, meas, np.nan)
                 order = np.argsort(s, axis=0)  # ascending residual drift
                 rank = np.argsort(order, axis=0).astype(float)
                 rank[~finite] = np.inf
@@ -324,9 +293,9 @@ def build_scores_market_model(underlying, lookbacks):
                 rank_z = np.where(np.isfinite(rank_z), rank_z, np.nan)
                 n_side = max(1, int(round(FRAC * n_assets)))
                 top_mask = rank >= (n_assets - n_side)   # strongest residual drift
-                bot_mask = rank < n_side                 # weakest / no residual drift
-                top_sum = np.where(top_mask & finite, e, 0.0).sum(axis=0)
-                bot_sum = np.where(bot_mask & finite, e, 0.0).sum(axis=0)
+                bot_mask = rank < n_side                 # weakest residual drift
+                top_sum = np.where(top_mask & finite, meas, 0.0).sum(axis=0)
+                bot_sum = np.where(bot_mask & finite, meas, 0.0).sum(axis=0)
                 top_cnt = (top_mask & finite).sum(axis=0).astype(float)
                 bot_cnt = (bot_mask & finite).sum(axis=0).astype(float)
                 top_mean = np.where(top_cnt > 0, top_sum / np.maximum(top_cnt, 1.0), np.nan)
@@ -345,34 +314,32 @@ def build_scores_market_model(underlying, lookbacks):
 
 
 def _c110_selftest() -> None:
-    """Verify market-model residual panels are finite, causal, placebo-distinct,
-    and the bidirectional gate is directionally correct (+gate shorts the
-    strongest residual drift; -gate flips; inactive: all-flat)."""
+    """Verify residual panels are finite/causal, placebo-distinct, and the
+    bidirectional gate is directionally correct (+gate shorts strongest
+    residual drift; -gate flips; inactive: all-flat)."""
     rng = np.random.default_rng(PLACEBO_SEED)
     n = 1500
-    # asset 0: persistent upward drift vs market; asset 1: noise
-    mkt = np.cumprod(1.0 + rng.standard_normal(n) * 0.003)
-    closes = np.empty((2, n))
-    closes[0] = mkt * (1.0 + 0.001) ** np.arange(n)  # steady residual up-drift
-    closes[1] = mkt * (1.0 + rng.standard_normal(n) * 0.002)
-    opens = closes.copy()
-    highs = closes * (1.0 + 0.001)
-    lows = closes * (1.0 - 0.001)
-    lr = _log_returns(closes)
-    rm = np.nanmean(lr, axis=0)
-    for L in (60, 240):
-        e = _market_model_residual(lr, rm, L, MIN_PERIODS_BASELINE)
-        assert e.shape == (2, n)
-        assert np.isfinite(e[MIN_PERIODS_BASELINE:, :]).all(), f"non-finite residual L={L}"
-        for name, _ in RESID_MEASURES:
+    closes = np.empty((3, n))
+    # all assets carry idiosyncratic noise so no residual is exactly constant
+    closes[0] = np.cumprod(1.0 + 0.001 + rng.standard_normal(n) * 0.004)
+    closes[1] = np.cumprod(1.0 - 0.0005 + rng.standard_normal(n) * 0.005)
+    closes[2] = np.cumprod(1.0 + rng.standard_normal(n) * 0.006)
+    e = _market_model_residual(closes, 60)
+    assert np.isfinite(e).all() and e.shape == (3, n)
+    for e_idx, (name, _) in enumerate(C110_MEASURES):
+        for L in (60, 240):
             meas = _resid_measure(e, L, name)
-            assert meas.shape == (2, n)
-    # placebo must differ from real
-    ep = _placebo_residual(_market_model_residual(lr, rm, 60, MIN_PERIODS_BASELINE),
-                           PLACEBO_SEED + 7919 * 60)
-    base_e = _market_model_residual(lr, rm, 60, MIN_PERIODS_BASELINE)
-    assert not np.allclose(base_e, ep)
-    # gate direction on a synthetic score: force +gate / -gate / off
+            assert meas.shape == (3, n), f"bad shape {name} L={L}"
+            if name == "resid_vol":
+                # std is NaN only before min_periods bars (causal warm-up)
+                assert np.isfinite(meas[:, MIN_PERIODS_BASELINE:]).all(), \
+                    f"non-finite {name} L={L} after min_periods"
+            else:
+                assert np.isfinite(meas).all(), f"non-finite {name} L={L}"
+    pe = _placebo_e(e, PLACEBO_SEED)
+    assert not np.allclose(_resid_measure(e, 60, "resid_cum"),
+                           _resid_measure(pe, 60, "resid_cum"))
+    # gate direction
     n_assets, T = 10, 500
     rank_z = np.linspace(1.0, -1.0, n_assets)[:, None] * np.ones((1, T))
     rz = np.full(T, 5.0)
@@ -388,12 +355,12 @@ def _c110_selftest() -> None:
     gate_off = (rz_off >= ENTRY_Z) | (rz_off <= -ENTRY_Z)
     manual_off = np.where(gate_off[None, :], np.abs(rz_off - ENTRY_Z)[None, :] * rank_z, 0.0)
     assert np.allclose(manual_off, 0.0)
-    print("[C110] selftest: market-model residual panels finite/causal, placebo "
-          "distinct, bidirectional gate directionally correct", flush=True)
+    print("[C110] selftest: MMR residual panels finite/causal, placebo distinct, "
+          "bidirectional gate directionally correct", flush=True)
 
 
 def load_5m_ohlcv():
-    """Load the real 5m Binance spot OHLCV panel used by C58-C110 (OHLCV dict)."""
+    """Load the real 5m Binance spot OHLCV panel used by C58-C109 (OHLCV dict)."""
     return base.load_5m_ohlcv()
 
 
@@ -406,14 +373,14 @@ def main():
     parser.add_argument("--no-write", action="store_true",
                         help="validate in memory without writing metrics/reports (testing only)")
     parser.add_argument("--selftest", action="store_true",
-                        help="verify market-model residual measures and exit")
+                        help="verify MMR measures and exit")
     args = parser.parse_args()
 
     if args.selftest:
         _c110_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign110_market_model_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign110_mmr_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
@@ -433,9 +400,8 @@ def main():
           f"n_bars={n_bars} interval={meta.get('interval')}", flush=True)
 
     # ---- features: computed ONCE, cached by panel hash ----
-    lr = _log_returns(closes)
-    underlying = build_market_model_features(lr, LOOKBACKS, n_workers=args.workers)
-    scores = build_scores_market_model(underlying, LOOKBACKS)
+    underlying = build_mmr_features(closes, LOOKBACKS, n_workers=args.workers)
+    scores = build_scores_mmr(underlying, LOOKBACKS)
 
     gross_turn_cache: dict = {}
 
@@ -454,7 +420,7 @@ def main():
 
     # Build trial list (2592 pre-registered configs)
     trials = []
-    for name, _ in RESID_MEASURES:
+    for name, _ in C110_MEASURES:
         for kind in ("dev", "placebo"):
             sig = f"{name}_{kind}"
             for L in LOOKBACKS:
@@ -642,7 +608,7 @@ def main():
         placebo_seed=PLACEBO_SEED,
         zlb_bars=ZLB_BARS,
         entry_z=ENTRY_Z,
-        measures=np.array([name for name, _ in RESID_MEASURES], dtype=object),
+        measures=np.array([name for name, _ in C110_MEASURES], dtype=object),
         holm_p=ph,
         holm_rej=rh,
         bh_p=pb,
@@ -732,7 +698,7 @@ def main():
             "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z,
             "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "MEASURES": [{"name": n, "desc": d} for n, d in RESID_MEASURES],
+            "MEASURES": [{"name": n, "desc": d} for n, d in C110_MEASURES],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],
