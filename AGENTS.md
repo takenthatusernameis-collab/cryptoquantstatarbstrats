@@ -1,4 +1,4 @@
-**Handoff written:** 2026-12-22T18:40:54Z. **State verified** 2026-12-22T18:40:54Z
+**Handoff written:** 2026-12-22T18:41:22Z. **State verified** 2026-12-22T18:41:22Z
 
 ## AUTHORITATIVE STATUS
 Repo: cryptoquantstatarbstrats (crypto quant stat-arb strategies). Focus: fail-closed, real-data-only costed OOS edge validation. oos_edge_proven=false.
@@ -14,7 +14,7 @@ C134 NEXT FOCUS — PRE-SPECIFIED: Cross-Sectional Intraday VPIN / Volume-Synchr
 Full per-campaign SHAs, metrics SHAs, report SHAs, grid arithmetic, dominant signals, and status details: research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden.
 
 ## INITIAL TASK MESSAGE (single durable handoff = AGENTS.md) — C133 DONE / C134 NEXT FOCUS
-[written 2026-12-22T18:40:54Z] C133 is COMPLETE (COMPLETE_FORMAL_NEGATIVE/RETRACTED) — full literal 2592-config costed OOS sweep complete 20261222T183425Z on the real 10x26208 5m panel (NO smoke configs, NO --max-bars). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant ou_theta_zdev_dev share -3.8144, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign133_ou_halflife_metrics.npz SHA 3a47b7565aaae27bbc6cb115b18129ea1e4eec017189063288f13d6e774096e1; artifact reports/real_price_ou_halflife_shock_mr_costed_oos_20261222T183425Z.json SHA 31fd79692a6dfece5049acabb00097af6af5fda17a283c5e6e40c0549220afda. Report SHAs recorded in research_state/state.yaml. No further C133 work needed.
+[written 2026-12-22T18:41:22Z] C133 is COMPLETE (COMPLETE_FORMAL_NEGATIVE/RETRACTED) — full literal 2592-config costed OOS sweep complete 20261222T183425Z on the real 10x26208 5m panel (NO smoke configs, NO --max-bars). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant ou_theta_zdev_dev share -3.8144, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign133_ou_halflife_metrics.npz SHA 3a47b7565aaae27bbc6cb115b18129ea1e4eec017189063288f13d6e774096e1; artifact reports/real_price_ou_halflife_shock_mr_costed_oos_20261222T183425Z.json SHA 31fd79692a6dfece5049acabb00097af6af5fda17a283c5e6e40c0549220afda. Report SHAs recorded in research_state/state.yaml. No further C133 work needed.
 
 C134 is NEXT FOCUS and MUST PRE-SPECIFY the next genuinely new feature family (distinct from every C51-C133 campaign). Pre-registration is FIXED BEFORE seeing OOS results. Runner scripts/run_c134_<feature>_shock_mr_costed_oos.py to be written (py_compile OK — smoke is validation, NOT progress).
 
