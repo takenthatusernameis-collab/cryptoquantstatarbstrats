@@ -40,15 +40,11 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C113
+latest_campaign_done: C114
 next_campaign: C115
 oos_edge_proven: false
 active_campaign: C114
-c114_status: SWEEP_RUNNING (scripts/run_c114_return_volatility_correlation_shock_mr_costed_oos.py + scripts/generate_campaign114_artifacts.py + scripts/emit_campaign114_registry.py written; py_compile OK; selftest OK; full literal 2592-config costed OOS sweep on full real 10x26208 5m panel LAUNCHED — NOT queued — persistent bgp_29caccc28001EZdVoqSxsauI75 pid 60306 workers=4 started 2026-12-22T07:33:31Z; NO smoke configs ever, NO --max-bars; no checkpoints yet).
-c114_sweep_bgp: bgp_29caccc28001EZdVoqSxsauI75
-c114_sweep_pid: 60306
-c114_sweep_started_at_utc: '2026-12-22T07:33:31Z'
-c114_next_required: poll sweep bgp_29caccc28001EZdVoqSxsauI75 until exit (do NOT re-launch while alive) -> on completion confirm reports/real_price_return_volatility_correlation_shock_mr_costed_oos_<ts>.json n_trials=2592 any_exposure=true oos_edge_proven per fail-closed rule -> python3 scripts/generate_campaign114_artifacts.py -> python3 scripts/emit_campaign114_registry.py -> compute SHA256 of metrics.npz + every report + artifact + registry -> record c114_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs -> latest_campaign_done:C114 active_campaign:C114 next_campaign:C115 fresh UTC -> verify yaml parses -> refresh AGENTS.md header + INITIAL TASK MESSAGE -> EXIT SESSION IMMEDIATELY.
+c114_status: COMPLETE_FORMAL_NEGATIVE
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
   \ + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact\
@@ -1991,3 +1987,37 @@ c113_sweep_finished_at_utc: '2026-12-22T07:15:55Z'
 c113_sweep_validated_at_utc: '2026-12-22T07:15:55Z'
 c113_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 MAX_HOLD=12 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
 c113_session_update: 'FINAL 2026-12-22T07:16Z: C113 Cross-Sectional Intraday Volume-Return Correlation Rank Shock Mean Reversion FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 price-only 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c113_vrc_10x26208/ (24 per-L npz). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant vrc_cc_dev share -2.576. Artifact reports/real_price_volume_vrc_shock_mr_costed_oos_20261222T071555Z.json SHA a782ab61..., metrics SHA 6f8b3d29..., registry SHA 59af4161..., ingest SHA 9ee66129..., summary SHA b0d6902a.... C113 DONE -> C114 is NEXT FOCUS.'
+c114_status: COMPLETE_FORMAL_NEGATIVE
+c114_verdict: RETRACTED
+c114_edge_proven: false
+c114_any_exposure: true
+c114_all_costs_positive: false
+c114_beats_bh_rule: false
+c114_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c114_n_trials: 2592
+c114_grid_arithmetic: "4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps."
+c114_n_survive_holm: 0
+c114_n_survive_bh: 0
+c114_n_survive_both: 0
+c114_stability_pass: false
+c114_mde_pass: false
+c114_attribution_ok: false
+c114_dominant_signal: rv_tp_dev
+c114_dominant_share: -2.614230641718913
+c114_metrics_sha256: d493739f82f3d6412843283d12e7c2c3d3fed760164558affb66a3ce71d9a8bb
+c114_artifact: reports/real_price_return_volatility_correlation_shock_mr_costed_oos_20261222T074749Z.json
+c114_artifact_sha256: 1478a98dbccf1c64209c200caddb2a20a435f0bdf6c8f62bfd1f853578d052f1
+c114_sweep_runner: scripts/run_c114_return_volatility_correlation_shock_mr_costed_oos.py
+c114_artifacts_generator: scripts/generate_campaign114_artifacts.py (py_compile OK)
+c114_registry_emitter: scripts/emit_campaign114_registry.py (py_compile OK)
+c114_registry: reports/strategy_edge_registry_20261222T074936Z.json
+c114_registry_sha256: 66c2495694ee1ee9d918ca60d4b2e0bd39ce2a6529c0e8183373a486c804b947
+c114_registry_emitted_at_utc: '2026-12-22T07:49:36Z'
+c114_ingest: reports/real_feed_ingest_attempt_20261222T074934Z.json
+c114_ingest_sha256: ea329c778eff7f18c444909c2efcb70017f7fe4830483ccb133233dcf1828e10
+c114_summary: reports/campaign114_execution_summary_20261222T074934Z.json SHA f933dc2c89d127d1811f3ea329e45b132eab6947578785b7c1abd2a4a028fd1f
+c114_sweep_status: COMPLETE
+c114_sweep_finished_at_utc: '2026-12-22T07:47:49Z'
+c114_sweep_validated_at_utc: '2026-12-22T07:47:49Z'
+c114_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c114_session_update: 'FINAL 2026-12-22T07:49Z: C114 Cross-Sectional Intraday Return-Volatility (leverage-effect) Correlation Rank Shock Mean Reversion FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c114_rv_10x26208/ (24 per-L npz). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant rv_tp_dev share -2.614. Artifact reports/real_price_return_volatility_correlation_shock_mr_costed_oos_20261222T074749Z.json SHA 1478a98d..., metrics SHA d493739f..., registry SHA 66c24956..., ingest SHA ea329c77..., summary SHA f933dc2c.... C114 DONE -> C115 is NEXT FOCUS.'
