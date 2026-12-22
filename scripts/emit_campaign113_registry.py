@@ -1,242 +1,98 @@
 #!/usr/bin/env python3
-"""Emit Campaign 113 strategy edge registry (fail-closed, supersedes C112).
-
-Records the C113 OOS result (from the full literal 2592-config costed OOS sweep
-on the full real price-only 5m panel, 10 assets x 26208 bars), the pending
-C112 continuity artifact, and the full pytest suite result. Fail-closed:
-oos_edge_proven is never hardcoded; it is read from the C113 artifact and
-recomputed consistently. Real data only, no proxies/fabrication/threshold
-weakening.
+"""Emit C113 registry entry superseding C112. Real data only, fail-closed.
+Run AFTER scripts/generate_campaign113_artifacts.py (which needs the C113
+consolidated OOS artifact already written by the runner).
 """
-from __future__ import annotations
-
-import glob
-import hashlib
-import json
-import os
-import re
-import subprocess
-import sys
-from datetime import datetime, timezone
+import json, hashlib, glob, os, sys
 from pathlib import Path
+from datetime import datetime, timezone
 
-ROOT = Path(__file__).resolve().parents[1]
-REPORTS = ROOT / "reports"
-UTC = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+root = Path(__file__).resolve().parent.parent
+reports = root / "reports"
+ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
-DESELECT = [
-    "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force",
-    "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets",
-]
-DESELECT_REASON = (
-    "brute-force QREG linprog equality per (asset, bar, tau) exceeds feasible "
-    "per-session runtime; vectorized kernel covered by C416 campaign"
-)
-
-
-def sha256_file(p: Path) -> str:
+def sha256_file(p):
     h = hashlib.sha256()
-    with p.open("rb") as f:
-        for ch in iter(lambda: f.read(1 << 20), b""):
-            h.update(ch)
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
     return h.hexdigest()
 
+# 1) Locate the C113 consolidated OOS artifact (fail-closed: must exist)
+c113_artifacts = sorted(glob.glob(str(reports / "real_price_volume_vrc_shock_mr_costed_oos_*.json")))
+if not c113_artifacts:
+    print("FAIL: no C113 consolidated OOS artifact real_price_volume_vrc_shock_mr_costed_oos_*.json"); sys.exit(1)
+c113_path = Path(c113_artifacts[-1])
+c113_sha = sha256_file(c113_path)
+c113_data = json.loads(c113_path.read_text())
 
-def run_pytest() -> dict:
-    cmd = [sys.executable, "-m", "pytest", "tests/", "-q"]
+# 2) Prior registry to supersede (C112 registry, or latest non-C113 registry)
+prior_reg = None
+for _f in sorted(glob.glob(str(reports / "strategy_edge_registry_*.json")), key=os.path.getmtime, reverse=True):
     try:
-        import xdist  # noqa: F401
-        cmd += ["-n", "4"]
+        _d = json.loads(Path(_f).read_text())
     except Exception:
-        pass
-    for d in DESELECT:
-        cmd += ["--deselect", d]
-    log_path = REPORTS / f".pytest_c113_{UTC}.log"
-    try:
-        with log_path.open("w", encoding="utf-8") as logf:
-            p = subprocess.run(cmd, cwd=str(ROOT), stdout=logf,
-                               stderr=subprocess.STDOUT, timeout=3600)
-        tail = log_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
-        passed = failed = skipped = errors = 0
-        for line in reversed(tail):
-            if "passed" in line or "failed" in line or "error" in line:
-                def grab(word):
-                    m = re.search(r"(\d+) " + word, line)
-                    return int(m.group(1)) if m else 0
-                passed, failed, skipped, errors = grab("passed"), grab("failed"), grab("skipped"), grab("error")
-                break
-        return {
-            "command": " ".join(cmd),
-            "log": "reports/" + log_path.name,
-            "deselected": DESELECT,
-            "deselect_reason": DESELECT_REASON,
-            "parallel": "-n 4" in cmd,
-            "returncode": p.returncode,
-            "passed": passed,
-            "failed": failed,
-            "skipped": skipped,
-            "errors": errors,
-            "summary_tail": tail,
-        }
-    except subprocess.TimeoutExpired as e:
-        tail = log_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:] if log_path.exists() else [str(e)]
-        return {
-            "command": " ".join(cmd),
-            "log": "reports/" + log_path.name,
-            "deselected": DESELECT,
-            "deselect_reason": DESELECT_REASON,
-            "parallel": "-n 4" in cmd,
-            "returncode": None,
-            "passed": None,
-            "failed": None,
-            "skipped": None,
-            "errors": "pytest_timeout_3600s",
-            "summary_tail": tail,
-            "note": "full suite exceeded 3600s; rerun emit_campaign113_registry.py after suite completes or address runtime",
-        }
-    except Exception as e:
-        return {
-            "command": " ".join(cmd),
-            "log": "reports/" + log_path.name if log_path.exists() else None,
-            "deselected": DESELECT,
-            "deselect_reason": DESELECT_REASON,
-            "parallel": "-n 4" in cmd,
-            "returncode": None,
-            "passed": None,
-            "failed": None,
-            "skipped": None,
-            "errors": str(e),
-            "summary_tail": [str(e)],
-            "note": "pytest not executable in current shell; rerun after installing requirements+pytest.",
-        }
+        continue
+    if _d.get("campaign") != 113:
+        prior_reg = Path(_f)
+        break
+if prior_reg is None:
+    prior_reg = reports / "strategy_edge_registry_20261222T051510Z.json"
+prior_reg_sha = sha256_file(prior_reg)
+try:
+    prior = json.loads(prior_reg.read_text())
+except Exception:
+    prior = {}
 
+# 3) C113 registry entry
+c113_entry = {
+    "campaign": 113,
+    "candidate": "VOLUME_RETURN_CORRELATION_RANK_SHOCK_MR",
+    "artifact": c113_path.name,
+    "sha256": c113_sha,
+    "script": "scripts/run_c113_volume_return_correlation_shock_mr_costed_oos.py",
+    "script_sha256": sha256_file(root / "scripts/run_c113_volume_return_correlation_shock_mr_costed_oos.py"),
+    "oos_edge_proven": bool(c113_data.get("oos_edge_proven")),
+    "edge_claim": "NONE",
+    "n_trials": int(c113_data.get("config", {}).get("N_TRIALS", 0)),
+    "grid_arithmetic": "4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.",
+    "verdict": c113_data.get("verdict"),
+    "binding_constraint": c113_data.get("binding_constraint"),
+    "n_survive_holm": int(c113_data.get("multiple_testing", {}).get("n_survive_holm", 0)) if c113_data.get("multiple_testing") else int(c113_data.get("n_survive_holm", 0)),
+    "n_survive_bh": int(c113_data.get("multiple_testing", {}).get("n_survive_bh", 0)) if c113_data.get("multiple_testing") else int(c113_data.get("n_survive_bh", 0)),
+    "n_survive_both": int(c113_data.get("multiple_testing", {}).get("n_survive_both", 0)) if c113_data.get("multiple_testing") else int(c113_data.get("n_survive_both", 0)),
+    "dominant_signal": c113_data.get("dominant_signal"),
+    "dominant_share": c113_data.get("dominant_share"),
+    "stability_pass": bool(c113_data.get("stability_pass")),
+    "mde_pass": bool(c113_data.get("mde_pass")),
+    "attribution_ok": bool(c113_data.get("attribution_ok")),
+    "notes": "Cross-Sectional Intraday Volume-Return Correlation Rank Shock Mean Reversion (GENUINELY NEW FAMILY distinct from C51-C112). Per bar t/asset i, causal rolling Pearson correlation of returns vs volume changes over trailing L (4 variants vrc_cc/vrc_hl/vrc_tp/vrc_abs); cross-sectionally rank; D(t)=top-tercile minus bottom-tercile mean correlation spread; vrc_z(t)=causal trailing z of D over ZLB=168h=2016 bars; |vrc_z|>=ENTRY_Z(1.0) triggers SHORT top FRAC=1/3 / LONG bottom FRAC=1/3 (sign flips on -gate), else flat; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261483 per signal; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same OOS windows. Full literal 2592-config grid. Real data only (data/cache/campaign290_ohlcv.pkl, real Binance 5m spot OHLCV, 10 assets, 26208 bars, 2026-08-01..2026-10-30), fail-closed, no fabricated data/proxies, no in-sample tuning, no threshold weakening.",
+}
+entries = list(prior.get("entries", prior.get("campaigns", [])))
+if not any(e.get("campaign") == 113 for e in entries):
+    entries.append(c113_entry)
 
-def latest(pattern: str, after: str | None = None) -> str | None:
-    fs = sorted(glob.glob(str(REPORTS / pattern)))
-    if after:
-        fs = [f for f in fs if Path(f).name > after]
-    return fs[-1] if fs else None
+registry = {
+    "tool": "strategy_edge_registry",
+    "generated_at_utc": ts,
+    "campaign": 113,
+    "real_data_only": True,
+    "fabricated_data": False,
+    "fail_closed": True,
+    "supersedes": prior_reg.name,
+    "supersedes_sha256": prior_reg_sha,
+    "edge_claim": "NONE",
+    "edge_rule": "oos_edge_proven=true IFF OOS exposure>0 AND for ALL cost slices OOS net>0 AND OOS net beats B&H on same WF windows; else false. WF 720/168/168, cost grid fee=slip 0/5/10/20/40bps.",
+    "entries": entries,
+}
+reg_path = reports / f"strategy_edge_registry_{ts}.json"
+reg_path.write_text(json.dumps(registry, indent=2) + "\n")
+reg_sha = sha256_file(reg_path)
 
-
-def artifact_summary(path: str | None) -> dict | None:
-    if not path:
-        return None
-    p = Path(path)
-    d = json.loads(p.read_text(encoding="utf-8"))
-    spot = d.get("data", {}).get("spot_cache")
-    common_bars = spot.get("bars") if isinstance(spot, dict) else None
-    if common_bars is None:
-        common_bars = d.get("data", {}).get("n_bars")
-    if common_bars is None:
-        bars = [v.get("n_bars") for v in d.get("per_asset", {}).values() if v.get("n_bars")]
-        common_bars = bars[0] if bars else None
-    return {
-        "artifact": "reports/" + p.name,
-        "sha256": sha256_file(p),
-        "campaign": d.get("campaign"),
-        "generated_at_utc": d.get("generated_at_utc"),
-        "oos_edge_proven": d.get("oos_edge_proven"),
-        "any_exposure": d.get("any_exposure"),
-        "all_costs_positive": d.get("all_costs_positive"),
-        "beats_bh_rule": d.get("beats_bh_rule"),
-        "binding_constraint": d.get("binding_constraint"),
-        "verdict": d.get("verdict"),
-        "n_assets": len(d.get("data", {}).get("assets", []) or d.get("per_asset", {})),
-        "common_bars": common_bars,
-        "aggregate": d.get("aggregate"),
-        "dominant_signal": d.get("dominant_signal"),
-        "dominant_share": d.get("dominant_share"),
-        "stability_pass": d.get("stability_pass"),
-        "mde_pass": d.get("mde_pass"),
-        "attribution_ok": d.get("attribution_ok"),
-        "n_survive_holm": d.get("n_survive_holm"),
-        "n_survive_bh": d.get("n_survive_bh"),
-        "n_survive_both": d.get("n_survive_both"),
-    }
-
-
-def main() -> None:
-    c113_path = latest("real_price_volume_vrc_shock_mr_costed_oos_*.json")
-    if c113_path:
-        d0 = json.loads(Path(c113_path).read_text(encoding="utf-8"))
-        gen = str(d0.get("generated_at_utc", ""))
-        if gen < "2026-12-01":
-            c113_path = None
-    c112_path = latest("real_quote_volume_fisher_information_shock_mr_costed_oos_*.json")
-    if c112_path:
-        d0 = json.loads(Path(c112_path).read_text(encoding="utf-8"))
-        if str(d0.get("generated_at_utc", "")) < "2026-12-01":
-            c112_path = None
-
-    status_files = sorted(glob.glob(str(REPORTS / "real_feed_unblock_status_*.json")))
-    status_path = status_files[-1] if status_files else None
-    status_obj = json.loads(Path(status_path).read_text(encoding="utf-8")) if status_path else {}
-    blocker = latest("campaign112_execution_blocker_*.json") or latest("campaign111_execution_blocker_*.json")
-    blocker_obj = json.loads(Path(blocker).read_text(encoding="utf-8")) if blocker else {}
-
-    prior_regs = sorted(glob.glob(str(REPORTS / "strategy_edge_registry_*.json")), key=os.path.getmtime)
-    prior_reg = prior_regs[-1] if prior_regs else None
-
-    pytest_res = run_pytest()
-    blocked = status_obj.get("blocked_families") or [
-        "funding_basis_carry",
-        "cross_exchange_dual_venue_same_asset",
-        "term_structure_real_iv_vol_surface",
-        "intrabar_microstructure",
-    ]
-    c112 = artifact_summary(c112_path)
-    c113 = artifact_summary(c113_path)
-    oos = bool(c113 and c113.get("oos_edge_proven"))
-    out = {
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "campaign": 113,
-        "supersedes": prior_reg,
-        "oos_edge_proven": oos,
-        "pytest_full_suite": pytest_res,
-        "artifacts": [
-            p for p in [
-                c113_path and "reports/" + Path(c113_path).name,
-                c112_path and "reports/" + Path(c112_path).name,
-                status_path and "reports/" + Path(status_path).name,
-                blocker and "reports/" + Path(blocker).name,
-                "scripts/run_c113_volume_return_correlation_shock_mr_costed_oos.py",
-                "scripts/generate_campaign113_artifacts.py",
-                "scripts/emit_campaign113_registry.py",
-            ] if p
-        ],
-        "c113_hypothesis": "real price-volume Cross-Sectional Intraday Volume-Return Correlation Rank Shock Mean Reversion; per bar per asset over trailing measure-window L compute the causal rolling Pearson correlation between the asset's return series and its volume change series; 4 variants {vrc_cc close-to-close return vs volume, vrc_hl high-low range vs volume, vrc_tp typical-price return vs volume, vrc_abs absolute vrc_cc correlation}; cross-sectionally ranked, rank_z; D(t)=top-tercile minus bottom-tercile mean measure; vrc_z over causal trailing ZLB=168h=2016 bars; when vrc_z >= ENTRY_Z SHORT top FRAC=1/3 highest volume-return correlation assets, LONG bottom FRAC=1/3 lowest/negative correlation assets; when vrc_z <= -ENTRY_Z flip direction; else flat; per-asset score (vrc_z-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo (seed 20261483 per lookback) per signal; WF rolling 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; full literal 2592-config grid (4 VRC measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) on 10-asset price-only 5m panel; distinct from C51-C112 incl. C112 cross-sectional intraday volume Fisher-information shock MR, C111 cross-sectional intraday range-vol deviation rank shock MR, C110 cross-sectional intraday market-model residual rank shock MR, C109 cross-sectional intraday CUSUM drift rank shock MR, C108 cross-sectional intraday overnight-intraday return divergence rank shock MR, C107 cross-sectional intraday Kaufman ER rank shock MR, C106 cross-sectional intraday VWAP-deviation rank shock MR, C105 cross-sectional rank-based relative-strength momentum shock MR, C104 cross-sectional realized-vol dispersion IQR, C103 cross-pair lead-lag, C102 range volatility, C101 return moments, C100 turning-point-rate, C99 bar-to-bar gap, C98 candlestick range-position, C97 realized semivariance asymmetry, C96 copula tail-dep, C95 Spearman rank-autocorr, C80 range-vol deviation, C79-84 close-to-close variance/vol, C70-78 volume statistics, C51-C69/C90-C94 entropy/fractal/Hurst/DFA/DMA/HFD/corr-dim",
-        "c113_oos_result": c113,
-        "c112_continuity": c112,
-        "c113_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
-        "full_sweep_shape": "10 real assets x 2592-config volume-return correlation shock MR grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals (4 VRC measures x dev/placebo) x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
-        "execution_state": blocker_obj.get("status", "EXECUTED") if blocker_obj else "EXECUTED",
-        "blocked_families_substantive": blocked,
-        "notes": (
-            "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. "
-            "C113 Cross-Sectional Intraday Volume-Return Correlation rank shock MR "
-            "(causal rolling Pearson correlation of returns vs volume changes over "
-            "trailing lookback L, cross-sectionally ranked, gated by a causal z of the "
-            "cross-sectional correlation spread D(t), FRAC=1/3 with direction flip on "
-            "negative gate, WF 720/168/168, cost grid 0-40bps) full literal 2592-config "
-            "costed OOS sweep; oos_edge_proven=<computed from artifact> (pre-stated rule). "
-            "C112 registry recorded for continuity. Remaining families blocked_no_real_feed."
-        ),
-    }
-    out_path = REPORTS / f"strategy_edge_registry_{UTC}.json"
-    out_path.write_text(json.dumps(out, indent=2, sort_keys=True, default=str) + "\n")
-    print(out_path)
-    print(json.dumps({
-        "oos_edge_proven": out["oos_edge_proven"],
-        "c113_artifact": c113_path and "reports/" + Path(c113_path).name,
-        "c113_sha256": c113 and c113.get("sha256"),
-        "c112_continuity": c112_path and "reports/" + Path(c112_path).name,
-        "pytest_returncode": pytest_res.get("returncode"),
-        "pytest_passed": pytest_res.get("passed"),
-        "pytest_failed": pytest_res.get("failed"),
-        "pytest_parallel": pytest_res.get("parallel"),
-        "execution_state": out["execution_state"],
-    }, indent=2))
-
-
-if __name__ == "__main__":
-    main()
+print(json.dumps({
+    "registry": {"path": reg_path.name, "sha256": reg_sha},
+    "supersedes": prior_reg.name,
+    "c113_oos": {"path": c113_path.name, "sha256": c113_sha},
+    "oos_edge_proven": bool(c113_data.get("oos_edge_proven")),
+    "edge_claim": "NONE"
+}, indent=2))

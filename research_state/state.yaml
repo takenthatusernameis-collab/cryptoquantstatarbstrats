@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T06:05:00Z'
-handoff_refreshed_at_utc: '2026-12-22T06:05:00Z'
+updated_at_utc: '2026-12-22T07:17:00Z'
+handoff_refreshed_at_utc: '2026-12-22T07:17:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,8 +40,8 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C112
-next_campaign: C113
+latest_campaign_done: C113
+next_campaign: C114
 oos_edge_proven: false
 active_campaign: C113
 c94_status: COMPLETE_FORMAL_NEGATIVE
@@ -1952,3 +1952,37 @@ c112_registry_status: DONE
 c112_registry_note: Registry supersedes C111 registry 20261222T045123Z; C112 entry oos_edge_proven=false verdict RETRACTED, n_trials=324, n_costed=1620, binding all_cost_slices_nonpositive_and_not_beating_bh.
 c112_summary: reports/campaign112_execution_summary_20261222T051510Z.json SHA a44d3b6792938af8c1fef8d58479fa1863de571d5836050b47289c9afebcaa0a
 c112_ingest: reports/real_feed_ingest_attempt_20261222T051510Z.json SHA e0bddc9da63d8332dd7e567b2b1eeef31ea702cb2f1fd3460a018c15a51a5f3a
+c113_status: COMPLETE_FORMAL_NEGATIVE
+c113_verdict: RETRACTED
+c113_edge_proven: false
+c113_any_exposure: true
+c113_all_costs_positive: false
+c113_beats_bh_rule: false
+c113_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c113_n_trials: 2592
+c113_grid_arithmetic: "4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps."
+c113_n_survive_holm: 0
+c113_n_survive_bh: 0
+c113_n_survive_both: 0
+c113_stability_pass: false
+c113_mde_pass: false
+c113_attribution_ok: false
+c113_dominant_signal: vrc_cc_dev
+c113_dominant_share: -2.575985177885662
+c113_metrics_sha256: 6f8b3d29bbee816d55308f815165131f99857989020d8eccd4eec7890e4919ef
+c113_artifact: reports/real_price_volume_vrc_shock_mr_costed_oos_20261222T071555Z.json
+c113_artifact_sha256: a782ab61742123de994c3e30b5a88fe64ae300e987bcd6a881a9826146481b38
+c113_sweep_runner: scripts/run_c113_volume_return_correlation_shock_mr_costed_oos.py
+c113_artifacts_generator: scripts/generate_campaign113_artifacts.py (py_compile OK)
+c113_registry_emitter: scripts/emit_campaign113_registry.py (py_compile OK)
+c113_registry: reports/strategy_edge_registry_20261222T071614Z.json
+c113_registry_sha256: 59af41611560bd0c13f9569b1dab391529ef0a905f141d9abe436c5645f4d31c
+c113_registry_emitted_at_utc: '2026-12-22T07:16:14Z'
+c113_ingest: reports/real_feed_ingest_attempt_20261222T071610Z.json
+c113_ingest_sha256: 9ee66129049f0cbe2f3e8812b18ef59f7be260fa090fcc257cde4cc977348eaa
+c113_summary: reports/campaign113_execution_summary_20261222T071610Z.json SHA b0d6902a73f6df7ddb91bda07e9c4e606845d1896c9d2d51c5ebb519466d1f50
+c113_sweep_status: COMPLETE
+c113_sweep_finished_at_utc: '2026-12-22T07:15:55Z'
+c113_sweep_validated_at_utc: '2026-12-22T07:15:55Z'
+c113_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 MAX_HOLD=12 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c113_session_update: 'FINAL 2026-12-22T07:16Z: C113 Cross-Sectional Intraday Volume-Return Correlation Rank Shock Mean Reversion FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 price-only 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c113_vrc_10x26208/ (24 per-L npz). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant vrc_cc_dev share -2.576. Artifact reports/real_price_volume_vrc_shock_mr_costed_oos_20261222T071555Z.json SHA a782ab61..., metrics SHA 6f8b3d29..., registry SHA 59af4161..., ingest SHA 9ee66129..., summary SHA b0d6902a.... C113 DONE -> C114 is NEXT FOCUS.'
