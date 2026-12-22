@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T08:17:55Z'
-handoff_refreshed_at_utc: '2026-12-22T08:17:55Z'
+updated_at_utc: '2026-12-22T08:59:28Z'
+handoff_refreshed_at_utc: '2026-12-22T08:59:28Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C116
-next_campaign: C117
+latest_campaign_done: C117
+next_campaign: C118
 oos_edge_proven: false
-active_campaign: C116
+active_campaign: C117
 c114_status: COMPLETE_FORMAL_NEGATIVE
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
@@ -2089,3 +2089,37 @@ c116_sweep_finished_at_utc: '2026-12-22T08:17:28Z'
 c116_sweep_validated_at_utc: '2026-12-22T08:17:28Z'
 c116_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
 c116_session_update: 'FINAL 2026-12-22T08:17Z: C116 Cross-Sectional Intraday Return-Kurtosis Shock Mean Reversion (kurt) FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c116_kurt_10x26208/ (24 per-L npz). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant kurt_tp_dev share -0.2224. Artifact reports/real_price_return_kurtosis_shock_mr_costed_oos_20261222T081728Z.json SHA 6c97e638..., metrics SHA ce944a2d..., registry SHA e0764536..., ingest SHA 3261c83b..., summary SHA adf9d2cc.... C116 DONE -> C117 is NEXT FOCUS.'
+c117_status: COMPLETE_FORMAL_NEGATIVE
+c117_verdict: RETRACTED
+c117_edge_proven: false
+c117_any_exposure: true
+c117_all_costs_positive: false
+c117_beats_bh_rule: false
+c117_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c117_n_trials: 2592
+c117_grid_arithmetic: "4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps."
+c117_n_survive_holm: 0
+c117_n_survive_bh: 0
+c117_n_survive_both: 0
+c117_stability_pass: false
+c117_mde_pass: false
+c117_attribution_ok: false
+c117_dominant_signal: rvd_rangevol_dev
+c117_dominant_share: -0.47807374196414376
+c117_metrics_sha256: f05757144e7709e59d55b23565e0d97d7c4ea43fa9543c6e08785a84f28dd435
+c117_artifact: reports/real_price_return_volume_divergence_shock_mr_costed_oos_20261222T085617Z.json
+c117_artifact_sha256: d4517028885c49e7fc378887c73d07f2d451594d185e74046712e5e98243e2b2
+c117_sweep_runner: scripts/run_c117_return_volume_divergence_shock_mr_costed_oos.py
+c117_artifacts_generator: scripts/generate_campaign117_artifacts.py (py_compile OK)
+c117_registry_emitter: scripts/emit_campaign117_registry.py (py_compile OK)
+c117_registry: reports/strategy_edge_registry_20261222T085832Z.json
+c117_registry_sha256: 0675f32a37c3d23231a69224de0ac180fc95a93cb241705a90d164d844e4d06f
+c117_registry_emitted_at_utc: '2026-12-22T08:58:32Z'
+c117_ingest: reports/real_feed_ingest_attempt_20261222T085832Z.json
+c117_ingest_sha256: 4f38819abf250104d3ba918a1b198d142eff8d69a6121b8f6125269df52d6fdc
+c117_summary: reports/campaign117_execution_summary_20261222T085832Z.json SHA 8254f0e22cb514956d72a8803ab983ed8f2b5ccad54497956be67c7ff02a36ea
+c117_sweep_status: COMPLETE
+c117_sweep_finished_at_utc: '2026-12-22T08:56:17Z'
+c117_sweep_validated_at_utc: '2026-12-22T08:56:17Z'
+c117_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c117_session_update: 'FINAL 2026-12-22T08:59Z: C117 Cross-Sectional Intraday Return-Volume Divergence Shock Mean Reversion (rvd) FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c117_rvd_10x26208/ (24 per-L npz). GENUINELY NEW FAMILY distinct from C51-C116 (not entropy/vol stats/realized kernels/skew-kurt/risk-dispersion-autocorr-sign/candlestick-range/tp-rate-bar-gap/return-moments/range-realized-vol/lead-lag/vol-dispersion-IQR/RS-momentum/VWAP-dev/Kaufman-ER/overnight-intraday/CUSUM-drift/market-model-residual/range-vol-deviation/volume-Fisher-info/volume-return-correlation/return-vol-correlation/return-skewness/return-kurtosis): per-bar volume-scaled return-volume divergence (rvd_volscale r_cc/volume, rvd_volsurprise r_cc x (volume/rollmean_L(volume)-1), rvd_rangevol log(H/L)/volume, rvd_absvol |r_cc|/volume), causal rolling mean over L, cross-sectionally ranked, gated by causal z of top-minus-bottom tercile divergence D(t) over ZLB=168h; when rvd_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest divergence / LONG bottom FRAC=1/3 lowest; <=-ENTRY_Z flip; else flat; per-asset score (rvd_z-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261487; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same OOS windows. oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant rvd_rangevol_dev share -0.4781. Artifact reports/real_price_return_volume_divergence_shock_mr_costed_oos_20261222T085617Z.json SHA d4517028..., metrics SHA f0575714..., registry SHA 0675f32a..., ingest SHA 4f38819a..., summary SHA 8254f0e2.... C117 DONE -> C118 is NEXT FOCUS.'

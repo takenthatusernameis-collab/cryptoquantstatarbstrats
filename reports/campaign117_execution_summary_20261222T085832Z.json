@@ -1,0 +1,41 @@
+{
+  "tool": "campaign_execution_summary",
+  "campaign": 117,
+  "generated_at_utc": "20261222T085832Z",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "fail_closed": true,
+  "rb_candidate": "RETURN_VOLUME_DIVERGENCE_RANK_SHOCK_MR",
+  "artifacts": [
+    {
+      "path": "real_price_return_volume_divergence_shock_mr_costed_oos_20261222T085617Z.json",
+      "sha256": "d4517028885c49e7fc378887c73d07f2d451594d185e74046712e5e98243e2b2",
+      "kind": "costed_oos",
+      "oos_edge_proven": false
+    },
+    {
+      "path": "real_feed_ingest_attempt_20261222T085832Z.json",
+      "sha256": "4f38819abf250104d3ba918a1b198d142eff8d69a6121b8f6125269df52d6fdc",
+      "kind": "real_feed_ingest_attempt"
+    }
+  ],
+  "metrics_cache": {
+    "path": "campaign117_rvd_metrics.npz",
+    "sha256": "f05757144e7709e59d55b23565e0d97d7c4ea43fa9543c6e08785a84f28dd435",
+    "kind": "costed_oos_metrics"
+  },
+  "edge_claim": "NONE",
+  "oos_edge_proven": false,
+  "any_exposure": true,
+  "all_costs_positive": false,
+  "beats_bh_rule": false,
+  "binding_constraint": "all_cost_slices_nonpositive_and_not_beating_bh",
+  "verdict": "RETRACTED",
+  "n_trials": 2592,
+  "grid_arithmetic": "4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.",
+  "next_campaign": {
+    "id": 118,
+    "candidate": "TBD",
+    "action": "C117 must complete the full literal 2592-config costed OOS sweep on the full real 10x26208 5m panel, no smoke configs, fail-closed, then record c117_status + SHAs in research_state/state.yaml. See AGENTS.md INITIAL TASK MESSAGE."
+  }
+}
