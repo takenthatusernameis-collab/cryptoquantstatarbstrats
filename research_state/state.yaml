@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T18:56:31Z'
-handoff_refreshed_at_utc: '2026-12-22T18:56:31Z'
+updated_at_utc: '2026-12-22T19:04:00Z'
+handoff_refreshed_at_utc: '2026-12-22T19:04:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -43,7 +43,7 @@ reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C2
 latest_campaign_done: C134
 next_campaign: C135
 oos_edge_proven: false
-active_campaign: C134
+active_campaign: C135
 c133_status: COMPLETE_FORMAL_NEGATIVE
 c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
@@ -224,8 +224,8 @@ bottlenecks_note: 'BOTTLENECKS REMOVED 2026-12-22T14:18:33Z: stale queued_next_c
   processes running. NEXT C128 KIP shock MR pre-specified; full literal 2592-config
   sweep required, no smoke configs as evidence. C112 CLOSED, C113-C126 DONE, C127
   DONE.'
-queued_next_campaign: C132
-queued_next_campaign_note: 'C130 DONE 20261222T152413Z — Cross-Sectional Intraday Amihud Illiquidity / Price-Impact Shock Mean Reversion (amihud_signed/amihud_abs/amihud_volnorm/amihud_rel), COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel (NO smoke configs, NO --max-bars). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant amihud_signed_dev share -15.5916, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign130_amihud_metrics.npz SHA aea569ff485a68cb0acff3550ab9c63002e0fc6716430345c84e25bb95597703; artifact reports/real_price_amihud_illiquidity_shock_mr_costed_oos_20261222T152413Z.json SHA aa6b68e02ccc65f70f7af8cebdb678b3180046b0940a3cef939e71d889fe8be4. Report SHAs recorded below. C112 CLOSED, C113-C130 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. No sweep processes running. NEXT C131 = next genuinely new feature family distinct from C51-C130, pre-register BEFORE seeing OOS results, write scripts/run_c131_<feature>_shock_mr_costed_oos.py (py_compile OK), smoke-validate on real slice (RETRACTED as expected, validation NOT progress), then RUN THE FULL literal 2592-config costed OOS sweep on the full real 10x26208 5m panel (NO smoke configs ever, NO --max-bars ever), confirm n_trials=2592 + oos_edge_proven per fail-closed rule, compute SHA256 of metrics.npz + artifact + every report, record c131_status + SHAs (active_campaign:C131 next_campaign:C132 latest_campaign_done:C131 fresh UTC), verify yaml parses, refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list, commit ONLY if explicitly requested, EXIT. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
+queued_next_campaign: C136
+queued_next_campaign_note: 'C132 DONE 20261222T180513Z, C133 DONE 20261222T183425Z, C134 DONE 20261222T185410Z — all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweeps on real 10x26208 5m panel (NO smoke configs, NO --max-bars); oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Stale queued_next_campaign=C132 CLEARED (C132-C134 all DONE). C135 pre-specified and running full literal 2592-config costed OOS sweep (scripts/run_c135_jump_bipower_shock_mr_costed_oos.py); NEXT C136 only after C135 status/SHAs recorded in state.yaml. No sweep processes running. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
 space_status: NO_EDGE_C281B_C448
 c62_status: COMPLETE_FORMAL_NEGATIVE
 c62_verdict: RETRACTED
