@@ -260,7 +260,7 @@ def _gk_pk_variance(opens, highs, lows, closes):
     gk_var = np.full((n_assets, T), np.nan, dtype=float)
     pk_var = np.full((n_assets, T), np.nan, dtype=float)
     valid = (
-        (lows > opens) & (opens > 0.0) & (closes > 0.0) & (highs > lows)
+        (opens > 0.0) & (lows > 0.0) & (closes > 0.0) & (highs > lows)
     )
     hl = np.where(valid, np.log(np.where(valid, highs, 1.0) / np.where(valid, lows, 1.0)), 0.0)
     co = np.where(valid, np.log(np.where(valid, closes, 1.0) / np.where(valid, opens, 1.0)), 0.0)
