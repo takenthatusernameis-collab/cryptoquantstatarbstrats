@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T19:04:00Z'
-handoff_refreshed_at_utc: '2026-12-22T19:04:00Z'
+updated_at_utc: '2026-12-22T19:42:43Z'
+handoff_refreshed_at_utc: '2026-12-22T19:42:43Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C134
-next_campaign: C135
+latest_campaign_done: C135
+next_campaign: C136
 oos_edge_proven: false
-active_campaign: C135
+active_campaign: C136
 c133_status: COMPLETE_FORMAL_NEGATIVE
 c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
@@ -129,7 +129,42 @@ active_initial_task: 'C98 Close-Within-Range (candlestick range-position) Shock 
   real panel, no smoke configs ever, no fabricated data/proxies, no in-sample tuning,
   no threshold weakening. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
   slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
-  HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.'
+HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.'
+c135_status: COMPLETE_FORMAL_NEGATIVE
+c135_verdict: RETRACTED
+c135_edge_proven: false
+c135_any_exposure: true
+c135_all_costs_positive: false
+c135_beats_bh_rule: false
+c135_n_trials: 2592
+c135_n_survive_holm: 0
+c135_n_survive_bh: 0
+c135_n_survive_both: 0
+c135_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c135_stability_pass: false
+c135_mde_pass: false
+c135_attribution_ok: false
+c135_dominant_signal: jv_abs_dev
+c135_dominant_share: -1.5397198512830714
+c135_grid_arithmetic: 4 JUMP-VARIATION measures {jv_abs, jv_signed, jv_volnorm, jv_rel} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c135_metrics_sha256: 411b638e0f42fb50f4c4233011a83bd22eb17b5235800b95ff724b64aadc59e5
+c135_features_sha256: a344ed309261ace5e148b0d7852986d091a593f57bd2639f6c4651f2fcd1d071
+c135_artifact: reports/real_price_jump_variation_shock_mr_costed_oos_20261222T194243Z.json
+c135_artifact_sha256: 490b562010de5c47f7d30fb4fc71941ab75664dafec82acc61c35103a221701a
+c135_sweep_runner: scripts/run_c135_jump_variation_shock_mr_costed_oos.py
+c135_sweep_script_sha256: 95df7fd0d26730c6a5f448364fd3b823c96dd28f926f9b45043cf43fdcd6bc1f
+c135_sweep_finished_at_utc: '2026-12-22T19:42:43Z'
+c135_metrics_path: data/cache/campaign135_jump_variation_metrics.npz
+c135_features_path: data/cache/campaign135_jump_variation_features.npz
+c135_checkpoints: data/cache/_ckpt_c135_jump_variation_10x26208/ (6 per-L npz, full 10x26208 panel)
+c135_reports_sha256:
+  binding_constraint: 830546313cc86c96492e6862342f609f6571735e9518f5f1d79e486167e126fb
+  oos_sweep: 7377017075dcb242382dc2f721ed15b64f487ffc6d243e05370434ded591e2e9
+  summary: 7e41c867416595566b1dff3ef50017eaf4f22ffac14a211ff008d388c8471c23
+  tradable_edge_registry: e875b86ece202e9eb0e2e826cf3c4492dce1ca5563d802d880d22e5b927d855b
+  verdict: 6ba257626ecd0f0488076bb2f14af30ea4da06520d8ab717755b81abb685fc03
+c135_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c135_session_update: 'C135 DONE 20261222T194243Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c135_jump_variation_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_jump_variation_shock_mr_costed_oos_20261222T194243Z.json SHA 490b5620...; metrics data/cache/campaign135_jump_variation_metrics.npz SHA 411b638e...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant jv_abs_dev share -1.5397, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C135 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C135 NEXT_CAMPAIGN:C136 LATEST_CAMPAIGN_DONE:C135.'
 c59_status: COMPLETE_FORMAL_NEGATIVE
 c59_verdict: RETRACTED
 c59_edge_proven: false
@@ -225,7 +260,7 @@ bottlenecks_note: 'BOTTLENECKS REMOVED 2026-12-22T14:18:33Z: stale queued_next_c
   sweep required, no smoke configs as evidence. C112 CLOSED, C113-C126 DONE, C127
   DONE.'
 queued_next_campaign: C136
-queued_next_campaign_note: 'C132 DONE 20261222T180513Z, C133 DONE 20261222T183425Z, C134 DONE 20261222T185410Z — all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweeps on real 10x26208 5m panel (NO smoke configs, NO --max-bars); oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Stale queued_next_campaign=C132 CLEARED (C132-C134 all DONE). C135 pre-specified and running full literal 2592-config costed OOS sweep (scripts/run_c135_jump_bipower_shock_mr_costed_oos.py); NEXT C136 only after C135 status/SHAs recorded in state.yaml. No sweep processes running. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
+queued_next_campaign_note: 'C132 DONE 20261222T180513Z, C133 DONE 20261222T183425Z, C134 DONE 20261222T185410Z — all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweeps on real 10x26208 5m panel (NO smoke configs, NO --max-bars); oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Stale queued_next_campaign=C132 CLEARED (C132-C134 all DONE). C135 PRE-SPECIFIED NOW (cross-sectional intraday realized jump-variation shock MR, jump_variation family, distinct from C79 bipower-variation) in state.yaml c135_pre_specified BEFORE any OOS results; scripts/run_c135_jump_variation_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK), then FULL literal 2592-config costed OOS sweep on full real 10x26208 5m panel required (NO smoke configs ever, NO --max-bars ever); NEXT C136 only after C135 status/SHAs recorded in state.yaml. No sweep processes running. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
 space_status: NO_EDGE_C281B_C448
 c62_status: COMPLETE_FORMAL_NEGATIVE
 c62_verdict: RETRACTED
@@ -3715,3 +3750,4 @@ c134_reports_sha256:
   verdict: 5364802f5d0a7faea151f10e8d91d9d52797975d34b2dbefb22c9fbb60765294
 c134_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c134_session_update: 'C134 DONE 20261222T185410Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c134_vpin_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_vpin_shock_mr_costed_oos_20261222T185410Z.json SHA 33e5f378...; metrics data/cache/campaign134_vpin_metrics.npz SHA 4d35f53a...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant vpin_volnorm_dev share -0.5308, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C134 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C134 NEXT_CAMPAIGN:C135 LATEST_CAMPAIGN_DONE:C134.'
+c135_pre_specified: 'C135 -- Cross-Sectional Intraday Realized Jump Variation Shock Mean Reversion (jv_abs/jv_signed/jv_volnorm/jv_rel), GENUINELY NEW FEATURE FAMILY distinct from every C51-C134 campaign (NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT volume statistics C70-C78, NOT realized variance/kernels/quarticity/skew-kurt C79-C84 -- C79 = bipower variation continuous component alone NOT jump variation, C81 = close realized variance level NOT RV-BV jump decomposition, NOT risk/dispersion/autocorr/sign C85-C89 -- C89 = autocorrelation of RETURN SIGNS not jump stats, NOT candlestick range-position C98, NOT turning-point/bar-gap C99-C100, NOT return moments/extremes C101, NOT range-based realized vol C102, NOT lead-lag C103, NOT vol-dispersion IQR C104, NOT RS momentum C105, NOT VWAP-dev C106, NOT Kaufman ER C107, NOT overnight-intraday divergence C108, NOT CUSUM drift C109, NOT market-model residual C110, NOT range-vol deviation C111, NOT volume Fisher info C112, NOT volume-return correlation C113, NOT return-vol correlation C114, NOT return-skewness C115, NOT return-kurtosis C116, NOT return-volume divergence C117, NOT candlestick wick-body asymmetry C118, NOT range-expansion C119, NOT trend-exhaustion ADX C120, NOT bar-range containment C121, NOT RDS C122, NOT renewal rate C123, NOT swing-structure C124, NOT intraday calendar-seasonality residual C125, NOT sign streak C126, NOT OBV divergence C127, NOT Kyle price-impact C128, NOT Roll lag-1 autocovariance spread C129, NOT Amihud price-impact/illiquidity C130, NOT drawdown-from-peak C131, NOT return serial-correlation lag-k autocorr C132, NOT OU half-life mean reversion C133, NOT VPIN volume-synchronized toxicity C134). Realized variance jump/discontinuity decomposition: per bar t/asset i causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); over causal trailing L bars RV=sum(r^2), bipower BV=(pi/2)*sum(|r_t|*|r_{t-1}|), realized jump variation JV=max(RV-BV,0); four measures, higher = stronger jump shock: jv_abs=JV magnitude; jv_signed=sign(causal sum of r*|r| over L)*JV (directional jump persistence); jv_volnorm=JV/causal trailing mean RV over L (jump intensity vs continuous vol); jv_rel=JV/(causal trailing mean JV over L+eps) (relative jump spike). Cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure; jv_z(t)=causal trailing z of D over ZLB=168h=2016 bars; when jv_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest jump-shock assets / LONG bottom FRAC=1/3; <=-ENTRY_Z flip; else flat; per-asset score=(|jv_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high jump shock -> SHORT); exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261505 per signal (distinct from C134 20261504); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same OOS windows. FULL literal 2592-config grid: 4 jump-variation measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional intraday realized jump-variation (price-discontinuity) shocks are followed by short-term cross-sectional relief/reversal; fading the strongest jump-shock assets yields positive net OOS after costs. No fabricated data/proxies; real Binance 5m spot OHLCV only (data/cache/campaign290_ohlcv.pkl, real_data_only=true, fabricated_data=false); 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT; 26208 bars, 2026-08-01..2026-10-30; no in-sample tuning; no threshold weakening; NO smoke configs ever as evidence; NO --max-bars ever. Runner scripts/run_c135_jump_variation_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK — smoke is validation, NOT progress). Required work: python3 scripts/run_c135_jump_variation_shock_mr_costed_oos.py full sweep no --max-bars; confirm reports/real_price_jump_variation_shock_mr_costed_oos_<ts>.json n_trials=2592 and oos_edge_proven per fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c135_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in state.yaml (active_campaign:C135 next_campaign:C136 latest_campaign_done:C134 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested; EXIT SESSION. Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.'
