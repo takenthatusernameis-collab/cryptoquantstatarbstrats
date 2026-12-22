@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-21T23:54:31Z'
-handoff_refreshed_at_utc: '2026-12-21T23:54:31Z'
+updated_at_utc: '2026-12-22T00:31:50Z'
+handoff_refreshed_at_utc: '2026-12-22T00:31:50Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -43,7 +43,7 @@ reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C2
 latest_campaign_done: C107
 next_campaign: C108
 oos_edge_proven: false
-active_campaign: C107
+active_campaign: C108
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
   \ + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact\
@@ -1786,3 +1786,32 @@ c107_artifacts_generator: scripts/generate_campaign107_artifacts.py (py_compile 
 c107_registry_emitter: scripts/emit_campaign107_registry.py (py_compile OK)
 c107_sweep_finished_at_utc: '2026-12-21T23:55:25Z'
 c107_session_update: '2026-12-21T23:54Z: C107 Cross-Sectional Intraday Price Efficiency Ratio (Kaufman ER) Rank Shock Mean Reversion FULL SWEEP COMPLETE at 2026-12-21T23:55:25Z on the full real 10x26208 price-only 5m panel (10 assets, 26208 bars, NO smoke). Canonical artifact reports/real_price_price_efficiency_shock_mr_costed_oos_20261221T235525Z.json SHA 35a92178f86546b6088f0db204d6eb88cdffe0cf8bc232b99a0367001457ccba, metrics SHA d65aea406805111ca0252338281921fc774996db43be350046a3b70265f59bbf. oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability_pass=false mde_pass=false attribution_ok=false; dominant er_log_dev share -5.370007582063786. Registry emitter running as persistent bgp_29b09f15a001gqLWMXrdvUxCPx (pid 36038); record c107_registry_sha256 when done -> re-arm exactly ONE 2h wakeup -> replace AGENTS.md header + INITIAL TASK MESSAGE -> verify state.yaml parses -> EXIT.'
+c108_status: SWEEP_LAUNCHED
+c108_verdict: <pending>
+c108_edge_proven: <pending>
+c108_any_exposure: <pending>
+c108_all_costs_positive: <pending>
+c108_beats_bh_rule: <pending>
+c108_binding_constraint: <pending>
+c108_n_survive_holm: <pending>
+c108_n_survive_bh: <pending>
+c108_n_survive_both: <pending>
+c108_stability_pass: <pending>
+c108_mde_pass: <pending>
+c108_attribution_ok: <pending>
+c108_dominant_signal: <pending>
+c108_dominant_share: <pending>
+c108_metrics_sha256: <pending>
+c108_artifact: <pending>
+c108_artifact_sha256: <pending>
+c108_registry: <pending>
+c108_registry_sha256: <pending>
+c108_registry_emitted_at_utc: <pending>
+c108_registry_pid: 42461 (RUNNING)
+c108_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); WF 720/168/168, cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c108_sweep_runner: scripts/run_c108_oird_shock_mr_costed_oos.py
+c108_artifacts_generator: scripts/generate_campaign108_artifacts.py (py_compile OK)
+c108_registry_emitter: scripts/emit_campaign108_registry.py (py_compile OK)
+c108_sweep_launched_at_utc: '2026-12-22T00:31:50Z'
+c108_sweep_pid: 42461 (bgp_29b28874b0016jdMhh8vTA0vHp, persistent)
+c108_session_update: '2026-12-22T00:31:50Z: C108 Cross-Sectional Intraday Overnight-Intraday Return Divergence (OIRD) Rank Shock Mean Reversion FULL LITERAL 2592-CONFIG COSTED OOS SWEEP LAUNCHED on the full real 10x26208 price-only 5m panel (10 assets, 26208 bars, NO smoke). Runner scripts/run_c108_oird_shock_mr_costed_oos.py running as persistent bgp_29b28874b0016jdMhh8vTA0vHp (pid 42461, 4 workers). Genuinely new family distinct from C51-C107 (not entropy/fractal/volume/volatility/risk/autocorr/candlestick/turning-point/return-moments/realized-vol/lead-lag/vol-dispersion/momentum/VWAP-dev/Kaufman-ER). Mechanic: overnight_ret=log(c[t-1]/o[t]), intraday_ret=log(c[t]/o[t]), divergence=intraday-overnight, 4 variants {div_cc/div_hl/div_tp/div_abs}, smoothed over causal trailing lookback L, cross-sectionally ranked, D(t)=top-bottom tercile spread, oir_z causal trailing z over ZLB=168h=2016 bars; +gate SHORT top FRAC=1/3 / LONG bottom FRAC=1/3, -gate flip, score=(oir_z-ENTRY_Z)*sign*rank_z, exec t->t+1, rebalance every H, iid-permuted placebo seed 20261483, WF 720/168/168, cost grid 0-40bps, B&H same WF windows. Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. When sweep completes -> confirm reports/real_price_oird_shock_mr_costed_oos_<ts>.json -> compute artifact+registry+metrics SHA256 -> python3 scripts/emit_campaign108_registry.py (pytest + 2 QREG deselects) -> record c108_status + SHAs -> fresh UTC active_campaign:C108 next_campaign:C109 -> verify yaml parses -> re-arm exactly ONE 2h wakeup -> replace AGENTS.md header -> commit only if requested -> EXIT. NO smoke configs ever.'
