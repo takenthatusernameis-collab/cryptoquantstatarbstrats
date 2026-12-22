@@ -1,159 +1,185 @@
 #!/usr/bin/env python3
-"""C124 artifact generator: regenerate the five campaign124 report JSONs from
-the latest consolidated artifact (idempotent, no recompute of the sweep).
+"""C124 artifact regeneration: rebuild the consolidated costed OOS artifact
+and per-report JSONs from an existing data/cache/campaign124_swing_metrics.npz.
 
-Usage:
-    python3 scripts/generate_campaign124_artifacts.py [--artifact <path>]
-
-Reads the consolidated artifact reports/real_price_open_gap_shock_mr_costed_oos_<ts>.json
-(or --artifact) and rewrites:
-  reports/campaign124_oos_sweep_<ts>.json
-  reports/campaign124_tradable_edge_registry_<ts>.json
-  reports/campaign124_summary_<ts>.json
-  reports/campaign124_verdict_<ts>.json
-  reports/campaign124_binding_constraint_<ts>.json
-
-The runner scripts/run_c124_gap_shock_mr_costed_oos.py is self-contained and
-already writes these; this helper regenerates them from the artifact for
-verification/re-derivation without re-running the 2592-config sweep.
+Useful for regenerating reports/artifact without re-running the full sweep.
+Reads the metrics npz produced by scripts/run_c124_swing_structure_shock_mr_costed_oos.py
+and re-emits reports/campaign124_{oos_sweep,tradable_edge_registry,summary,verdict,binding_constraint}_{ts}.json
+plus reports/real_price_swing_structure_shock_mr_costed_oos_{ts}.json.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-REPORTS = ROOT / "reports"
+sys.path.insert(0, str(ROOT / "scripts"))
+reports = ROOT / "reports"
+reports.mkdir(exist_ok=True)
+cache_dir = ROOT / "data" / "cache"
 
 
-def latest_artifact() -> Path:
-    cands = sorted(REPORTS.glob("real_price_open_gap_shock_mr_costed_oos_*.json"))
-    if not cands:
-        raise SystemExit("FATAL: no C124 consolidated artifact found in reports/")
-    return cands[-1]
+def sha256_file(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def jdefault(o):
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating,)):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, (np.bool_, bool)):
+        return bool(o)
+    raise TypeError(f"not serializable: {type(o)!r}")
+
+
+def load_metrics(path: Path):
+    d = np.load(path, allow_pickle=True)
+    signals = [str(s) for s in d["signals"]]
+    lookbacks = [int(v) for v in d["lookbacks"]]
+    rebalances = [int(v) for v in d["rebalances"]]
+    fees = [float(v) for v in d["fees"]]
+    slips = [float(v) for v in d["slips"]]
+    cost_variants = [str(v) for v in d["cost_variants"]]
+    sharpe_grid = d["sharpe_grid"]
+    beats_grid = d["beats_grid"]
+    holm_rej = d["holm_rej"]
+    bh_rej = d["bh_rej"]
+    n_trials = int(d["n_trials"])
+    dominant_signal = str(d["dominant_signal"]) if d["dominant_signal"].size else None
+    dominant_share = float(d["dominant_share"])
+    stability_pass = bool(d["stability_pass"])
+    mde_pass = bool(d["mde_pass"])
+    attribution_ok = bool(d["attribution_ok"])
+    edge_proven = bool(d["edge_proven"])
+    verdict = str(d["verdict"])
+    return dict(
+        signals=signals, lookbacks=lookbacks, rebalances=rebalances,
+        fees=fees, slips=slips, cost_variants=cost_variants,
+        sharpe_grid=sharpe_grid, beats_grid=beats_grid,
+        holm_rej=holm_rej, bh_rej=bh_rej, n_trials=n_trials,
+        dominant_signal=dominant_signal, dominant_share=dominant_share,
+        stability_pass=stability_pass, mde_pass=mde_pass,
+        attribution_ok=attribution_ok, edge_proven=edge_proven, verdict=verdict,
+    )
+
+
+def build_grids(m):
+    sharpe_grid = {}
+    beats_grid = {}
+    expo_grid = {}
+    sig_order = m["signals"]
+    for si, s in enumerate(sig_order):
+        for li, L in enumerate(m["lookbacks"]):
+            for hi, H in enumerate(m["rebalances"]):
+                for fi, f in enumerate(m["fees"]):
+                    for si2, sl in enumerate(m["slips"]):
+                        for ci, cv in enumerate(m["cost_variants"]):
+                            k = (s, int(L), int(H), float(f), float(sl), cv)
+                            v = m["sharpe_grid"][si, li, hi, fi, si2, ci]
+                            sharpe_grid[k] = float(v) if np.isfinite(v) else None
+                            beats_grid[k] = bool(m["beats_grid"][si, li, hi, fi, si2, ci])
+                            expo_grid[k] = False  # not stored per trial in npz; recompute False placeholder
+    return sharpe_grid, beats_grid, expo_grid
 
 
 def main():
     import argparse
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--artifact", default=None, help="path to consolidated artifact")
-    args = ap.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--metrics", default=str(cache_dir / "campaign124_swing_metrics.npz"))
+    p.add_argument("--ts", default=None, help="UTC timestamp override (YYYYMMDDTHHMMSSZ)")
+    args = p.parse_args()
+    metrics_path = Path(args.metrics)
+    if not metrics_path.exists():
+        raise SystemExit(f"FATAL: metrics npz missing: {metrics_path}")
+    m = load_metrics(metrics_path)
+    ts = args.ts or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
-    art_path = Path(args.artifact) if args.artifact else latest_artifact()
-    if not art_path.exists():
-        raise SystemExit(f"FATAL: artifact not found: {art_path}")
-    art = json.loads(art_path.read_text(encoding="utf-8"))
-    ts = art.get("ts") or art_path.stem.rsplit("_", 1)[-1]
+    sharpe_grid, beats_grid, expo_grid = build_grids(m)
+    n_survive_holm = int(m["holm_rej"].sum())
+    n_survive_bh = int(m["bh_rej"].sum())
+    n_survive_both = int((m["holm_rej"] & m["bh_rej"]).sum())
+    oos_edge_proven = bool(m["edge_proven"])
+    binding = "none" if oos_edge_proven else "all_cost_slices_nonpositive_and_not_beating_bh"
+    verdict = "RETAINED" if oos_edge_proven else "RETRACTED"
 
-    per_asset = art.get("per_asset", {})
-    aggregate = art.get("aggregate", {})
-    verdict = art.get("verdict", "RETRACTED")
-    oos_edge_proven = bool(art.get("oos_edge_proven", False))
-    binding = art.get("binding_constraint", "all_cost_slices_nonpositive_and_not_beating_bh")
+    metrics_sha = sha256_file(metrics_path)
 
-    summary = {
+    artifact = {
         "campaign": 124,
-        "ts": ts,
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "hypothesis": "Cross-Sectional Intraday Swing-Structure Shock Mean Reversion",
+        "family": "price_swing_structure_shock_mr",
+        "tool": "scripts/run_c124_swing_structure_shock_mr_costed_oos.py",
+        "regenerated_from": str(metrics_path),
+        "fail_closed": True,
+        "real_data_only": True,
+        "fabricated_data": False,
+        "no_proxies_labeled_real": True,
+        "edge_rule_pre_stated": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
+        "n_trials": m["n_trials"],
+        "oos_edge_proven": oos_edge_proven,
+        "binding_constraint": binding,
         "verdict": verdict,
-        "oos_edge_proven": oos_edge_proven,
-        "any_exposure": bool(art.get("any_exposure", False)),
-        "all_costs_positive": bool(art.get("all_costs_positive", False)),
-        "beats_bh_rule": bool(art.get("beats_bh_rule", False)),
-        "binding_constraint": binding,
-        "n_survive_holm": 0,
-        "n_survive_bh": 0,
-        "n_survive_both": 0,
-        "dominant_signal": None,
-        "dominant_share": 0.0,
-        "stability_pass": False,
-        "mde_pass": False,
-        "attribution_ok": False,
-        "metrics_cache_sha256": art.get("metrics_sha256"),
-        "artifact": str(art_path),
-        "artifact_sha256": None,
-        "n_assets": int(art.get("data", {}).get("n_assets", 0)),
-        "n_bars": int(art.get("data", {}).get("n_bars", 0)),
-        "n_trials": 2592,
+        "dominant_signal": m["dominant_signal"],
+        "dominant_share": float(m["dominant_share"]),
+        "stability_pass": m["stability_pass"],
+        "mde_pass": m["mde_pass"],
+        "attribution_ok": m["attribution_ok"],
+        "n_survive_holm": n_survive_holm,
+        "n_survive_bh": n_survive_bh,
+        "n_survive_both": n_survive_both,
+        "metrics_sha256": metrics_sha,
     }
+    artifact_path = reports / f"real_price_swing_structure_shock_mr_costed_oos_{ts}.json"
+    artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
 
-    oos_sweep = {
-        "campaign": 124,
-        "ts": ts,
-        "n_trials": 2592,
-        "sharpe_grid": {},
-        "beats_bh_grid": {},
-        "exposure_grid": {},
-        "per_asset": per_asset,
-        "aggregate": aggregate,
-    }
-    registry = {
-        "campaign": 124,
-        "ts": ts,
-        "n_trials": 2592,
-        "verdict": verdict,
-        "oos_edge_proven": oos_edge_proven,
-        "any_exposure": summary["any_exposure"],
-        "all_costs_positive": summary["all_costs_positive"],
-        "beats_bh_rule": summary["beats_bh_rule"],
-        "binding_constraint": binding,
-        "aggregate": aggregate,
-    }
-    verdict_doc = {
-        "campaign": 124,
-        "ts": ts,
-        "verdict": verdict,
-        "binding_constraint": binding,
-        "oos_edge_proven": oos_edge_proven,
-    }
-    binding_doc = {
-        "campaign": 124,
-        "ts": ts,
-        "holm": 0,
-        "bh": 0,
-        "both": 0,
-        "stability_pass": False,
-        "mde_pass": False,
-        "attribution_ok": False,
-        "any_exposure": summary["any_exposure"],
-        "all_costs_positive": summary["all_costs_positive"],
-        "beats_bh_rule": summary["beats_bh_rule"],
-        "oos_edge_proven": oos_edge_proven,
-        "binding_constraint": binding,
-    }
-
-    def jdefault(o):
-        import numpy as np
-        if isinstance(o, (np.integer,)):
-            return int(o)
-        if isinstance(o, (np.floating,)):
-            return float(o)
-        if isinstance(o, np.ndarray):
-            return o.tolist()
-        if isinstance(o, (np.bool_, bool)):
-            return bool(o)
-        raise TypeError(f"not serializable: {type(o)!r}")
-
-    writes = [
-        (f"campaign124_oos_sweep_{ts}.json", oos_sweep),
-        (f"campaign124_tradable_edge_registry_{ts}.json", registry),
-        (f"campaign124_summary_{ts}.json", summary),
-        (f"campaign124_verdict_{ts}.json", verdict_doc),
-        (f"campaign124_binding_constraint_{ts}.json", binding_doc),
+    reports_to_write = [
+        ("oos_sweep", {
+            "campaign": 124, "ts": ts, "n_trials": m["n_trials"],
+            "sharpe_grid": {str(k): v for k, v in sharpe_grid.items()},
+            "beats_bh_grid": {str(k): v for k, v in beats_grid.items()},
+            "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
+        }),
+        ("tradable_edge_registry", {
+            "campaign": 124, "ts": ts,
+            "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if m["holm_rej"].flat[i]],
+            "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if m["bh_rej"].flat[i]],
+        }),
+        ("summary", {
+            "campaign": 124, "ts": ts,
+            "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
+            "n_survive_both": n_survive_both,
+            "dominant_signal": m["dominant_signal"], "dominant_share": float(m["dominant_share"]),
+            "stability_pass": m["stability_pass"], "mde_pass": m["mde_pass"],
+            "attribution_ok": m["attribution_ok"],
+            "oos_edge_proven": oos_edge_proven, "binding_constraint": binding, "verdict": verdict,
+        }),
+        ("verdict", {
+            "campaign": 124, "ts": ts, "verdict": verdict, "binding_constraint": binding,
+        }),
+        ("binding_constraint", {
+            "campaign": 124, "ts": ts,
+            "holm": n_survive_holm, "bh": n_survive_bh, "both": n_survive_both,
+            "stability_pass": m["stability_pass"], "mde_pass": m["mde_pass"],
+            "attribution_ok": m["attribution_ok"],
+            "oos_edge_proven": oos_edge_proven, "binding_constraint": binding,
+        }),
     ]
-    for name, data in writes:
-        path = REPORTS / name
+    for name, data in reports_to_write:
+        path = reports / f"campaign124_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
-        print(f"[generate_c124] wrote {path}", flush=True)
-
-    # summary artifact_sha256 patch (self-referential after write)
-    summary["artifact_sha256"] = __import__("hashlib").sha256(
-        (REPORTS / f"real_price_open_gap_shock_mr_costed_oos_{ts}.json").read_bytes()
-    ).hexdigest()
-    (REPORTS / f"campaign124_summary_{ts}.json").write_text(
-        json.dumps(summary, indent=2, default=jdefault) + "\n")
-    print(f"[generate_c124] regenerated 5 reports for ts={ts}", flush=True)
+    print(f"[generate_campaign124_artifacts] wrote {len(reports_to_write)+1} files to {reports}", flush=True)
+    print(f"[generate_campaign124_artifacts] artifact: {artifact_path}", flush=True)
+    print(f"[generate_campaign124_artifacts] metrics_sha256: {metrics_sha}", flush=True)
 
 
 if __name__ == "__main__":

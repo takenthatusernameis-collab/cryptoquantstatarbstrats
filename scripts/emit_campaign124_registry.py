@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""C124 registry emitter: write the strategy edge registry JSON from the latest
-C124 consolidated artifact + metrics cache.
+"""C124 edge registry emitter: append/update a strategy edge registry entry
+for campaign 124 from data/cache/campaign124_swing_metrics.npz.
 
-Usage:
-    python3 scripts/emit_campaign124_registry.py [--artifact <path>]
-
-Writes reports/strategy_edge_registry_<utc>.json (superseding any prior C124
-registry) with campaign, ts, n_trials, edge-rule fields, binding constraint,
-per-asset aggregate, and SHA256 of the metrics cache + artifact.
+Reads the metrics npz and writes/updates reports/strategy_edge_registry_<ts>.json
+(and a latest copy reports/strategy_edge_registry_c124_latest.json) with the
+fail-closed costed OOS edge evaluation for C124.
 """
 from __future__ import annotations
 
@@ -17,68 +14,86 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-REPORTS = ROOT / "reports"
-CACHE_DIR = ROOT / "data" / "cache"
+sys.path.insert(0, str(ROOT / "scripts"))
+reports = ROOT / "reports"
+reports.mkdir(exist_ok=True)
+cache_dir = ROOT / "data" / "cache"
 
 
-def latest_artifact() -> Path:
-    cands = sorted(REPORTS.glob("real_price_open_gap_shock_mr_costed_oos_*.json"))
-    if not cands:
-        raise SystemExit("FATAL: no C124 consolidated artifact found in reports/")
-    return cands[-1]
+def sha256_file(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def jdefault(o):
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating,)):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, (np.bool_, bool)):
+        return bool(o)
+    raise TypeError(f"not serializable: {type(o)!r}")
 
 
 def main():
     import argparse
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--artifact", default=None, help="path to consolidated artifact")
-    args = ap.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--metrics", default=str(cache_dir / "campaign124_swing_metrics.npz"))
+    p.add_argument("--ts", default=None)
+    args = p.parse_args()
+    metrics_path = Path(args.metrics)
+    if not metrics_path.exists():
+        raise SystemExit(f"FATAL: metrics npz missing: {metrics_path}")
+    d = np.load(metrics_path, allow_pickle=True)
+    ts = args.ts or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
-    art_path = Path(args.artifact) if args.artifact else latest_artifact()
-    if not art_path.exists():
-        raise SystemExit(f"FATAL: artifact not found: {art_path}")
-    art = json.loads(art_path.read_text(encoding="utf-8"))
-    ts = art.get("ts") or art_path.stem.rsplit("_", 1)[-1]
+    edge_proven = bool(d["edge_proven"])
+    verdict = "RETAINED" if edge_proven else "RETRACTED"
+    binding = "none" if edge_proven else "all_cost_slices_nonpositive_and_not_beating_bh"
+    n_survive_holm = int(d["holm_rej"].sum())
+    n_survive_bh = int(d["bh_rej"].sum())
+    n_survive_both = int((d["holm_rej"] & d["bh_rej"]).sum())
 
-    metrics_path = CACHE_DIR / "campaign124_gap_metrics.npz"
-    metrics_sha = hashlib.sha256(metrics_path.read_bytes()).hexdigest() if metrics_path.exists() else None
-    artifact_sha = hashlib.sha256(art_path.read_bytes()).hexdigest()
-
-    registry = {
+    entry = {
         "campaign": 124,
+        "feature": "swing",
+        "family": "price_swing_structure_shock_mr",
+        "hypothesis": "Cross-Sectional Intraday Swing-Structure Shock Mean Reversion",
+        "tool": "scripts/run_c124_swing_structure_shock_mr_costed_oos.py",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "ts": ts,
-        "emitted_at_utc": datetime.now(timezone.utc).isoformat(),
-        "family": "price_open_gap_shock_mr",
-        "tool": "scripts/emit_campaign124_registry.py",
-        "source_runner": "scripts/run_c124_gap_shock_mr_costed_oos.py",
-        "artifact": str(art_path),
-        "artifact_sha256": artifact_sha,
-        "metrics_cache": str(metrics_path),
-        "metrics_cache_sha256": metrics_sha,
-        "n_trials": 2592,
-        "verdict": art.get("verdict", "RETRACTED"),
-        "oos_edge_proven": bool(art.get("oos_edge_proven", False)),
-        "any_exposure": bool(art.get("any_exposure", False)),
-        "all_costs_positive": bool(art.get("all_costs_positive", False)),
-        "beats_bh_rule": bool(art.get("beats_bh_rule", False)),
-        "binding_constraint": art.get("binding_constraint", "all_cost_slices_nonpositive_and_not_beating_bh"),
-        "edge_rule_pre_stated": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
+        "n_trials": int(d["n_trials"]),
         "real_data_only": True,
         "fabricated_data": False,
-        "aggregate": art.get("aggregate", {}),
+        "fail_closed": True,
+        "oos_edge_proven": edge_proven,
+        "verdict": verdict,
+        "binding_constraint": binding,
+        "dominant_signal": str(d["dominant_signal"]) if d["dominant_signal"].size else None,
+        "dominant_share": float(d["dominant_share"]),
+        "stability_pass": bool(d["stability_pass"]),
+        "mde_pass": bool(d["mde_pass"]),
+        "attribution_ok": bool(d["attribution_ok"]),
+        "n_survive_holm": n_survive_holm,
+        "n_survive_bh": n_survive_bh,
+        "n_survive_both": n_survive_both,
+        "metrics_path": str(metrics_path),
+        "metrics_sha256": sha256_file(metrics_path),
     }
-    out = REPORTS / f"strategy_edge_registry_{ts}.json"
-    out.write_text(json.dumps(registry, indent=2) + "\n")
-    print(f"[emit_c124] wrote {out}", flush=True)
-    print(json.dumps({
-        "campaign": 124, "ts": ts, "verdict": registry["verdict"],
-        "oos_edge_proven": registry["oos_edge_proven"],
-        "binding_constraint": registry["binding_constraint"],
-        "artifact_sha256": artifact_sha,
-        "metrics_sha256": metrics_sha,
-    }, indent=2))
+
+    registry_path = reports / f"strategy_edge_registry_{ts}.json"
+    registry_path.write_text(json.dumps(entry, indent=2, default=jdefault) + "\n")
+    latest_path = reports / "strategy_edge_registry_c124_latest.json"
+    latest_path.write_text(json.dumps(entry, indent=2, default=jdefault) + "\n")
+    print(f"[emit_campaign124_registry] wrote {registry_path}", flush=True)
+    print(f"[emit_campaign124_registry] latest: {latest_path}", flush=True)
+    print(f"[emit_campaign124_registry] verdict={verdict} edge_proven={edge_proven} "
+          f"survivors holm/bh/both={n_survive_holm}/{n_survive_bh}/{n_survive_both}", flush=True)
 
 
 if __name__ == "__main__":
