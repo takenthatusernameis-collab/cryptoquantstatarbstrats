@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T22:44:45Z'
-handoff_refreshed_at_utc: '2026-12-22T22:44:45Z'
+updated_at_utc: '2026-12-22T22:59:09Z'
+handoff_refreshed_at_utc: '2026-12-22T22:59:09Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C142
-next_campaign: C143
+latest_campaign_done: C143
+next_campaign: C144
 oos_edge_proven: false
-active_campaign: C142
+active_campaign: C143
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -4379,3 +4379,39 @@ c143_pre_specified: >-
   single-config result is NOT progress and never substitutes for the full
   literal sweep. ONLY metric that matters = advancing the locked campaign chain
   to full literal-2592-config costed OOS sweeps on the full available real panel.
+c143_pre_specified_updated: 'C143 -- COMPLETE ts20261222T225909Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c143_status/c143_artifact_sha256 above (kept for handoff continuity).'
+c143_status: COMPLETE_FORMAL_NEGATIVE
+c143_verdict: RETRACTED
+c143_edge_proven: false
+c143_any_exposure: true
+c143_all_costs_positive: false
+c143_beats_bh_rule: false
+c143_n_trials: 2592
+c143_n_survive_holm: 0
+c143_n_survive_bh: 0
+c143_n_survive_both: 0
+c143_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c143_stability_pass: false
+c143_mde_pass: false
+c143_attribution_ok: false
+c143_dominant_signal: sr_impulse_dev
+c143_dominant_share: -2.460459437711284
+c143_grid_arithmetic: 4 signed-range-impulse measures {sr_impulse, sr_impulse_volnorm, sr_impulse_rel, sr_impulse_dev} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c143_metrics_sha256: a8352a7fc58986782a7db996cd5a14c1ecff03beb85985d3a7e9ec79f983abc3
+c143_features_sha256: 1fa5dd7d87aabde95c66445121e191c2a8902894c4512d72a1db50a242d3c613
+c143_artifact: reports/real_price_signed_range_impulse_shock_mr_costed_oos_20261222T225909Z.json
+c143_artifact_sha256: cacc23020247b217b47b68fc2469c6a0bb9f343e7beef66deb8fa69a5ae2b396
+c143_sweep_runner: scripts/run_c143_signed_range_impulse_shock_mr_costed_oos.py
+c143_sweep_script_sha256: bea9a216072145c0e9935f705abbcdeca27dba63719188a77d514129e32db2ad
+c143_sweep_finished_at_utc: '2026-12-22T22:59:09Z'
+c143_metrics_path: data/cache/campaign143_signed_range_impulse_shock_mr_metrics.npz
+c143_features_path: data/cache/campaign143_signed_range_impulse_shock_mr_features.npz
+c143_checkpoints: data/cache/_ckpt_c143_signed_range_impulse_shock_mr_10x26208/ (6 per-L npz, full 10x26208 panel)
+c143_reports_sha256:
+  binding_constraint: bb34e7f49ecc65761f7c94d787cbd1b60b3fa0db2299bb62c06c300cc8008987
+  oos_sweep: 3df74f8cf2e075549acb26d133874702382a613345f4b4f8f5adcc70e563c3b0
+  summary: 2bff20e7bce4b92c04abd242e6e17158f57a39e6c1c618886ba6c2e21191a633
+  tradable_edge_registry: 3b8dddd5feebd0031e64a0eb28ac66148f77ea077e4ece3c984c2dc9878a2be3
+  verdict: 43c777566b9541adcc62d03bf7904601df7cdbc3c4aafe86384ba3d2d7250e59
+c143_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c143_session_update: 'C143 DONE 20261222T225909Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c143_signed_range_impulse_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_signed_range_impulse_shock_mr_costed_oos_20261222T225909Z.json SHA cacc2302...; metrics data/cache/campaign143_signed_range_impulse_shock_mr_metrics.npz SHA a8352a7f...; features data/cache/campaign143_signed_range_impulse_shock_mr_features.npz SHA 1fa5dd7d...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant sr_impulse_dev share -2.460459437711284, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C143 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C143 NEXT_CAMPAIGN:C144 LATEST_CAMPAIGN_DONE:C143.'
