@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T01:37:20Z'
-handoff_refreshed_at_utc: '2026-12-22T01:37:20Z'
+updated_at_utc: '2026-12-22T01:46:00Z'
+handoff_refreshed_at_utc: '2026-12-22T01:46:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -41,9 +41,9 @@ reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C2
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
 latest_campaign_done: C108
-next_campaign: C109
+next_campaign: C110
 oos_edge_proven: false
-active_campaign: C108
+active_campaign: C109
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
   \ + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact\
@@ -1818,3 +1818,33 @@ c108_sweep_pid: 47332 (bgp_29b3e02170011Xep6nc44Wbpbz, DONE)
 c108_bug_fix: NaN bar-0 poisoning of the causal cumsum zeroed in _divergence_for_variant (div[:,0]=0.0); stale NaN checkpoints/caches deleted; invalid artifacts 20261222T003129Z and 20261222T005143Z deleted; full sweep rerun with finite sharpe_grid (finite fraction 1.0) and any_exposure=true.
 c108_registry_note: emit_campaign108_registry.py COMPLETE; registry reports/strategy_edge_registry_20261222T005502Z.json SHA a80a5617fc92f5e6189d105f27b16400c740e86fb3cb1c14c4854b33341b4e25 emitted 2026-12-22T01:36:28Z; pytest 5611 passed/83 failed/50 errors (hmmlearn missing, pre-existing); supersedes C107 registry 20261221T235730Z.
 c108_session_update: 'FINAL 2026-12-22T01:36Z: C108 Cross-Sectional Intraday Overnight-Intraday Return Divergence (OIRD) Rank Shock Mean Reversion FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 price-only 5m panel (10 assets, 26208 bars, NO smoke). Initial run (pid 42461) yielded all-NaN features (bar-0 NaN poisoned causal cumsum) -> any_exposure=false (INVALID, not a real negative). FIXED div[:,0]=0.0 in _divergence_for_variant, cleared stale NaN checkpoints/caches, deleted invalid artifacts, reran full sweep (pid 47332) -> finite sharpe_grid, any_exposure=true, all 5 cost slices net-negative (fee0 -0.00172 ... fee40 -2.87035), beats_bh 0.0, n_survive_holm/bh/both=0, dominant div_abs_dev share -0.8738, stability/mde/attribution false -> oos_edge_proven=false, COMPLETE_FORMAL_NEGATIVE (RETRACTED). Registry reports/strategy_edge_registry_20261222T005502Z.json SHA a80a5617fc92f5e6189d105f27b16400c740e86fb3cb1c14c4854b33341b4e25 emitted 2026-12-22T01:36:28Z (pytest 5611 passed/83 failed/50 errors, hmmlearn missing pre-existing). NEXT FOCUS C109: build from scratch a genuinely new feature family distinct from C51-C108, pre-stated hypothesis, full literal 2592-config costed OOS sweep on the full real panel, NO smoke configs, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Record SHAs, re-arm exactly ONE 2h wakeup, update AGENTS.md header, exit.'
+c109_status: COMPLETE_FORMAL_NEGATIVE
+c109_verdict: RETRACTED
+c109_edge_proven: false
+c109_any_exposure: true
+c109_all_costs_positive: false
+c109_beats_bh_rule: false
+c109_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c109_n_survive_holm: 0
+c109_n_survive_bh: 0
+c109_n_survive_both: 0
+c109_stability_pass: false
+c109_mde_pass: false
+c109_attribution_ok: false
+c109_dominant_signal: cusum_pos_sq_dev
+c109_dominant_share: -2.0262987096340543
+c109_metrics_sha256: a1d7a09bb8e27af1d258c139dd256db0a71d6c5ee90f38bb13f2ad3b57fef367
+c109_artifact: reports/real_price_cusum_drift_shock_mr_costed_oos_20261222T014359Z.json
+c109_artifact_sha256: 1446a5db706536b5a4f65d51e12b51ae40059c324aa8337ee1af3ad258cc574d
+c109_registry: reports/strategy_edge_registry_20261222T014600Z.json (pending)
+c109_registry_sha256: PENDING
+c109_registry_emitted_at_utc: PENDING
+c109_registry_bgp: bgp_29b6bac3d001rBJRiK6sxueIRz (pid 54813, PERSISTENT)
+c109_registry_status: PENDING
+c109_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); WF 720/168/168, cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c109_sweep_runner: scripts/run_c109_cusum_drift_shock_mr_costed_oos.py
+c109_artifacts_generator: scripts/generate_campaign109_artifacts.py (py_compile OK)
+c109_registry_emitter: scripts/emit_campaign109_registry.py (py_compile OK)
+c109_sweep_finished_at_utc: '2026-12-22T01:41:29Z'
+c109_sweep_validated_at_utc: '2026-12-22T01:43:59Z'
+c109_session_update: 'FINAL 2026-12-22T01:46Z: C109 Cross-Sectional Intraday Cumulative-Sum (CUSUM) Drift Rank Shock Mean Reversion FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 price-only 5m panel (10 assets, 26208 bars, NO smoke). CUSUM drift S_i(t,L)=sum_{k=0}^{L-1} z_i(t-k) over causal lookback L where z_i(t)=log-return/causal-60bar-std(r_i); 4 up-drift transform variants {cusum_pos, cusum_pos_sq, cusum_pos_log, cusum_pos_sqrt}; cross-sectionally ranked rank_z; D(t)=top-tercile minus bottom-tercile mean measure; cusum_z over causal trailing ZLB=168h=2016 bars; when cusum_z>=ENTRY_Z SHORT top FRAC=1/3 strongest up-drift, LONG bottom FRAC=1/3 weakest/no up-drift; <=-ENTRY_Z flip; else flat; per-asset score (cusum_z-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261483 per lookback per signal; WF rolling 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; full literal 2592-config grid (4 CUSUM variants x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) = 2592. any_exposure=true, all 5 cost slices net-negative, beats_bh_rule=false, n_survive_holm/bh/both=0, stability/mde/attribution false, dominant cusum_pos_sq_dev share -2.0263 -> oos_edge_proven=false, COMPLETE_FORMAL_NEGATIVE (RETRACTED). Artifact reports/real_price_cusum_drift_shock_mr_costed_oos_20261222T014359Z.json SHA 1446a5db706536b5a4f65d51e12b51ae40059c324aa8337ee1af3ad258cc574d; metrics cache data/cache/campaign109_cusum_metrics.npz SHA a1d7a09bb8e27af1d258c139dd256db0a71d6c5ee90f38bb13f2ad3b57fef367. Registry emitter running persistently as bgp_29b6bac3d001rBJRiK6sxueIRz (pid 54813) -> poll, record c109_registry_sha256 when done. NEXT FOCUS C110: Cross-Sectional Intraday Market-Model Residual Rank Shock Mean Reversion (genuinely new family distinct from C51-C109; see C110 pre-specification in AGENTS.md INITIAL TASK MESSAGE). Record registry SHA, latest_campaign_done:C109 next_campaign:C110 active_campaign:C110 fresh UTC, verify yaml parses, re-arm exactly ONE 2h wakeup (check cancel_wakeup list first so you never stack two), replace AGENTS.md header + INITIAL TASK MESSAGE + campaigns list + top of state.yaml, commit ONLY if explicitly requested, EXIT SESSION IMMEDIATELY.'
