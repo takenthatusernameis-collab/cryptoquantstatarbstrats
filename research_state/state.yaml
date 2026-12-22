@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T20:48:30Z'
-handoff_refreshed_at_utc: '2026-12-22T20:48:30Z'
+updated_at_utc: '2026-12-22T21:42:08Z'
+handoff_refreshed_at_utc: '2026-12-22T21:42:08Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C138
-next_campaign: C139
+latest_campaign_done: C139
+next_campaign: C140
 oos_edge_proven: false
-active_campaign: C138
+active_campaign: C139
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -296,6 +296,96 @@ c139_pre_specified: >-
   WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or
   single-config result is NOT progress and never substitutes for the full
   literal sweep. NEXT C140 only after C139 status/SHAs recorded in state.yaml.
+c139_status: COMPLETE_FORMAL_NEGATIVE
+c139_verdict: RETRACTED
+c139_edge_proven: false
+c139_any_exposure: true
+c139_all_costs_positive: false
+c139_beats_bh_rule: false
+c139_n_trials: 2592
+c139_n_survive_holm: 0
+c139_n_survive_bh: 0
+c139_n_survive_both: 0
+c139_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c139_stability_pass: false
+c139_mde_pass: false
+c139_attribution_ok: false
+c139_metrics_sha256: b2b9e30689a9a4409be4f599ad7645a04f1961d6d30f0b19c0460723c0794c34
+c139_features_sha256: 2f1967520c663f343557b9b3f337a79f9ff44ef722881c068ae2b3ce4a52a116
+c139_artifact: reports/real_price_atr_shock_mr_costed_oos_20261222T210346Z.json
+c139_artifact_sha256: fd3392d8b2033c35cf25c1c9cbcf02d111a0fcdf83b4449dfb81fc1efba6656e
+c139_sweep_runner: scripts/run_c139_atr_shock_mr_costed_oos.py
+c139_sweep_script_sha256: d4ae281a3ec95a2b3b83ec9c572d00945d8f7f22ed624d3d04496155f028ec75
+c139_sweep_finished_at_utc: '2026-12-22T21:03:46Z'
+c139_metrics_path: data/cache/campaign139_atr_shock_mr_metrics.npz
+c139_features_path: data/cache/campaign139_atr_shock_mr_features.npz
+c139_reports_sha256:
+  oos_sweep: fd3392d8b2033c35cf25c1c9cbcf02d111a0fcdf83b4449dfb81fc1efba6656e
+  consolidated_artifact: fd3392d8b2033c35cf25c1c9cbcf02d111a0fcdf83b4449dfb81fc1efba6656e
+c139_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30; ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c139_session_update: 'C139 CLOSED 20261222T214208Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Artifact reports/real_price_atr_shock_mr_costed_oos_20261222T210346Z.json SHA fd3392d8...; metrics data/cache/campaign139_atr_shock_mr_metrics.npz SHA b2b9e306...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C139 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C139 NEXT_CAMPAIGN:C140 LATEST_CAMPAIGN_DONE:C139.'
+c140_pre_specified: >-
+  C140 -- Cross-Sectional Intraday Price-Efficiency (Choppiness) Shock Mean
+  Reversion (eff_ratio / eff_ratio_volnorm / eff_ratio_rel / eff_ratio_dev), a
+  GENUINELY NEW FEATURE FAMILY distinct from every C51-C139 campaign.
+  NOT C139 -- C139 is ATR range MAGNITUDE (gap-aware true-range level), whereas
+  C140 is range EFFICIENCY / directional quality = |close-to-close return| per
+  unit of true range (choppiness: high ratio = directional/trending bar, low
+  ratio = choppy/reversing bar), NOT C80/C102 range-based realized-volatility
+  estimators, NOT C138 squared/absolute-return autocorrelation, NOT C98
+  close-within-range position, NOT C118/C119 candlestick asymmetry/range
+  expansion, NOT C131/C136 drawdown depth/duration, NOT C137 price
+  acceleration, NOT C133 OU half-life, NOT C134 VPIN, NOT C135 realized jump
+  variation, NOT C128-C130 Kyle/Roll/Amihud, NOT C120 ADX, NOT C70-C78 volume
+  statistics, NOT C51-C59/C90-C94 entropy, NOT C59-C69 fractal/Hurst/DFA/DMA/
+  HFD/corr-dim. PRE-STATED HYPOTHESIS fixed before seeing OOS results:
+  cross-sectional differences in intraday price efficiency (directional return
+  per unit range) are followed by short-term cross-sectional reversal as
+  efficient/directional shocks fade; fading the most directional (highest
+  efficiency-ratio) assets yields positive net OOS after costs. Mechanic: per
+  bar t/asset i eff_ratio_i[t] = |close[t]-close[t-1]| / true_range_i[t]
+  (true_range_i[t] = max(high-low, |high-prev_close|, |low-prev_close|),
+  close[0]=open[0] for first bar; eps guard on denominator); causal trailing
+  measure panel over lookback L (four measures: eff_ratio level,
+  eff_ratio_volnorm = eff_ratio / rolling std of close-to-close returns over L,
+  eff_ratio_rel = eff_ratio / close price, eff_ratio_dev = deviation of
+  eff_ratio from its causal trailing mean over L). Cross-sectional rank_z;
+  D(t) = top-tercile minus bottom-tercile mean measure; eff_z(t) = causal
+  trailing z of D over ZLB=168h=2016 bars; when eff_z>=ENTRY_Z(1.0) SHORT top
+  FRAC=1/3 most directional / LONG bottom FRAC=1/3 least directional;
+  <=-ENTRY_Z flip; else flat; per-asset score (|eff_z|-ENTRY_Z)*sign*rank_z
+  when active else 0 (sign=-1 on +gate so high efficiency -> SHORT); exec
+  t->t+1, rebalance every H bars; iid-permuted placebo seed 20261510 per
+  signal (permuted close-to-close log-returns, true ranges recomputed from
+  permuted closes); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H
+  same WF windows. FULL literal 2592-config grid: 4 efficiency measures x
+  {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3
+  rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,
+  0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost
+  slices {0,5,10,20,40}bps; 5 standard reports
+  (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) +
+  metrics.npz + consolidated artifact. Panel:
+  data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV,
+  real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
+  SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO
+  --max-bars ever; no fabricated data/proxies; no in-sample tuning; no
+  threshold weakening. Runner scripts/run_c140_price_efficiency_shock_mr_costed_oos.py
+  to be written (py_compile OK + selftest OK -- smoke is validation, NOT
+  progress), then FULL literal 2592-config costed OOS sweep required
+  (python3 scripts/run_c140_price_efficiency_shock_mr_costed_oos.py, NO --max-bars).
+  Then: confirm reports/real_price_efficiency_shock_mr_costed_oos_<ts>.json with
+  n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute
+  SHA256 of metrics.npz + artifact + every report; record c140_status
+  (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in
+  research_state/state.yaml (active_campaign:C140 next_campaign:C141
+  latest_campaign_done:C140 fresh UTC); verify yaml parses; refresh AGENTS.md
+  header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY
+  if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF
+  exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
+  WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or
+  single-config result is NOT progress and never substitutes for the full
+  literal sweep. NEXT C141 only after C140 status/SHAs recorded in state.yaml.
 c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
   Reversion (adx) -- genuinely new feature family distinct from every C51-C119 campaign
