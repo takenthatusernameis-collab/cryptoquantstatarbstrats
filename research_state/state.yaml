@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T15:07:28Z'
-handoff_refreshed_at_utc: '2026-12-22T15:07:28Z'
+updated_at_utc: '2026-12-22T15:25:00Z'
+handoff_refreshed_at_utc: '2026-12-22T15:25:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C129
-next_campaign: C130
+latest_campaign_done: C130
+next_campaign: C132
 oos_edge_proven: false
-active_campaign: C129
+active_campaign: C131
 c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
   Reversion (adx) -- genuinely new feature family distinct from every C51-C119 campaign
@@ -223,8 +223,8 @@ bottlenecks_note: 'BOTTLENECKS REMOVED 2026-12-22T14:18:33Z: stale queued_next_c
   processes running. NEXT C128 KIP shock MR pre-specified; full literal 2592-config
   sweep required, no smoke configs as evidence. C112 CLOSED, C113-C126 DONE, C127
   DONE.'
-queued_next_campaign: C130
-queued_next_campaign_note: 'BOTTLENECK CLEARED 2026-12-22T15:07:28Z: C129 full literal 2592-config costed OOS sweep COMPLETE 20261222T150656Z on real 10x26208 5m panel (NO smoke configs, NO --max-bars). C129 = Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel), COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant roll_eff_dev share -2.0336, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign129_roll_metrics.npz SHA a3debf5cbc0bb6cb3ba8d4c6ac7e9a9e154fc823eedf7816508b81bef38182bc; artifact reports/real_price_roll_effective_spread_shock_mr_costed_oos_20261222T150656Z.json SHA b206172f353ca20a7f9770015f0865854115068ed7a073a30a0bf7b2a00d548a; report SHAs recorded below. C112 CLOSED, C113-C129 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. No sweep processes running. NEXT C130 = next genuinely new feature family distinct from C51-C129, pre-register BEFORE seeing OOS results, write runner (py_compile OK), smoke-validate on real slice (RETRACTED as expected, validation NOT progress), then RUN THE FULL literal 2592-config costed OOS sweep on the full real 10x26208 5m panel (NO smoke configs ever, NO --max-bars ever), confirm n_trials=2592 + oos_edge_proven per fail-closed rule, compute SHA256 of metrics.npz + artifact + every report, record c130_status + SHAs (active_campaign:C130 next_campaign:C131 latest_campaign_done:C130 fresh UTC), verify yaml parses, refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list, commit ONLY if explicitly requested, EXIT. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
+queued_next_campaign: C132
+queued_next_campaign_note: 'C130 DONE 20261222T152413Z — Cross-Sectional Intraday Amihud Illiquidity / Price-Impact Shock Mean Reversion (amihud_signed/amihud_abs/amihud_volnorm/amihud_rel), COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel (NO smoke configs, NO --max-bars). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant amihud_signed_dev share -15.5916, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign130_amihud_metrics.npz SHA aea569ff485a68cb0acff3550ab9c63002e0fc6716430345c84e25bb95597703; artifact reports/real_price_amihud_illiquidity_shock_mr_costed_oos_20261222T152413Z.json SHA aa6b68e02ccc65f70f7af8cebdb678b3180046b0940a3cef939e71d889fe8be4. Report SHAs recorded below. C112 CLOSED, C113-C130 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. No sweep processes running. NEXT C131 = next genuinely new feature family distinct from C51-C130, pre-register BEFORE seeing OOS results, write scripts/run_c131_<feature>_shock_mr_costed_oos.py (py_compile OK), smoke-validate on real slice (RETRACTED as expected, validation NOT progress), then RUN THE FULL literal 2592-config costed OOS sweep on the full real 10x26208 5m panel (NO smoke configs ever, NO --max-bars ever), confirm n_trials=2592 + oos_edge_proven per fail-closed rule, compute SHA256 of metrics.npz + artifact + every report, record c131_status + SHAs (active_campaign:C131 next_campaign:C132 latest_campaign_done:C131 fresh UTC), verify yaml parses, refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list, commit ONLY if explicitly requested, EXIT. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
 space_status: NO_EDGE_C281B_C448
 c62_status: COMPLETE_FORMAL_NEGATIVE
 c62_verdict: RETRACTED
@@ -3533,3 +3533,36 @@ c129_sweep_finished_at_utc: '2026-12-22T15:06:56Z'
 c129_data_panel: data/cache/campaign290_ohlcv.pkl (10 assets, 26208 bars, 2026-08-01..2026-10-30)
 c129_pre_specified: 'Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel): causal rolling lag-1 return autocovariance -> Roll implied effective spread e=2*sqrt(-cov) where lag-1 return autocov<0; cross-sectionally rank assets by measure; D(t)=top-tercile minus bottom-tercile mean measure; roll_z=causal trailing z of D over ZLB=168h=2016 bars; gate |roll_z|>=ENTRY_Z=1.0, short top FRAC=1/3 / long bottom FRAC=1/3 when z>=+1, flip when z<=-1, else flat; per-asset score (abs(roll_z)-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261495 per signal; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; 4 measures x 2 x 6 L x 3 H x 3 fees x 3 slips x 2 variants = 2592 on full real 10x26208 panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); pre-registered BEFORE OOS results; genuinely new family distinct from every C51-C128 campaign (Roll lag-1 return autocovariance implied effective spread; NOT return-on-flow price impact C128, NOT entropy/fractal/vol/volume-stats). fail-closed edge rule.'
 c129_session_update: 'C129 DONE 20261222T150656Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_roll_effective_spread_shock_mr_costed_oos_20261222T150656Z.json SHA b206172f...; metrics data/cache/campaign129_roll_metrics.npz SHA a3debf5c...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant roll_eff_dev share -2.0336, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C129 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C129 NEXT_CAMPAIGN:C130 LATEST_CAMPAIGN_DONE:C129.'
+c130_pre_specified: 'C130 -- Cross-Sectional Intraday Amihud Illiquidity / Price-Impact Shock Mean Reversion (amihud_signed/amihud_abs/amihud_volnorm/amihud_rel), GENUINELY NEW FEATURE FAMILY distinct from every C51-C129 campaign (NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT volume statistics C70-C78, NOT realized variance/kernels C79-C84, NOT risk/dispersion/autocorr/sign C85-C89, NOT candlestick range-position C98, NOT turning-point/bar-gap C99-C100, NOT return moments/extremes C101, NOT range-based realized vol C102, NOT lead-lag C103, NOT vol-dispersion IQR C104, NOT RS momentum C105, NOT VWAP-dev C106, NOT Kaufman ER C107, NOT overnight-intraday divergence C108, NOT CUSUM drift C109, NOT market-model residual C110, NOT range-vol deviation C111, NOT volume Fisher info C112, NOT volume-return correlation C113, NOT return-vol correlation C114, NOT return-skewness C115, NOT return-kurtosis C116, NOT return-volume divergence C117, NOT candlestick wick-body asymmetry C118, NOT range-expansion C119, NOT trend-exhaustion ADX C120, NOT bar-range containment C121, NOT RDS C122, NOT renewal rate C123, NOT swing-structure C124, NOT intraday calendar-seasonality residual C125, NOT sign streak C126, NOT OBV divergence C127, NOT Kyle return-on-flow regression C128, NOT Roll lag-1 autocovariance spread C129). PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional intraday price-impact/illiquidity shocks are followed by short-term cross-sectional relief mean reversion; fading the most illiquidity-shocked assets yields positive net OOS after costs. Mechanic: per bar t/asset i r_i[t]=close[t]/close[t-1]-1, volume v_i[t]; amihud_signed=r/v, amihud_abs=|r|/v, amihud_volnorm=|r|/(v*trailing_std(r,L)), amihud_rel=|r|/(v*(trailing_mean(|r|,L)+eps)); causal trailing measure panel over lookback L; cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure; amihud_z=causal trailing z of D over ZLB=168h=2016 bars; when amihud_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest impact / LONG bottom FRAC=1/3 lowest impact; <=-ENTRY_Z flip; else flat; per-asset score (abs(amihud_z)-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261496 per signal; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; FULL literal 2592-config grid (4 measures x dev/placebo x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}) on full real 10x26208 panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30). NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. scripts/run_c130_amihud_illiquidity_shock_mr_costed_oos.py WRITTEN, py_compile OK, selftest OK, smoke-validated on real 400-bar slice (RETRACTED as expected). Full sweep launched 20261222T15:15:00Z (pid 66454, persistent). Required next-session work: wait for sweep completion, confirm reports/real_price_amihud_illiquidity_shock_mr_costed_oos_<ts>.json n_trials=2592 and oos_edge_proven per fail-closed rule, compute SHA256 of metrics.npz + artifact + every report, record c130_status + all SHAs, active_campaign:C131 next_campaign:C132 latest_campaign_done:C130 fresh UTC, verify yaml parses, refresh AGENTS.md, commit ONLY if explicitly requested, EXIT.'
+c130_status: COMPLETE_FORMAL_NEGATIVE
+c130_verdict: RETRACTED
+c130_edge_proven: false
+c130_n_trials: 2592
+c130_n_survive_holm: 0
+c130_n_survive_bh: 0
+c130_n_survive_both: 0
+c130_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c130_stability_pass: false
+c130_mde_pass: false
+c130_attribution_ok: false
+c130_dominant_signal: amihud_signed_dev
+c130_dominant_share: -15.591634991910546
+c130_grid_arithmetic: 4 AMIHUD measures {amihud_signed, amihud_abs, amihud_volnorm, amihud_rel} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c130_metrics_sha256: aea569ff485a68cb0acff3550ab9c63002e0fc6716430345c84e25bb95597703
+c130_features_sha256: a46caf3b472d13528be40c1cda21944b8abf3e3b611562f191eac65c3e230b2b
+c130_artifact: reports/real_price_amihud_illiquidity_shock_mr_costed_oos_20261222T152413Z.json
+c130_artifact_sha256: aa6b68e02ccc65f70f7af8cebdb678b3180046b0940a3cef939e71d889fe8be4
+c130_sweep_runner: scripts/run_c130_amihud_illiquidity_shock_mr_costed_oos.py
+c130_sweep_script_sha256: 7dec3387dc1b9bf3782be3c3fe10735605bb9de71cd96c8854e201e76039824b
+c130_sweep_pid: 66454
+c130_sweep_started_at_utc: '2026-12-22T15:15:00Z'
+c130_sweep_finished_at_utc: '2026-12-22T15:24:13Z'
+c130_metrics_path: data/cache/campaign130_amihud_metrics.npz
+c130_features_path: data/cache/campaign130_amihud_features.npz
+c130_reports_sha256:
+  binding_constraint: fd64f4d155c1420e5ddf5cf790a4edff9400473f2decdb79e7dc247510075afb
+  oos_sweep: 4feb16ca7da6a71c57f3ee01678a17907c7bf37b866c585f9a02d63c3232a13f
+  summary: ad3b2629bcfb73ece7efba51f802a450de8030f6d5ced74f2cbfc4286cc617d5
+  tradable_edge_registry: f148f00f72f242171e049a4498d1e5665ded88fb8fa3889b502c12babaaf0a65
+  verdict: d6d4c656627c3da6db8badf1764849d9be9f1245b3c1e50df317ab5da2854603
+c130_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
