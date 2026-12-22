@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T03:46:27Z'
-handoff_refreshed_at_utc: '2026-12-22T03:46:27Z'
+updated_at_utc: '2026-12-22T03:48:43Z'
+handoff_refreshed_at_utc: '2026-12-22T03:48:43Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,8 +40,8 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C109
-next_campaign: C110
+latest_campaign_done: C110
+next_campaign: C111
 oos_edge_proven: false
 active_campaign: C110
 c94_status: COMPLETE_FORMAL_NEGATIVE
@@ -1869,12 +1869,13 @@ c110_dominant_share: -0.6072877122085285
 c110_metrics_sha256: a45a1ef8a6f9c73448c4a845f5353c8a35c8df7fd4bb963760348ba6205b2daa
 c110_artifact: reports/real_price_market_model_residual_shock_mr_costed_oos_20261222T032751Z.json
 c110_artifact_sha256: a8c713a69efc7e1360bc5e7a0e874b1154b87575891dd0d108e6ebc6220fe3cb
-c110_registry: PENDING
-c110_registry_sha256: PENDING
-c110_registry_emitted_at_utc: PENDING
+c110_registry: reports/strategy_edge_registry_20261222T034515Z.json
+c110_registry_sha256: 02d4268237fc03d2bd79e4253a2c2d0a7782bafff447571ca052baf4d48c336f
+c110_registry_emitted_at_utc: '2026-12-22T03:45:15Z'
 c110_registry_emitter: scripts/emit_campaign110_registry.py (py_compile OK)
-c110_registry_bgp: bgp_29bda73180011wnPHxI4mLcplh (pid 3176, PERSISTENT, RUNNING)
-c110_registry_status: RUNNING
+c110_registry_bgp: bgp_29bda73180011wnPHxI4mLcplh (pid 3176, PERSISTENT, DONE)
+c110_registry_status: DONE
+c110_registry_note: emit_campaign110_registry.py COMPLETE; registry reports/strategy_edge_registry_20261222T034515Z.json SHA 02d4268237fc03d2bd79e4253a2c2d0a7782bafff447571ca052baf4d48c336f emitted at 2026-12-22T03:45:15Z; supersedes C109 registry (pending)
 c110_sweep_bgp: bgp_29bc4e6b5001XZRcNffc358wWA (pid 70175, DONE/EXITED)
 c110_sweep_status: COMPLETE
 c110_sweep_runner: scripts/run_c110_market_model_residual_shock_mr_costed_oos.py
