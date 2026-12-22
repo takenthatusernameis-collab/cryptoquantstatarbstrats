@@ -1,4 +1,4 @@
-**Handoff written:** 2026-12-22T15:34:28Z. **State verified** 2026-12-22T15:34:28Z
+**Handoff written:** 2026-12-22T17:31:00Z. **State verified** 2026-12-22T17:31:00Z
 
 ## AUTHORITATIVE STATUS
 Repo: cryptoquantstatarbstrats (crypto quant stat-arb strategies). Focus: fail-closed, real-data-only costed OOS edge validation. oos_edge_proven=false.
@@ -11,7 +11,7 @@ C131 NEXT FOCUS — PRE-SPECIFY: next genuinely new feature family distinct from
 Full per-campaign SHAs, metrics SHAs, report SHAs, grid arithmetic, dominant signals, and status details: research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden.
 
 ## INITIAL TASK MESSAGE (single durable handoff = AGENTS.md) — C130 DONE / C131 NEXT FOCUS
-[written 2026-12-22T15:33:57Z] C130 is COMPLETE (COMPLETE_FORMAL_NEGATIVE/RETRACTED) — full literal 2592-config costed OOS sweep complete 20261222T152413Z on the real 10x26208 5m panel (NO smoke configs, NO --max-bars). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant amihud_signed_dev share -15.5916, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign130_amihud_metrics.npz SHA aea569ff485a68cb0acff3550ab9c63002e0fc6716430345c84e25bb95597703; artifact reports/real_price_amihud_illiquidity_shock_mr_costed_oos_20261222T152413Z.json SHA aa6b68e02ccc65f70f7af8cebdb678b3180046b0940a3cef939e71d889fe8be4. Report SHAs recorded in research_state/state.yaml. No further C130 work needed.
+[written 2026-12-22T17:31:00Z] C130 is COMPLETE (COMPLETE_FORMAL_NEGATIVE/RETRACTED) — full literal 2592-config costed OOS sweep complete 20261222T152413Z on the real 10x26208 5m panel (NO smoke configs, NO --max-bars). oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant amihud_signed_dev share -15.5916, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Metrics data/cache/campaign130_amihud_metrics.npz SHA aea569ff485a68cb0acff3550ab9c63002e0fc6716430345c84e25bb95597703; artifact reports/real_price_amihud_illiquidity_shock_mr_costed_oos_20261222T152413Z.json SHA aa6b68e02ccc65f70f7af8cebdb678b3180046b0940a3cef939e71d889fe8be4. Report SHAs recorded in research_state/state.yaml. No further C130 work needed.
 
 C131 is NEXT FOCUS and MUST PRE-SPECIFY the next genuinely new feature family (distinct from every C51-C130 campaign). Pre-registration is FIXED BEFORE seeing OOS results. Runner scripts/run_c131_<feature>_shock_mr_costed_oos.py to be written (py_compile OK — smoke is validation, NOT progress).
 
