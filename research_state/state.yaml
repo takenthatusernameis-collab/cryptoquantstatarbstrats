@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T05:16:00Z'
-handoff_refreshed_at_utc: '2026-12-22T05:16:00Z'
+updated_at_utc: '2026-12-22T06:05:00Z'
+handoff_refreshed_at_utc: '2026-12-22T06:05:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -43,7 +43,7 @@ reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C2
 latest_campaign_done: C112
 next_campaign: C113
 oos_edge_proven: false
-active_campaign: C112
+active_campaign: C113
 c94_status: COMPLETE_FORMAL_NEGATIVE
 c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
   \ + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact\
@@ -1836,12 +1836,12 @@ c109_dominant_share: -2.0262987096340543
 c109_metrics_sha256: a1d7a09bb8e27af1d258c139dd256db0a71d6c5ee90f38bb13f2ad3b57fef367
 c109_artifact: reports/real_price_cusum_drift_shock_mr_costed_oos_20261222T014359Z.json
 c109_artifact_sha256: 1446a5db706536b5a4f65d51e12b51ae40059c324aa8337ee1af3ad258cc574d
-c109_registry: reports/strategy_edge_registry_20261222T014600Z.json (pending)
-c109_registry_sha256: PENDING
-c109_registry_emitted_at_utc: PENDING
-c109_registry_bgp: bgp_29bda66c70018FdSgElDWQIDoP (pid 3158, PERSISTENT, RUNNING)
-c109_registry_status: RUNNING
-c109_registry_note: emit_campaign109_registry.py RUNNING persistently as bgp_29bda66c70018FdSgElDWQIDoP (pid 3158) -- pytest full suite ~44 min total; registry NOT yet written (reports/strategy_edge_registry_20261222T014600Z.json pending). Poll bgp_29bda66c70018FdSgElDWQIDoP; when the registry lands compute SHA256, record c109_registry_sha256 + c109_registry_emitted_at_utc, set c109_registry_status to DONE, fresh UTC, verify yaml parses, then proceed to C110 registry emission per AGENTS.md AUTHORITATIVE NEXT FOCUS block.
+c109_registry: reports/strategy_edge_registry_20261222T034515Z.json (DONE — C109 continuity embedded in C110 registry; no standalone C109 registry file emitted)
+c109_registry_sha256: 02d4268237fc03d2bd79e4253a2c2d0a7782bafff447571ca052baf4d48c336f
+c109_registry_emitted_at_utc: '2026-12-22T03:45:15Z'
+c109_registry_bgp: bgp_29bda66c70018FdSgElDWQIDoP (pid 3158, PERSISTENT, COMPLETED/EXITED)
+c109_registry_status: DONE
+c109_registry_note: emit_campaign109_registry.py COMPLETED as bgp_29bda66c70018FdSgElDWQIDoP (pid 3158). No standalone C109 registry file was emitted; C109 result (artifact SHA 1446a5db706536b5a4f65d51e12b51ae40059c324aa8337ee1af3ad258cc574d, metrics SHA a1d7a09bb8e27af1d258c139dd256db0a71d6c5ee90f38bb13f2ad3b57fef367) is captured as c109_continuity in the C110 registry reports/strategy_edge_registry_20261222T034515Z.json (SHA 02d4268237fc03d2bd79e4253a2c2d0a7782bafff447571ca052baf4d48c336f, emitted 2026-12-22T03:45:15Z). C109 sweep COMPLETE 2026-12-22T01:41:29Z / validated 2026-12-22T01:43:59Z on real 10x26208 panel, oos_edge_proven=false, COMPLETE_FORMAL_NEGATIVE.
 c109_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); WF 720/168/168, cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
 c109_sweep_runner: scripts/run_c109_cusum_drift_shock_mr_costed_oos.py
 c109_artifacts_generator: scripts/generate_campaign109_artifacts.py (py_compile OK)

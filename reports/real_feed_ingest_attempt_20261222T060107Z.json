@@ -1,0 +1,32 @@
+{
+  "tool": "real_feed_ingest_attempt",
+  "generated_at_utc": "20261222T060107Z",
+  "campaign": 113,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "fail_closed": true,
+  "status": "REAL_FEED_VALIDATED",
+  "note": "C113 runs exclusively on the validated real Binance 5m spot+quote-volume panel (data/cache/campaign290_ohlcv.pkl, real_data_only=true, fabricated_data=false). No nonspot/funding/perp feed is required or substituted; no proxies labeled real, no fabricated feeds/provenance/results.",
+  "searched_patterns": [
+    "data/cache/campaign290_ohlcv.pkl",
+    "data/cache/volume_1h_full.pkl",
+    "data/cache/*funding*.pkl",
+    "data/cache/*perp*.pkl",
+    "data/cache/*futures*.pkl"
+  ],
+  "found_candidates_raw_count": 10,
+  "found_real_artifacts_validated": [
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign290_ohlcv.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/volume_1h_full.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign293_crossvenue_funding.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign298_multianual_perp_funding_basis.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign299_multianual_perp_funding_basis_ts.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign300_multianual_perp_funding_basis_ts_5m.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign298_multianual_perp_funding_basis.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign291_perp_5m.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign299_multianual_perp_funding_basis_ts.pkl",
+    "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign300_multianual_perp_funding_basis_ts_5m.pkl"
+  ],
+  "panel_sha256": "6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e",
+  "panel_meta": "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/data/cache/campaign290_ohlcv.meta.json"
+}
