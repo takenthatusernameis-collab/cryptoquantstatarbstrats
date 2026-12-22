@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T20:38:00Z'
-handoff_refreshed_at_utc: '2026-12-22T20:38:00Z'
+updated_at_utc: '2026-12-22T20:48:30Z'
+handoff_refreshed_at_utc: '2026-12-22T20:48:30Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,7 +40,7 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C137
+latest_campaign_done: C138
 next_campaign: C139
 oos_edge_proven: false
 active_campaign: C138
@@ -118,7 +118,7 @@ c137_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 ass
 c137_session_update: 'C137 DONE 20261222T201211Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c137_price_acceleration_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_price_acceleration_shock_mr_costed_oos_20261222T201211Z.json SHA 6fb6f9fcea...; metrics data/cache/campaign137_price_acceleration_metrics.npz SHA 80fa9ea3...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant acc_abs_dev share -0.5669, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C137 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C137 NEXT_CAMPAIGN:C138 LATEST_CAMPAIGN_DONE:C137.'
 
 
-c138_status: NOT_STARTED_PRE_SPECIFIED
+c138_status: COMPLETE_FORMAL_NEGATIVE
 c138_pre_specified: >-
   C138 -- Cross-Sectional Intraday Volatility Clustering (Squared-Return and
   Absolute-Return Autocorrelation, AR(1)/AR(2)) Shock Mean Reversion
@@ -196,7 +196,40 @@ c138_pre_specified: >-
   WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or
   single-config result is NOT progress and never substitutes for the full
   literal sweep. NEXT C139 only after C138 status/SHAs recorded in state.yaml.
-c138_session_update: 'C138 PRE-SPECIFIED 20261222T203800Z (NOT_STARTED_PRE_SPECIFIED; full literal 2592-config costed OOS sweep on real 10x26208 5m panel pending; runner to be written; NO smoke configs/NO --max-bars; no fabricated data/proxies; no in-sample tuning; no threshold weakening). ACTIVE_CAMPAIGN:C138 NEXT_CAMPAIGN:C139 LATEST_CAMPAIGN_DONE:C137.'
+c138_session_update: 'C138 DONE 20261222T204830Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c138_volatility_clustering_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_volatility_clustering_shock_mr_costed_oos_20261222T204830Z.json SHA 80d6ca13...; metrics data/cache/campaign138_volatility_clustering_metrics.npz SHA 9b858d6c...; report SHAs recorded below; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant vc_sq_ac2_dev share -1.6136, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C138 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C138 NEXT_CAMPAIGN:C139 LATEST_CAMPAIGN_DONE:C138.'
+c138_verdict: RETRACTED
+c138_edge_proven: false
+c138_any_exposure: true
+c138_all_costs_positive: false
+c138_beats_bh_rule: false
+c138_n_trials: 2592
+c138_n_survive_holm: 0
+c138_n_survive_bh: 0
+c138_n_survive_both: 0
+c138_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c138_stability_pass: false
+c138_mde_pass: false
+c138_attribution_ok: false
+c138_dominant_signal: vc_sq_ac2_dev
+c138_dominant_share: -1.6135810161120587
+c138_grid_arithmetic: 4 volatility-clustering measures {vc_sq_ac1, vc_abs_ac1, vc_sq_ac2, vc_abs_ac2} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c138_metrics_sha256: 9b858d6ced870a9491caa42f08f40a0379da805cfe8344b4f0693ce853b1cf38
+c138_features_sha256: 63e672ef9163b886b9976cc1e0df036658cdf6e883a43fc8855bc163a28e00b6
+c138_artifact: reports/real_price_volatility_clustering_shock_mr_costed_oos_20261222T204830Z.json
+c138_artifact_sha256: 80d6ca13a2bd0e0b7be37308e9a11ebf098cc27855fda8fca994b9e8fd30d577
+c138_sweep_runner: scripts/run_c138_volatility_clustering_shock_mr_costed_oos.py
+c138_sweep_script_sha256: b6b61490dfaafb98e196219bbeaa09233ca75ab6e7f1e091938f2ff778e4def0
+c138_sweep_finished_at_utc: '2026-12-22T20:48:30Z'
+c138_metrics_path: data/cache/campaign138_volatility_clustering_metrics.npz
+c138_features_path: data/cache/campaign138_volatility_clustering_features.npz
+c138_checkpoints: data/cache/_ckpt_c138_volatility_clustering_10x26208/ (6 per-L npz, full 10x26208 panel)
+c138_reports_sha256:
+  binding_constraint: a4d4ca67e38ca56b1e329c2dd2723538a564b3250ab454bb947f1dd8b69409fb
+  oos_sweep: b35cc0e30c023bd070a93e67a9f7f8ef40e9d5169917354aff86f16c8a3eea33
+  summary: d99a3df0b31eaffb2ede3fb24df8468dc4d150987215230bee0843ae9f585247
+  tradable_edge_registry: 90095ba981e6fb7fcb8f7faafa43b4f8683bc6f500acbe270dbffc83063ebbed
+  verdict: b51491992736057ac6062ff69811788c5440171c9e7d26b6c4200cfe53cbc155
+c138_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
   Reversion (adx) -- genuinely new feature family distinct from every C51-C119 campaign
