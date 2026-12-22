@@ -40,11 +40,11 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C125
-next_campaign: C126
+latest_campaign_done: C126
+next_campaign: C127
 oos_edge_proven: false
-active_campaign: C126
-c126_pre_specified: 'C126 -- Cross-Sectional Intraday Consecutive-Direction Sign-Streak Shock Mean Reversion (sstreak) -- genuinely new feature family distinct from every C51-C125 campaign (NOT entropy/volume-stats/close-vol/realized-kernels/skew-kurt/risk-dispersion-autocorr-sign/candlestick-range-position/tp-rate-bar-gap/return-moments/range-realized-vol/lead-lag/vol-dispersion-IQR/RS-momentum/VWAP-dev/Kaufman-ER/overnight-intraday/CUSUM-drift/market-model-residual/range-vol-deviation/volume-Fisher-info/volume-return-correlation/return-vol-correlation/return-skewness/return-kurtosis/return-volume-divergence/candlestick-wick-body-asymmetry/range-expansion/trend-exhaustion/bar-range-containment-breakout/range-distribution-shape/high-low-renewal/swing-structure/intraday-calendar-seasonality-residual): causal per-asset consecutive same-sign close-to-close return streak (OHLC-only, no volume). Four measures {sstreak_signed, sstreak_abs, sstreak_dir, sstreak_strength=signed streak * |return_t|}. PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional intraday sign-streak shocks are followed by short-term cross-sectional exhaustion/reversal; fading the longest up-streak assets (short) and buying the longest down-streak assets (long) yields positive net OOS after costs. Mechanic: per bar t/asset i r_i[t]=close[t]/close[t-1]-1, causal signed streak s_i[t] (+k up-streak, -k down-streak, 0 flat); per-bar measure panel smoothed by causal rolling mean over trailing L; cross-sectional rank_z; D(t) = top-tercile minus bottom-tercile mean measure; streak_z = causal trailing z of D over ZLB=168h=2016 bars; when streak_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 (longest up-streak) / LONG bottom FRAC=1/3 (longest down-streak); <=-ENTRY_Z flip; else flat; per-asset score (streak_z-ENTRY_Z)*sign*rank_z when active else 0 (sign flips on -gate); exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261492 per signal; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; FULL literal 2592-config grid (4 measures x dev/placebo x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}) on full real 10x26208 panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30). NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. scripts/run_c126_signstreak_shock_mr_costed_oos.py WRITTEN, py_compile OK, smoke-validated on real 500-bar slice (RETRACTED as expected). Required work: python3 scripts/run_c126_signstreak_shock_mr_costed_oos.py full sweep no --max-bars; confirm reports/real_price_signstreak_shock_mr_costed_oos_<ts>.json n_trials=2592 and oos_edge_proven per fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c126_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs; active_campaign:C126 next_campaign:C127 latest_campaign_done:C126; verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested; EXIT. Fail-closed, real data only, full literal-2592-config costed OOS sweep, no smoke configs ever as evidence, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
+active_campaign: C127
+c126_status: COMPLETE_FORMAL_NEGATIVE
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
   Reversion (adx) -- genuinely new feature family distinct from every C51-C119 campaign
   (NOT entropy/volume-stats/close-vol/realized-kernels/skew-kurt/risk-dispersion-autocorr-sign/candlestick-range-position/tp-rate-bar-gap/return-moments/range-realized-vol/lead-lag/vol-dispersion-IQR/RS-momentum/VWAP-dev/Kaufman-ER/overnight-intraday/CUSUM-drift/market-model-residual/range-vol-deviation/volume-Fisher-info/volume-return-correlation/return-vol-correlation/return-skewness/return-kurtosis/return-volume-divergence/candlestick-wick-body-asymmetry/range-expansion):
@@ -3400,3 +3400,38 @@ c125_session_update: 'FINAL 2026-12-22T13:21:05Z: C125 Cross-Sectional Intraday
   share -0.7910. Artifact reports/real_price_intraday_seasonality_residual_shock_mr_costed_oos_20261222T132105Z.json
   SHA aeed0dcd..., metrics data/cache/campaign125_iseas_metrics.npz SHA 36408bf5....
   C125 DONE -> C126 is NEXT FOCUS.'
+
+c126_status: COMPLETE_FORMAL_NEGATIVE
+c126_verdict: RETRACTED
+c126_edge_proven: false
+c126_any_exposure: true
+c126_all_costs_positive: false
+c126_beats_bh_rule: false
+c126_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c126_n_trials: 2592
+c126_grid_arithmetic: 4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c126_n_survive_holm: 0
+c126_n_survive_bh: 0
+c126_n_survive_both: 0
+c126_stability_pass: false
+c126_mde_pass: false
+c126_attribution_ok: false
+c126_dominant_signal: sstreak_strength_dev
+c126_dominant_share: -1.7594591770750938
+c126_metrics_sha256: 4d88facbc25175c97859d01375f261f69a602faca79720530412336666241fbe
+c126_artifact: reports/real_price_signstreak_shock_mr_costed_oos_20261222T140206Z.json
+c126_artifact_sha256: 38deb14a6a9c73f44961458c2dc2d7705bf37b3c6773f9083abf797c5dd4dea3
+c126_sweep_runner: scripts/run_c126_signstreak_shock_mr_costed_oos.py (py_compile OK, smoke-validated on real slice, full literal 2592-config sweep COMPLETE)
+c126_metrics_path: data/cache/campaign126_sstreak_metrics.npz
+c126_features_path: data/cache/campaign126_sstreak_features.npz
+c126_checkpoints: data/cache/_ckpt_c126_sstreak_10x26208/ (24 per-L npz)
+c126_reports_sha256:
+  binding_constraint: f6bbfb66d47d35b987279ac699de0e0029b3823f0fee4b167233d2737aa6a935
+  oos_sweep: 742dfaa8eb7fe857f241cb2cf63d4bd8708e89a446ff8dcd4434efd01d3125bf
+  summary: 3ca9f0e136437ae970fc830b319bae7021345bc9786a7f6defe2aef39917e037
+  tradable_edge_registry: c2297b00591b01751c11da9591c8323b00194c90bef8f8bba90925220eaf2a0b
+  verdict: f03704668bad22908f3e1efac34081e941d709a48756b97df340ffc35b7f9432
+c126_sweep_finished_at_utc: '2026-12-22T14:02:06Z'
+c126_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c126_session_update: 'FINAL 2026-12-22T14:10:37Z: C126 Cross-Sectional Intraday Consecutive-Direction Sign-Streak Shock Mean Reversion (sstreak) FULL LITERAL 2592-CONFIG COSTED OOS SWEEP COMPLETE on the full real 10x26208 5m panel (10 assets, 26208 bars, NO smoke). Feature checkpoints COMPLETE in data/cache/_ckpt_c126_sstreak_10x26208/ (24 per-L npz). GENUINELY NEW FAMILY distinct from C51-C125: causal per-asset consecutive same-sign close-to-close return streak (OHLC-only, no volume); 4 measures sstreak_signed/sstreak_abs/sstreak_dir/sstreak_strength; cross-sectionally ranked; gated by causal z of cross-sectional spread D(t) over ZLB=168h; when streak_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 longest up-streak / LONG bottom FRAC=1/3 longest down-streak; <=-ENTRY_Z flip; else flat; per-asset score (streak_z-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261492; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same OOS windows. oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability/mde/attribution false; dominant sstreak_strength_dev share -1.7595. Artifact reports/real_price_signstreak_shock_mr_costed_oos_20261222T140206Z.json SHA 38deb14a..., metrics data/cache/campaign126_sstreak_metrics.npz SHA 4d88facb.... C126 DONE -> C127 is NEXT FOCUS.'
+c125_pre_specified: c125_status recorded above (kept for handoff continuity). C125 DONE (COMPLETE_FORMAL_NEGATIVE/RETRACTED).
