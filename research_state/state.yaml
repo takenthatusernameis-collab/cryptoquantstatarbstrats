@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C143
-next_campaign: C144
+latest_campaign_done: C144
+next_campaign: C145
 oos_edge_proven: false
-active_campaign: C143
+active_campaign: C144
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -4415,3 +4415,91 @@ c143_reports_sha256:
   verdict: 43c777566b9541adcc62d03bf7904601df7cdbc3c4aafe86384ba3d2d7250e59
 c143_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c143_session_update: 'C143 DONE 20261222T225909Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c143_signed_range_impulse_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_signed_range_impulse_shock_mr_costed_oos_20261222T225909Z.json SHA cacc2302...; metrics data/cache/campaign143_signed_range_impulse_shock_mr_metrics.npz SHA a8352a7f...; features data/cache/campaign143_signed_range_impulse_shock_mr_features.npz SHA 1fa5dd7d...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant sr_impulse_dev share -2.460459437711284, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C143 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C143 NEXT_CAMPAIGN:C144 LATEST_CAMPAIGN_DONE:C143.'
+c144_pre_specified: >-
+  C144 -- Cross-Sectional Intraday Close-to-Open Signed Range (Intraday Bar
+  Direction x Range Magnitude) Shock Mean Reversion (cosr_impulse /
+  cosr_impulse_volnorm / cosr_impulse_rel / cosr_impulse_dev), GENUINELY NEW
+  FEATURE FAMILY distinct from every C51-C143 campaign (cosr_impulse_i[t] =
+  sign(close[t]-open[t]) * (high[t]-low[t]), intraday bar close-to-open
+  direction x intraday range; NOT C143 which uses close-to-close direction;
+  NOT C142 unsigned GK/Parkinson range-vol autocorr; NOT C139 unsigned ATR
+  level; NOT C140 unsigned price efficiency; NOT C141 sign-run length sign-
+  only). Placebo seed 20261514. PRE-STATED HYPOTHESIS fixed before seeing OOS
+  results: cross-sectional differences in intraday close-to-open signed range
+  are followed by short-term cross-sectional reversal as the bar impulse
+  fades; fading the most extreme close-to-open signed-range assets yields
+  positive net OOS after costs. Mechanic: per bar t/asset i causal
+  cosr_impulse_i[t] = sign(close[t]-open[t]) * (high[t]-low[t]) (0 at t=0 /
+  flat bar); four measures = causal trailing level/volnorm/rel/dev of
+  cosr_impulse over L; cross-sectional rank_z; D(t)=top-tercile minus
+  bottom-tercile mean measure; cosr_z(t)=causal trailing z of D over
+  ZLB=168h=2016 bars; when cosr_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 strongest
+  positive / LONG bottom FRAC=1/3 strongest negative; <=-ENTRY_Z flip; else
+  flat; per-asset score (|cosr_z|-ENTRY_Z)*sign*rank_z when active else 0
+  (sign=-1 on +gate so high positive impulse -> SHORT); exec t->t+1, rebalance
+  every H bars; iid-permuted placebo seed 20261514 per signal (iid-permuted
+  per-bar close-to-open signed range series); WF 720/168/168; cost grid
+  fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config
+  grid: 4 close-to-open signed-range measures x {dev,
+  iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3
+  rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+  {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials;
+  5 standard cost slices {0,5,10,20,40}bps; 5 standard reports
+  (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) +
+  metrics.npz + consolidated artifact. Panel:
+  data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV,
+  real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
+  SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO
+  --max-bars ever; no fabricated data/proxies; no in-sample tuning; no
+  threshold weakening. Runner scripts/run_c144_close_to_open_signed_range_shock_mr_costed_oos.py
+  to be written (py_compile OK + selftest OK -- smoke is validation, NOT
+  progress), then FULL literal 2592-config costed OOS sweep required
+  (python3 scripts/run_c144_close_to_open_signed_range_shock_mr_costed_oos.py,
+  NO --max-bars). Then: confirm reports/real_price_close_to_open_signed_range_shock_mr_costed_oos_<ts>.json
+  with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule;
+  compute SHA256 of metrics.npz + artifact + every report; record c144_status
+  (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in
+  research_state/state.yaml (active_campaign:C144 next_campaign:C145
+  latest_campaign_done:C144 fresh UTC); verify yaml parses; refresh AGENTS.md
+  header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY
+  if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF
+  exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
+  WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or
+  single-config result is NOT progress and never substitutes for the full
+  literal sweep. NEXT C145 only after C144 status/SHAs recorded in state.yaml.
+c144_status: COMPLETE_FORMAL_NEGATIVE
+c144_verdict: RETRACTED
+c144_edge_proven: false
+c144_any_exposure: true
+c144_all_costs_positive: false
+c144_beats_bh_rule: false
+c144_n_trials: 2592
+c144_n_survive_holm: 0
+c144_n_survive_bh: 0
+c144_n_survive_both: 0
+c144_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c144_stability_pass: false
+c144_mde_pass: false
+c144_attribution_ok: false
+c144_dominant_signal: cosr_impulse_dev
+c144_dominant_share: -2.482215971863659
+c144_grid_arithmetic: 4 close-to-open signed-range measures {cosr_impulse, cosr_impulse_volnorm, cosr_impulse_rel, cosr_impulse_dev} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c144_metrics_sha256: a660a0e243be0bb876d4a37d6b3af297ac0dc90173afff1dcaf956e2d0ca8912
+c144_features_sha256: 7f2291caded2e7b265688fbbce7c8d52d61f6b624afc420c05ee8ff0c02d361c
+c144_artifact: reports/real_price_close_to_open_signed_range_shock_mr_costed_oos_20261222T233016Z.json
+c144_artifact_sha256: 2cd7d165c338f031411ede798a4520115ca0d3967d77a69c0c051c7be6617c79
+c144_sweep_runner: scripts/run_c144_close_to_open_signed_range_shock_mr_costed_oos.py
+c144_sweep_script_sha256: ddac79d479c375e64b13004515b1406880d62e0f1761fe0f6d1d59fd6922ab66
+c144_sweep_finished_at_utc: '2026-12-22T23:30:16Z'
+c144_metrics_path: data/cache/campaign144_close_to_open_signed_range_shock_mr_metrics.npz
+c144_features_path: data/cache/campaign144_close_to_open_signed_range_shock_mr_features.npz
+c144_checkpoints: data/cache/_ckpt_c144_close_to_open_signed_range_shock_mr_10x26208/ (6 per-L npz, full 10x26208 panel)
+c144_reports_sha256:
+  binding_constraint: 929b8c710e2744027e3b8aa892b920d566eeb7da03f7e9abe50001e5c55d5ec7
+  oos_sweep: 41fb8c5a5b1deef2488661830f161394eb41391ccecc72342cfd4889ed7b68f7
+  summary: 236df86134f369a84e07e64dd591d224621ee722a9fb942ef1e04804db8c75d8
+  tradable_edge_registry: 021557786f92020d9f4fb2bc475f29ad544254856e59226bc162667c38b4a0bc
+  verdict: 2373ce205e8486f75604e850fbdb90724bfc28baa3ce08e91bcb805d6ce3c324
+c144_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c144_session_update: 'C144 DONE 20261222T233016Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c144_close_to_open_signed_range_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_close_to_open_signed_range_shock_mr_costed_oos_20261222T233016Z.json SHA 2cd7d165...; metrics data/cache/campaign144_close_to_open_signed_range_shock_mr_metrics.npz SHA a660a0e2...; features data/cache/campaign144_close_to_open_signed_range_shock_mr_features.npz SHA 7f2291ca...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant cosr_impulse_dev share -2.482215971863659, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C144 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C144 NEXT_CAMPAIGN:C145 LATEST_CAMPAIGN_DONE:C144.'
