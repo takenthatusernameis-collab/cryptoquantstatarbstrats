@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T15:25:00Z'
-handoff_refreshed_at_utc: '2026-12-22T15:25:00Z'
+updated_at_utc: '2026-12-22T17:48:10Z'
+handoff_refreshed_at_utc: '2026-12-22T17:48:10Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,7 +40,7 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C130
+latest_campaign_done: C131
 next_campaign: C132
 oos_edge_proven: false
 active_campaign: C131
@@ -3566,3 +3566,42 @@ c130_reports_sha256:
   tradable_edge_registry: f148f00f72f242171e049a4498d1e5665ded88fb8fa3889b502c12babaaf0a65
   verdict: d6d4c656627c3da6db8badf1764849d9be9f1245b3c1e50df317ab5da2854603
 c130_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+
+c131_pre_specified: 'C131 -- Cross-Sectional Intraday Drawdown-from-Peak Shock Mean Reversion (drawdown_depth/drawdown_log/drawdown_volnorm/drawdown_rel), GENUINELY NEW FEATURE FAMILY distinct from every C51-C130 campaign (NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT volume statistics C70-C78, NOT realized variance/kernels C79-C84, NOT risk/dispersion/autocorr/sign C85-C89, NOT candlestick range-position C98, NOT turning-point/bar-gap C99-C100, NOT return moments/extremes C101, NOT range-based realized vol C102, NOT lead-lag C103, NOT vol-dispersion IQR C104, NOT RS momentum C105, NOT VWAP-dev C106, NOT Kaufman ER C107, NOT overnight-intraday divergence C108, NOT CUSUM drift C109, NOT market-model residual C110, NOT range-vol deviation C111, NOT volume Fisher info C112, NOT volume-return correlation C113, NOT return-vol correlation C114, NOT return-skewness C115, NOT return-kurtosis C116, NOT return-volume divergence C117, NOT candlestick wick-body asymmetry C118, NOT range-expansion C119, NOT trend-exhaustion ADX C120, NOT bar-range containment C121, NOT RDS C122, NOT renewal rate C123, NOT swing-structure C124, NOT intraday calendar-seasonality residual C125, NOT sign streak C126, NOT OBV divergence C127, NOT Kyle return-on-flow regression C128, NOT Roll lag-1 autocovariance spread C129, NOT Amihud price-impact/illiquidity ratio C130). PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional intraday drawdown-from-peak shocks are followed by short-term cross-sectional recovery/pullback mean reversion; fading assets furthest from their rolling peak yields positive net OOS after costs. Mechanic: per bar t/asset i close c_i[t], rolling peak p_i[t]=max(c_i[t-L+1:t]) causal; dd_depth=(p-c)/p, dd_log=log(p/c), dd_volnorm=dd_depth/trailing_std(r,L), dd_rel=dd_depth/(trailing_mean(dd_depth,L)+eps); causal trailing measure panel over lookback L; cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure; dd_z=causal trailing z of D over ZLB=168h=2016 bars; when dd_z>=ENTRY_Z(1.0) LONG top FRAC=1/3 deepest drawdown / SHORT bottom FRAC=1/3 at-peak; <=-ENTRY_Z flip; else flat; per-asset score (abs(dd_z)-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261497 per signal (permuted close level path); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; FULL literal 2592-config grid (4 measures x dev/placebo x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}) on full real 10x26208 panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30). NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. scripts/run_c131_drawdown_peak_shock_mr_costed_oos.py WRITTEN, py_compile OK, selftest OK. Full sweep completed 20261222T174657Z.'
+c131_status: COMPLETE_FORMAL_NEGATIVE
+c131_verdict: RETRACTED
+c131_edge_proven: false
+c131_any_exposure: true
+c131_all_costs_positive: false
+c131_beats_bh_rule: false
+c131_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c131_n_trials: 2592
+c131_n_survive_holm: 0
+c131_n_survive_bh: 0
+c131_n_survive_both: 0
+c131_stability_pass: false
+c131_mde_pass: false
+c131_attribution_ok: false
+c131_dominant_signal: drawdown_volnorm_dev
+c131_dominant_share: -3.7062988638631915
+c131_grid_arithmetic: 4 DRAWDOWN measures {drawdown_depth, drawdown_log, drawdown_volnorm, drawdown_rel} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c131_metrics_sha256: 18f2c5b3d3b3d0b468e2417e524ac442cfb66560acdb4cedecfa9b8794ee828e
+c131_features_sha256: 329cfe9aaf691897642abfcf7258173f3682cd4787eee5690cde8584a83f36cf
+c131_artifact: reports/real_price_drawdown_peak_shock_mr_costed_oos_20261222T174657Z.json
+c131_artifact_sha256: ebb0494702f4d4d7fd763eb52558fb5b3eb274d6932a070cf08101c9209e4b21
+c131_sweep_runner: scripts/run_c131_drawdown_peak_shock_mr_costed_oos.py
+c131_sweep_script_sha256: 545d95613108bcbcb9488c86ff1c809562656b908dd58b875ac32b98a2e7fb65
+c131_sweep_pid: 6489
+c131_sweep_started_at_utc: '2026-12-22T17:40:00Z'
+c131_sweep_finished_at_utc: '2026-12-22T17:46:57Z'
+c131_metrics_path: data/cache/campaign131_drawdown_peak_metrics.npz
+c131_features_path: data/cache/campaign131_drawdown_peak_features.npz
+c131_checkpoints: data/cache/_ckpt_c131_drawdown_peak_10x26208/ (6 per-L npz, full 10x26208 panel)
+c131_reports_sha256:
+  binding_constraint: e2cb4d2202cb8a37bc5fd77b802244a8926b3194f8eef052588dc73d32d67dd3
+  oos_sweep: e91e9199e4cb20461a6d4f399cdaf3f2b7f5efaaa8fcd0807ad3d52cc252f5c7
+  summary: 93d5287d3109fc3d92061d2b757aba1958401befadc3cf01a4d9bee0289e98b9
+  tradable_edge_registry: b7eeae76c638bbf2997733f79de05c26c67ccfd525ad6bae1142b8b0d5c17445
+  verdict: 0e5eb7aa25e7e946250b1bdf47b4b12b1c6799a7cf03d6b43812e7c48d8ef87b
+c131_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c131_session_update: 'C131 DONE 20261222T174657Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c131_drawdown_peak_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_drawdown_peak_shock_mr_costed_oos_20261222T174657Z.json SHA ebb04947...; metrics data/cache/campaign131_drawdown_peak_metrics.npz SHA 18f2c5b3...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant drawdown_volnorm_dev share -3.7063, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C131 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C131 NEXT_CAMPAIGN:C132 LATEST_CAMPAIGN_DONE:C131.'
