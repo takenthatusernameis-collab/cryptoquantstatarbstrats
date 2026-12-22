@@ -223,30 +223,8 @@ bottlenecks_note: 'BOTTLENECKS REMOVED 2026-12-22T14:18:33Z: stale queued_next_c
   processes running. NEXT C128 KIP shock MR pre-specified; full literal 2592-config
   sweep required, no smoke configs as evidence. C112 CLOSED, C113-C126 DONE, C127
   DONE.'
-queued_next_campaign: C128
-queued_next_campaign_note: 'STALE C69/C70 queue CLEARED: C69-C126 all complete; C127
-  DONE (COMPLETE_FORMAL_NEGATIVE, RETRACTED, 2592-config sweep 20261222T141723Z, artifact
-  reports/real_price_obv_divergence_shock_mr_costed_oos_20261222T141723Z.json SHA
-  cf37fe7c..., metrics data/cache/campaign127_obv_divergence_metrics.npz SHA 2f104557...).
-  NEXT C128 = Cross-Sectional Intraday Kyle-Price-Impact (KIP) Shock Mean Reversion
-  (kip), genuinely new family distinct from C51-C127: causal per-asset rolling regression
-  of absolute 5m return on signed bar volume (price impact per unit flow), normalized
-  by trailing volatility, cross-sectional rank_z, D=top-tercile minus bottom-tercile
-  mean, z over ZLB=2016 bars, gate |z|>=1.0 (short high-impact/long low-impact when
-  z>=+1, flip when z<=-1), exec t->t+1, rebalance H, iid-permuted placebo seed 20261494,
-  WF 720/168/168, cost grid 0/5/10/20/40bps, B&H same WF, 4 measures x 2 x 6 L {60,120,240,480,960,1920}
-  x 3 H {1,4,12} x 3 fees x 3 slips x 2 cost variants = 2592 on full real 10x26208
-  5m panel. MUST write scripts/run_c128_kyle_price_impact_shock_mr_costed_oos.py (+
-  generate/emit helpers), py_compile OK, smoke-validate on real slice (RETRACTED as
-  expected, NOT progress), then RUN FULL literal 2592-config sweep NO smoke configs/NO
-  --max-bars -> confirm artifact n_trials=2592 and oos_edge_proven per fail-closed
-  rule -> compute SHA256 of metrics.npz + artifact + every report -> record c128_status
-  + all SHAs in research_state/state.yaml (active_campaign:C128 next_campaign:C129
-  latest_campaign_done:C128 fresh UTC) -> verify yaml parses -> refresh AGENTS.md
-  header + INITIAL TASK MESSAGE + campaigns list with fresh UTC -> commit ONLY if
-  explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0
-  AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else
-  COMPLETE_FORMAL_NEGATIVE.'
+queued_next_campaign: C129
+queued_next_campaign_note: 'BOTTLENECK CLEARED 2026-12-22T15:00:48Z: stale queued_next_campaign=C128 (from C128 sweep completion) replaced with C129; C112 CLOSED, C113-C128 all COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592-config costed OOS sweeps on real 10x26208 5m panel unless noted). No sweep processes running. NEXT C129 = Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel), genuinely new family distinct from C51-C128 (Roll lag-1 return autocovariance implied effective spread; NOT return-on-flow price impact C128, NOT entropy/fractal/vol/volume-stats). Runner scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py written (py_compile OK, selftest OK). ONLY remaining work: RUN THE FULL literal 2592-config costed OOS sweep on full real 10x26208 5m panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30): python3 scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py NO smoke configs ever, NO --max-bars ever. Then confirm artifact n_trials=2592 + oos_edge_proven per fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c129_status + SHAs (active_campaign:C129 next_campaign:C130 latest_campaign_done:C129 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list; commit ONLY if explicitly requested; EXIT. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.'
 space_status: NO_EDGE_C281B_C448
 c62_status: COMPLETE_FORMAL_NEGATIVE
 c62_verdict: RETRACTED

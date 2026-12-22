@@ -1,17 +1,31 @@
-**Handoff written:** 2026-12-22T14:37:11Z. **State verified** 2026-12-22T14:37:11Z
+**Handoff written:** 2026-12-22T15:00:48Z. **State verified** 2026-12-22T15:00:48Z
 
 ## AUTHORITATIVE STATUS
 Repo: cryptoquantstatarbstrats (crypto quant stat-arb strategies). Focus: fail-closed, real-data-only costed OOS edge validation. oos_edge_proven=false.
 C112 CLOSED. C113-C127 DONE (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweeps on the real 10x26208 5m panel unless noted).
-C128 DONE 20261222T142816Z — Cross-Sectional Intraday Kyle-Price-Impact (KIP) Shock Mean Reversion (kip), COMPLETE_FORMAL_NEGATIVE/RETRACTED, n_trials=2592, oos_edge_proven=false.
+C128 DONE 20261222T142816Z — Cross-Sectional Intraday Kyle-Price-Impact (KIP) Shock Mean Reversion (kip), COMPLETE_FORMAL_NEGATIVE/RETRACTED, n_trials=2592, oos_edge_proven=false. Artifact reports/real_price_kyle_price_impact_shock_mr_costed_oos_20261222T142816Z.json; metrics data/cache/campaign128_kip_metrics.npz. SHAs recorded in research_state/state.yaml.
 C129 NEXT FOCUS — PRE-SPECIFIED: Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel), genuinely new family distinct from every C51-C128 campaign (Roll's lag-1 return autocovariance implied effective spread; NOT return-on-flow price impact C128, NOT entropy/fractal/vol/volume-stats). Runner scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py written (py_compile OK, selftest OK). Full literal 2592-config costed OOS sweep on the real 10x26208 5m panel is REQUIRED next (NO smoke configs as evidence, NO --max-bars).
 
 Full per-campaign SHAs, metrics SHAs, report SHAs, grid arithmetic, dominant signals, and status details: research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden.
 
 ## INITIAL TASK MESSAGE (single durable handoff = AGENTS.md) — C128 DONE / C129 NEXT FOCUS
-[written 2026-12-22T14:31:07Z] C128 is COMPLETE (COMPLETE_FORMAL_NEGATIVE/RETRACTED) — full literal 2592-config costed OOS sweep complete 20261222T142816Z on the real 10x26208 5m panel (NO smoke configs, NO --max-bars). Artifact reports/real_price_kyle_price_impact_shock_mr_costed_oos_20261222T142816Z.json SHA 4bd064fa...; metrics data/cache/campaign128_kip_metrics.npz SHA 963b09a2...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, dominant kip_abs_dev share -1.6097, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Runner scripts/run_c128_kyle_price_impact_shock_mr_costed_oos.py written (py_compile OK, selftest OK, smoke-validated on real 300-bar slice RETRACTED as expected — smoke is validation, NOT progress), then full sweep ran. Stale 20261107 campaign128_execution_summary (old mislabeled C128) moved to archive/stale_c128/ as non-evidence. active_campaign:C128 next_campaign:C129 latest_campaign_done:C128 fresh UTC. Results recorded in research_state/state.yaml (c128_status=COMPLETE_FORMAL_NEGATIVE + all SHAs); yaml parses OK.
+[written 2026-12-22T15:00:48Z] C128 is COMPLETE (COMPLETE_FORMAL_NEGATIVE/RETRACTED) — full literal 2592-config costed OOS sweep complete 20261222T142816Z on the real 10x26208 5m panel (NO smoke configs, NO --max-bars). No further C128 work needed.
 
-NEXT-SESSION COMMAND: C128 is COMPLETE. No further C128 work needed. C129 is NEXT FOCUS and MUST PRE-SPECIFY the next genuinely new feature family (distinct from every C51-C128 campaign), pre-register BEFORE seeing OOS results, write scripts/run_c129_<feature>_shock_mr_costed_oos.py (+ scripts/generate_campaign129_artifacts.py + scripts/emit_campaign129_registry.py), py_compile OK, smoke-validate on a real slice (RETRACTED as expected — smoke is validation, NOT progress), then RUN THE FULL literal 2592-config costed OOS sweep on the full real 10x26208 5m panel (NO smoke configs ever, NO --max-bars): python3 scripts/run_c129_<feature>_shock_mr_costed_oos.py -> confirm reports/real_price_<feature>_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule -> compute SHA256 of metrics.npz + artifact + every report -> record c129_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C129 next_campaign:C130 latest_campaign_done:C129 fresh UTC) -> verify yaml parses -> refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC -> commit ONLY if explicitly requested -> EXIT SESSION. Fail-closed, real data only, full literal-2592-config costed OOS sweep, no smoke configs ever as evidence, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
+C129 is NEXT FOCUS and MUST PRE-SPECIFY the next genuinely new feature family (distinct from every C51-C128 campaign): Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel). Pre-registration is FIXED BEFORE seeing OOS results. Runner scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py written (py_compile OK, selftest OK — smoke is validation, NOT progress).
+
+THE ONLY TASK FOR THIS SESSION: RUN THE FULL literal 2592-config costed OOS sweep on the full real 10x26208 5m panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30):
+  python3 scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py
+  NO smoke configs ever. NO --max-bars ever. No fabricated data/proxies. No in-sample tuning. No threshold weakening.
+
+Then:
+  -> confirm reports/real_price_roll_effective_spread_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule
+  -> compute SHA256 of metrics.npz + artifact + every report
+  -> record c129_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C129 next_campaign:C130 latest_campaign_done:C129 fresh UTC)
+  -> verify yaml parses
+  -> refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC
+  -> commit ONLY if explicitly requested -> EXIT SESSION
+
+Fail-closed, real data only, full literal-2592-config costed OOS sweep, no smoke configs ever as evidence, no fabricated data/proxies, no in-sample tuning, no threshold weakening. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
 
 Heavy work is mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep. ONLY metric that matters = advancing the locked campaign chain to full literal-2592-config costed OOS sweeps on the full available real panel.
 
