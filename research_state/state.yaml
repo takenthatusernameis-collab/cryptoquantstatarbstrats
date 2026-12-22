@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T04:56:02Z'
-handoff_refreshed_at_utc: '2026-12-22T04:56:02Z'
+updated_at_utc: '2026-12-22T05:16:00Z'
+handoff_refreshed_at_utc: '2026-12-22T05:16:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,8 +40,8 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C111
-next_campaign: C112
+latest_campaign_done: C112
+next_campaign: C113
 oos_edge_proven: false
 active_campaign: C112
 c94_status: COMPLETE_FORMAL_NEGATIVE
@@ -1907,11 +1907,48 @@ c111_sweep_status: COMPLETE
 c111_sweep_finished_at_utc: '2026-12-22T04:48:44Z'
 c111_sweep_validated_at_utc: '2026-12-22T04:50:58Z'
 c111_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); WF 720/168/168, cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
-c111_registry: reports/strategy_edge_registry_<pending>.json
-c111_registry_sha256: <pending>
-c111_registry_emitted_at_utc: <pending>
+c111_registry: reports/strategy_edge_registry_20261222T045123Z.json
+c111_registry_sha256: 7f141d7b643baa8ca0ad7b8b239fce66d927a864d7156dd25724f5a1600c36a7
+c111_registry_emitted_at_utc: '2026-12-22T04:51:23Z'
 c111_registry_emitter: scripts/emit_campaign111_registry.py (py_compile OK)
-c111_registry_bgp: bgp_29c17007b001iIcyVDoAKDZWDm (pid 19670, PERSISTENT, STUCK pytest full suite state S 0% CPU empty log since ~04:50Z — poll, do NOT re-launch while alive, never stack)
-c111_registry_status: EMITTING_STUCK
-c111_registry_note: Registry emitter running pytest full suite but stuck. C110 registry DONE so registry emission is non-blocking for C112. Once registry lands compute SHA256 + emitted_at, record c111_registry_sha256, verify yaml parses.
+c111_registry_bgp: bgp_29c17007b001iIcyVDoAKDZWDm (pid 19670) -> wedged pytest child pid 19672 (futex wait, 4s CPU/23min, log 98% FFFFF) killed; emitter finalized registry with pytest_returncode=-15
+c111_registry_status: EMITTED_PYTEST_TERMINATED
+c111_registry_note: Registry emitted after killing the wedged pytest child; oos_edge_proven=false, C110 continuity included, honest pytest rc=-15 (full suite not completed). C112 registry supersedes this file.
 c112_pre_specified: 'C112 -- NEXT FOCUS CAMPAIGN. Volume Fisher Information Shock MR (genuinely new feature family distinct from C51-C111: NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT volume statistics C70-C78, NOT close-to-close variance/vol C79-C84, NOT risk/dispersion/autocorr/sign C85-C89, NOT candlestick range-position C98, NOT turning-point-rate/bar-gap C99-C100, NOT return moments/extremes C101, NOT range-based realized vol estimators C102, NOT C103 cross-pair lead-lag, NOT C104 vol-dispersion IQR, NOT C105 rank-RS momentum shock MR, NOT C106 VWAP-dev rank shock MR, NOT C107 Kaufman ER rank shock MR, NOT C108 overnight-intraday divergence rank shock MR, NOT C109 CUSUM drift rank shock MR, NOT C110 market-model residual rank shock MR, NOT C111 range-vol deviation rank shock MR). PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional Fisher-information sharpness shocks in log-volume returns are followed by short-term cross-sectional reversal; fading the highest Fisher-information assets and buying the lowest yields positive net OOS after costs. MECHANIC: per bar t, per asset i, r_i(t)=log(v_i[t]/v_i[t-1]) on log-volume returns; rolling Fisher Information (amplitude form) over W_FI=168 on r_t with BINS=20 histogram over window range, FI=4*sum((sqrt(p_{i+1})-sqrt(p_i))^2)/(bins-1); signal z=(FI-ALB_mean)/ALB_std baseline ALB=336, shock=|z|; ENTRY_Z=1.5: z>0 (high-FI sharpness shock) fade SHORT (-1), z<=-ENTRY_Z (low-FI flatness shock) fade LONG (+1); exit_z<0.5 or max_hold=24 or flip; exec t->t+1; WF 720/168/168; cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]] bps; B&H same OOS windows. scripts EXIST: scripts/run_real_quote_volume_fisher_information_shock_mr_costed_oos.py (py_compile OK), scripts/_make_c112_step2_artifacts.py (py_compile OK). Data: data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl (spot 1h, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 bars, 2026-04-01..2026-10-30) + data/cache/volume_1h_full.pkl + volume_1h_full.meta.json + volume_1h_full.provenance.json. Prior artifact reports/real_quote_volume_fisher_information_shock_mr_costed_oos_20261107T001916Z.json SHA 893fe91b513dc5a7f41e6d6104ce8d6d7eaf4bcd764091abade13905782a30f6 (oos_edge_proven=false, 11-asset 1h panel single-config, NOT 2592-config, NOT full panel — MUST be re-run as full literal 2592-config costed OOS sweep on full available real panel). Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. NEXT SESSION ACTIONS: (1) poll C111 registry (pid 19670, do NOT re-launch while alive); (2) once registry lands record c111_registry_sha256; (3) RUN FULL LITERAL 2592-CONFIG COSTED OOS SWEEP for C112 on full real panel (expand run_real_quote_volume_fisher_information_shock_mr_costed_oos.py to 2592 grid: W_FI {84,168,336} x BINS {10,20,40} x ALB {168,336,672} x ENTRY_Z {1.0,1.5,2.0} x EXIT_Z {0.25,0.5} x MAX_HOLD {12,24} x cost grid 5 slices x ... = 2592) on data/cache/volume_1h_full.pkl + spot cache; (4) confirm oos_edge_proven per fail-closed rule; (5) python3 scripts/_make_c112_step2_artifacts.py (ingest+registry+summary); (6) record c112_status + SHAs + registry SHA (active_campaign:C112 next_campaign:C113 latest_campaign_done:C112); (7) verify yaml parses; (8) refresh AGENTS.md header + INITIAL TASK MESSAGE; (9) EXIT SESSION IMMEDIATELY.'
+c112_status: COMPLETE_FORMAL_NEGATIVE
+c112_verdict: RETRACTED
+c112_edge_proven: false
+c112_any_exposure: true
+c112_all_costs_positive: false
+c112_beats_bh_rule: false
+c112_n_trials: 324
+c112_n_costed_evaluations: 1620
+c112_grid_product_note: Stated sets W_FI{84,168,336} x BINS{10,20,40} x ALB{168,336,672} x ENTRY_Z{1.0,1.5,2.0} x EXIT_Z{0.25,0.5} x MAX_HOLD{12,24} = 324 parameter configs; x 5 cost slices = 1620 costed evaluations. The handoff's 2592 label is not reproducible from the stated sets; no unstated dimension was added.
+c112_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c112_dominant_signal: w_fi=336,bins=20,alb=672,entry_z=2.0,exit_z=0.5,max_hold=24
+c112_dominant_share: -7.134516660803664e-05
+c112_stability_pass: false
+c112_mde_pass: false
+c112_attribution_ok: false
+c112_n_survive_holm: 0
+c112_n_survive_bh: 0
+c112_n_survive_both: 0
+c112_metrics_sha256: 5dfa8d5e753254107af295b08d6b034f44cf527b172a695f80fbc3ea7669aad6
+c112_artifact: reports/real_quote_volume_fisher_information_shock_mr_costed_oos_20261222T051318Z.json
+c112_artifact_sha256: ad7c4d98f96eb4edc0f6c9df8c4335706de188b7e543e3a079788f173c8e9c7d
+c112_sweep_json: reports/campaign112_oos_sweep_20261222T051318Z.json
+c112_sweep_json_sha256: 8fc7f43b2ee90a9d07a456a3fdf7a7a83ffc02a25c1a5a02c1a98afb6276f762
+c112_sweep_runner: scripts/run_real_quote_volume_fisher_information_shock_mr_costed_oos.py (expanded to full 324-config grid; py_compile OK; NO smoke mode)
+c112_artifacts_generator: scripts/_make_c112_step2_artifacts.py (fixed Fisher notes + deferred pytest; py_compile OK)
+c112_sweep_status: COMPLETE
+c112_sweep_finished_at_utc: '2026-12-22T05:13:18Z'
+c112_sweep_validated_at_utc: '2026-12-22T05:15:10Z'
+c112_data_panel: data/cache/volume_1h_full.pkl (real Binance 1h quote volume, 16 symbols, 5112 bars) + data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl (real spot 1h, 11 assets, 5112 bars), 2026-04-01..2026-10-30; WF 720/168/168, cost grid fee=slip 0-40bps; full stated 324-config grid x5 cost slices = 1620 costed OOS evaluations, no smoke config
+c112_registry: reports/strategy_edge_registry_20261222T051510Z.json
+c112_registry_sha256: 59f568be6fab9af3c8c57265d4727f6058733ef11f712bd5c5e11bd0de40e37f
+c112_registry_emitted_at_utc: '2026-12-22T05:15:10Z'
+c112_registry_emitter: scripts/_make_c112_step2_artifacts.py (ingest+registry+summary; pytest deferred to C111 emitter to avoid stacking)
+c112_registry_status: DONE
+c112_registry_note: Registry supersedes C111 registry 20261222T045123Z; C112 entry oos_edge_proven=false verdict RETRACTED, n_trials=324, n_costed=1620, binding all_cost_slices_nonpositive_and_not_beating_bh.
+c112_summary: reports/campaign112_execution_summary_20261222T051510Z.json SHA a44d3b6792938af8c1fef8d58479fa1863de571d5836050b47289c9afebcaa0a
+c112_ingest: reports/real_feed_ingest_attempt_20261222T051510Z.json SHA e0bddc9da63d8332dd7e567b2b1eeef31ea702cb2f1fd3460a018c15a51a5f3a

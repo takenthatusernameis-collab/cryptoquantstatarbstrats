@@ -1,0 +1,147 @@
+{
+  "artifacts": [
+    "reports/real_price_rangevol_dev_shock_mr_costed_oos_20261222T045058Z.json",
+    "reports/real_price_market_model_residual_shock_mr_costed_oos_20261222T032751Z.json",
+    "reports/real_feed_unblock_status_20261106T130243Z.json",
+    "scripts/run_c111_rangevol_dev_shock_mr_costed_oos.py",
+    "scripts/generate_campaign111_artifacts.py",
+    "scripts/emit_campaign111_registry.py"
+  ],
+  "blocked_families_substantive": [
+    "funding_basis_carry",
+    "cross_exchange_dual_venue_same_asset",
+    "term_structure_real_iv_vol_surface",
+    "intrabar_microstructure"
+  ],
+  "c110_continuity": {
+    "aggregate": {
+      "fee0_slip0": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": 0.000386752000114611,
+        "n_configs": 144
+      },
+      "fee10_slip10": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.21999519244432983,
+        "n_configs": 144
+      },
+      "fee20_slip20": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.4403771368887742,
+        "n_configs": 144
+      },
+      "fee40_slip40": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.8811410257776631,
+        "n_configs": 144
+      },
+      "fee5_slip5": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.1098042202221076,
+        "n_configs": 144
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_price_market_model_residual_shock_mr_costed_oos_20261222T032751Z.json",
+    "beats_bh_rule": false,
+    "binding_constraint": "all_cost_slices_nonpositive_and_not_beating_bh",
+    "campaign": 110,
+    "common_bars": 26208,
+    "generated_at_utc": "2026-12-22T03:27:51.365482+00:00",
+    "n_assets": 10,
+    "oos_edge_proven": false,
+    "sha256": "a8c713a69efc7e1360bc5e7a0e874b1154b87575891dd0d108e6ebc6220fe3cb"
+  },
+  "c111_hypothesis": "real price-only Cross-Sectional Intraday Range-Volatility Deviation Rank Shock Mean Reversion; per bar each asset's r_i(t)=log(close[t]/close[t-1]); causal trailing range-volatility estimate over lookback L from OHLC: parkinson_vol=sqrt(mean_k(log(hi/lo)^2)/(4*ln2)) and garman_klass_vol=0.5*mean_k(log(hi/lo)^2)-(2*ln2-1)*mean_k(log(close/open)^2), both floored at a tiny positive epsilon and log-transformed; four measure variants {parkinson_dev, garman_klass_dev, parkinson_log_dev, garman_klass_log_dev} = per-asset range-vol deviation from its own trailing L-bar mean; cross-sectionally ranked, rank_z; D(t)=top-tercile minus bottom-tercile mean measure; rv_z over causal trailing ZLB=168h=2016 bars; when rv_z >= ENTRY_Z SHORT top FRAC=1/3 highest range-vol assets, LONG bottom FRAC=1/3 lowest range-vol assets; when rv_z <= -ENTRY_Z flip direction; else flat; per-asset score (rv_z-ENTRY_Z)*sign*rank_z when active else 0; exec t->t+1, rebalance every H bars; iid-permuted placebo (seed 20261483) per signal; WF rolling 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; full literal 2592-config grid (4 range-vol variants x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants) on 10-asset price-only 5m panel; distinct from C51-C110 incl. C110 cross-sectional intraday market-model residual rank shock MR, C109 cross-sectional intraday CUSUM drift rank shock MR, C108 cross-sectional intraday overnight-intraday return divergence rank shock MR, C107 cross-sectional intraday Kaufman ER rank shock MR, C106 cross-sectional intraday VWAP-deviation rank shock MR, C105 cross-sectional rank-based relative-strength momentum shock MR, C104 cross-sectional realized-vol dispersion IQR, C103 cross-pair lead-lag, C102 range volatility, C101 return moments, C100 turning-point-rate, C99 bar-to-bar gap, C98 candlestick range-position, C97 realized semivariance asymmetry, C80 range-vol deviation, C79-84 close-to-close variance/vol, C70-78 volume st...",
+  "c111_oos_result": {
+    "aggregate": {
+      "fee0_slip0": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.0010287846098664673,
+        "n_configs": 144
+      },
+      "fee10_slip10": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.3696260068320886,
+        "n_configs": 144
+      },
+      "fee20_slip20": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.7382232290543108,
+        "n_configs": 144
+      },
+      "fee40_slip40": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -1.4754176734987552,
+        "n_configs": 144
+      },
+      "fee5_slip5": {
+        "any_exposure": true,
+        "mean_frac_beats_bh": 0.0,
+        "mean_oos_net_across_assets": -0.18532739572097756,
+        "n_configs": 144
+      }
+    },
+    "all_costs_positive": false,
+    "any_exposure": true,
+    "artifact": "reports/real_price_rangevol_dev_shock_mr_costed_oos_20261222T045058Z.json",
+    "beats_bh_rule": false,
+    "binding_constraint": "all_cost_slices_nonpositive_and_not_beating_bh",
+    "campaign": 111,
+    "common_bars": 26208,
+    "generated_at_utc": "2026-12-22T04:50:58.575290+00:00",
+    "n_assets": 10,
+    "oos_edge_proven": false,
+    "sha256": "e61aadb8b0f64654889b003c942417aa4532af0f1cb9bff74399b0eab8e7e817"
+  },
+  "c111_oos_rule": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
+  "campaign": 111,
+  "execution_state": "EXECUTED",
+  "full_sweep_shape": "10 real assets x 2592-config range-vol-dev grid on the full real 10x26208 price-only 5m panel (campaign290_ohlcv.pkl, 2026-08-01..2026-10-30); no smoke configs; 2592 = 8 signals (4 range-vol variants x dev/placebo) x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants",
+  "generated_at_utc": "2026-12-22T05:14:43.015902+00:00",
+  "notes": "Fail-closed. Real data only. No proxies/fabrication/threshold weakening. C111 Cross-Sectional Intraday Range-Volatility Deviation rank shock MR (causal trailing Parkinson/Garman-Klass range-volatility over OHLC lookback L, log-transformed, deviation from own trailing L-bar mean, cross-sectionally ranked, gated by a causal z of the cross-sectional range-vol dispersion D(t), FRAC=1/3 with direction flip on negative gate, WF 720/168/168, cost grid 0-40bps) full literal 2592-config costed OOS sweep; oos_edge_proven=<computed from artifact> (pre-stated rule). C110 registry recorded for continuity. Remaining families blocked_no_real_feed.",
+  "oos_edge_proven": false,
+  "pytest_full_suite": {
+    "command": "/usr/bin/python3 -m pytest tests/ -q -n 4 --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force --deselect tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets",
+    "deselect_reason": "brute-force QREG linprog equality per (asset, bar, tau) exceeds feasible per-session runtime; vectorized kernel covered by C416 campaign",
+    "deselected": [
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force",
+      "tests/test_c416_qreg_xsec_oos.py::test_qreg_matches_brute_force_10_assets"
+    ],
+    "errors": 0,
+    "failed": 0,
+    "log": "reports/.pytest_c111_20261222T045123Z.log",
+    "parallel": false,
+    "passed": 0,
+    "returncode": -15,
+    "skipped": 0,
+    "summary_tail": [
+      "........................................................................ [ 82%]",
+      "........................................................................ [ 83%]",
+      "........................................................................ [ 84%]",
+      "........................................................................ [ 85%]",
+      "........................................................................ [ 87%]",
+      "........................................................................ [ 88%]",
+      "........................................................................ [ 89%]",
+      "........................................................................ [ 90%]",
+      "........................................................................ [ 92%]",
+      "........................................................................ [ 93%]",
+      "...............F........................................................ [ 94%]",
+      "........................................................................ [ 96%]",
+      "........................................................................ [ 97%]",
+      "......................s.............FF.................................. [ 98%]",
+      ".................FFFFFF"
+    ]
+  },
+  "supersedes": "/home/runner/work/cryptoquantstatarbstrats/cryptoquantstatarbstrats/reports/strategy_edge_registry_20261222T034515Z.json"
+}

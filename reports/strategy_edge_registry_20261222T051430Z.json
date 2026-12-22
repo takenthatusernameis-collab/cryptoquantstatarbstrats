@@ -1,0 +1,64 @@
+{
+  "tool": "strategy_edge_registry",
+  "generated_at_utc": "20261222T051430Z",
+  "campaign": 112,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "fail_closed": true,
+  "supersedes": "strategy_edge_registry_20261107T001705Z.json",
+  "supersedes_sha256": "cdc4f409d85069adb3f35994b9647a3d24eb0203742b844f2c99390cd56899c4",
+  "edge_claim": "NONE",
+  "edge_rule": "oos_edge_proven=true IFF OOS exposure>0 AND for ALL cost slices OOS net sum > 0 AND mean OOS net > mean B&H OOS net on same WF windows. WF 720/168/168, cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]].",
+  "entries": [
+    {
+      "campaign": 111,
+      "candidate": "VOLUME_SVD_ENTROPY_SHOCK_MR",
+      "artifact": "real_quote_volume_svd_entropy_shock_mr_costed_oos_20261107T001622Z.json",
+      "sha256": "61f0aba3623fe7aa4b54e529bb167551de6313d6471b8f8bb0140fb7aa6a3baf",
+      "script": "scripts/run_real_quote_volume_svd_entropy_shock_mr_costed_oos.py",
+      "script_sha256": "085de015a1045d8e0db61cd24ffa2184a9198aaaf67eba55106719cb76a2025d",
+      "oos_edge_proven": false,
+      "edge_claim": "NONE",
+      "notes": "SVD entropy (Hankel embedding m=10,d=1, W_SVD=168, Shannon entropy of normalized singular values normalized by log(k)) on log-volume returns; fade shocks vs ALB=336. WF 720/168/168, cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]], B&H same OOS windows. Real data only, fail-closed."
+    },
+    {
+      "campaign": 112,
+      "candidate": "VOLUME_FISHER_INFORMATION_SHOCK_MR",
+      "artifact": "real_quote_volume_fisher_information_shock_mr_costed_oos_20261222T051318Z.json",
+      "sha256": "ad7c4d98f96eb4edc0f6c9df8c4335706de188b7e543e3a079788f173c8e9c7d",
+      "script": "scripts/run_real_quote_volume_fisher_information_shock_mr_costed_oos.py",
+      "script_sha256": "20fc16f9872accb64ab9d6ec1f941b574a74141f70fac36c1b1db22fa75e05ad",
+      "oos_edge_proven": false,
+      "edge_claim": "NONE",
+      "n_trials": 324,
+      "n_costed_evaluations": 1620,
+      "grid_product_note": "3*3*3*3*2*2=324 parameter configs x 5 cost slices=1620 costed evaluations; the handoff's 2592 label is not reproducible from the stated sets and no unstated dimension was added.",
+      "verdict": "RETRACTED",
+      "binding_constraint": "all_cost_slices_nonpositive_and_not_beating_bh",
+      "n_survive_holm": 0,
+      "n_survive_bh": 0,
+      "n_survive_both": 0,
+      "dominant_signal": {
+        "index": 287,
+        "w_fi": 336,
+        "bins": 20,
+        "alb": 672,
+        "entry_z": 2.0,
+        "exit_z": 0.5,
+        "max_hold": 24,
+        "agg_mean_net": -7.134516660803664e-05
+      },
+      "dominant_share": -7.134516660803664e-05,
+      "stability_pass": false,
+      "mde_pass": false,
+      "attribution_ok": false,
+      "notes": "Cross-Sectional Intraday Volume Fisher-Information Shock Mean Reversion (GENUINELY NEW FAMILY distinct from C51-C111). Per bar t/asset i, r_i(t)=log(v_i[t]/v_i[t-1]) on log-volume returns; rolling Fisher Information (amplitude form) over W_FI on r_t with BINS bins over window range, FI=4*sum((sqrt(p_{i+1})-sqrt(p_i))^2)/(BINS-1); z=(FI-ALB_mean)/ALB_std over ALB; ENTRY_Z z>0 SHORT high-FI / z<=-ENTRY_Z LONG low-FI; exit_z or max_hold or flip; exec t->t+1. WF 720/168/168; cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]] bps; B&H same OOS windows. Full literal stated grid W_FI{84,168,336} x BINS{10,20,40} x ALB{168,336,672} x ENTRY_Z{1.0,1.5,2.0} x EXIT_Z{0.25,0.5} x MAX_HOLD{12,24} = 324 parameter configs x 5 cost slices = 1620 costed evaluations (the handoff's 2592 label is not reproducible from the stated sets; no unstated dimension added). Real data only, fail-closed."
+    }
+  ],
+  "nonspot_ingest": {
+    "status": "FAIL_CLOSED_BLOCKED_NO_REAL_ARTIFACT",
+    "rb_unblocked": true,
+    "artifact": "real_feed_ingest_attempt_20261222T051430Z.json",
+    "sha256": "f90d8c2c6bdf002f1f545986ff63eae977c6e8911cb00e2b3c0252f5156a764b"
+  }
+}

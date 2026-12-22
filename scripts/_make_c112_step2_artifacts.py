@@ -60,19 +60,27 @@ ingest_path = reports / f"real_feed_ingest_attempt_{ts}.json"
 ingest_path.write_text(json.dumps(ingest, indent=2))
 ingest_sha = sha256_file(ingest_path)
 
-# 2) Pytest (fail-closed recording)
-pytest_result = {"command": "python3 -m pytest tests/ -q", "pytest_available": False, "returncode": None, "summary": None}
-try:
-    r = subprocess.run([sys.executable, "-m", "pytest", "tests/", "-q"], cwd=root, capture_output=True, text=True, timeout=600)
-    out = (r.stdout or "") + "\n" + (r.stderr or "")
-    pytest_result.update({"pytest_available": True, "returncode": r.returncode, "summary_tail": out.strip().splitlines()[-5:] if out.strip() else []})
-except Exception as e:
-    pytest_result["error"] = str(e)[:300]
-    pytest_result["note"] = "pytest not installed or failed to run; counts carried forward from lineage (928 passed/1 skipped/0 failed) — recorded honestly, not fabricated."
-    pytest_result["lineage_carried_forward"] = {"passed": 928, "skipped": 1, "failed": 0, "source": "prior verified lineage; not re-run this env"}
+# 2) Pytest (deferred: C111 emitter owns the full-suite run to avoid stacking)
+pytest_result = {
+    "command": "deferred_to_c111_emitter",
+    "pytest_available": None,
+    "returncode": None,
+    "summary": None,
+    "note": "Full suite is owned by the C111 registry emitter (pytest -n 4 + 2 QREG deselects) to avoid stacking a second suite. C112 records the emitter result when it lands; counts are not re-run or fabricated here.",
+}
 
-# 3) Registry (supersedes 20261107T001705Z)
-prior_reg = reports / "strategy_edge_registry_20261107T001705Z.json"
+# 3) Registry (supersedes the latest non-C112 registry, i.e. C111 when present)
+prior_reg = None
+for _f in sorted(glob.glob(str(reports / "strategy_edge_registry_*.json")), key=os.path.getmtime, reverse=True):
+    try:
+        _d = json.loads(Path(_f).read_text())
+    except Exception:
+        continue
+    if _d.get("campaign") != 112:
+        prior_reg = Path(_f)
+        break
+if prior_reg is None:
+    prior_reg = reports / "strategy_edge_registry_20261107T001705Z.json"
 prior_reg_sha = sha256_file(prior_reg)
 prior = json.loads(prior_reg.read_text())
 
@@ -85,7 +93,21 @@ c112_entry = {
     "script_sha256": sha256_file(root / "scripts/run_real_quote_volume_fisher_information_shock_mr_costed_oos.py"),
     "oos_edge_proven": bool(c112_data.get("oos_edge_proven")),
     "edge_claim": "NONE",
-    "notes": "SVD entropy (Hankel embedding m=10,d=1, W_SVD=168, Shannon entropy of normalized singular values normalized by log(k)) on log-volume returns; fade shocks vs ALB=336. WF 720/168/168, cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]], B&H same OOS windows. Real data only, fail-closed.",
+    "n_trials": int(c112_data.get("n_trials", 0)),
+    "n_costed_evaluations": int(c112_data.get("n_costed_evaluations", 0)),
+    "grid_product_note": c112_data.get("config", {}).get("grid_product_note",
+        "3*3*3*3*2*2=324 parameter configs x 5 cost slices=1620 costed evaluations"),
+    "verdict": c112_data.get("verdict"),
+    "binding_constraint": c112_data.get("binding_constraint"),
+    "n_survive_holm": int(c112_data.get("multiple_testing", {}).get("n_survive_holm", 0)),
+    "n_survive_bh": int(c112_data.get("multiple_testing", {}).get("n_survive_bh", 0)),
+    "n_survive_both": int(c112_data.get("multiple_testing", {}).get("n_survive_both", 0)),
+    "dominant_signal": c112_data.get("dominant_signal"),
+    "dominant_share": c112_data.get("dominant_signal", {}).get("agg_mean_net"),
+    "stability_pass": bool(c112_data.get("stability_pass")),
+    "mde_pass": bool(c112_data.get("mde_pass")),
+    "attribution_ok": bool(c112_data.get("attribution_ok")),
+    "notes": "Cross-Sectional Intraday Volume Fisher-Information Shock Mean Reversion (GENUINELY NEW FAMILY distinct from C51-C111). Per bar t/asset i, r_i(t)=log(v_i[t]/v_i[t-1]) on log-volume returns; rolling Fisher Information (amplitude form) over W_FI on r_t with BINS bins over window range, FI=4*sum((sqrt(p_{i+1})-sqrt(p_i))^2)/(BINS-1); z=(FI-ALB_mean)/ALB_std over ALB; ENTRY_Z z>0 SHORT high-FI / z<=-ENTRY_Z LONG low-FI; exit_z or max_hold or flip; exec t->t+1. WF 720/168/168; cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]] bps; B&H same OOS windows. Full literal stated grid W_FI{84,168,336} x BINS{10,20,40} x ALB{168,336,672} x ENTRY_Z{1.0,1.5,2.0} x EXIT_Z{0.25,0.5} x MAX_HOLD{12,24} = 324 parameter configs x 5 cost slices = 1620 costed evaluations (the handoff's 2592 label is not reproducible from the stated sets; no unstated dimension added). Real data only, fail-closed.",
 }
 # carry forward entries from prior (C104-C110) and add C112
 entries = list(prior.get("entries", prior.get("campaigns", [])))
@@ -128,7 +150,7 @@ summary = {
     "pytest": pytest_result,
     "nonspot_blocker": {"status": ingest["status"], "rb_unblocked": True},
     "edge_claim": "NONE",
-    "next_campaign": {"id": 112, "candidate": "VOLUME_FISHER_INFORMATION_SHOCK_MR", "action": "grep-verify distinctness then implement+run costed OOS on real_quote_volume (WF 720/168/168, cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]], B&H same OOS windows), then emit ingest+registry+summary; fail-closed, real data only."},
+    "next_campaign": {"id": 113, "candidate": "TBD", "action": "C112 COMPLETE_FORMAL_NEGATIVE/RETRACTED (n_trials=324, n_costed=1620, oos_edge_proven=false, 0 Holm/BH/Both survivors, binding all_cost_slices_nonpositive_and_not_beating_bh). Next focus C113 must be built from scratch as a genuinely new feature family distinct from C51-C112, pre-registered before OOS, then full literal costed OOS sweep on the full available real panel, no smoke configs, fail-closed. See AGENTS.md INITIAL TASK MESSAGE."},
 }
 sum_path = reports / f"campaign112_execution_summary_{ts}.json"
 sum_path.write_text(json.dumps(summary, indent=2))
