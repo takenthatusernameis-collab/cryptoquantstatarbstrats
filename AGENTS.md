@@ -1,10 +1,10 @@
-**Handoff written:** 2026-12-22T14:31:07Z. **State verified** 2026-12-22T14:31:07Z
+**Handoff written:** 2026-12-22T14:37:11Z. **State verified** 2026-12-22T14:37:11Z
 
 ## AUTHORITATIVE STATUS
 Repo: cryptoquantstatarbstrats (crypto quant stat-arb strategies). Focus: fail-closed, real-data-only costed OOS edge validation. oos_edge_proven=false.
 C112 CLOSED. C113-C127 DONE (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweeps on the real 10x26208 5m panel unless noted).
 C128 DONE 20261222T142816Z — Cross-Sectional Intraday Kyle-Price-Impact (KIP) Shock Mean Reversion (kip), COMPLETE_FORMAL_NEGATIVE/RETRACTED, n_trials=2592, oos_edge_proven=false.
-C129 NEXT FOCUS (not yet pre-specified).
+C129 NEXT FOCUS — PRE-SPECIFIED: Cross-Sectional Intraday Roll-Implied Effective Spread (ROLL) Shock Mean Reversion (roll_eff/roll_abs/roll_volnorm/roll_rel), genuinely new family distinct from every C51-C128 campaign (Roll's lag-1 return autocovariance implied effective spread; NOT return-on-flow price impact C128, NOT entropy/fractal/vol/volume-stats). Runner scripts/run_c129_roll_effective_spread_shock_mr_costed_oos.py written (py_compile OK, selftest OK). Full literal 2592-config costed OOS sweep on the real 10x26208 5m panel is REQUIRED next (NO smoke configs as evidence, NO --max-bars).
 
 Full per-campaign SHAs, metrics SHAs, report SHAs, grid arithmetic, dominant signals, and status details: research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden.
 
