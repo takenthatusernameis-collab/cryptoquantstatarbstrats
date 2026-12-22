@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T22:59:09Z'
-handoff_refreshed_at_utc: '2026-12-22T22:59:09Z'
+updated_at_utc: '2026-12-22T23:49:14Z'
+handoff_refreshed_at_utc: '2026-12-22T23:49:14Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C144
-next_campaign: C145
+latest_campaign_done: C145
+next_campaign: C146
 oos_edge_proven: false
-active_campaign: C144
+active_campaign: C145
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -4503,3 +4503,40 @@ c144_reports_sha256:
   verdict: 2373ce205e8486f75604e850fbdb90724bfc28baa3ce08e91bcb805d6ce3c324
 c144_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c144_session_update: 'C144 DONE 20261222T233016Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c144_close_to_open_signed_range_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_close_to_open_signed_range_shock_mr_costed_oos_20261222T233016Z.json SHA 2cd7d165...; metrics data/cache/campaign144_close_to_open_signed_range_shock_mr_metrics.npz SHA a660a0e2...; features data/cache/campaign144_close_to_open_signed_range_shock_mr_features.npz SHA 7f2291ca...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant cosr_impulse_dev share -2.482215971863659, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C144 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C144 NEXT_CAMPAIGN:C145 LATEST_CAMPAIGN_DONE:C144.'
+c145_pre_specified: >-
+  C145 -- Cross-Sectional Intraday Open Gap (Previous-Close to Current-Open Signed Gap) Shock Mean Reversion (gap_signed / gap_volnorm / gap_rel / gap_dev), a GENUINELY NEW FEATURE FAMILY distinct from every C51-C144 campaign. NOT C144 -- C144 is close-to-open signed range (open->close within-bar direction x range magnitude), whereas C145 is the open gap from the previous close to the current open (prev_close->open), a different shock channel NOT captured by within-bar direction/range; NOT C143 (signed range impulse uses close-to-close direction), NOT C142 (GK/Parkinson range-vol autocorrelation), NOT C139 (ATR/true-range level), NOT C140 (price efficiency = |return| per unit true range), NOT C137 (price acceleration), NOT C141 (sign-run length), NOT C131/C136 (drawdown depth/duration), NOT C133 (OU half-life of level), NOT C134 (VPIN), NOT C135 (jump variation), NOT C128-C130 (Kyle/Roll/Amihud), NOT C120 (ADX), NOT C70-C78 (volume statistics), NOT C51-C59/C90-C94 (entropy), NOT C59-C69 (fractal/Hurst/DFA/DMA/HFD/corr-dim). PRE-STATED HYPOTHESIS fixed before seeing OOS results: cross-sectional differences in intraday open-gap magnitude/direction (previous close to current open) are followed by short-term cross-sectional reversal as gap shocks mean-revert; fading assets with the largest positive open gap yields positive net OOS after costs. Mechanic: per bar t/asset i causal gap_i[t] = (open[t] - close[t-1]) / close[t-1] (close[0]=open[0] for first bar so gap[0]=0; fully causal: uses open[t] and close[t-1] only, no lookahead); causal trailing measure panel over lookback L (four measures: gap level = causal trailing mean of per-bar gap over L; gap_volnorm = gap / rolling std of close-to-close log-returns over L; gap_rel = gap / close price; gap_dev = per-bar gap minus its causal trailing mean over L). Cross-sectional rank_z; D(t) = top-tercile minus bottom-tercile mean measure; gap_z(t) = causal trailing z of D over ZLB=168h=2016 bars; when gap_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 largest positive open gap / LONG bottom FRAC=1/3 largest negative open gap; <=-ENTRY_Z flip; else flat; per-asset score (|gap_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high positive gap -> SHORT); exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261515 per signal (iid-permuted per-bar open-gap series within each asset, destroying gap autocorrelation while preserving the gap marginal); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid: 4 open-gap measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c145_open_gap_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (python3 scripts/run_c145_open_gap_shock_mr_costed_oos.py, NO --max-bars). Then: confirm reports/real_price_open_gap_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c145_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C145 next_campaign:C146 latest_campaign_done:C145 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep. NEXT C146 only after C145 status/SHAs recorded in state.yaml.
+c145_status: COMPLETE_FORMAL_NEGATIVE
+c145_verdict: RETRACTED
+c145_edge_proven: false
+c145_any_exposure: true
+c145_all_costs_positive: false
+c145_beats_bh_rule: false
+c145_n_trials: 2592
+c145_n_survive_holm: 0
+c145_n_survive_bh: 0
+c145_n_survive_both: 0
+c145_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c145_stability_pass: false
+c145_mde_pass: false
+c145_attribution_ok: false
+c145_dominant_signal: gap_signed_dev
+c145_dominant_share: -3.5667047280635127
+c145_grid_arithmetic: 4 open-gap measures {gap_signed, gap_volnorm, gap_rel, gap_dev} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c145_metrics_sha256: 3bc738f07a8ccded61d7dfdaffc241493fc7b81a6f04d4150715bd1a8b406a02
+c145_features_sha256: b97a2766fed0c309e0d735c6dca25e70efeed772ee182b3f66889fb4b01514c3
+c145_artifact: reports/real_price_open_gap_shock_mr_costed_oos_20261222T234828Z.json
+c145_artifact_sha256: edfa54afdbca3854b2d1c91e565caddd12d2d012a27d4f2637b2fc2efa817dc2
+c145_sweep_runner: scripts/run_c145_open_gap_shock_mr_costed_oos.py
+c145_sweep_script_sha256: a2f15a9f12caec5572bcbb56597615381c3a4b5cd76d3ec5f573a26367ae3698
+c145_sweep_finished_at_utc: '2026-12-22T23:48:28Z'
+c145_metrics_path: data/cache/campaign145_open_gap_shock_mr_metrics.npz
+c145_features_path: data/cache/campaign145_open_gap_shock_mr_features.npz
+c145_checkpoints: data/cache/_ckpt_c145_open_gap_shock_mr_10x26208/ (6 per-L npz, full 10x26208 panel)
+c145_reports_sha256:
+  binding_constraint: a4284cc970ca6edf566deed8cf32f43450b8fde6b0e1c35acbcbd11f40577db9
+  oos_sweep: f28e9420e0cbdea7c3c4b66d462d6ad527b2111200bdf4e31d414335e169bc0b
+  summary: d9425454c18ff46b804931cc2c56adea155563dd165c01f1c2a81d8b395aff2a
+  tradable_edge_registry: c36fd8f0b52cc2a86b38f019115ad3782c74e315f9ccb4548dff4577c85a45fc
+  verdict: ee098331e5cb437f15d038c96b5ba6c9eb0aeb0b3f202e5efc03ed6683379e3e
+c145_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c145_session_update: 'C145 DONE 20261222T234828Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c145_open_gap_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_open_gap_shock_mr_costed_oos_20261222T234828Z.json SHA edfa54af...; metrics data/cache/campaign145_open_gap_shock_mr_metrics.npz SHA 3bc738f0...; features data/cache/campaign145_open_gap_shock_mr_features.npz SHA b97a2766...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant gap_signed_dev share -3.5667047280635127, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C145 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C145 NEXT_CAMPAIGN:C146 LATEST_CAMPAIGN_DONE:C145.'
