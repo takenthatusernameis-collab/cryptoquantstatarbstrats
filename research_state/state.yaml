@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-21T21:50:21Z'
-handoff_refreshed_at_utc: '2026-12-21T21:50:21Z'
+updated_at_utc: '2026-12-21T23:54:31Z'
+handoff_refreshed_at_utc: '2026-12-21T23:54:31Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,7 +40,7 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C106
+latest_campaign_done: C107
 next_campaign: C108
 oos_edge_proven: false
 active_campaign: C107
@@ -1757,3 +1757,32 @@ c107_pre_specified: |
   FULL literal 2592-config grid: 8 signals {4 ER measure variants x dev/iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592, on the full available real 10x26208 price-only 5m panel (10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z, data/cache/campaign290_ohlcv.pkl). NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening.
 
   Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
+c107_status: COMPLETE_FORMAL_NEGATIVE
+c107_verdict: RETRACTED
+c107_edge_proven: false
+c107_any_exposure: true
+c107_all_costs_positive: false
+c107_beats_bh_rule: false
+c107_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c107_n_survive_holm: 0
+c107_n_survive_bh: 0
+c107_n_survive_both: 0
+c107_stability_pass: false
+c107_mde_pass: false
+c107_attribution_ok: false
+c107_dominant_signal: er_log_dev
+c107_dominant_share: -5.370007582063786
+c107_metrics_sha256: d65aea406805111ca0252338281921fc774996db43be350046a3b70265f59bbf
+c107_artifact: reports/real_price_price_efficiency_shock_mr_costed_oos_20261221T235525Z.json
+c107_artifact_sha256: 35a92178f86546b6088f0db204d6eb88cdffe0cf8bc232b99a0367001457ccba
+c107_registry: <pending>
+c107_registry_sha256: <pending>
+c107_registry_emitted_at_utc: <pending>
+c107_registry_pid: 36038 (RUNNING)
+c107_registry_note: emit_campaign107_registry.py RUNNING as persistent bgp_29b09f15a001gqLWMXrdvUxCPx (pid 36038, pytest full suite + 2 QREG deselects); record c107_registry_sha256 when done
+c107_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); WF 720/168/168, cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep, no smoke config
+c107_sweep_runner: scripts/run_c107_price_efficiency_shock_mr_costed_oos.py
+c107_artifacts_generator: scripts/generate_campaign107_artifacts.py (py_compile OK)
+c107_registry_emitter: scripts/emit_campaign107_registry.py (py_compile OK)
+c107_sweep_finished_at_utc: '2026-12-21T23:55:25Z'
+c107_session_update: '2026-12-21T23:54Z: C107 Cross-Sectional Intraday Price Efficiency Ratio (Kaufman ER) Rank Shock Mean Reversion FULL SWEEP COMPLETE at 2026-12-21T23:55:25Z on the full real 10x26208 price-only 5m panel (10 assets, 26208 bars, NO smoke). Canonical artifact reports/real_price_price_efficiency_shock_mr_costed_oos_20261221T235525Z.json SHA 35a92178f86546b6088f0db204d6eb88cdffe0cf8bc232b99a0367001457ccba, metrics SHA d65aea406805111ca0252338281921fc774996db43be350046a3b70265f59bbf. oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh; n_survive_holm/bh/both=0; stability_pass=false mde_pass=false attribution_ok=false; dominant er_log_dev share -5.370007582063786. Registry emitter running as persistent bgp_29b09f15a001gqLWMXrdvUxCPx (pid 36038); record c107_registry_sha256 when done -> re-arm exactly ONE 2h wakeup -> replace AGENTS.md header + INITIAL TASK MESSAGE -> verify state.yaml parses -> EXIT.'
