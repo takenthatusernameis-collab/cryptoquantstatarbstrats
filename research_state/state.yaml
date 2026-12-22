@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T11:21:56Z'
-handoff_refreshed_at_utc: '2026-12-22T11:21:56Z'
+updated_at_utc: '2026-12-22T11:39:09Z'
+handoff_refreshed_at_utc: '2026-12-22T11:39:09Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C122
-next_campaign: C123
+latest_campaign_done: C123
+next_campaign: C124
 oos_edge_proven: false
-active_campaign: C123
+active_campaign: C124
 c120_pre_specified: 'C120 -- Cross-Sectional Intraday Trend-Exhaustion Shock Mean
   Reversion (adx) -- genuinely new feature family distinct from every C51-C119 campaign
   (NOT entropy/volume-stats/close-vol/realized-kernels/skew-kurt/risk-dispersion-autocorr-sign/candlestick-range-position/tp-rate-bar-gap/return-moments/range-realized-vol/lead-lag/vol-dispersion-IQR/RS-momentum/VWAP-dev/Kaufman-ER/overnight-intraday/CUSUM-drift/market-model-residual/range-vol-deviation/volume-Fisher-info/volume-return-correlation/return-vol-correlation/return-skewness/return-kurtosis/return-volume-divergence/candlestick-wick-body-asymmetry/range-expansion):
@@ -3083,7 +3083,7 @@ c122_session_update: 'FINAL 2026-12-22T11:21:56Z: C122 Cross-Sectional Intraday 
   share -1.3888. Artifact reports/real_price_range_distribution_shape_shock_mr_costed_oos_20261222T111559Z.json
   SHA 2f2ad53c..., metrics data/cache/campaign122_rds_metrics.npz SHA 3f0a9a57....
   C122 DONE -> C123 is NEXT FOCUS.'
-c123_status: PRE_SPECIFIED
+c123_status: COMPLETE_FORMAL_NEGATIVE
 c123_pre_specified: '2026-12-22T11:21:56ZC123 -- next campaign in the locked crypto-quant
   stat-arb chain; GENUINELY NEW FEATURE FAMILY distinct from every C51-C122 campaign
   (not entropy C51-C59/C90-C94, not fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, not
@@ -3115,7 +3115,7 @@ c123_pre_specified: '2026-12-22T11:21:56ZC123 -- next campaign in the locked cry
   weakening. scripts MUST BE WRITTEN: scripts/run_c123_<feature>_shock_mr_costed_oos.py
   (+ scripts/generate_campaign123_artifacts.py + scripts/emit_campaign123_registry.py),
   py_compile OK, smoke-validated on real slice (RETRACTED as expected -- smoke is
-  validation, NOT progress). REQUIRED NEXT-SESSION WORK: python3 scripts/run_c123_<feature>_shock_mr_costed_oos.py
+  validation, NOT progress).   REQUIRED NEXT-SESSION WORK: python3 scripts/run_c123_<feature>_shock_mr_costed_oos.py
   (FULL sweep, NO smoke configs ever, NO --max-bars) -> confirm reports/real_price_<feature>_shock_mr_costed_oos_<ts>.json
   n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule -> compute
   SHA256 of metrics.npz + artifact + every report -> record c123_status (COMPLETE_FORMAL_NEGATIVE
@@ -3127,3 +3127,60 @@ c123_pre_specified: '2026-12-22T11:21:56ZC123 -- next campaign in the locked cry
   no in-sample tuning, no threshold weakening. Edge rule: oos_edge_proven=true IFF
   exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows;
   else COMPLETE_FORMAL_NEGATIVE.'
+c123_verdict: RETRACTED
+c123_edge_proven: false
+c123_any_exposure: true
+c123_all_costs_positive: false
+c123_beats_bh_rule: false
+c123_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c123_n_trials: 2592
+c123_grid_arithmetic: 4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920}
+  x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002}
+  x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c123_n_survive_holm: 0
+c123_n_survive_bh: 0
+c123_n_survive_both: 0
+c123_stability_pass: false
+c123_mde_pass: false
+c123_attribution_ok: false
+c123_dominant_signal: renew_low_dev
+c123_dominant_share: -0.2895104726945433
+c123_metrics_sha256: eb320d788ae1297f2a963d8cb3d360f2512b3d1af3e1be2a5b1bf0d1f1b3eac7
+c123_features_sha256: 9b92d0bba9af5e72b17d7a9a794a94f552d353421a67d90857fd78ef2e2733f6
+c123_artifact: reports/real_price_renewal_shock_mr_costed_oos_20261222T113710Z.json
+c123_artifact_sha256: e466fb5c00f8e85986b9efea4a02d087d57856a9309015e7c629c18e8433e5d3
+c123_sweep_runner: scripts/run_c123_renewal_shock_mr_costed_oos.py
+c123_generate_artifacts: scripts/generate_campaign123_artifacts.py
+c123_emit_registry: scripts/emit_campaign123_registry.py
+c123_metrics_path: data/cache/campaign123_renewal_metrics.npz
+c123_features_path: data/cache/campaign123_renewal_features.npz
+c123_checkpoints: data/cache/_ckpt_c123_renewal_10x26208/ (24 per-L npz)
+c123_reports_sha256:
+  binding_constraint: c801df309b66f14cca7a494ba68911f844956553c97c6b7e5ab895ae0f53b6fa
+  oos_sweep: c3f8d864a17b9efc05d1081c1a4db2cfde4d84f7365baa20943728fae26d1fdc
+  summary: 8669698164a5cca3742fcce7668250ed155b2e8b41333c4f523f622e18e0388e
+  tradable_edge_registry: 3a91d809a9a1444a58cc7b988506e56f7bad0f56c3f3fdc90007f402dad25aca
+  verdict: 89f53dd85e3214dde6570c1d3d9dd3972ce9393b09d90e6616dfbb55970c634d
+c123_sweep_finished_at_utc: '2026-12-22T11:37:10Z'
+c123_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets
+  BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168
+  cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no
+  smoke config
+c123_session_update: 'FINAL 2026-12-22T11:39:09Z: C123 Cross-Sectional Intraday High/Low
+  Renewal Rate Shock Mean Reversion (renewal) FULL LITERAL 2592-CONFIG COSTED OOS SWEEP
+  COMPLETE on the full real 10x26208 5m panel (10 assets, 26208 bars, NO smoke). Feature
+  checkpoints COMPLETE in data/cache/_ckpt_c123_renewal_10x26208/ (24 per-L npz).
+  GENUINELY NEW FAMILY distinct from C51-C122: OHLC-only high/low record-renewal rate
+  (renew_high/renew_low/renew_total/renew_imbalance over trailing L), cross-sectionally
+  ranked, gated by causal z of cross-sectional spread D(t) over ZLB=168h; when
+  renew_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 / LONG bottom FRAC=1/3; <=-ENTRY_Z flip;
+  else flat; per-asset score (renew_z-ENTRY_Z)*sign*rank_z when active else 0; exec
+  t->t+1, rebalance every H bars; iid-permuted placebo seed 20261493; WF 720/168/168;
+  cost grid fee=slip 0/5/10/20/40bps; B&H same OOS windows. oos_edge_proven=false,
+  any_exposure=true, all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE,
+  RETRACTED formal negative; binding all_cost_slices_nonpositive_and_not_beating_bh;
+  n_survive_holm/bh/both=0; stability/mde/attribution false; dominant renew_low_dev
+  share -0.2895. Artifact reports/real_price_renewal_shock_mr_costed_oos_20261222T113710Z.json
+  SHA e466fb5c..., metrics data/cache/campaign123_renewal_metrics.npz SHA eb320d78....
+  C123 DONE -> C124 is NEXT FOCUS.'
