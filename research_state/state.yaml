@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T02:09:46Z'
-handoff_refreshed_at_utc: '2026-12-23T02:09:46Z'
+updated_at_utc: '2026-12-23T02:35:50Z'
+handoff_refreshed_at_utc: '2026-12-23T02:35:50Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C150
-next_campaign: C151
+latest_campaign_done: C151
+next_campaign: C152
 oos_edge_proven: false
-active_campaign: C150
+active_campaign: C151
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -4881,3 +4881,39 @@ c151_pre_specified: >-
   WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or
   single-config result is NOT progress and never substitutes for the full
   literal sweep. NEXT C152 only after C151 status/SHAs recorded in state.yaml.
+
+c151_status: COMPLETE_FORMAL_NEGATIVE
+c151_verdict: RETRACTED
+c151_edge_proven: false
+c151_any_exposure: true
+c151_all_costs_positive: false
+c151_beats_bh_rule: false
+c151_n_trials: 2592
+c151_n_survive_holm: 0
+c151_n_survive_bh: 0
+c151_n_survive_both: 0
+c151_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c151_stability_pass: false
+c151_mde_pass: false
+c151_attribution_ok: false
+c151_dominant_signal: idio_vol_rel_dev
+c151_dominant_share: -0.6763524078660552
+c151_grid_arithmetic: 4 idiosyncratic-volatility measures {idio_vol, idio_vol_rel, idio_vol_dev, idio_vol_volnorm} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c151_metrics_sha256: 00301f7d0be8e0bdd92e3a078e44fa85898f8a64d7f08e2507895b5467a35f01
+c151_features_sha256: 289dd5a44612765246c9522a7d3f0791037be07383ab7786ac1e6a1c42656ecf
+c151_artifact: reports/real_price_idio_vol_shock_mr_costed_oos_20261223T023550Z.json
+c151_artifact_sha256: e99036e24d2326a95586945be8b04fe6f9b504e6333617529d3150b57af097f1
+c151_sweep_runner: scripts/run_c151_idio_vol_shock_mr_costed_oos.py
+c151_sweep_script_sha256: 9852ac8182a9eb5124b74666eea07cbf6b53567f26bfe3ae058b4be51028519a
+c151_sweep_finished_at_utc: '2026-12-23T02:35:50Z'
+c151_metrics_path: data/cache/campaign151_idio_vol_shock_mr_metrics.npz
+c151_features_path: data/cache/campaign151_idio_vol_shock_mr_features.npz
+c151_checkpoints: data/cache/_ckpt_c151_idio_vol_10x26208/ (6 per-L npz, full 10x26208 panel)
+c151_reports_sha256:
+  binding_constraint: a1230bb45eb851ede347da6764674b3e21144a55c8ffdddd5ddd41a43e914328
+  oos_sweep: 7fea445dc28e42e37bbbf8bb85ade7a406536bf2fa471ff6c7549cad25235686
+  summary: 39821c6edd425d9a431004beacf91a26ee2deb6a4e9a33902c474f2e4bbba1dc
+  tradable_edge_registry: 0269fa5b288d88537afaae9edb871af7c454cc11a1f03d5fbafc78de2b55ca46
+  verdict: f9a4e287d3ae71223f0b420703e77ca68a39cde936eb8ae70432b73002965bac
+c151_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c151_session_update: 'C151 DONE 20261223T023550Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c151_idio_vol_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_idio_vol_shock_mr_costed_oos_20261223T023550Z.json SHA e99036e2...; metrics data/cache/campaign151_idio_vol_shock_mr_metrics.npz SHA 00301f7d...; features data/cache/campaign151_idio_vol_shock_mr_features.npz SHA 289dd5a4...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant idio_vol_rel_dev share -0.6763524078660552, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C151 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C151 NEXT_CAMPAIGN:C152 LATEST_CAMPAIGN_DONE:C151.'
