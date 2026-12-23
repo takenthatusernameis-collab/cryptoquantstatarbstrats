@@ -5446,3 +5446,101 @@ c156_reports_sha256:
   verdict: 0355c495b8d9a457e46de88b9fe56dbc67e16b5802df66896e4e9ac5c0946eae
 c156_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c156_session_update: 'C156 DONE 20261223T043610Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c156_ats_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_ats_shock_mr_costed_oos_20261223T043610Z.json SHA be4f2b92...; metrics data/cache/campaign156_ats_shock_mr_metrics.npz SHA 93926f7e...; features data/cache/campaign156_ats_shock_mr_features.npz SHA 6ba9f9f1...; runner SHA bba4bc31...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant ats_dev share -0.2396, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C156 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C156 NEXT_CAMPAIGN:C157 LATEST_CAMPAIGN_DONE:C156.'
+
+c157_pre_specified: >-
+  C157 -- Cross-Sectional Intraday Range-Normalized Quote Turnover (RNT =
+  quote_volume / (high - low), quoted units traded per unit of intraday price
+  range) Shock Mean Reversion (rnt / rnt_volnorm / rnt_rel / rnt_dev), a
+  GENUINELY NEW FEATURE FAMILY distinct from every C51-C156 campaign. NOT
+  C149 -- EMV = signed (mid_t - mid_{t-1}) x range x scale / base_volume
+  (price-change-driven ease of movement with a base-volume denominator);
+  C157 is unsigned quote_volume / range (turnover intensity per unit range
+  with no price-change numerator and a quote-volume numerator), so it is not
+  a reparameterized EMV. NOT C130 -- Amihud = |r| / base_volume (price
+  impact per base volume); C157 uses quote_volume per unit high-low range,
+  no return numerator. NOT C128 -- Kyle = regression of return on signed
+  flow (price per unit flow); C157 is a simple unsigned ratio, no
+  regression. NOT C129 -- Roll = lagged-|return| / volume spread proxy;
+  C157 uses the current bar's high-low range and quote volume. NOT C156 --
+  ATS = quote_volume / base_volume (effective trade size); C157 =
+  quote_volume / (high - low) (turnover per unit range), no base-volume
+  denominator and no trade-size interpretation. NOT C146/C153 -- volume
+  acceleration / volume serial-correlation use base-volume
+  levels/differences/autocorrelation; C157 uses quote volume normalized by
+  the intraday price range, not volume differencing or autocorrelation. NOT
+  C143/C144 -- signed range impulse uses price direction x range magnitude
+  (signed, direction-aware); C157 is unsigned, direction-agnostic, and has
+  no direction factor. NOT C139 -- ATR / true-range is a volatility-level
+  numerator; C157 uses high-low range as a turnover denominator. NOT C140
+  -- efficiency = |r| / range (return per range); C157 = quote_volume /
+  range (quote per range, no return). NOT C147/C148 -- vol-of-vol and
+  realized skewness are moments of returns; C157 is a quote-volume/range
+  ratio. NOT C151/C150/C134/C128-C130 -- idiosyncratic/asymmetric/
+  vol-toxicity/price-impact channels; C157 is a liquidity-turnover channel
+  using quote volume and range. NOT C70-C78 -- base-volume statistics
+  (level/moments, no range normalization). NOT C113/C114/C117 --
+  volume-return / return-vol / return-volume correlation and divergence;
+  C157 is a level ratio, not a correlation or divergence. NOT C51-C59/C90-
+  C94 entropy, C59-C69 fractal/Hurst/DFA/DMA/HFD/corr-dim, C85-C89
+  risk/dispersion/autocorr/sign, C98 candlestick range-position, C99-C100
+  turning-point/bar-gap, C101 return moments/extremes, C102 range-based
+  realized vol, C103 lead-lag, C104 vol-dispersion IQR, C105 RS momentum,
+  C106 VWAP-dev, C107 Kaufman ER, C108 overnight-intraday divergence,
+  C109 CUSUM drift, C110 market-model residual, C111 range-vol deviation,
+  C112 volume Fisher info, C115 return-skewness, C116 return-kurtosis,
+  C118 wick-body asymmetry, C119 range-expansion, C120 ADX, C121 bar-range
+  containment, C122 RDS, C123 renewal rate, C124 swing structure, C125
+  calendar-seasonality residual, C126 sign streak, C127 OBV divergence.
+
+  PRE-STATED HYPOTHESIS fixed before seeing OOS results: cross-sectional
+  differences in intraday range-normalized quote turnover (quote volume per
+  unit high-low range) are followed by short-term cross-sectional reversal
+  as turnover shocks mean-revert; fading assets with the highest RNT yields
+  positive net OOS after costs.
+
+  Mechanic: per bar t/asset i causal range_i[t] = high_i[t] - low_i[t];
+  rnt_raw_i[t] = quote_volumes_i[t] / range_i[t] where range is finite and
+  > 0 and quote_volume is finite, else NaN (rnt_raw[0] = NaN where no
+  usable range). Over causal trailing L bars four measures: rnt = causal
+  trailing mean of rnt_raw over L; rnt_volnorm = rnt_raw / trailing std of
+  close-to-close log-returns over L; rnt_rel = rnt_raw / close price;
+  rnt_dev = rnt_raw minus its causal trailing mean over L. Cross-sectional
+  rank_z; D(t) = top-tercile minus bottom-tercile mean measure; rnt_z(t) =
+  causal trailing z of D over ZLB=168h=2016 bars; when rnt_z>=ENTRY_Z(1.0)
+  SHORT top FRAC=1/3 highest RNT / LONG bottom FRAC=1/3 lowest; <=-ENTRY_Z
+  flip; else flat; per-asset score (|rnt_z|-ENTRY_Z)*sign*rank_z when active
+  else 0 (sign=-1 on +gate so high RNT -> SHORT); exec t->t+1, rebalance
+  every H bars. iid-permuted placebo seed 20261527 per signal (iid-permute
+  per-bar rnt_raw series within each asset, leaving bar 0 fixed, destroying
+  RNT serial structure while preserving the RNT marginal; all four causal
+  trailing measures and all downstream z-scores recomputed on the permuted
+  rnt_raw series). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H
+  same WF windows. FULL literal 2592-config grid: 4 RNT measures {rnt,
+  rnt_volnorm, rnt_rel, rnt_dev} x {dev, iid-permuted-placebo} x 6
+  lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
+  {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
+  {taker,maker_blend} = 2592 trials; 5 standard cost slices
+  {0,5,10,20,40}bps; 5 standard reports
+  (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) +
+  metrics.npz + consolidated artifact. Panel:
+  data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV,
+  real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
+  SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO
+  --max-bars ever; no fabricated data/proxies; no in-sample tuning; no
+  threshold weakening. Runner scripts/run_c157_rnt_shock_mr_costed_oos.py
+  to be written (py_compile OK + selftest OK -- smoke is validation, NOT
+  progress), then FULL literal 2592-config costed OOS sweep required
+  (python3 scripts/run_c157_rnt_shock_mr_costed_oos.py, NO --max-bars).
+  Then: confirm reports/real_price_rnt_shock_mr_costed_oos_<ts>.json with
+  n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule;
+  compute SHA256 of metrics.npz + artifact + every report; record c157_status
+  + all SHAs in research_state/state.yaml (active_campaign:C157
+  next_campaign:C158 latest_campaign_done:C157 fresh UTC); verify yaml
+  parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list
+  with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge
+  rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS
+  net>0 AND OOS net beats B&H on same WF windows; else
+  COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config
+  result is NOT progress and never substitutes for the full literal sweep.
+  NEXT C158 only after C157 status/SHAs recorded in state.yaml.
