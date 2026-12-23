@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T02:35:50Z'
-handoff_refreshed_at_utc: '2026-12-23T02:35:50Z'
+updated_at_utc: '2026-12-23T02:40:26Z'
+handoff_refreshed_at_utc: '2026-12-23T02:40:26Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C151
-next_campaign: C152
+latest_campaign_done: C152
+next_campaign: C153
 oos_edge_proven: false
-active_campaign: C151
+active_campaign: C152
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -4917,3 +4917,204 @@ c151_reports_sha256:
   verdict: f9a4e287d3ae71223f0b420703e77ca68a39cde936eb8ae70432b73002965bac
 c151_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c151_session_update: 'C151 DONE 20261223T023550Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c151_idio_vol_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_idio_vol_shock_mr_costed_oos_20261223T023550Z.json SHA e99036e2...; metrics data/cache/campaign151_idio_vol_shock_mr_metrics.npz SHA 00301f7d...; features data/cache/campaign151_idio_vol_shock_mr_features.npz SHA 289dd5a4...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant idio_vol_rel_dev share -0.6763524078660552, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C151 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C151 NEXT_CAMPAIGN:C152 LATEST_CAMPAIGN_DONE:C151.'
+
+c152_pre_specified: >-
+  C152 -- Cross-Sectional Intraday Order-Flow Imbalance (Signed Volume
+  Imbalance) Shock Mean Reversion (ofi_signed / ofi_ratio / ofi_volnorm /
+  ofi_dev), a GENUINELY NEW FEATURE FAMILY distinct from every C51-C151
+  campaign. NOT C149 -- ease of movement (price-change x range / volume, no
+  signed order-flow direction), NOT C146 -- volume acceleration (unsigned
+  volume-level difference), NOT C113 -- volume-return correlation, NOT C117 --
+  return-volume divergence, NOT C127 -- OBV divergence (price-driven cumulative
+  volume, not per-bar signed-volume x volume order-flow imbalance), NOT C134 --
+  VPIN volume-synchronized toxicity, NOT C70-C78 -- volume statistics (unsigned
+  volume level/moments), NOT C128-C130 -- Kyle/Roll/Amihud price-impact and
+  illiquidity regressions, NOT C151 -- idiosyncratic/residual volatility,
+  NOT C150 -- asymmetric/leverage-effect volatility, NOT C148 -- realized
+  skewness, NOT C147 -- volatility-of-volatility level, NOT C138 -- squared/
+  absolute-return autocorrelation, NOT C135 -- realized jump variation,
+  NOT C133 -- OU half-life of log-price LEVEL, NOT C137 -- price acceleration,
+  NOT C131/C136 -- drawdown depth/duration, NOT C145 -- open gap,
+  NOT C144 -- close-to-open signed range, NOT C143 -- signed range impulse,
+  NOT C142 -- GK/Parkinson range-vol autocorrelation, NOT C141 -- sign-run
+  length, NOT C140 -- price efficiency, NOT C139 -- ATR true-range level,
+  NOT C120 -- ADX trend exhaustion, NOT C51-C59/C90-C94 -- entropy,
+  NOT C59-C69 -- fractal/Hurst/DFA/DMA/HFD/corr-dim. C152 measures per-bar
+  order-flow imbalance = sign(close-to-close log-return) x volume, a signed
+  volume/order-flow proxy built from real OHLCV, a flow-direction shock
+  channel NOT captured by any volume-level, volume-acceleration, ease-of-
+  movement, or price-impact campaign. PRE-STATED HYPOTHESIS fixed before
+  seeing OOS results: persistent cross-sectional order-flow imbalance (net
+  buying/selling pressure) is followed by short-term cross-sectional reversal
+  as imbalance mean-reverts; fading assets with the strongest positive
+  order-flow imbalance yields positive net OOS after costs. Mechanic: per
+  bar t/asset i causal log-return r_i[t] = log(close[t]/close[t-1])
+  (r[0]=0); volume v_i[t]; signed volume imbalance s_i[t] =
+  sign(r_i[t]) * v_i[t] (sign(0)=0). Over causal trailing L bars four
+  measures: ofi_signed = causal trailing mean of s over L (signed
+  order-flow level, volume units); ofi_ratio = causal trailing mean of s
+  over L / causal trailing mean of v over L (net order-flow fraction,
+  bounded [-1,1]); ofi_volnorm = |ofi_ratio| / causal trailing std of
+  close-to-close log-returns r over L (order-flow imbalance scaled by
+  return volatility); ofi_dev = ofi_ratio minus its causal trailing mean
+  over L (order-flow imbalance deviation from its own trailing level).
+  Cross-sectional rank_z; D(t) = top-tercile minus bottom-tercile mean
+  measure; ofi_z(t) = causal trailing z of D over ZLB=168h=2016 bars; when
+  ofi_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest order-flow imbalance /
+  LONG bottom FRAC=1/3 lowest; <=-ENTRY_Z flip; else flat; per-asset
+  score (|ofi_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate
+  so high positive order flow -> SHORT); exec t->t+1, rebalance every H
+  bars. iid-permuted placebo seed 20261522 per signal (iid-permute the
+  paired (r_i[t], v_i[t]) series jointly within each asset, destroying
+  serial and cross-sectional structure while preserving each asset's return
+  and volume marginals; sign(r)*volume, all four causal trailing measures,
+  and all downstream z-scores recomputed on the permuted pairs). WF
+  720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows.
+  FULL literal 2592-config grid: 4 order-flow measures {ofi_signed,
+  ofi_ratio, ofi_volnorm, ofi_dev} x {dev, iid-permuted-placebo} x 6
+  lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
+  {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
+  {taker,maker_blend} = 2592 trials; 5 standard cost slices
+  {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/
+  summary/verdict/binding_constraint) + metrics.npz + consolidated
+  artifact. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot
+  OHLCV, real_data_only=true, fabricated_data=false), 10 assets
+  BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/
+  AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30. NO smoke configs
+  ever as evidence; NO --max-bars ever; no fabricated data/proxies; no
+  in-sample tuning; no threshold weakening. Runner
+  scripts/run_c152_ofi_shock_mr_costed_oos.py to be written (py_compile
+  OK + selftest OK -- smoke is validation, NOT progress), then FULL
+  literal 2592-config costed OOS sweep required
+  (python3 scripts/run_c152_ofi_shock_mr_costed_oos.py, NO --max-bars).
+  Then: confirm reports/real_price_ofi_shock_mr_costed_oos_<ts>.json with
+  n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule;
+  compute SHA256 of metrics.npz + artifact + every report; record
+  c152_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all
+  SHAs in research_state/state.yaml (active_campaign:C152
+  next_campaign:C153 latest_campaign_done:C152 fresh UTC); verify yaml
+  parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list
+  with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.
+  Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF windows; else
+  COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config
+  result is NOT progress and never substitutes for the full literal sweep.
+  NEXT C153 only after C152 status/SHAs recorded in state.yaml.
+
+c152_status: COMPLETE_FORMAL_NEGATIVE
+c152_verdict: RETRACTED
+c152_edge_proven: false
+c152_any_exposure: true
+c152_all_costs_positive: false
+c152_beats_bh_rule: false
+c152_n_trials: 2592
+c152_n_survive_holm: 0
+c152_n_survive_bh: 0
+c152_n_survive_both: 0
+c152_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c152_stability_pass: false
+c152_mde_pass: false
+c152_attribution_ok: false
+c152_dominant_signal: ofi_signed_dev
+c152_dominant_share: -1.6430744552072118
+c152_grid_arithmetic: 4 order-flow measures {ofi_signed, ofi_ratio, ofi_volnorm, ofi_dev} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c152_metrics_sha256: 8e6bc026464fb74d2ebd23f7f1237104d9e274b2fdc0b270798e7820c07c095f
+c152_features_sha256: 0ad3b9d738cab23fc0a44b9eeb2714dda0961525a184dc66db15b27d77178efb
+c152_artifact: reports/real_price_ofi_shock_mr_costed_oos_20261223T023954Z.json
+c152_artifact_sha256: 458935fe349dc12c288b16178bf95c1f495d164968ead074813d8f43ef7dd5ab
+c152_sweep_runner: scripts/run_c152_ofi_shock_mr_costed_oos.py
+c152_sweep_script_sha256: edf0d7a78133346d83aa4a30f125fe375cf1c5dedf57f034e23f9b5e4419b17c
+c152_sweep_finished_at_utc: '2026-12-23T02:39:54Z'
+c152_metrics_path: data/cache/campaign152_ofi_shock_mr_metrics.npz
+c152_features_path: data/cache/campaign152_ofi_shock_mr_features.npz
+c152_checkpoints: data/cache/_ckpt_c152_ofi_vol_10x26208/ (6 per-L npz, full 10x26208 panel)
+c152_reports_sha256:
+  binding_constraint: 165d0af5d25d216f6e53710d87630af96072d33f6be3ecbe8d2732e23c27b04b
+  oos_sweep: 1e90d64e5a0420e170136ba210d7d95a98a7ba6203d4367008b8c25e44328d92
+  summary: d18517377f26e08b131897d3d95af7b3fdb54906efaac2db80637625b2971a9a
+  tradable_edge_registry: 0ce61b8ed19e6e265caa52b1deb20cc447b63774e20f1d9d5289b97b3e519bbd
+  verdict: ca6cc9fabc742b6f0adf92b3049d1653ca468539a6f25af1de842a7e8eec01fc
+c152_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c152_session_update: 'C152 DONE 20261223T023954Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c152_ofi_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_ofi_shock_mr_costed_oos_20261223T023954Z.json SHA 458935fe...; metrics data/cache/campaign152_ofi_shock_mr_metrics.npz SHA 8e6bc026...; features data/cache/campaign152_ofi_shock_mr_features.npz SHA 0ad3b9d7...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant ofi_signed_dev share -1.6430744552072118, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C152 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C152 NEXT_CAMPAIGN:C153 LATEST_CAMPAIGN_DONE:C152.'
+
+c153_pre_specified: >-
+  C153 -- Cross-Sectional Intraday Volume Serial-Correlation (Lag-k
+  Autocorrelation) Shock Mean Reversion (vol_ac1 / vol_ac2 / vol_ac1_abs /
+  vol_ac1_sq), a GENUINELY NEW FEATURE FAMILY distinct from every C51-C152
+  campaign. NOT C132 -- lag-k autocorrelation of close-to-close RETURNS,
+  NOT C138 -- autocorrelation of squared/absolute RETURNS (volatility
+  clustering/persistence), NOT C146 -- volume acceleration (second
+  difference of the volume LEVEL), NOT C112 -- volume Fisher information,
+  NOT C113 -- volume-return correlation, NOT C117 -- return-volume
+  divergence, NOT C127 -- OBV divergence, NOT C134 -- VPIN volume-
+  synchronized toxicity, NOT C149 -- ease of movement, NOT C70-C78 --
+  volume statistics (volume level/moments only), NOT C151 -- idiosyncratic
+  volatility, NOT C150 -- asymmetric/leverage-effect volatility,
+  NOT C148 -- realized skewness, NOT C147 -- volatility-of-volatility,
+  NOT C135 -- realized jump variation, NOT C133 -- OU half-life of
+  log-price LEVEL, NOT C137 -- price acceleration, NOT C131/C136 --
+  drawdown depth/duration, NOT C145 -- open gap, NOT C144 -- close-to-open
+  signed range, NOT C143 -- signed range impulse, NOT C142 -- GK/Parkinson
+  range-vol autocorrelation, NOT C141 -- sign-run length, NOT C140 -- price
+  efficiency, NOT C139 -- ATR true-range level, NOT C120 -- ADX trend
+  exhaustion, NOT C51-C59/C90-C94 -- entropy, NOT C59-C69 --
+  fractal/Hurst/DFA/DMA/HFD/corr-dim. C153 measures the serial
+  correlation/persistence of per-bar log-volume (causal trailing lag-k
+  autocorrelation of log volume), a volume-persistence shock channel NOT
+  captured by any volume-level, volume-acceleration, volume-return-
+  correlation, or return-autocorrelation campaign. PRE-STATED HYPOTHESIS
+  fixed before seeing OOS results: persistent cross-sectional intraday
+  volume serial-correlation shocks are followed by short-term cross-
+  sectional reversal as volume-autocorrelation shocks mean-revert; fading
+  assets with the highest positive volume autocorrelation yields positive
+  net OOS after costs. Mechanic: per bar t/asset i causal log-volume
+  lv_i[t] = log(v_i[t]) for v_i[t] > 0 (lv_i[t]=0 where v_i[t] is not
+  finite or <= 0); over causal trailing L bars four measures: vol_ac1 =
+  lag-1 autocorrelation of lv over trailing L (pairs
+  lv[t-L+1..t-1] vs lv[t-L+2..t]); vol_ac2 = lag-2 autocorrelation over
+  trailing L; vol_ac1_abs = |vol_ac1| (strength of serial dependence);
+  vol_ac1_sq = vol_ac1^2 (squared persistence). Cross-sectional rank_z;
+  D(t) = top-tercile minus bottom-tercile mean measure; vol_z(t) = causal
+  trailing z of D over ZLB=168h=2016 bars; when vol_z>=ENTRY_Z(1.0) SHORT
+  top FRAC=1/3 highest volume autocorrelation / LONG bottom FRAC=1/3
+  lowest; <=-ENTRY_Z flip; else flat; per-asset score
+  (|vol_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so
+  high positive volume autocorrelation -> SHORT); exec t->t+1, rebalance
+  every H bars. iid-permuted placebo seed 20261523 per signal
+  (iid-permute per-bar log-volume within each asset, destroying volume
+  serial structure while preserving each asset's volume marginal; all four
+  causal trailing autocorrelations and all downstream z-scores recomputed
+  on the permuted log-volume series). WF 720/168/168; cost grid fee=slip
+  0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid: 4
+  volume-autocorrelation measures {vol_ac1, vol_ac2, vol_ac1_abs,
+  vol_ac1_sq} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,
+  480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
+  x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} =
+  2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard
+  reports (oos_sweep/tradable_edge_registry/summary/verdict/
+  binding_constraint) + metrics.npz + consolidated artifact. Panel:
+  data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV,
+  real_data_only=true, fabricated_data=false), 10 assets
+  BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/
+  AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30. NO smoke configs
+  ever as evidence; NO --max-bars ever; no fabricated data/proxies; no
+  in-sample tuning; no threshold weakening. Runner
+  scripts/run_c153_volume_autocorr_shock_mr_costed_oos.py to be written
+  (py_compile OK + selftest OK -- smoke is validation, NOT progress),
+  then FULL literal 2592-config costed OOS sweep required
+  (python3 scripts/run_c153_volume_autocorr_shock_mr_costed_oos.py,
+  NO --max-bars). Note: features use log-volume autocorrelation, while
+  trade P&L and B&amp;H use close-to-close log-returns. Then: confirm
+  reports/real_price_volume_autocorr_shock_mr_costed_oos_<ts>.json with
+  n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule;
+  compute SHA256 of metrics.npz + artifact + every report; record
+  c153_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all
+  SHAs in research_state/state.yaml (active_campaign:C153
+  next_campaign:C154 latest_campaign_done:C153 fresh UTC); verify yaml
+  parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list
+  with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.
+  Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF windows; else
+  COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config
+  result is NOT progress and never substitutes for the full literal sweep.
+  NEXT C154 only after C153 status/SHAs recorded in state.yaml.
