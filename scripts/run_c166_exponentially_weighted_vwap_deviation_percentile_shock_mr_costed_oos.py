@@ -1008,7 +1008,7 @@ def main():
     )
 
     artifact = {
-        "campaign": 165,
+        "campaign": 166,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Intraday Exponentially-Weighted-VWAP Deviation Percentile Shock Mean Reversion",
@@ -1065,7 +1065,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 165,
+            "campaign": 166,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -1073,13 +1073,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 165,
+            "campaign": 166,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 165,
+            "campaign": 166,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -1097,13 +1097,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 165,
+            "campaign": 166,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 165,
+            "campaign": 166,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
