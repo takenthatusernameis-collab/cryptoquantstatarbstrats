@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T18:50:48Z'
-handoff_refreshed_at_utc: '2026-12-23T18:50:48Z'
+updated_at_utc: '2026-12-23T18:55:57Z'
+handoff_refreshed_at_utc: '2026-12-23T18:55:57Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C25
-next_campaign: C26
+latest_campaign_done: C26
+next_campaign: C27
 oos_edge_proven: false
-active_campaign: C25
+active_campaign: C26
 c24_pre_specified: |
   C24 -- Cross-Sectional Intraday Cointegration / Error-Correction Pairs Mean Reversion
   (cepr_level/cepr_dev/cepr_volnorm/cepr_rel), a GENUINELY NEW FEATURE FAMILY distinct from
@@ -284,6 +284,99 @@ c25_reports_sha256:
   tradable_edge_registry: df3e45af972da59f3a54a35590e1621d45bf3faa39bdd9d04c22d7220d230228
   verdict: f301e6f559d9ff6c01481aed569e2d8f75b36cc3f7f5425ec37d6961af55dd2c
 c25_session_update: C25 DONE 20261223T184924Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c25_dynamic_factor_pca_residual_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_dynamic_factor_pca_residual_shock_mr_costed_oos_20261223T184924Z.json SHA 66e25df6...; metrics data/cache/campaign25_dynamic_factor_pca_residual_shock_mr_metrics.npz SHA 302f22bd...; runner SHA 90ba9dd0...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant pca_resid_abs_z_dev share -11.7785, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C17-C24 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C25 COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C25 NEXT_CAMPAIGN:C26 LATEST_CAMPAIGN_DONE:C25.
+c26_pre_specified_at_utc: '2026-12-23T18:55:57Z'
+c26_pre_specified: |
+  C26 -- Cross-Sectional Intraday Robust Median-Adjusted Residual Mean Reversion
+  (rob_z/rob_abs_z/rob_dev/rob_volnorm), a GENUINELY NEW FEATURE FAMILY distinct from
+  every C1-C25 and C51-C167 campaign. NOT C25 rolling multivariate PCA residual
+  (C25 uses mean demeaning + top-K SVD factor extraction; C26 uses median/MAD robust
+  cross-sectional demeaning, NO factor extraction); NOT C24 pairwise Engle-Granger
+  cointegration/error-correction pairs; NOT C110 single-market-model residual; NOT
+  C103 cross-pair lead-lag/co-movement z; NOT C133 OU half-life of log-price LEVEL;
+  NOT C132 return serial-correlation; NOT C160 variance-ratio; NOT C161 volatility
+  term-structure; NOT C22 close-to-open signed gap; NOT C23 high-to-VWAP deviation;
+  NOT C21 hlr autocorrelation; NOT C20 hlr range return; NOT C18 signed-volume-weighted
+  return; NOT C19 volume-scaled return; NOT C17 rolling Sharpe; NOT entropy C51-C59/C90-C94;
+  NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69; NOT volume statistics C70-C78; NOT
+  realized variance/kernels/quarticity/skew-kurt C79-C84; NOT risk/dispersion/autocorr/sign
+  C85-C89; NOT candlestick range-position C98; NOT turning-point/bar-gap C99-C100; NOT
+  return moments/extremes C101; NOT range-based realized vol C102; NOT vol-dispersion IQR
+  C104 (IQR is a dispersion scale only, not median-demeaned residual z-scoring); NOT
+  RS momentum C105; NOT VWAP-dev C106; NOT Kaufman ER C107; NOT overnight-intraday divergence
+  C108; NOT CUSUM drift C109; NOT range-vol deviation C111; NOT volume Fisher info C112;
+  NOT volume-return correlation C113; NOT return-vol correlation C114; NOT return-skewness
+  C115; NOT return-kurtosis C116; NOT return-volume divergence C117; NOT candlestick
+  wick-body asymmetry C118; NOT range-expansion C119; NOT trend-exhaustion ADX C120;
+  NOT bar-range containment C121; NOT RDS C122; NOT renewal rate C123; NOT swing-structure
+  C124; NOT intraday calendar-seasonality residual C125; NOT sign streak C126; NOT OBV
+  divergence C127; NOT Kyle price-impact C128; NOT Roll lag-1 autocovariance spread C129;
+  NOT Amihud price-impact/illiquidity C130; NOT drawdown-from-peak C131; NOT OU half-life
+  of log-price LEVEL C133; NOT VPIN C134; NOT realized jump variation C135; NOT drawdown
+  duration C136; NOT price acceleration C137; NOT volatility clustering C138; NOT ATR
+  C139; NOT price efficiency C140; NOT sign-run length C141; NOT range-based realized-vol
+  autocorrelation C142; NOT signed range impulse close-to-close C143; NOT close-to-open
+  signed range C144; NOT open gap prev-close-to-open C145; NOT volume acceleration shock
+  C146; NOT volatility-of-volatility C147; NOT realized skewness C148; NOT ease of movement
+  C149; NOT asymmetric vol C150; NOT idiosyncratic vol C151; NOT OFI C152/C154;
+  NOT volume serial-correlation C153; NOT PVT shock C155; NOT ATS C156; NOT RNT C157;
+  NOT TWAP deviation C158; NOT within-bar directional efficiency C159; NOT
+  variance-ratio/MR-ratio C160; NOT volatility term-structure C161; NOT open-to-close
+  gap reversion C162; NOT signed quote-volume-per-range C163; NOT close-in-trailing-range
+  percentile C164; NOT close-to-VWAP deviation percentile C165; NOT EWMA-VWAP deviation
+  percentile C166.
+
+  PRE-STATED HYPOTHESIS fixed before seeing any OOS results: after robust cross-sectional
+  demeaning of log returns (median location, MAD scale, jump-robust), persistent residual
+  drift on an asset is followed by short-term cross-sectional reversal; fading the strongest
+  robust residual drift yields positive net OOS after costs.
+
+  Mechanic: per bar t and lookback L, using only bars <=t: form the trailing L x N matrix
+  R of log returns r_i[s]=log(close_i[s]/close_i[s-1]) for bars s in [t-L+1,t] (r[0]=0);
+  robust cross-sectional demean per bar m_i[s]=R[s,i]-median_j R[s,j]; robust scale
+  M[s]=median_j |R[s,j]-median_j R[s,j]|+eps; robust residual z_i[s]=m_i[s]/M[s]. Four
+  causal trailing measures over L: rob_z=z_i/trailing std(z_i over L)+eps; rob_abs_z=|z_i|/trailing
+  std(|z_i| over L)+eps; rob_dev=z_i - trailing mean of z_i over L; rob_volnorm=z_i/trailing
+  std(z_i over L)+eps. Cross-sectional rank_z across the N=10 assets per bar; D(t)=top-tercile
+  minus bottom-tercile mean measure; rob_z(t)=causal trailing z of D over ZLB=168h=2016
+  bars. When rob_z>=ENTRY_Z(1.0) activate top FRAC=1/3 assets: SHORT the richest robust-residual-
+  drift asset / LONG the cheapest robust-residual-drift asset, dollar-neutral; when
+  rob_z<=-ENTRY_Z flip the direction; else flat. Per-asset score (|rob_z|-ENTRY_Z)*sign*rank_z
+  when active else 0 (sign=-1 on +gate so high robust residual drift -> SHORT). Aggregate
+  into a dollar-neutral portfolio, cap gross/net exposure, exec t->t+1, rebalance every
+  H bars. iid-permuted placebo seed 20261544 per signal (iid-permute each asset's robust
+  residual z_i within the sample, preserving the z_i marginal while destroying serial
+  structure; keep trailing medians/MADs fixed; recompute z and all four measures and
+  downstream z-scores). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF
+  windows. FULL literal 2592-config grid: 4 rob measures {rob_z, rob_abs_z, rob_dev,
+  rob_volnorm} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x
+  3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002}
+  x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps;
+  5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint)
+  + metrics.npz + consolidated artifact. Panel: data/cache/campaign290_ohlcv.pkl
+  (real Binance 5m spot OHLCV+quote_volume, real_data_only=true, fabricated_data=false),
+  10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z. NO smoke configs ever as evidence;
+  NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold
+  weakening. Runner scripts/run_c26_robust_median_residual_shock_mr_costed_oos.py to be
+  written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL
+  literal 2592-config costed OOS sweep required (NO --max-bars). Then: confirm
+  reports/real_price_robust_median_residual_shock_mr_costed_oos_<ts>.json with n_trials=2592
+  and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz
+  + artifact + every report; record c26_status + all SHAs in research_state/state.yaml
+  (active_campaign:C26 next_campaign:C27 latest_campaign_done:C26 fresh UTC); verify yaml
+  parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh
+  UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true
+  IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF
+  windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true
+  (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED
+  formal negative. Heavy work mandatory: a smoke or single-config result is NOT progress
+  and never substitutes for the full literal sweep. NEXT C27 only after C26 status/SHAs
+  recorded in state.yaml.
+c26_gate: C26 AUTHORIZED. C25 is COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592
+  and all C25 SHAs recorded in research_state/state.yaml (artifact 66e25df660eb966b9d436495e3458f2be736cac36dba17c0ba64ca09de29ebfb,
+  metrics 302f22bd861c255da34c1f3c7c64fd98c182efc89f8cdfb1e6a9b854a1a0a7f0, runner
+  90ba9dd094b36673c31cbe8d146666bd5740410b9e10ee2c283aa1aa1528b988). C26 must be
+  the full literal 2592-config sweep, not a smoke/single-config/--max-bars run.
 c23_verified: true
 c23_verified_at_utc: '2026-12-23T15:57:00Z'
 c23_obsolete_runner_note: scripts/run_c23_twap_dev_shock_mr_costed_oos.py was an obsolete superseded C23 draft with no C23 artifact; renamed scripts/OBSOLETE_run_c23_twap_dev_shock_mr_costed_oos.py; authoritative C23 runner is scripts/run_c23_hwv_dev_shock_mr_costed_oos.py (SHA b17cc56d...). C23 status/artifact are hwv_dev.
