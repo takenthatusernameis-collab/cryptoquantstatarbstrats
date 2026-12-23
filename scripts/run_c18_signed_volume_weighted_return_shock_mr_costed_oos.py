@@ -3,14 +3,14 @@
 Signed-Volume-Weighted Return Shock Mean Reversion on 10 spot
 assets at native 5m (2592 pre-registered configs).
 GENUINELY NEW FEATURE FAMILY (distinct from every C51-C166 campaign):
-per-bar causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); over causal
-trailing L bars compute mean_r=trailing mean of r and std_r=trailing std of r;
-svr_i[t]=mean_r/(std_r+eps) (causal, no lookahead; 0 if degenerate/non-finite).
-Four causal trailing measures over L:
+per-bar causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0);
+per-bar causal signed volume-weighted return svr_i[t]=r_i[t]*volume_i[t]
+(causal, no lookahead; 0 if degenerate/non-finite). Over causal trailing L
+bars four measures:
     svr_level=trailing mean of svr over L
     svr_dev=svr - trailing mean of svr over L
     svr_volnorm=svr / trailing std of svr over L
-    svr_rel=svr_level - 0.5 (distance from neutral 0.5)
+    svr_rel=svr_level / (trailing mean of |r| over L + eps)
 Cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure;
 svr_z(t)=causal trailing z of D over ZLB=168h=2016 bars; when
 svr_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest svr / LONG bottom FRAC=1/3
@@ -66,7 +66,7 @@ MEASURES = (
     ("svr_level", "causal trailing mean of rolling svr over trailing M (risk-adjusted return level)"),
     ("svr_dev", "per-bar rolling svr minus its causal trailing mean over M (deviation from trailing svr level)"),
     ("svr_volnorm", "per-bar rolling svr / causal trailing std of svr over M (standardized signed-volume-weighted-return shock)"),
-    ("svr_rel", "svr_level - 0.5 (distance from neutral 0.5; trailing mean svr minus 0.5)"),
+    ("svr_rel", "svr_level / (trailing mean of |r| over M + eps) (return per unit realized volatility)"),
 )
 SIGNALS = tuple(
     f"{name}_{kind}"
@@ -329,40 +329,40 @@ def _four_svr_from_svr(svr, r, L, min_periods=MIN_PERIODS_BASELINE):
 
 def _c18_measure_L(args: tuple) -> tuple:
     """Compute the four svr measures for one lookback L (real + placebo).
-    Real: causal log returns from close, rolling svr over L, four measures
-    over L. Placebo: iid-permute per-bar svr within each asset (seed
+    Real: causal log returns from close, per-bar svr=r*volume, four trailing
+    measures over L. Placebo: iid-permute per-bar svr within each asset (seed
     PLACEBO_SEED), preserving the svr marginal while destroying serial
     structure; all four causal trailing measures recomputed on the permuted
-    svr (same L)."""
+    per-bar svr (same L)."""
     L, close, volume, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
     n_assets, T = close.shape
 
     r = _log_returns(close)
-    sharp_real = _svr_raw(r, volume, L, MIN_PERIODS_BASELINE)
-    real = _four_svr_from_svr(sharp_real, r, L, min_periods)
+    svr_real = _svr_raw(r, volume, L, MIN_PERIODS_BASELINE)
+    real = _four_svr_from_svr(svr_real, r, L, min_periods)
 
-    # placebo: iid-permute per-bar rolling svr within each asset (finite
-    # positions), preserving the svr marginal while destroying serial structure.
+    # placebo: iid-permute per-bar svr within each asset (finite positions),
+    # preserving the svr marginal while destroying serial structure.
     rng_ = np.random.default_rng(int(seed))
-    sharp_p = np.full_like(sharp_real, np.nan, dtype=float)
+    svr_p = np.full_like(svr_real, np.nan, dtype=float)
     for i in range(n_assets):
-        vals = sharp_real[i, :]
+        vals = svr_real[i, :]
         finite = np.isfinite(vals)
         if finite.sum() >= 2:
             vals_f = vals[finite]
             perm_vals = rng_.permutation(vals_f)
             pos = np.flatnonzero(finite)
-            sharp_p[i, pos] = perm_vals
-        sharp_p[i, ~finite] = np.nan
-    plc = _four_svr_from_svr(sharp_p, r, L, min_periods)
+            svr_p[i, pos] = perm_vals
+        svr_p[i, ~finite] = np.nan
+    plc = _four_svr_from_svr(svr_p, r, L, min_periods)
     return L, real, plc
 
 
 def build_underlying(close, volume, lookbacks, n_workers=4):
     """Compute (or resume) per-L rolling-svr measure panels (real + placebo)."""
-    FEATURES_CACHE = cache_dir / "campaign17_rolling_svr_shock_mr_features.npz"
+    FEATURES_CACHE = cache_dir / "campaign18_signed_volume_weighted_return_shock_mr_features.npz"
     n_assets, T = close.shape
     volume = np.asarray(volume, dtype=float)
     cd = cache_dir / f"_ckp_c18_svr_10x{T}"
@@ -534,10 +534,11 @@ def build_scores(underlying, lookbacks):
 
 
 def _c18_selftest() -> None:
-    """Verify signed-volume-weighted-return mechanics: formula/causality, four measure panels
-    (svr_level/svr_dev/svr_volnorm/svr_rel), svr_rel==svr_level-0.5,
-    svr_dev==svr-svr_level, placebo==iid-permuted svr recomputed,
-    placebo differs, score->position mapping (+gate high svr -> SHORT)."""
+    """Verify per-bar signed-volume-weighted-return mechanics: svr=r*volume
+    (not rolling Sharpe), causality, four measure panels
+    (svr_level/svr_dev/svr_volnorm/svr_rel), svr_rel==svr_level/(trailing
+    mean|r|+eps), svr_dev==svr-svr_level, placebo==iid-permuted per-bar svr
+    recomputed, placebo differs, score->position mapping (+gate high svr -> SHORT)."""
     rng = np.random.default_rng(PLACEBO_SEED)
     n = 400
     n_assets = 4
@@ -558,17 +559,19 @@ def _c18_selftest() -> None:
     assert np.allclose(r, expected_r, rtol=1e-12, atol=0.0), "log return formula mismatch"
     assert np.all(r[:, 0] == 0.0), "r[0] must be 0"
 
-    # rolling svr formula: mean_r/(std_r+eps) over trailing L, and differs from
-    # the unweighted mean-of-returns-over-L when vol>0 (proves std is used)
+    # per-bar svr formula: svr[t]=r[t]*volume[t], NOT the C17 rolling Sharpe
     sharp = _svr_raw(r, volume, L, MIN_PERIODS_BASELINE)
+    expected_svr = np.where(np.isfinite(r * volume), r * volume, 0.0)
+    assert np.allclose(sharp, expected_svr, rtol=1e-12, atol=1e-15), \
+        "per-bar svr formula mismatch"
     mean_r, _ = _trailing_mean(r, L, MIN_PERIODS_BASELINE)
     std_r, _ = _trailing_std(r, L, MIN_PERIODS_BASELINE)
-    expected_sharp = mean_r / (std_r + EPS)
-    assert np.allclose(sharp[:, t], expected_sharp[:, t], rtol=1e-12, atol=1e-15), \
-        "rolling svr formula mismatch"
-    assert np.all(np.isfinite(sharp[:, t])), "mid-series rolling svr should be finite"
-    assert not np.allclose(sharp[:, t], 0.0), "rolling svr should be non-zero mid-series"
-    # causal: mean_r/std_r must equal trailing windows ending at t
+    sharpe = mean_r / (std_r + EPS)
+    assert not np.allclose(sharp[:, t], sharpe[:, t], rtol=1e-6, atol=1e-9), \
+        "svr must not equal the rolling Sharpe (r*volume vs mean/std)"
+    assert np.all(np.isfinite(sharp[:, t])), "mid-series svr should be finite"
+    assert not np.allclose(sharp[:, t], 0.0), "svr should be non-zero mid-series"
+    # causal: trailing windows ending at t
     lo = t - L + 1
     manual_mean = np.mean(r[:, lo:t + 1], axis=1)
     manual_std = np.std(r[:, lo:t + 1], axis=1)
@@ -584,8 +587,15 @@ def _c18_selftest() -> None:
         assert plc[name].shape == (n_assets, n), name
     assert np.allclose(real["svr_dev"], sharp - real["svr_level"], equal_nan=True), \
         "svr_dev must equal svr - svr_level"
+    level_t, _ = _trailing_mean(sharp, L, min_periods)
+    absr_mean_t, _ = _trailing_mean(np.abs(r), L, min_periods)
+    expected_rel = np.where(np.isfinite(level_t) & np.isfinite(absr_mean_t),
+                            level_t / (absr_mean_t + 1e-12), np.nan)
+    assert np.allclose(real["svr_rel"], expected_rel, equal_nan=True,
+                       rtol=1e-12, atol=1e-15), \
+        "svr_rel must equal svr_level/(trailing mean|r|+eps), not svr_level-0.5"
 
-    # placebo equals iid-permuted rolling svr recomputed with the same seed
+    # placebo equals iid-permuted per-bar svr recomputed with the same seed
     sharp_p = np.full_like(sharp, np.nan, dtype=float)
     rng_ = np.random.default_rng(PLACEBO_SEED)
     for i in range(n_assets):
@@ -633,11 +643,11 @@ def _c18_selftest() -> None:
     s_pos = np.where(gate_pos, GATE_POS_SIGN * strength * rank_z, 0.0)
     assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top svr must be SHORT"
 
-    print("[C18] selftest: rolling svr formula/causality (mean_r/(std_r+eps) "
-          "over trailing L), four measure panels (svr_level/svr_dev/"
-          "svr_volnorm/svr_rel), svr_rel==svr_level-0.5, svr_dev=="
-          "svr-svr_level, placebo==iid-permuted rolling-svr recomputation, "
-          "placebo differs, score->LONG/SHORT", flush=True)
+    print("[C18] selftest: per-bar svr=r*volume (not rolling Sharpe), "
+          "causality, four measure panels (svr_level/svr_dev/"
+          "svr_volnorm/svr_rel), svr_rel==svr_level/(trailing mean|r|+eps), "
+          "svr_dev==svr-svr_level, placebo==iid-permuted per-bar-svr "
+          "recomputation, placebo differs, score->LONG/SHORT", flush=True)
 
 
 def load_5m_ohlcv():
@@ -688,7 +698,7 @@ def main():
         _c18_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign17_rolling_svr_shock_mr_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign18_signed_volume_weighted_return_shock_mr_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
@@ -916,11 +926,11 @@ def main():
     )
 
     artifact = {
-        "campaign": 17,
+        "campaign": 18,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Intraday Signed-Volume-Weighted Return Shock Mean Reversion",
-        "family": "rolling_svr_shock_mr",
+        "family": "signed_volume_weighted_return_shock_mr",
         "tool": "scripts/run_c18_rolling_svr_shock_mr_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
@@ -940,7 +950,8 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "ROLLING_SVR_FORMULA": "svr[t]=trailing_mean(r,L)/(trailing_std(r,L)+EPS), r=log(close[t]/close[t-1]), r[0]=0; 0 if degenerate/non-finite",
+            "ROLLING_SVR_FORMULA": "svr[t]=r[t]*volume[t], r=log(close[t]/close[t-1]), r[0]=0; 0 if degenerate/non-finite; four measures are trailing mean/dev/volnorm/rel of per-bar svr over L",
+            "SRV_REL_FORMULA": "svr_rel=svr_level/(trailing mean|r| over L + eps)",
             "SVR_MEASURES": ["svr_level", "svr_dev", "svr_volnorm", "svr_rel"],
             "EPS": EPS,
         },
@@ -964,7 +975,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_price_rolling_svr_shock_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_price_signed_volume_weighted_return_shock_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -973,7 +984,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 17,
+            "campaign": 18,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "svr_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in svr_grid.items()},
@@ -981,13 +992,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 17,
+            "campaign": 18,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(svr_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(svr_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 17,
+            "campaign": 18,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -1005,13 +1016,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 17,
+            "campaign": 18,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 17,
+            "campaign": 18,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -1027,7 +1038,7 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign17_{name}_{ts}.json"
+        path = out_reports / f"campaign18_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
     print(f"[C18] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
