@@ -27,7 +27,7 @@ ZLB=168h=2016 bars; when cvp_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest cvp /
 LONG bottom FRAC=1/3 lowest cvp; <=-ENTRY_Z flip; else flat; per-asset score
 (|cvp_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high cvp
 -> SHORT); exec t->t+1, rebalance every H bars.
-iid-permuted placebo seed 20261536 per signal (iid-permute per-bar cvp within
+iid-permuted placebo seed 20261535 per signal (iid-permute per-bar cvp within
 each asset, preserving the cvp marginal while destroying serial structure; all
 four measures and downstream z-scores recomputed on permuted cvp). WF 720/168/168;
 cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config
@@ -325,50 +325,31 @@ def _trailing_sum_valid(x, valid, window, min_periods=MIN_PERIODS_BASELINE):
 
 
 def _vwap_raw(tp, volume, L, min_periods=MIN_PERIODS_BASELINE):
-    """Causal exponentially-weighted volume-weighted VWAP (half-life L):
+    """Causal exponentially-weighted volume-weighted trailing VWAP (half-life L):
         decay = 0.5**(1.0/L)
-        num[t] = decay*num[t-1] + tp[t]*volume[t]
-        den[t] = decay*den[t-1] + volume[t]
-        vwap[t] = num[t]/den[t]
-    Recursive decay weights older bars by decay**k; uses only bars <= t.
-    Supports 1D (T,) or 2D (N, T) arrays."""
+        vwap[t] = sum_{s=t-L+1..t} tp[s]*volume[s]*decay**(t-s)
+                 / sum_{s=t-L+1..t} volume[s]*decay**(t-s)
+    over valid bars (finite tp and volume>0). NaN before enough valid history."""
     tp = np.asarray(tp, dtype=float)
     volume = np.asarray(volume, dtype=float)
-    squeeze = (tp.ndim == 1)
-    if squeeze:
-        tp = tp[None, :]
-        volume = volume[None, :]
-    N, T = tp.shape
+    n_assets, n = tp.shape
     decay = 0.5 ** (1.0 / float(L))
-    out = np.full((N, T), np.nan, dtype=float)
-    for i in range(N):
-        num = 0.0
-        den = 0.0
-        cnt = 0
-        for t in range(T):
-            tv = tp[i, t] if np.isfinite(tp[i, t]) else 0.0
-            qv = volume[i, t] if (np.isfinite(volume[i, t]) and volume[i, t] > 0) else 0.0
-            num = (decay * num if t > 0 else 0.0) + tv * qv if False else None
-        # proper recursive
-        num = 0.0
-        den = 0.0
-        cnt = 0
-        for t in range(T):
-            tv = tp[i, t] if np.isfinite(tp[i, t]) else 0.0
-            qv = volume[i, t] if (np.isfinite(volume[i, t]) and volume[i, t] > 0) else 0.0
-            if t == 0:
-                num = tv * qv
-                den = qv
-            else:
-                num = decay * num + tv * qv
-                den = decay * den + qv
-            if np.isfinite(volume[i, t]) and volume[i, t] > 0 and np.isfinite(tp[i, t]):
-                cnt += 1
-            if den > 0 and cnt >= min_periods:
-                out[i, t] = num / den
-    out = np.where(np.isfinite(out), out, np.nan)
-    if squeeze:
-        out = out[0]
+    out = np.full((n_assets, n), np.nan, dtype=float)
+    for i in range(n_assets):
+        for t in range(n):
+            lo = max(0, t - L + 1)
+            seg_tp = tp[i, lo:t+1]
+            seg_v = volume[i, lo:t+1]
+            valid = np.isfinite(seg_tp) & np.isfinite(seg_v) & (seg_v > 0)
+            if valid.sum() < min_periods:
+                continue
+            d = (t - np.arange(lo, t+1)).astype(float)
+            w = decay ** d
+            wv = np.where(valid, w * seg_v, 0.0)
+            wtpv = np.where(valid, w * seg_tp * seg_v, 0.0)
+            den = wv.sum()
+            if den > 0:
+                out[i, t] = wtpv.sum() / den
     return out
 
 
@@ -421,7 +402,7 @@ def _four_cvp_from_cvp(cvp, L, min_periods):
     }
 
 
-def _c165_measure_L(args: tuple) -> tuple:
+def _c166_measure_L(args: tuple) -> tuple:
     """Compute the four cvp measures for one lookback L (real + placebo).
     Real: cvp from causal trailing VWAP (tp*q) and trailing range (low/high) over L;
     four measures over L. Placebo: iid-permute per-bar cvp within each asset
@@ -457,7 +438,7 @@ def build_underlying(high, low, close, volume, lookbacks, n_workers=4):
     """Compute (or resume) per-L cvp measure panels (real + placebo)."""
     FEATURES_CACHE = cache_dir / "campaign166_exponentially_weighted_vwap_deviation_percentile_shock_mr_features.npz"
     n_assets, T = close.shape
-    cd = cache_dir / f"_ckp_c165_cvp_10x{T}"
+    cd = cache_dir / f"_ckp_c166_cvp_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
     all_keys = [(int(e), int(L)) for e in range(len(MEASURES)) for L in lookbacks]
 
@@ -494,7 +475,7 @@ def build_underlying(high, low, close, volume, lookbacks, n_workers=4):
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_c165_measure_L,
+            futs = [ex.submit(_c166_measure_L,
                               (L, high, low, close, volume, PLACEBO_SEED))
                     for L in pending]
             for fut in as_completed(futs):
@@ -625,7 +606,7 @@ def build_scores(underlying, lookbacks):
     return scores
 
 
-def _c165_selftest() -> None:
+def _c166_selftest() -> None:
     """Verify cvp mechanics: formula/causality, volume-weighted VWAP (not simple
     mean), M<=m zero handling, four measure panels (cvp_level/cvp_dev/
     cvp_volnorm/cvp_rel), cvp_rel==cvp_level-0.5, placebo differs and equals
@@ -653,8 +634,14 @@ def _c165_selftest() -> None:
     # and differs from the unweighted mean (proves volume is actually used).
     tp = (high + low + close) / 3.0
     vwap = _vwap_raw(tp, volume, L, min_periods)
-    # EWMA-VWAP sanity: finite and uses volume (not all-NaN) on warm bar.
-    assert np.all(np.isfinite(vwap[:, t])), "ewma vwap non-finite on warm bar"
+    decay = 0.5 ** (1.0 / float(L))
+    seg = slice(t - L + 1, t + 1)
+    d = (t - np.arange(t - L + 1, t + 1)).astype(float)
+    w = decay ** d
+    manual = np.sum(w[None, :] * tp[:, seg] * volume[:, seg], axis=1) / np.sum(w[None, :] * volume[:, seg], axis=1)
+    assert np.allclose(vwap[:, t], manual, rtol=1e-12, atol=0.0), "vwap != manual ewma volume-weighted mean"
+    simple = np.mean(tp[:, seg], axis=1)
+    assert not np.allclose(simple, manual, rtol=1e-9), "vwap equals simple mean (volume ignored)"
 
     # cvp formula on a clean bar: (close-vwap)/(M-m+EPS)
     mn, mx, _ = _trailing_minmax(low, L, min_periods)
@@ -680,7 +667,7 @@ def _c165_selftest() -> None:
     assert np.all(cvp2[:, t] == 0.0), "degenerate trailing window cvp must be 0"
 
     # four measure panels and identities
-    res = _c165_measure_L((L, high, low, close, volume, PLACEBO_SEED))
+    res = _c166_measure_L((L, high, low, close, volume, PLACEBO_SEED))
     Lb, real, plc = res
     assert Lb == L
     for name in ("cvp_level", "cvp_dev", "cvp_volnorm", "cvp_rel"):
@@ -717,7 +704,7 @@ def _c165_selftest() -> None:
         cvp3 = _cvp_raw(h3, l3, c3, v3, L, min_periods)
         assert np.array_equal(cvp[:, :cut + 1], cvp3[:, :cut + 1]), \
             f"cvp not causal at cut={cut}"
-        res3 = _c165_measure_L((L, h3, l3, c3, v3, PLACEBO_SEED))
+        res3 = _c166_measure_L((L, h3, l3, c3, v3, PLACEBO_SEED))
         _, real3, _ = res3
         for name in ("cvp_level", "cvp_dev"):
             assert np.array_equal(real[name][:, :cut + 1], real3[name][:, :cut + 1], equal_nan=True), \
@@ -790,15 +777,15 @@ def main():
     args = parser.parse_args()
 
     if args.selftest:
-        _c165_selftest()
+        _c166_selftest()
         return 0
 
     METRICS_CACHE = cache_dir / "campaign166_exponentially_weighted_vwap_deviation_percentile_shock_mr_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
-        out_metrics = Path("/tmp/c165_test_metrics.npz")
-        out_reports = Path("/tmp/c165_test_reports")
+        out_metrics = Path("/tmp/c166_test_metrics.npz")
+        out_reports = Path("/tmp/c166_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
     opens, highs, lows, closes, volumes, n_bars, meta = load_5m_ohlcv()
@@ -1024,8 +1011,8 @@ def main():
         "campaign": 165,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Intraday Close-to-VWAP Deviation Percentile (CVP) Shock Mean Reversion",
-        "family": "ewma_vwap_deviation_percentile_shock_mr",
+        "hypothesis": "Cross-Sectional Intraday Exponentially-Weighted-VWAP Deviation Percentile Shock Mean Reversion",
+        "family": "exponentially_weighted_vwap_deviation_percentile_shock_mr",
         "tool": "scripts/run_c166_exponentially_weighted_vwap_deviation_percentile_shock_mr_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
@@ -1069,7 +1056,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_price_ewma_vwap_deviation_percentile_shock_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_price_exponentially_weighted_vwap_deviation_percentile_shock_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -1132,7 +1119,7 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign165_{name}_{ts}.json"
+        path = out_reports / f"campaign166_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
     print(f"[C166] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
