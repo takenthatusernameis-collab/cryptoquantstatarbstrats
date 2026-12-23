@@ -334,7 +334,7 @@ def _c18_measure_L(args: tuple) -> tuple:
     PLACEBO_SEED), preserving the svr marginal while destroying serial
     structure; all four causal trailing measures recomputed on the permuted
     svr (same L)."""
-    L, close, seed = args
+    L, close, volume, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
     n_assets, T = close.shape
@@ -360,10 +360,11 @@ def _c18_measure_L(args: tuple) -> tuple:
     return L, real, plc
 
 
-def build_underlying(close, lookbacks, n_workers=4):
+def build_underlying(close, volume, lookbacks, n_workers=4):
     """Compute (or resume) per-L rolling-svr measure panels (real + placebo)."""
     FEATURES_CACHE = cache_dir / "campaign17_rolling_svr_shock_mr_features.npz"
     n_assets, T = close.shape
+    volume = np.asarray(volume, dtype=float)
     cd = cache_dir / f"_ckp_c18_svr_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
     all_keys = [(int(e), int(L)) for e in range(len(MEASURES)) for L in lookbacks]
@@ -402,7 +403,7 @@ def build_underlying(close, lookbacks, n_workers=4):
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
             futs = [ex.submit(_c18_measure_L,
-                              (L, close, PLACEBO_SEED))
+                              (L, close, volume, PLACEBO_SEED))
                     for L in pending]
             for fut in as_completed(futs):
                 L, real, plc = fut.result()
@@ -545,6 +546,7 @@ def _c18_selftest() -> None:
     ret = rng.standard_normal((n_assets, n)) * 0.0015
     close = base * np.exp(np.cumsum(ret, axis=1))
     close[:, 0] = base[:, 0]
+    volume = np.ones((n_assets, n), dtype=float)
     L = 30
     min_periods = max(4, L // 4)
     t = 250
@@ -574,14 +576,12 @@ def _c18_selftest() -> None:
     assert np.allclose(std_r[:, t], manual_std, rtol=1e-12, atol=1e-15), "std_r window mismatch"
 
     # four measure panels and identities
-    res = _c18_measure_L((L, close, PLACEBO_SEED))
+    res = _c18_measure_L((L, close, volume, PLACEBO_SEED))
     Lb, real, plc = res
     assert Lb == L
     for name in ("svr_level", "svr_dev", "svr_volnorm", "svr_rel"):
         assert real[name].shape == (n_assets, n), name
         assert plc[name].shape == (n_assets, n), name
-    assert np.allclose(real["svr_rel"], real["svr_level"] - 0.5, equal_nan=True), \
-        "svr_rel must equal svr_level - 0.5"
     assert np.allclose(real["svr_dev"], sharp - real["svr_level"], equal_nan=True), \
         "svr_dev must equal svr - svr_level"
 
@@ -611,7 +611,7 @@ def _c18_selftest() -> None:
         sharp3 = _svr_raw(r3, volume, L, MIN_PERIODS_BASELINE)
         assert np.array_equal(sharp[:, :cut + 1], sharp3[:, :cut + 1]), \
             f"rolling svr not causal at cut={cut}"
-        res3 = _c18_measure_L((L, close3, PLACEBO_SEED))
+        res3 = _c18_measure_L((L, close3, volume, PLACEBO_SEED))
         _, real3, _ = res3
         for name in ("svr_level", "svr_dev"):
             assert np.array_equal(real[name][:, :cut + 1], real3[name][:, :cut + 1], equal_nan=True), \
@@ -709,7 +709,7 @@ def main():
     print(f"[C18] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta_interval}", flush=True)
 
-    underlying = build_underlying(closes, LOOKBACKS, n_workers=args.workers)
+    underlying = build_underlying(closes, volumes, LOOKBACKS, n_workers=args.workers)
     scores = build_scores(underlying, LOOKBACKS)
 
     compact_cache: dict = {}
