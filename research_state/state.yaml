@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T18:18:06Z'
-handoff_refreshed_at_utc: '2026-12-23T18:18:06Z'
+updated_at_utc: '2026-12-23T18:50:48Z'
+handoff_refreshed_at_utc: '2026-12-23T18:50:48Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C24
-next_campaign: C25
+latest_campaign_done: C25
+next_campaign: C26
 oos_edge_proven: false
-active_campaign: C24
+active_campaign: C25
 c24_pre_specified: |
   C24 -- Cross-Sectional Intraday Cointegration / Error-Correction Pairs Mean Reversion
   (cepr_level/cepr_dev/cepr_volnorm/cepr_rel), a GENUINELY NEW FEATURE FAMILY distinct from
@@ -247,32 +247,43 @@ c25_pre_specified: |
   COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress
   and never substitutes for the full literal sweep. NEXT C26 only after C25 status/SHAs recorded
   in state.yaml.
-c25_status: PENDING_FULL_SWEEP
-c25_verdict: PENDING
+c25_status: COMPLETE_FORMAL_NEGATIVE
+c25_verdict: RETRACTED
 c25_edge_proven: false
-c25_any_exposure: false
+c25_any_exposure: true
 c25_all_costs_positive: false
 c25_beats_bh_rule: false
-c25_n_trials: 0
+c25_n_trials: 2592
 c25_n_survive_holm: 0
 c25_n_survive_bh: 0
 c25_n_survive_both: 0
-c25_binding_constraint: pending_full_literal_2592_sweep
+c25_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
 c25_stability_pass: false
 c25_mde_pass: false
 c25_attribution_ok: false
-c25_dominant_signal: null
-c25_dominant_share: null
+c25_dominant_signal: pca_resid_abs_z_dev
+c25_dominant_share: -11.778506989426985
 c25_grid_arithmetic: 4 dynamic-factor/PCA residual measures {pca_resid_z, pca_resid_abs_z, pca_resid_dev, pca_resid_volnorm} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact.
-c25_runner: scripts/run_c25_dynamic_factor_pca_residual_shock_mr_costed_oos.py (TO BE WRITTEN; must pass py_compile + selftest before any sweep; smoke is validation, NOT progress)
-c25_metrics_path: data/cache/campaign25_dynamic_factor_pca_residual_shock_mr_metrics.npz (TO BE WRITTEN)
-c25_artifact: reports/real_price_dynamic_factor_pca_residual_shock_mr_costed_oos_<ts>.json (TO BE WRITTEN)
+c25_runner: scripts/run_c25_dynamic_factor_pca_residual_shock_mr_costed_oos.py (written; passes py_compile + selftest; smoke is validation, NOT progress)
+c25_metrics_path: data/cache/campaign25_dynamic_factor_pca_residual_shock_mr_metrics.npz
+c25_artifact: reports/real_price_dynamic_factor_pca_residual_shock_mr_costed_oos_20261223T184924Z.json
 c25_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z, real_data_only=true, fabricated_data=false); 10 cross-sectionally demeaned log returns per bar; ZLB=168h (2016 bars) FRAC=1/3 K=2 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config, NO --max-bars
 c25_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
 c25_full_sweep_mandatory: true
 c25_no_smoke_evidence: true
-c25_next_action: Implement scripts/run_c25_dynamic_factor_pca_residual_shock_mr_costed_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then run the FULL literal 2592-config costed OOS sweep on the real 10x26208 5m panel (NO --max-bars, NO smoke configs, NO reduced grid); confirm n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c25_status + all SHAs in research_state/state.yaml (active_campaign:C25 next_campaign:C26 latest_campaign_done:C25 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.
-c25_session_update: C25 PRE-SPECIFIED ONLY, NOT STARTED. No C25 runner, metrics, report, or artifact exists; the next agent must implement the runner and run the full literal 2592-config costed OOS sweep. C24 is COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, oos_edge_proven=false, binding all_cost_slices_nonpositive_and_not_beating_bh, artifact SHA ddd784781a3a768c1b99d085a40207031562e1438dfddaa0f554acea27ebd974, metrics SHA 02584752ee1510166b733c08b011e38aea884d764e7150219111afe7b8378e61, runner SHA 63381604d725e29d6ae5f5a658a6884e147351b34534bd793fd04f079de2d877. Do not re-run C17-C24. C25 is the next mandatory campaign.
+c25_next_action: C25 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C25 SHAs recorded in research_state/state.yaml; C26 not authorized until C25 status/SHAs recorded. EXIT SESSION.
+c25_metrics_sha256: 302f22bd861c255da34c1f3c7c64fd98c182efc89f8cdfb1e6a9b854a1a0a7f0
+c25_artifact_sha256: 66e25df660eb966b9d436495e3458f2be736cac36dba17c0ba64ca09de29ebfb
+c25_sweep_runner: scripts/run_c25_dynamic_factor_pca_residual_shock_mr_costed_oos.py
+c25_sweep_script_sha256: 90ba9dd094b36673c31cbe8d146666bd5740410b9e10ee2c283aa1aa1528b988
+c25_sweep_finished_at_utc: '2026-12-23T18:49:24Z'
+c25_reports_sha256:
+  binding_constraint: b22e8a2ef281ffc7d31e4462c833402b5f0b457dd60ceeee48cf0f7558602992
+  oos_sweep: f7291656d48c84a38d6791bfc5e109289c3049f6bbe2753106d032dd1f03f100
+  summary: 93d12ee75c17832051c4d65e4ad9a2448aca13b3437096a28b56e8c2fa5e0f7c
+  tradable_edge_registry: df3e45af972da59f3a54a35590e1621d45bf3faa39bdd9d04c22d7220d230228
+  verdict: f301e6f559d9ff6c01481aed569e2d8f75b36cc3f7f5425ec37d6961af55dd2c
+c25_session_update: C25 DONE 20261223T184924Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c25_dynamic_factor_pca_residual_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_dynamic_factor_pca_residual_shock_mr_costed_oos_20261223T184924Z.json SHA 66e25df6...; metrics data/cache/campaign25_dynamic_factor_pca_residual_shock_mr_metrics.npz SHA 302f22bd...; runner SHA 90ba9dd0...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant pca_resid_abs_z_dev share -11.7785, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C17-C24 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C25 COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C25 NEXT_CAMPAIGN:C26 LATEST_CAMPAIGN_DONE:C25.
 c23_verified: true
 c23_verified_at_utc: '2026-12-23T15:57:00Z'
 c23_obsolete_runner_note: scripts/run_c23_twap_dev_shock_mr_costed_oos.py was an obsolete superseded C23 draft with no C23 artifact; renamed scripts/OBSOLETE_run_c23_twap_dev_shock_mr_costed_oos.py; authoritative C23 runner is scripts/run_c23_hwv_dev_shock_mr_costed_oos.py (SHA b17cc56d...). C23 status/artifact are hwv_dev.
