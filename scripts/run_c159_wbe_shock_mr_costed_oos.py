@@ -685,8 +685,6 @@ def load_5m_ohlcv():
     highs = obj["highs"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     lows = obj["lows"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     closes = obj["closes"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
-    for arr in (opens, highs, lows, closes):
-        arr[:] = arr[~np.isnan(arr).any(axis=1)] if False else arr
     if not (np.all(np.isfinite(opens)) and np.all(np.isfinite(highs)) and
             np.all(np.isfinite(lows)) and np.all(np.isfinite(closes))):
         raise SystemExit("FATAL: C159 5m panel contains non-finite values")
