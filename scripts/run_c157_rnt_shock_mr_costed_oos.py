@@ -64,7 +64,8 @@ SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
 26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO
 --max-bars ever; no fabricated data/proxies; no in-sample tuning; no
 threshold weakening. Runner scripts/run_c157_rnt_shock_mr_costed_oos.py.
-"""from __future__ import annotations
+"""
+from __future__ import annotations
 
 import argparse
 import hashlib
