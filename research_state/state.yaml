@@ -40,7 +40,7 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C30
+latest_campaign_done: C31
 next_campaign: C32
 oos_edge_proven: false
 active_campaign: C31
@@ -8851,9 +8851,12 @@ c30_pre_specified: 'C30 -- Cross-Sectional Intraday Volume-to-Return Lead-Lag (I
   costed OOS sweep complete; verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE.'
 c30_no_smoke_evidence: true
 c30_full_sweep_mandatory: true
-c30_next_action: C30 DONE (RETRACTED, COMPLETE_FORMAL_NEGATIVE). Next focus campaign
-  C31 per the standing handoff; do NOT re-run or alter C30. Record C31 runner/report/metrics
-  SHAs and status in research_state/state.yaml and refresh AGENTS.md.
+c30_next_action: C30 DONE (RETRACTED, COMPLETE_FORMAL_NEGATIVE). C31 DONE (RETRACTED,
+  COMPLETE_FORMAL_NEGATIVE) 2026-12-23T22:28:41Z -- full literal 2592-config costed OOS
+  sweep, n_survive holm/bh/both=0/0/0, dominant beta_level_dev share -0.5353342830387985,
+  binding all_cost_slices_nonpositive_and_not_beating_bh. Next focus campaign C32; do NOT
+  re-run or alter C30/C31. Record C32 runner/report/metrics SHAs and status in
+  research_state/state.yaml and refresh AGENTS.md.
 c30_any_exposure: true
 c30_all_costs_positive: false
 c30_beats_bh_rule: false
@@ -8909,3 +8912,40 @@ c30_session_update: C30 DONE 2026-12-23T22:23:19Z (COMPLETE_FORMAL_NEGATIVE/RETR
   binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C17-C29
   all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C30 COMPLETE_FORMAL_NEGATIVE/RETRACTED.
   ACTIVE_CAMPAIGN:C30 NEXT_CAMPAIGN:C31 LATEST_CAMPAIGN_DONE:C30.
+
+c31_status: COMPLETE_FORMAL_NEGATIVE
+c31_verdict: RETRACTED
+c31_edge_proven: false
+c31_pre_specified: 'C31 -- Cross-Sectional Intraday Market-Beta Shock Mean Reversion (beta_level/beta_dev/beta_volnorm/beta_rel), GENUINELY NEW FEATURE FAMILY distinct from every C1-C30 and C51-C167 campaign (NOT C24 cointegration/error-correction pairs MR; NOT C25 PCA residual MR; NOT C26 robust median-adjusted residual MR; NOT C151 idiosyncratic vol level; NOT C103 return-return lead-lag; NOT C104 vol-dispersion IQR; NOT C85-C89 per-asset risk/dispersion/autocorr/sign; NOT C160 variance ratio; NOT C161 vol term-structure; NOT C165/C166 VWAP-relative close deviation). Mechanic: causal log-return r_i[t]=log(close_i[t]/close_i[t-1]) (r_i[0]=0, non-finite->0); causal equal-weight market return m[t]=mean_i r_i[t]; causal trailing-L OLS beta_i[t]=Cov_trailing(r_i,m)/Var_trailing(m) (min_periods=L; 0 if degenerate/non-finite); four trailing-L measures beta_level=trailing mean(beta over L), beta_dev=beta-trailing mean(beta over L), beta_volnorm=beta/(trailing std(beta over L)+eps), beta_rel=beta_level-1.0; cross-sectional rank_z of trailing-L mean beta; D(t)=top-tercile minus bottom-tercile mean chosen measure; beta_z(t)=causal trailing z of D over ZLB=2016 bars; on +gate (>=1.0) SHORT top FRAC=1/3 by trailing-L mean beta / LONG bottom 1/3, on -gate flip, else flat, dollar-neutral gross<=1, exec t->t+1, rebalance every H bars; per-asset score=(|beta_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate/+1 on -gate); iid-permuted placebo seed 20261551 per signal (iid-permute each asset r_i within sample preserving marginal, destroy serial structure, recompute market return/beta/four measures/trailing mean beta/downstream z). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; FULL literal 2592-config grid (4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}); 5 cost slices {0,5,10,20,40}bps; 5 reports + metrics.npz + consolidated artifact; panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets, 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z; real_data_only=true, fabricated_data=false). Runner scripts/run_c31_market_beta_shock_mr_costed_oos.py written (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep (NO --max-bars, NO smoke configs). Then confirm n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE); compute SHA256 of metrics.npz + artifact + every report; record c31_status + all SHAs in research_state/state.yaml (active_campaign:C31 next_campaign:C32 latest_campaign_done:C31 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. No in-sample tuning, no threshold weakening, no fabricated/proxy data. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep. -- EXECUTED AS PRE-SPECIFIED 2026-12-23T22:28:41Z; full literal 2592-config costed OOS sweep complete; verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE.'
+c31_no_smoke_evidence: true
+c31_full_sweep_mandatory: true
+c31_next_action: C31 DONE (RETRACTED, COMPLETE_FORMAL_NEGATIVE) 2026-12-23T22:28:41Z. Next focus campaign C32 per the standing handoff; do NOT re-run or alter C31. Record C32 runner/report/metrics SHAs and status in research_state/state.yaml and refresh AGENTS.md.
+c31_any_exposure: true
+c31_all_costs_positive: false
+c31_beats_bh_rule: false
+c31_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c31_n_survive_holm: 0
+c31_n_survive_bh: 0
+c31_n_survive_both: 0
+c31_stability_pass: false
+c31_mde_pass: false
+c31_attribution_ok: false
+c31_dominant_signal: beta_level_dev
+c31_dominant_share: -0.5353342830387985
+c31_grid_arithmetic: 4 beta measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials
+c31_runner: scripts/run_c31_market_beta_shock_mr_costed_oos.py
+c31_metrics_path: data/cache/campaign31_market_beta_shock_mr_metrics.npz
+c31_artifact: reports/real_price_market_beta_shock_mr_costed_oos_20261223T222841Z.json
+c31_artifact_sha256: 8a408b373a5b81e3e38547474e3d17c54dd44896e01608b5ed2ae5f80aeb1af1
+c31_sweep_script_sha256: 2560e2f4bc56818e17a02f3a06f51c36e07690772f2751bc2154d83bcdfe5c0d
+c31_metrics_sha256: 3b0f300e6e72469d4d80fbb45a950fef78d688a1790931e1c37da37e4a06b128
+c31_reports_sha256:
+  oos_sweep: 48ca409189f847945bd35e43dbef96070060f548d4aa3f6b82723dfa2a4356ce
+  tradable_edge_registry: ed4e365bb9b2a38eb2ddade94ab8ceb5531bb64c763881af2a7e96f202f5ecef
+  summary: 9c55733a50338b1f884d4a6e02c604d2a5b7dc88fbf0f26d90a09c06600943d2
+  verdict: cc1e478e9b41f5b67c6065528805d8c254dc73e43b979f0a065147f77228d792
+  binding_constraint: 830338909dfd37a60843e95d6a106dd0497c9b28e59dc7443f5e1c16e6598cc3
+c31_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z; real_data_only=true, fabricated_data=false); causal log-return r_i[s]=log(close_i[s]/close_i[s-1]) (r_i[0]=0, non-finite->0) and causal equal-weight market return m[s]=mean_i r_i[s]; causal trailing-L OLS beta_i=Cov_trailing(r_i,m)/Var_trailing(m) (min_periods=L; 0 if degenerate/non-finite); four trailing-L beta measures beta_level/beta_dev/beta_volnorm/beta_rel; cross-sectional rank_z of trailing-L mean beta; D(t)=top-tercile minus bottom-tercile mean chosen measure; beta_z(t)=causal trailing z over ZLB=168h=2016 bars; FRAC=1/3; WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config, NO --max-bars
+c31_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c31_sweep_finished_at_utc: '2026-12-23T22:28:41Z'
+c31_session_update: C31 DONE 2026-12-23T22:28:41Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c31_market_beta_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then FULL sweep. Artifact reports/real_price_market_beta_shock_mr_costed_oos_20261223T222841Z.json SHA 8a408b373a5b81e3e38547474e3d17c54dd44896e01608b5ed2ae5f80aeb1af1; metrics data/cache/campaign31_market_beta_shock_mr_metrics.npz SHA 3b0f300e6e72469d4d80fbb45a950fef78d688a1790931e1c37da37e4a06b128; runner SHA 2560e2f4bc56818e17a02f3a06f51c36e07690772f2751bc2154d83bcdfe5c0d; 5 report SHAs in c31_reports_sha256; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant beta_level_dev share -0.5353342830387985, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C17-C30 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C31 COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C31 NEXT_CAMPAIGN:C32 LATEST_CAMPAIGN_DONE:C31.
