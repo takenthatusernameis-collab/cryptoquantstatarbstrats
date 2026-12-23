@@ -599,7 +599,7 @@ def _c29_selftest() -> None:
     assert np.allclose(beta[:, : t + 1], beta3[:, : t + 1], equal_nan=True), "beta not causal"
     meas3 = _rrb_measures(beta3, L, EPS)
     for name, _ in MEASURES:
-        assert np.allclose(meas[name][: t + 1], meas3[name][: t + 1], equal_nan=True), f"{name} not causal"
+        assert np.allclose(meas[name][:, : t + 1], meas3[name][:, : t + 1], equal_nan=True), f"{name} not causal"
     mean_beta3, _ = _trailing_mean(beta3, L, L)
     assert np.allclose(mean_beta[:, : t + 1], mean_beta3[:, : t + 1], equal_nan=True), "mean beta not causal"
 
@@ -632,7 +632,7 @@ def load_5m_ohlcv():
     lows = obj["lows"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     closes = obj["closes"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     if not (np.all(np.isfinite(opens)) and np.all(np.isfinite(highs)) and np.all(np.isfinite(lows)) and np.all(np.isfinite(closes))):
-        raise SystemExit("FATAL: C28 5m panel contains non-finite values")
+        raise SystemExit("FATAL: C29 5m panel contains non-finite values")
     n_bars = closes.shape[1]
     return opens, highs, lows, closes, n_bars, meta
 
@@ -646,7 +646,7 @@ def main():
     parser.add_argument("--no-write", action="store_true",
                         help="validate in memory without writing metrics/reports (testing only)")
     parser.add_argument("--selftest", action="store_true",
-                        help="verify ibody mechanics and exit")
+                        help="verify rrb mechanics and exit")
     args = parser.parse_args()
 
     if args.selftest:
@@ -841,7 +841,7 @@ def main():
 
     sig_order = list(SIGNALS)
     np.savez_compressed(out_metrics,
-        ibody_grid=np.array([grid.get((s, L, H, f, sl, cv), np.nan)
+        rrb_grid=np.array([grid.get((s, L, H, f, sl, cv), np.nan)
                             for s in sig_order
                             for L in LOOKBACKS
                             for H in REBALANCES
@@ -883,12 +883,12 @@ def main():
     )
 
     artifact = {
-        "campaign": 28,
+        "campaign": 29,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Intraday Intraday-Body Reversal",
-        "family": "intraday_body_reversal",
-        "tool": "scripts/run_c28_intraday_body_reversal_costed_oos.py",
+        "hypothesis": "Cross-Sectional Intraday Range-Return Sensitivity (RRB) Reversal",
+        "family": "range_return_sensitivity_reversal",
+        "tool": "scripts/run_c29_range_return_sensitivity_reversal_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -907,7 +907,7 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "IBODY_MECHANIC": "per bar t and lookback L, using bars<=t: causal per-asset log returns r_i[s]=log(close_i[s]/close_i[s-1]) (r[0]=0); causal signed body ibody_i[s]=(close_i[s]-open_i[s])/(high_i[s]-low_i[s]+eps) (0 if degenerate/non-finite); trailing-L measures ibody_signed=ibody-trailing mean(ibody over L), ibody_volnorm=ibody/(trailing std(ibody over L)+eps), ibody_abs=|ibody|/(trailing std(|ibody| over L)+eps), ibody_rel=ibody/(trailing mean(|ibody| over L)+eps); ibody_z(t)=trailing z of the chosen ibody measure over ZLB=2016 bars; on +gate (>=1.0) SHORT strongest 1/3 by trailing-L mean ibody / LONG weakest 1/3, dollar-neutral, gross<=1; on -gate flip; else flat; per-asset score=(|ibody_z|-1)*sign*rank_z(trailing-L mean ibody, higher rank=stronger), sign=-1 on +gate/+1 on -gate, 0 when inactive; placebo iid-permutes each asset's ibody series within sample (seed 20261548), preserves per-asset ibody marginals, destroys serial structure, recomputes ibody/all measures/trailing mean ibody/downstream z",
+            "RRB_MECHANIC": "per bar t and lookback L, using bars<=t: causal per-asset log returns r_i[s]=log(close_i[s]/close_i[s-1]) (r[0]=0); causal intraday range q_i[s]=(high_i[s]-low_i[s])/close_i[s-1] (0 if degenerate/non-finite; q[0]=0); causal trailing-L OLS beta_i[s] of r on q with intercept using only finite bars (min_periods=L; 0 if degenerate/non-finite denominator); trailing-L measures rrb_level=beta-trailing mean(beta over L), rrb_volnorm=beta/(trailing std(beta over L)+eps), rrb_abs=|beta|/(trailing std(|beta| over L)+eps), rrb_rel=beta/(trailing mean(|beta| over L)+eps); rrb_z(t)=trailing z of the chosen measure's cross-sectional mean over ZLB=2016 bars; on +gate (>=1.0) SHORT the top FRAC=1/3 assets by trailing-L mean beta / LONG the bottom 1/3, dollar-neutral, gross<=1; on -gate flip; else flat; per-asset score=(|rrb_z|-1)*sign*rank_z(trailing-L mean beta, higher rank=higher sensitivity), sign=-1 on +gate/+1 on -gate, 0 when inactive; placebo iid-permutes each asset's beta series within sample (seed 20261549), preserves per-asset beta marginals, destroys serial structure, recomputes all measures/trailing mean beta/downstream z",
             "EPS": EPS,
         },
         "data": {
@@ -930,7 +930,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_price_intraday_body_reversal_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_price_range_return_sensitivity_reversal_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -939,21 +939,21 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 28,
+            "campaign": 29,
             "ts": ts,
             "n_trials": int(N_TRIALS),
-            "ibody_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in grid.items()},
+            "rrb_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in grid.items()},
             "beats_bh_grid": {str(k): bool(v) for k, v in beats_grid.items()},
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 28,
+            "campaign": 29,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 28,
+            "campaign": 29,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -971,13 +971,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 28,
+            "campaign": 29,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 28,
+            "campaign": 29,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -993,16 +993,16 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign28_{name}_{ts}.json"
+        path = out_reports / f"campaign29_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
-    print(f"[C28] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
+    print(f"[C29] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
           f"oos_edge_proven={oos_edge_proven} any_exposure={any_exposure} "
           f"all_costs_positive={all_costs_positive} beats_bh_rule={beats_bh_rule} "
           f"n_survive holm/bh/both={n_survive_holm}/{n_survive_bh}/{n_survive_both} "
           f"dominant={dominant_sig} share={dominant_share}", flush=True)
-    print(f"[C28] artifact: {artifact_rel}", flush=True)
-    print(f"[C28] metrics: {out_metrics}", flush=True)
+    print(f"[C29] artifact: {artifact_rel}", flush=True)
+    print(f"[C29] metrics: {out_metrics}", flush=True)
 
 
 if __name__ == "__main__":
