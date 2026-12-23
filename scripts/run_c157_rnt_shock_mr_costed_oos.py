@@ -2,7 +2,7 @@
 """C157 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
 Range-Normalized Quote Turnover (RNT = quote_volume / (high - low)) Shock
 Mean Reversion on 10 spot assets at native 5m (2592 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every C51-C156 campaign):
+GENUINELY NEW FEATURE FAMILY (distinct from every C51-C157 campaign):
 per-asset causal range-normalized quote turnover rnt_i[t] =
 quote_volumes_i[t] / (high_i[t] - low_i[t]) where the high-low range is
 finite and > 0 and quote_volume is finite, else NaN, i.e. quoted units
@@ -18,7 +18,7 @@ C157 uses quote_volume per unit high-low range, no return numerator. NOT
 C128 -- Kyle = regression of return on signed flow (price per unit flow);
 C157 is a simple unsigned ratio, no regression. NOT C129 -- Roll =
 lagged-|return| / volume spread proxy; C157 uses the current bar's high-low
-range and quote volume. NOT C156 -- ATS = quote_volume / base_volume
+range and quote volume. NOT C157 -- ATS = quote_volume / base_volume
 (effective trade size); C157 = quote_volume / (high - low) (turnover per
 unit range), no base-volume denominator and no trade-size interpretation.
 NOT C146/C153 -- volume acceleration / volume serial-correlation use
@@ -314,96 +314,93 @@ def _trailing_z(x, window, min_periods=MIN_PERIODS_BASELINE):
     return mean, z
 
 
-def _four_ats_measures(ats_raw, r, closes, L, min_periods):
+def _four_rnt_measures(rnt_raw, r, closes, L, min_periods):
     """Compute the four ATS measures from causal per-bar ATS.
 
     ats        = trailing mean of ATS over L
-    ats_volnorm= ATS / rolling std of close-to-close log-returns over L
-    ats_rel    = ATS / close price
-    ats_dev    = ATS minus its causal trailing mean over L
+    rnt_volnorm= ATS / rolling std of close-to-close log-returns over L
+    rnt_rel    = ATS / close price
+    rnt_dev    = ATS minus its causal trailing mean over L
     """
-    n_assets, T = ats_raw.shape
-    ats_usable = np.isfinite(ats_raw)
-    ats_f = np.where(ats_usable, ats_raw, 0.0)
+    n_assets, T = rnt_raw.shape
+    rnt_usable = np.isfinite(rnt_raw)
+    rnt_f = np.where(rnt_usable, rnt_raw, 0.0)
 
-    ats_mean, cnt = _trailing_mean(ats_f, L, min_periods)
+    rnt_mean, cnt = _trailing_mean(rnt_f, L, min_periods)
     r_std, _ = _trailing_std(r, L, min_periods)
     closes_safe = np.where(np.isfinite(closes) & (closes > 0), closes, np.nan)
 
-    ats = np.where(ats_usable & np.isfinite(ats_mean), ats_mean, np.nan)
-    ats_volnorm = np.where(ats_usable & np.isfinite(r_std) & (r_std > 0),
-                           ats_raw / np.where(r_std > 0, r_std, np.nan), np.nan)
-    ats_rel = np.where(ats_usable & np.isfinite(closes_safe),
-                       ats_raw / closes_safe, np.nan)
-    ats_dev = np.where(ats_usable & np.isfinite(ats_mean),
-                       ats_raw - ats_mean, np.nan)
+    ats = np.where(rnt_usable & np.isfinite(rnt_mean), rnt_mean, np.nan)
+    rnt_volnorm = np.where(rnt_usable & np.isfinite(r_std) & (r_std > 0),
+                           rnt_raw / np.where(r_std > 0, r_std, np.nan), np.nan)
+    rnt_rel = np.where(rnt_usable & np.isfinite(closes_safe),
+                       rnt_raw / closes_safe, np.nan)
+    rnt_dev = np.where(rnt_usable & np.isfinite(rnt_mean),
+                       rnt_raw - rnt_mean, np.nan)
 
     return {
-        "ats": ats,
-        "ats_volnorm": ats_volnorm,
-        "ats_rel": ats_rel,
-        "ats_dev": ats_dev,
+        "rnt": ats,
+        "rnt_volnorm": rnt_volnorm,
+        "rnt_rel": rnt_rel,
+        "rnt_dev": rnt_dev,
     }
 
 
-def _c156_measure_L(args: tuple) -> tuple:
+def _c157_measure_L(args: tuple) -> tuple:
     """Compute the four ATS measures for one lookback L (real + placebo).
 
     Real: ats_i[t] = quote_volumes_i[t] / volumes_i[t] where volume is finite
-    and > 0, else NaN; over causal trailing L compute ats/ats_volnorm/ats_rel/ats_dev.
+    and > 0, else NaN; over causal trailing L compute ats/rnt_volnorm/rnt_rel/rnt_dev.
     Placebo: iid-permute per-bar ATS series within each asset (seed
     PLACEBO_SEED + asset), leaving bar 0 fixed, destroying ATS serial structure
     while preserving the ATS marginal; all four causal trailing measures
     recomputed on the permuted ATS series.
     """
-    L, closes, volumes, quote_volumes, seed = args
+    L, closes, highs, lows, quote_volumes, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
     n_assets, T = closes.shape
 
     r = _log_returns(closes)
-    r_f = np.where(np.isfinite(r), r, 0.0)
-    r_usable = np.isfinite(r)
-    v_f = np.where(np.isfinite(volumes), volumes, 0.0)
-    v_usable = np.isfinite(volumes) & (volumes > 0)
+    range_ = highs - lows
+    range_usable = np.isfinite(range_) & (range_ > 0)
+    range_f = np.where(range_usable, range_, np.nan)
     qv_f = np.where(np.isfinite(quote_volumes), quote_volumes, 0.0)
     qv_usable = np.isfinite(quote_volumes) & (quote_volumes > 0)
 
-    # ATS raw = quote_volume / volume; NaN where volume non-finite/<=0 or quote non-finite
-    ats_raw = np.full((n_assets, T), np.nan, dtype=float)
-    usable = v_usable & qv_usable
-    ats_raw[usable] = (qv_f / np.where(v_f > 0, v_f, np.nan))[usable]
-    ats_f = np.where(np.isfinite(ats_raw), ats_raw, 0.0)
-    ats_usable = np.isfinite(ats_raw)
+    # RNT raw = quote_volume / (high-low); NaN where range non-finite/<=0 or quote non-finite
+    rnt_raw = np.full((n_assets, T), np.nan, dtype=float)
+    usable = range_usable & qv_usable
+    rnt_raw[usable] = (qv_f / np.where(range_f > 0, range_f, np.nan))[usable]
+    rnt_f = np.where(np.isfinite(rnt_raw), rnt_raw, 0.0)
+    rnt_usable = np.isfinite(rnt_raw)
 
-    real = _four_ats_measures(ats_f, r, closes, L, min_periods)
+    real = _four_rnt_measures(rnt_f, r, closes, L, min_periods)
 
-    # placebo: iid-permute per-bar ATS series within each asset,
-    # leaving bar 0 fixed, preserving each asset's ATS marginal.
+    # placebo: iid-permute per-bar RNT series within each asset,
+    # leaving bar 0 fixed, preserving each asset's RNT marginal.
     rng = np.random.default_rng(int(seed))
-    ats_p = np.full_like(ats_raw, np.nan)
+    rnt_p = np.full_like(rnt_raw, np.nan)
     for i in range(n_assets):
-        idx = np.arange(1, T)
-        perm = rng.permutation(idx)
-        ats_p[i, 0] = ats_raw[i, 0]
-        vals = ats_raw[i, 1:]
+        vals = rnt_raw[i, 1:]
         vals_f = vals[np.isfinite(vals)]
         if vals_f.size >= 2:
             perm_vals = rng.permutation(vals_f)
             finite_pos = np.flatnonzero(np.isfinite(vals))
-            ats_p[i, 1 + finite_pos] = perm_vals
-    ats_p[:, 0] = ats_raw[:, 0]
-    ats_p_usable = np.isfinite(ats_p)
-    ats_p_f = np.where(ats_p_usable, ats_p, 0.0)
-    plc = _four_ats_measures(ats_p_f, r, closes, L, min_periods)
+            rnt_p[i, 0] = rnt_raw[i, 0]
+            rnt_p[i, 1 + finite_pos] = perm_vals
+    rnt_p[:, 0] = rnt_raw[:, 0]
+    rnt_p_usable = np.isfinite(rnt_p)
+    rnt_p_f = np.where(rnt_p_usable, rnt_p, 0.0)
+    plc = _four_rnt_measures(rnt_p_f, r, closes, L, min_periods)
     return L, real, plc
 
 
-def build_underlying(closes, volumes, quote_volumes, lookbacks, n_workers=4):
+def build_underlying(closes, highs, lows, quote_volumes, lookbacks, n_workers=4):
     """Compute (or resume) per-L ATS measure panels (real + placebo)."""
-    FEATURES_CACHE = cache_dir / "campaign156_ats_shock_mr_features.npz"
+    FEATURES_CACHE = cache_dir / "campaign157_rnt_shock_mr_features.npz"
     n_assets, T = closes.shape
-    cd = cache_dir / f"_ckp_c156_ats_10x{T}"
+    cd = cache_dir / f"_ckp_c157_ats_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
     all_keys = [(int(e), int(L)) for e in range(len(MEASURES)) for L in lookbacks]
 
@@ -440,8 +437,8 @@ def build_underlying(closes, volumes, quote_volumes, lookbacks, n_workers=4):
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_c156_measure_L,
-                              (L, closes, volumes, quote_volumes, PLACEBO_SEED))
+            futs = [ex.submit(_c157_measure_L,
+                              (L, closes, highs, lows, quote_volumes, PLACEBO_SEED))
                     for L in pending]
             for fut in as_completed(futs):
                 L, real, plc = fut.result()
@@ -454,7 +451,7 @@ def build_underlying(closes, volumes, quote_volumes, lookbacks, n_workers=4):
                     results.setdefault((int(L), name, "real"), {})[eidx] = real[name]
                     results.setdefault((int(L), name, "placebo"), {})[eidx] = plc[name]
                 done += 1
-                print(f"[C156] ATS features ckpt progress: {done}/{total} (L={L})", flush=True)
+                print(f"[C157] ATS features ckpt progress: {done}/{total} (L={L})", flush=True)
 
     real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
     placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
@@ -468,10 +465,10 @@ def build_underlying(closes, volumes, quote_volumes, lookbacks, n_workers=4):
             save_dict[f"e{eidx}_L{L}"] = real[(eidx, L)]
             save_dict[f"e{eidx}_L{L}_placebo"] = placebo[(eidx, L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
-        print(f"[C156] wrote ATS features cache: {FEATURES_CACHE}", flush=True)
+        print(f"[C157] wrote ATS features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
-        print(f"[C156] could not write features cache: {exc}", flush=True)
-    print(f"[C156] ATS panel done ({n_assets} assets x {T} bars)", flush=True)
+        print(f"[C157] could not write features cache: {exc}", flush=True)
+    print(f"[C157] ATS panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
 
 
@@ -571,10 +568,10 @@ def build_scores(underlying, lookbacks):
     return scores
 
 
-def _c156_selftest() -> None:
-    """Verify ATS mechanics: formula/causality, first-bar NaN handling, four
-    measure panels (ats/ats_volnorm/ats_rel/ats_dev), placebo differs from real,
-    score->position mapping (+gate high ATS -> SHORT)."""
+def _c157_selftest() -> None:
+    """Verify RNT mechanics: formula/causality, first-bar handling, four measure
+    panels (rnt/rnt_volnorm/rnt_rel/rnt_dev), placebo differs from real,
+    score->position mapping (+gate high RNT -> SHORT)."""
     rng = np.random.default_rng(PLACEBO_SEED)
     n = 700
     n_assets = 4
@@ -582,53 +579,43 @@ def _c156_selftest() -> None:
     ret = rng.standard_normal((n_assets, n)) * 0.001
     closes = base * np.exp(np.cumsum(ret, axis=1))
     closes[:, 0] = base[:, 0]
-    volumes = np.abs(rng.standard_normal((n_assets, n))) * 1e6 + 1e5
-    volumes[:, 0] = 1e6
-    quote_volumes = closes * volumes * (1.0 + 0.01 * rng.standard_normal((n_assets, n)))
+    highs = closes * (1.0 + 0.005 * np.abs(rng.standard_normal((n_assets, n))))
+    lows = closes * (1.0 - 0.005 * np.abs(rng.standard_normal((n_assets, n))))
+    quote_volumes = closes * (np.abs(rng.standard_normal((n_assets, n))) * 1e6 + 1e5)
 
     r = _log_returns(closes)
     assert r[:, 0].sum() == 0.0, "first-bar log-return must be 0"
 
     L = 60
     min_periods = max(4, L // 4)
-    res = _c156_measure_L((L, closes, volumes, quote_volumes, PLACEBO_SEED))
+    res = _c157_measure_L((L, closes, highs, lows, quote_volumes, PLACEBO_SEED))
     Lb, real, plc = res
     assert Lb == L
-    for name in ("ats", "ats_volnorm", "ats_rel", "ats_dev"):
+    for name in ("rnt", "rnt_volnorm", "rnt_rel", "rnt_dev"):
         assert real[name].shape == (n_assets, n), name
         assert plc[name].shape == (n_assets, n), name
 
-    # ats_raw = quote_volumes / volumes where usable; first bar computable (causal, same-bar)
-    r_f = np.where(np.isfinite(r), r, 0.0)
-    v_f = np.where(np.isfinite(volumes), volumes, 0.0)
-    v_usable = np.isfinite(volumes) & (volumes > 0)
-    qv_f = np.where(np.isfinite(quote_volumes), quote_volumes, 0.0)
+    range_ = highs - lows
+    range_usable = np.isfinite(range_) & (range_ > 0)
     qv_usable = np.isfinite(quote_volumes) & (quote_volumes > 0)
-    ats_raw = np.full((n_assets, n), np.nan)
-    usable = v_usable & qv_usable
-    ats_raw[usable] = (qv_f / np.where(v_f > 0, v_f, np.nan))[usable]
-    assert np.all(np.isfinite(ats_raw[usable])), "usable ATS must be finite"
-    assert np.all(np.isnan(ats_raw[~usable])), "non-usable ATS must be NaN"
+    rnt_raw = np.full((n_assets, n), np.nan)
+    usable = range_usable & qv_usable
+    rnt_raw[usable] = (quote_volumes / np.where(range_ > 0, range_, np.nan))[usable]
+    assert np.all(np.isfinite(rnt_raw[usable])), "usable RNT must be finite"
+    assert np.all(np.isnan(rnt_raw[~usable])), "non-usable RNT must be NaN"
 
-    # ats = trailing mean of ats_raw over L
-    ats_mean, cnt = _trailing_mean(np.where(np.isfinite(ats_raw), ats_raw, 0.0), L, min_periods)
-    assert np.allclose(real["ats"], np.where(np.isfinite(ats_raw) & np.isfinite(ats_mean), ats_mean, np.nan), equal_nan=True), "ats mismatch"
+    rnt_mean, cnt = _trailing_mean(np.where(np.isfinite(rnt_raw), rnt_raw, 0.0), L, min_periods)
+    assert np.allclose(real["rnt"], np.where(np.isfinite(rnt_raw) & np.isfinite(rnt_mean), rnt_mean, np.nan), equal_nan=True), "rnt mismatch"
+    assert np.allclose(real["rnt_dev"], np.where(np.isfinite(rnt_raw) & np.isfinite(rnt_mean), rnt_raw - rnt_mean, np.nan), equal_nan=True), "rnt_dev mismatch"
 
-    # ats_dev = ats_raw - ats_mean
-    assert np.allclose(real["ats_dev"], np.where(np.isfinite(ats_raw) & np.isfinite(ats_mean), ats_raw - ats_mean, np.nan), equal_nan=True), "ats_dev mismatch"
-
-    # ats_volnorm = ats_raw / rolling std of r over L
     r_std, _ = _trailing_std(r, L, min_periods)
-    assert np.allclose(real["ats_volnorm"], np.where(np.isfinite(ats_raw) & np.isfinite(r_std) & (r_std > 0), ats_raw / np.where(r_std > 0, r_std, np.nan), np.nan), equal_nan=True), "ats_volnorm mismatch"
+    assert np.allclose(real["rnt_volnorm"], np.where(np.isfinite(rnt_raw) & np.isfinite(r_std) & (r_std > 0), rnt_raw / np.where(r_std > 0, r_std, np.nan), np.nan), equal_nan=True), "rnt_volnorm mismatch"
 
-    # ats_rel = ats_raw / close
     closes_safe = np.where(np.isfinite(closes) & (closes > 0), closes, np.nan)
-    assert np.allclose(real["ats_rel"], np.where(np.isfinite(ats_raw) & np.isfinite(closes_safe), ats_raw / closes_safe, np.nan), equal_nan=True), "ats_rel mismatch"
+    assert np.allclose(real["rnt_rel"], np.where(np.isfinite(rnt_raw) & np.isfinite(closes_safe), rnt_raw / closes_safe, np.nan), equal_nan=True), "rnt_rel mismatch"
 
-    # real vs placebo differ on ats
-    assert not np.allclose(real["ats"], plc["ats"], equal_nan=True), "placebo equals real"
+    assert not np.allclose(real["rnt"], plc["rnt"], equal_nan=True), "placebo equals real"
 
-    # score->position mapping: positive score = LONG, negative = SHORT
     score = np.zeros((n_assets, n))
     score[:, 100] = np.linspace(-2.0, 2.0, n_assets)
     pos = xsec_positions(score, FRAC, 1)
@@ -637,15 +624,14 @@ def _c156_selftest() -> None:
     bot = np.argsort(score[:, 100])[:n_side]
     assert np.all(pos[top, 101] > 0), "highest score must be LONG"
     assert np.all(pos[bot, 101] < 0), "lowest score must be SHORT"
-    # +gate: high ATS (top rank_z) -> negative score (SHORT)
     ats_z = np.full(n_assets, 2.0)
     rank_z = np.linspace(-2.0, 2.0, n_assets)
     strength = np.abs(ats_z) - ENTRY_Z
     gate_pos = ats_z >= ENTRY_Z
     s_pos = np.where(gate_pos, GATE_POS_SIGN * strength * rank_z, 0.0)
     assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top must be SHORT"
-    print("[C156] selftest: ATS formula/causality, first-bar handling, four measure "
-          "panels (ats/ats_volnorm/ats_rel/ats_dev), placebo differs, "
+    print("[C157] selftest: RNT formula/causality, first-bar handling, four measure "
+          "panels (rnt/rnt_volnorm/rnt_rel/rnt_dev), placebo differs, "
           "score->LONG/SHORT mapping", flush=True)
 
 
@@ -654,24 +640,24 @@ def load_5m_ohlcv():
     OHLCV_META = cache_dir / "campaign290_ohlcv.meta.json"
     OHLCV_DICT = cache_dir / "campaign290_ohlcv.pkl"
     if not OHLCV_META.exists():
-        raise SystemExit(f"FATAL: C156 5m meta missing: {OHLCV_META}")
+        raise SystemExit(f"FATAL: C157 5m meta missing: {OHLCV_META}")
     if not OHLCV_DICT.exists():
-        raise SystemExit(f"FATAL: C156 5m pkl missing: {OHLCV_DICT}")
+        raise SystemExit(f"FATAL: C157 5m pkl missing: {OHLCV_DICT}")
     meta = json.loads(OHLCV_META.read_text(encoding="utf-8"))
     if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
-        raise SystemExit("FATAL: C156 5m panel is not real-data-only")
+        raise SystemExit("FATAL: C157 5m panel is not real-data-only")
     obj = pd.read_pickle(OHLCV_DICT)  # noqa: S301 - cached artifact with provenance
     missing = [s for s in ASSETS_5M
                for k in ("opens", "highs", "lows", "closes", "volumes", "quote_volumes")
                if k not in obj or s not in obj[k].columns]
     if missing:
-        raise SystemExit(f"FATAL: C156 5m panel missing symbols/keys: {missing}")
+        raise SystemExit(f"FATAL: C157 5m panel missing symbols/keys: {missing}")
     out = {}
     for k in ("opens", "highs", "lows", "closes", "volumes", "quote_volumes"):
         df = obj[k][list(ASSETS_5M)].apply(pd.to_numeric, errors="coerce").astype(float)
         df[:] = df[~df.index.duplicated(keep="last")].sort_index()
         if df.isna().any().any():
-            raise SystemExit("FATAL: C156 5m panel contains non-finite values")
+            raise SystemExit("FATAL: C157 5m panel contains non-finite values")
         out[k] = df.values.T  # (n_assets, n_bars)
     n_bars = out["closes"].shape[1]
     return out["opens"], out["highs"], out["lows"], out["closes"], out["volumes"], out["quote_volumes"], n_bars, meta
@@ -690,29 +676,30 @@ def main():
     args = parser.parse_args()
 
     if args.selftest:
-        _c156_selftest()
+        _c157_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign156_ats_shock_mr_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign157_rnt_shock_mr_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
-        out_metrics = Path("/tmp/c156_test_metrics.npz")
-        out_reports = Path("/tmp/c156_test_reports")
+        out_metrics = Path("/tmp/c157_test_metrics.npz")
+        out_reports = Path("/tmp/c157_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
     opens, highs, lows, closes, volumes, quote_volumes, n_bars, meta = load_5m_ohlcv()
     if args.max_bars and args.max_bars > 0:
+        highs = highs[:, :args.max_bars]
+        lows = lows[:, :args.max_bars]
         closes = closes[:, :args.max_bars]
-        volumes = volumes[:, :args.max_bars]
         quote_volumes = quote_volumes[:, :args.max_bars]
         n_bars = args.max_bars
     n_assets = closes.shape[0]
     meta_interval = meta.get("interval", "5m")
-    print(f"[C156] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
+    print(f"[C157] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta_interval}", flush=True)
 
-    underlying = build_underlying(closes, volumes, quote_volumes, LOOKBACKS, n_workers=args.workers)
+    underlying = build_underlying(closes, highs, lows, quote_volumes, LOOKBACKS, n_workers=args.workers)
     scores = build_scores(underlying, LOOKBACKS)
 
     compact_cache: dict = {}
@@ -923,7 +910,7 @@ def main():
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Intraday Average Trade Size (ATS) Shock Mean Reversion",
         "family": "ats_shock_mr",
-        "tool": "scripts/run_c156_ats_shock_mr_costed_oos.py",
+        "tool": "scripts/run_c157_ats_shock_mr_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -963,7 +950,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_price_ats_shock_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_price_rnt_shock_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -1029,13 +1016,13 @@ def main():
         path = out_reports / f"campaign156_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
-    print(f"[C156] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
+    print(f"[C157] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
           f"oos_edge_proven={oos_edge_proven} any_exposure={any_exposure} "
           f"all_costs_positive={all_costs_positive} beats_bh_rule={beats_bh_rule} "
           f"n_survive holm/bh/both={n_survive_holm}/{n_survive_bh}/{n_survive_both} "
           f"dominant={dominant_sig} share={dominant_share}", flush=True)
-    print(f"[C156] artifact: {artifact_rel}", flush=True)
-    print(f"[C156] metrics: {out_metrics}", flush=True)
+    print(f"[C157] artifact: {artifact_rel}", flush=True)
+    print(f"[C157] metrics: {out_metrics}", flush=True)
 
 
 if __name__ == "__main__":
