@@ -1,4 +1,4 @@
-**Handoff refreshed:** 2026-12-23T18:18:06Z. **State verified** 2026-12-23T18:18:06Z against research_state/state.yaml (source of truth).
+**Handoff refreshed:** 2026-12-23T18:18:54Z. **State verified** 2026-12-23T18:18:54Z against research_state/state.yaml (source of truth).
 
 ## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb)
 
@@ -137,4 +137,4 @@ C112 CLOSED. C59-C23 DONE (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 
 
 ## CAMPAIGNS STATUS LIST
 
-c59-c167 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17_status=COMPLETE_FORMAL_NEGATIVE c18_status=COMPLETE_FORMAL_NEGATIVE c19_status=COMPLETE_FORMAL_NEGATIVE c20_status=COMPLETE_FORMAL_NEGATIVE c21_status=COMPLETE_FORMAL_NEGATIVE c22_status=COMPLETE_FORMAL_NEGATIVE c23_status=COMPLETE_FORMAL_NEGATIVE c24_status=COMPLETE_FORMAL_NEGATIVE c25_status=PENDING_FULL_SWEEP (HARD: full 2592-config costed OOS sweep only; NO smoke/single-config/NO --max-bars) active_campaign:C24 latest_campaign_done:C24, next_campaign:C25 fresh UTC 2026-12-23T18:18:06Z
+c59-c167 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17_status=COMPLETE_FORMAL_NEGATIVE c18_status=COMPLETE_FORMAL_NEGATIVE c19_status=COMPLETE_FORMAL_NEGATIVE c20_status=COMPLETE_FORMAL_NEGATIVE c21_status=COMPLETE_FORMAL_NEGATIVE c22_status=COMPLETE_FORMAL_NEGATIVE c23_status=COMPLETE_FORMAL_NEGATIVE c24_status=COMPLETE_FORMAL_NEGATIVE c25_status=PENDING_FULL_SWEEP (HARD: full 2592-config costed OOS sweep only; NO smoke/single-config/NO --max-bars) active_campaign:C24 latest_campaign_done:C24, next_campaign:C25 fresh UTC 2026-12-23T18:18:54Z
