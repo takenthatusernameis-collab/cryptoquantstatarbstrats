@@ -1,47 +1,53 @@
 #!/usr/bin/env python3
-"""C164 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
-Close-in-Trailing-Range Percentile (CRTP) Shock Mean Reversion on 10 spot assets
+"""C165 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
+Close-to-VWAP Deviation Percentile (CVP) Shock Mean Reversion on 10 spot assets
 at native 5m (2592 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every C51-C163 campaign):
-per-bar close-in-trailing-range percentile over causal trailing L:
-    m_i[t] = min(low[t-L+1..t]), M_i[t] = max(high[t-L+1..t])   (bars <= t only)
-    crp_i[t] = (close[t]-m_i[t]) / (M_i[t]-m_i[t])               (0 if M<=m or non-finite)
-This is the close's POSITION WITHIN ITS TRAILING RANGE (a percentile), using only
-bars up to t -- NOT C98 (current-bar CLV using the CURRENT bar's own high-low),
-NOT C121 (binary bar-range containment), NOT C131 (drawdown from trailing peak,
-not normalized by trailing range width, not using trailing lows), NOT C140
-(|return|/current range), NOT C139 (ATR magnitude), NOT C118/C119 (candlestick
-asymmetry/range expansion). The trailing min/max is over a LOOKBACK L and the
-close position within that trailing range is the feature; four causal trailing
-measures over L: crtp_level (trailing mean of crp), crtp_dev (crp minus trailing
-mean of crp), crtp_volnorm (crp / trailing std of crp), crtp_rel (crtp_level -
-0.5, distance from neutral 0.5). Cross-sectional rank_z; D(t) = top-tercile minus
-bottom-tercile mean measure; crtp_z(t) = causal trailing z of D over
-ZLB=168h=2016 bars; when crtp_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest
-percentile / LONG bottom FRAC=1/3 lowest percentile; <=-ENTRY_Z flip; else flat;
-per-asset score (|crtp_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on
-+gate so high percentile -> SHORT); exec t->t+1, rebalance every H bars.
-iid-permuted placebo seed 20261534 per signal (iid-permute per-bar crp within
-each asset, preserving the crp marginal while destroying serial structure; all
-four measures and downstream z-scores recomputed on permuted crp). WF 720/168/168;
+GENUINELY NEW FEATURE FAMILY (distinct from every C51-C164 campaign):
+per-bar causal close-to-VWAP deviation percentile:
+    tp_i[t] = (high[t]+low[t]+close[t]) / 3                      (causal typical price)
+    vwap_i[t] = sum_{s=t-L+1..t} tp_i[s]*q_i[s] / sum_{s=t-L+1..t} q_i[s]
+    m_i[t] = min(low[t-L+1..t]); M_i[t] = max(high[t-L+1..t])   (bars <= t only)
+    cvp_i[t] = (close[t]-vwap_i[t]) / (M_i[t]-m_i[t] + eps)      (0 if degenerate/non-finite)
+This is the close's position relative to its volume-weighted trailing VWAP,
+normalized by the trailing range width (a percentile-like shock), using only
+bars <= t. NOT C106 (z-scored close-VWAP deviation normalized by the rolling
+std of the deviation, not by trailing range width), NOT C98 (current-bar CLV
+using the CURRENT bar's own high-low), NOT C121 (binary bar-range containment),
+NOT C131 (drawdown from trailing peak, not normalized by trailing range width
+and not using trailing lows), NOT C140 (|return|/current range), NOT C139
+(ATR magnitude), NOT C118/C119 (candlestick asymmetry/range expansion), NOT
+C163 SVRI (signed quote-volume per range), NOT C164 CRTP (close position within
+trailing range, not relative to VWAP). The VWAP uses closes AND volumes (tp and
+q); the range uses trailing lows/highs. Four causal trailing measures over L:
+cvp_level (trailing mean of cvp), cvp_dev (cvp minus trailing mean of cvp),
+cvp_volnorm (cvp / trailing std of cvp), cvp_rel (cvp_level - 0.5, distance
+from neutral 0.5). Cross-sectional rank_z; D(t) = top-tercile minus
+bottom-tercile mean measure; cvp_z(t) = causal trailing z of D over
+ZLB=168h=2016 bars; when cvp_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest cvp /
+LONG bottom FRAC=1/3 lowest cvp; <=-ENTRY_Z flip; else flat; per-asset score
+(|cvp_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high cvp
+-> SHORT); exec t->t+1, rebalance every H bars.
+iid-permuted placebo seed 20261535 per signal (iid-permute per-bar cvp within
+each asset, preserving the cvp marginal while destroying serial structure; all
+four measures and downstream z-scores recomputed on permuted cvp). WF 720/168/168;
 cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config
-grid: 4 crtp measures {crtp_level, crtp_dev, crtp_volnorm, crtp_rel} x {dev,
+grid: 4 cvp measures {cvp_level, cvp_dev, cvp_volnorm, cvp_rel} x {dev,
 iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances
 {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost
 variants {taker,maker_blend} = 2592 trials; 5 standard cost slices
 {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/
 verdict/binding_constraint) + metrics.npz + consolidated artifact.
-Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV,
+Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume,
 real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
 SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever;
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
-Runner scripts/run_c164_close_in_trailing_range_percentile_shock_mr_costed_oos.py.
-PRE-STATED HYPOTHESIS fixed before seeing any OOS results: cross-sectional
-differences in where the close sits within its trailing range percentile are
-followed by short-term cross-sectional reversion as range position mean-reverts;
-fading the most extreme percentile assets (short the highest, long the lowest)
-yields positive net OOS after costs.
+Runner scripts/run_c165_close_to_vwap_deviation_percentile_shock_mr_costed_oos.py.
+PRE-STATED HYPOTHESIS fixed before seeing any OOS results: close-to-VWAP
+deviation within the trailing range is a cross-sectional shock; when its
+cross-sectional dispersion is extreme, the most positive assets (close above
+VWAP relative to range) are faded (SHORT) and the most negative assets (close
+below VWAP) are bought (LONG), yielding positive net OOS after costs.
 """
 from __future__ import annotations
 
@@ -66,17 +72,17 @@ cache_dir = ROOT / "data" / "cache"
 
 # ---- pre-registered grid ----
 MEASURES = (
-    ("crtp_level", "causal trailing mean of crp over trailing M (close position within trailing range, level)"),
-    ("crtp_dev", "per-bar crp minus its causal trailing mean over M (deviation from trailing crp level)"),
-    ("crtp_volnorm", "per-bar crp / causal trailing std of crp over M (standardized range-position shock)"),
-    ("crtp_rel", "crtp_level - 0.5 (distance from neutral 0.5; trailing mean crp minus 0.5)"),
+    ("cvp_level", "causal trailing mean of cvp over trailing M (close relative to VWAP within trailing range, level)"),
+    ("cvp_dev", "per-bar cvp minus its causal trailing mean over M (deviation from trailing cvp level)"),
+    ("cvp_volnorm", "per-bar cvp / causal trailing std of cvp over M (standardized close-to-VWAP-within-range shock)"),
+    ("cvp_rel", "cvp_level - 0.5 (distance from neutral 0.5; trailing mean cvp minus 0.5)"),
 )
 SIGNALS = tuple(
     f"{name}_{kind}"
     for name, _ in MEASURES
     for kind in ("dev", "placebo")
 )
-LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal trailing window (min/max window AND measure window)
+LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal trailing window (VWAP/range AND measure window)
 REBALANCES = (1, 4, 12)                     # bars
 FEES = (0.0004, 0.0007, 0.0010)
 SLIPS = (0.0, 0.0001, 0.0002)
@@ -85,9 +91,9 @@ COST_VARIANTS = ("taker", "maker_blend")
 FRAC = 1.0 / 3.0
 ALPHA = 0.05
 MIN_PERIODS_BASELINE = 3
-PLACEBO_SEED = 20261534                     # pre-stated C164 iid-permuted placebo seed
-ENTRY_Z = 1.0                               # pre-stated C164 activation z
-GATE_POS_SIGN = -1.0                        # +gate: high crp -> SHORT
+PLACEBO_SEED = 20261535                     # pre-stated C165 iid-permuted placebo seed
+ENTRY_Z = 1.0                               # pre-stated C165 activation z
+GATE_POS_SIGN = -1.0                        # +gate: high cvp -> SHORT
 STABILITY_MIN_SHARPE_CORR = 0.50
 STABILITY_MIN_SIGN_CONSISTENCY = 0.70
 DOMINANT_SHARE_MIN = 0.50
@@ -179,7 +185,6 @@ def _trailing_minmax(x: np.ndarray, window: int, min_periods: int = MIN_PERIODS_
         mn[i] = col_min.values
         mx[i] = col_max.values
         cnt[i] = finite[i].cumsum()
-        # mark bars with insufficient history as nan
         cntw = cnt[i]
         bad = cntw < min_periods
         mn[i, bad] = np.nan
@@ -288,90 +293,142 @@ def _trailing_z(x, window, min_periods=MIN_PERIODS_BASELINE):
     return mean, z
 
 
-def _crp_raw(high, low, close, L):
-    """Causal per-bar close-in-trailing-range percentile over trailing window L:
+def _trailing_sum_valid(x, valid, window, min_periods=MIN_PERIODS_BASELINE):
+    """Causal trailing sum of x over [t-w+1, t] counting only valid bars.
+    Returns (sum, count) arrays of shape (n_assets, T)."""
+    x = np.asarray(x, dtype=float)
+    valid = np.asarray(valid, dtype=bool)
+    ndim = x.ndim
+    if ndim == 1:
+        x = x[None, :]
+        valid = valid[None, :]
+    n_assets, n = x.shape
+    total = np.full((n_assets, n), np.nan, dtype=float)
+    cnt = np.full((n_assets, n), np.nan, dtype=float)
+    if n == 0:
+        if ndim == 1:
+            return total[0], cnt[0]
+        return total, cnt
+    xf = np.where(valid, x, 0.0)
+    vf = valid.astype(float)
+    cs = np.concatenate([np.zeros((n_assets, 1)), np.cumsum(xf, axis=1)], axis=1)
+    cc = np.concatenate([np.zeros((n_assets, 1)), np.cumsum(vf, axis=1)], axis=1)
+    idx = np.arange(1, n + 1)
+    lo = np.maximum(0, idx - window)
+    s1 = cs[:, idx] - cs[:, lo]
+    cnt_w = cc[:, idx] - cc[:, lo]
+    cnt = cnt_w
+    total = np.where(cnt_w >= min_periods, s1, np.nan)
+    if ndim == 1:
+        return total[0], cnt[0]
+    return total, cnt
+
+
+def _vwap_raw(tp, volume, L, min_periods=MIN_PERIODS_BASELINE):
+    """Causal volume-weighted trailing VWAP:
+        vwap[t] = sum_{s=t-L+1..t} tp[s]*volume[s] / sum_{s=t-L+1..t} volume[s]
+    over valid bars (finite tp and volume>0). NaN before enough valid history."""
+    tp = np.asarray(tp, dtype=float)
+    volume = np.asarray(volume, dtype=float)
+    valid = np.isfinite(tp) & np.isfinite(volume) & (volume > 0)
+    num, cnt_num = _trailing_sum_valid(tp * volume, valid, L, min_periods)
+    den, cnt_den = _trailing_sum_valid(volume, valid, L, min_periods)
+    vwap = np.where((cnt_num >= min_periods) & (cnt_den >= min_periods) & (den > 0),
+                    num / np.where(den > 0, den, np.nan), np.nan)
+    return np.where(np.isfinite(vwap), vwap, np.nan)
+
+
+def _cvp_raw(high, low, close, volume, L, min_periods=None):
+    """Causal per-bar close-to-VWAP deviation percentile over trailing window L:
+        tp = (high+low+close)/3
+        vwap = sum(tp*volume)/sum(volume) over trailing L
         m = min(low[t-L+1..t]); M = max(high[t-L+1..t])
-        crp = (close[t]-m) / (M-m) if M>m else 0.0 (0 if non-finite)
+        cvp = (close-vwap)/(M-m+EPS) if M>m and finite else 0.0
     Uses only bars <= t: no lookahead."""
     high = np.asarray(high, dtype=float)
     low = np.asarray(low, dtype=float)
     close = np.asarray(close, dtype=float)
-    mn, mx, _ = _trailing_minmax(low, L)
-    _, mx_hi, _ = _trailing_minmax(high, L)
-    # use max of high (mx_hi) and min of low (mn) over the same trailing window
-    # _trailing_minmax(low) gives mn; _trailing_minmax(high) gives mx_hi
+    volume = np.asarray(volume, dtype=float)
+    if min_periods is None:
+        min_periods = max(4, L // 4)
+    tp = (high + low + close) / 3.0
+    vwap = _vwap_raw(tp, volume, L, min_periods)
+    mn, _, _ = _trailing_minmax(low, L, min_periods)
+    _, mx_hi, _ = _trailing_minmax(high, L, min_periods)
     m = mn
     M = mx_hi
-    usable = np.isfinite(m) & np.isfinite(M) & (M > m) & np.isfinite(close) & (close > 0)
-    crp = np.where(usable, (close - m) / np.where(M - m > 0, M - m, np.nan), 0.0)
-    crp = np.where(np.isfinite(crp), crp, 0.0)
-    return crp
+    usable = (np.isfinite(vwap) & np.isfinite(m) & np.isfinite(M) &
+              (M > m) & np.isfinite(close) & (close > 0))
+    cvp = np.where(usable, (close - vwap) / (M - m + EPS), 0.0)
+    cvp = np.where(np.isfinite(cvp), cvp, 0.0)
+    return cvp
 
 
-def _four_crtp_from_crp(crp, L, min_periods):
-    """Four crtp measures from a causal per-bar crp (trailing min/max window L).
-        crtp_level   = trailing mean of crp over M
-        crtp_dev     = crp - trailing mean of crp over M
-        crtp_volnorm = crp / trailing std of crp over M
-        crtp_rel     = crtp_level - 0.5 (distance from neutral 0.5)
+def _four_cvp_from_cvp(cvp, L, min_periods):
+    """Four cvp measures from a causal per-bar cvp (trailing VWAP/range window L):
+        cvp_level   = trailing mean of cvp over M
+        cvp_dev     = cvp - trailing mean of cvp over M
+        cvp_volnorm = cvp / trailing std of cvp over M
+        cvp_rel     = cvp_level - 0.5 (distance from neutral 0.5)
     """
-    crp = np.asarray(crp, dtype=float)
-    level, _ = _trailing_mean(crp, L, min_periods)
-    std, _ = _trailing_std(crp, L, min_periods)
-    crtp_level = np.where(np.isfinite(level), level, np.nan)
-    crtp_dev = np.where(np.isfinite(crp) & np.isfinite(level), crp - level, np.nan)
-    crtp_volnorm = np.where(np.isfinite(crp) & np.isfinite(std) & (std > 0),
-                            crp / np.where(std > 0, std, np.nan), np.nan)
-    crtp_rel = np.where(np.isfinite(level), level - 0.5, np.nan)
+    cvp = np.asarray(cvp, dtype=float)
+    level, _ = _trailing_mean(cvp, L, min_periods)
+    std, _ = _trailing_std(cvp, L, min_periods)
+    cvp_level = np.where(np.isfinite(level), level, np.nan)
+    cvp_dev = np.where(np.isfinite(cvp) & np.isfinite(level), cvp - level, np.nan)
+    cvp_volnorm = np.where(np.isfinite(cvp) & np.isfinite(std) & (std > 0),
+                           cvp / np.where(std > 0, std, np.nan), np.nan)
+    cvp_rel = np.where(np.isfinite(level), level - 0.5, np.nan)
     return {
-        "crtp_level": crtp_level,
-        "crtp_dev": crtp_dev,
-        "crtp_volnorm": crtp_volnorm,
-        "crtp_rel": crtp_rel,
+        "cvp_level": cvp_level,
+        "cvp_dev": cvp_dev,
+        "cvp_volnorm": cvp_volnorm,
+        "cvp_rel": cvp_rel,
     }
 
 
-def _c164_measure_L(args: tuple) -> tuple:
-    """Compute the four crtp measures for one lookback L (real + placebo).
-    Real: crp from trailing min/max of low/high over L; four measures over L.
-    Placebo: iid-permute per-bar crp within each asset (seed PLACEBO_SEED),
-    preserving the crp marginal while destroying serial structure; all four
-    causal trailing measures recomputed on the permuted crp (same L)."""
-    L, high, low, close, seed = args
+def _c165_measure_L(args: tuple) -> tuple:
+    """Compute the four cvp measures for one lookback L (real + placebo).
+    Real: cvp from causal trailing VWAP (tp*q) and trailing range (low/high) over L;
+    four measures over L. Placebo: iid-permute per-bar cvp within each asset
+    (seed PLACEBO_SEED), preserving the cvp marginal while destroying serial
+    structure; all four causal trailing measures recomputed on the permuted cvp
+    (same L)."""
+    L, high, low, close, volume, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
     n_assets, T = close.shape
 
-    crp_real = _crp_raw(high, low, close, L)
-    real = _four_crtp_from_crp(crp_real, L, min_periods)
+    cvp_real = _cvp_raw(high, low, close, volume, L, min_periods)
+    real = _four_cvp_from_cvp(cvp_real, L, min_periods)
 
-    # placebo: iid-permute per-bar crp series within each asset (finite positions),
-    # preserving each asset's crp marginal while destroying serial structure.
+    # placebo: iid-permute per-bar cvp series within each asset (finite positions),
+    # preserving each asset's cvp marginal while destroying serial structure.
     rng_ = np.random.default_rng(int(seed))
-    crp_p = np.full_like(crp_real, np.nan, dtype=float)
+    cvp_p = np.full_like(cvp_real, np.nan, dtype=float)
     for i in range(n_assets):
-        vals = crp_real[i, :]
+        vals = cvp_real[i, :]
         finite = np.isfinite(vals)
         if finite.sum() >= 2:
             vals_f = vals[finite]
             perm_vals = rng_.permutation(vals_f)
             pos = np.flatnonzero(finite)
-            crp_p[i, pos] = perm_vals
-        crp_p[i, ~finite] = np.nan
-    plc = _four_crtp_from_crp(crp_p, L, min_periods)
+            cvp_p[i, pos] = perm_vals
+        cvp_p[i, ~finite] = np.nan
+    plc = _four_cvp_from_cvp(cvp_p, L, min_periods)
     return L, real, plc
 
 
-def build_underlying(high, low, close, lookbacks, n_workers=4):
-    """Compute (or resume) per-L crtp measure panels (real + placebo)."""
-    FEATURES_CACHE = cache_dir / "campaign164_close_in_trailing_range_percentile_shock_mr_features.npz"
+def build_underlying(high, low, close, volume, lookbacks, n_workers=4):
+    """Compute (or resume) per-L cvp measure panels (real + placebo)."""
+    FEATURES_CACHE = cache_dir / "campaign165_close_to_vwap_deviation_percentile_shock_mr_features.npz"
     n_assets, T = close.shape
-    cd = cache_dir / f"_ckp_c164_crtp_10x{T}"
+    cd = cache_dir / f"_ckp_c165_cvp_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
     all_keys = [(int(e), int(L)) for e in range(len(MEASURES)) for L in lookbacks]
 
     def _lp(L):
-        return cd / f"crtp_L{L}.npz"
+        return cd / f"cvp_L{L}.npz"
 
     results: dict = {}
     pending = []
@@ -403,8 +460,8 @@ def build_underlying(high, low, close, lookbacks, n_workers=4):
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_c164_measure_L,
-                              (L, high, low, close, PLACEBO_SEED))
+            futs = [ex.submit(_c165_measure_L,
+                              (L, high, low, close, volume, PLACEBO_SEED))
                     for L in pending]
             for fut in as_completed(futs):
                 L, real, plc = fut.result()
@@ -417,7 +474,7 @@ def build_underlying(high, low, close, lookbacks, n_workers=4):
                     results.setdefault((int(L), name, "real"), {})[eidx] = real[name]
                     results.setdefault((int(L), name, "placebo"), {})[eidx] = plc[name]
                 done += 1
-                print(f"[C164] crtp features ckpt progress: {done}/{total} (L={L})", flush=True)
+                print(f"[C165] cvp features ckpt progress: {done}/{total} (L={L})", flush=True)
 
     real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
     placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
@@ -431,10 +488,10 @@ def build_underlying(high, low, close, lookbacks, n_workers=4):
             save_dict[f"e{eidx}_L{L}"] = real[(eidx, L)]
             save_dict[f"e{eidx}_L{L}_placebo"] = placebo[(eidx, L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
-        print(f"[C164] wrote crtp features cache: {FEATURES_CACHE}", flush=True)
+        print(f"[C165] wrote cvp features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
-        print(f"[C164] could not write features cache: {exc}", flush=True)
-    print(f"[C164] crtp panel done ({n_assets} assets x {T} bars)", flush=True)
+        print(f"[C165] could not write features cache: {exc}", flush=True)
+    print(f"[C165] cvp panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
 
 
@@ -483,15 +540,15 @@ def cost_rate(fee, slip, variant):
 
 
 def build_scores(underlying, lookbacks):
-    """Cross-sectional crtp shock score (positive = LONG).
+    """Cross-sectional cvp shock score (positive = LONG).
 
-      mL_i(t)              = crtp measure panel over trailing L
+      mL_i(t)              = cvp measure panel over trailing L
       rank_z_i(t)           = cross-sectional z of asset i's rank of mL at bar t
       D(t)                  = mean mL of top tercile - mean mL of bottom tercile
-      crtp_z(t)             = causal trailing z of D over ZLB_BARS
-      score_i(t)            = (|crtp_z(t)|-ENTRY_Z) * sign * rank_z_i(t) when
-                              |crtp_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
-                              (-1) on +gate so high crtp -> SHORT (negative score),
+      cvp_z(t)              = causal trailing z of D over ZLB_BARS
+      score_i(t)            = (|cvp_z(t)|-ENTRY_Z) * sign * rank_z_i(t) when
+                              |cvp_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
+                              (-1) on +gate so high cvp -> SHORT (negative score),
                               and +1 on -gate (flip).
     """
     scores = {}
@@ -523,10 +580,10 @@ def build_scores(underlying, lookbacks):
                 bot_mean = np.where(bot_cnt > 0, bot_sum / np.maximum(bot_cnt, 1.0), np.nan)
                 D = top_mean - bot_mean
                 D = np.where(np.isfinite(D), D, np.nan)
-                _, crtp_z = _trailing_z(D, ZLB_BARS)
-                strength = np.abs(crtp_z) - ENTRY_Z
-                gate_pos = np.isfinite(crtp_z) & (crtp_z >= ENTRY_Z)
-                gate_neg = np.isfinite(crtp_z) & (crtp_z <= -ENTRY_Z)
+                _, cvp_z = _trailing_z(D, ZLB_BARS)
+                strength = np.abs(cvp_z) - ENTRY_Z
+                gate_pos = np.isfinite(cvp_z) & (cvp_z >= ENTRY_Z)
+                gate_neg = np.isfinite(cvp_z) & (cvp_z <= -ENTRY_Z)
                 score = np.zeros((n_assets, T), dtype=float)
                 score = np.where(gate_pos[None, :], GATE_POS_SIGN * strength[None, :] * rank_z, score)
                 score = np.where(gate_neg[None, :], -GATE_POS_SIGN * strength[None, :] * rank_z, score)
@@ -534,77 +591,108 @@ def build_scores(underlying, lookbacks):
     return scores
 
 
-def _c164_selftest() -> None:
-    """Verify crtp mechanics: formula/causality, trailing min/max window, flat/degenerate
-    (M<=m) zero handling, four measure panels (crtp_level/crtp_dev/crtp_volnorm/crtp_rel),
-    placebo differs from real, score->position mapping (+gate high crp -> SHORT)."""
+def _c165_selftest() -> None:
+    """Verify cvp mechanics: formula/causality, volume-weighted VWAP (not simple
+    mean), M<=m zero handling, four measure panels (cvp_level/cvp_dev/
+    cvp_volnorm/cvp_rel), cvp_rel==cvp_level-0.5, placebo differs and equals
+    iid-permuted cvp recomputed, score->position mapping (+gate high cvp -> SHORT)."""
     rng = np.random.default_rng(PLACEBO_SEED)
-    n = 900
+    n = 400
     n_assets = 4
     base = 100.0 + 10.0 * np.arange(n_assets)[:, None]
 
-    # causal random walk close; high/low around close; independent noise
-    ret = rng.standard_normal((n_assets, n)) * 0.001
+    ret = rng.standard_normal((n_assets, n)) * 0.0015
     close = base * np.exp(np.cumsum(ret, axis=1))
     close[:, 0] = base[:, 0]
-    # realistic high/low with noise, high >= close >= low
-    hi_noise = np.abs(rng.standard_normal((n_assets, n))) * 0.0008
-    lo_noise = np.abs(rng.standard_normal((n_assets, n))) * 0.0008
+    volume = (1000.0 + 500.0 * rng.random((n_assets, n))) * np.exp(0.01 * np.arange(n)[None, :])
+    hi_noise = np.abs(rng.standard_normal((n_assets, n))) * 0.0015
+    lo_noise = np.abs(rng.standard_normal((n_assets, n))) * 0.0015
     high = np.maximum(close, close * np.exp(hi_noise))
     low = np.minimum(close, close * np.exp(-lo_noise))
     high = np.maximum(high, low + 1e-12)
 
-    # formula check: crp within [0,1] and equals (close-m)/(M-m) on a clean bar
-    L = 60
+    L = 30
     min_periods = max(4, L // 4)
-    crp = _crp_raw(high, low, close, L)
-    assert crp.shape == (n_assets, n)
-    # crp in [0,1] wherever finite and not the forced-zero degenerate bars
-    t = 500
-    mn, mx, _ = _trailing_minmax(low, L)
-    _, mx_hi, _ = _trailing_minmax(high, L)
+    t = 250
+
+    # volume-weighted VWAP equals manual sum(tp*q)/sum(q) over the trailing L,
+    # and differs from the unweighted mean (proves volume is actually used).
+    tp = (high + low + close) / 3.0
+    vwap = _vwap_raw(tp, volume, L, min_periods)
+    seg = slice(t - L + 1, t + 1)
+    manual = np.sum(tp[:, seg] * volume[:, seg], axis=1) / np.sum(volume[:, seg], axis=1)
+    assert np.allclose(vwap[:, t], manual, rtol=1e-12, atol=0.0), "vwap != manual volume-weighted mean"
+    simple = np.mean(tp[:, seg], axis=1)
+    assert not np.allclose(simple, manual, rtol=1e-9), "vwap equals simple mean (volume ignored)"
+
+    # cvp formula on a clean bar: (close-vwap)/(M-m+EPS)
+    mn, mx, _ = _trailing_minmax(low, L, min_periods)
+    _, mx_hi, _ = _trailing_minmax(high, L, min_periods)
     m = mn[:, t]
     M = mx_hi[:, t]
     usable = np.isfinite(m) & np.isfinite(M) & (M > m)
-    assert np.all(crp[:, t][usable] >= 0.0) and np.all(crp[:, t][usable] <= 1.0), \
-        "crp must lie within [0,1]"
-    for i in np.flatnonzero(usable):
-        assert np.isclose(crp[i, t], (close[i, t] - m[i]) / (M[i] - m[i]), atol=1e-12), \
-            "crp formula mismatch"
+    assert np.all(usable), "synthetic clean bar should have M>m"
+    cvp = _cvp_raw(high, low, close, volume, L, min_periods)
+    expected = (close[:, t] - vwap[:, t]) / (M - m + EPS)
+    assert np.allclose(cvp[:, t], expected, rtol=1e-12, atol=1e-15), "cvp formula mismatch"
+    assert np.all(cvp[:, 0] == 0.0), "warmup/non-finite vwap cvp must be 0"
 
-    # degenerate window (M<=m over trailing L) -> crp 0: constant high==low over a full L-block
-    h2 = high.copy(); l2 = low.copy()
-    _const = 100.0
-    h2[:, 30:101] = _const; l2[:, 30:101] = _const  # bars 30..100 constant high==low -> bar 100 window 41..100 M==m
-    crp2 = _crp_raw(h2, l2, close, L)
-    assert np.all(crp2[:, 100] == 0.0), "degenerate trailing window crp must be 0"
-    # clean bar t=500 still matches formula
-    mn2, mx2, _ = _trailing_minmax(l2[:, :], L)
-    _, mx2_hi, _ = _trailing_minmax(h2[:, :], L)
-    u2 = np.isfinite(mn2[:, 500]) & np.isfinite(mx2_hi[:, 500]) & (mx2_hi[:, 500] > mn2[:, 500])
-    for i in np.flatnonzero(u2):
-        assert np.isclose(crp2[i, 500], (close[i, 500] - mn2[i, 500]) /
-                          (mx2_hi[i, 500] - mn2[i, 500]), atol=1e-12), \
-            "crp formula mismatch after degenerate injection"
+    # degenerate trailing window (M<=m) -> cvp 0 even with close != vwap
+    h2 = high.copy(); l2 = low.copy(); c2 = close.copy(); v2 = volume.copy()
+    C = 100.0
+    b0, b1 = t - L + 1, t - 1
+    h2[:, b0:b1 + 1] = C
+    l2[:, b0:b1 + 1] = C
+    c2[:, b0:b1 + 1] = C
+    h2[:, t] = C; l2[:, t] = C; c2[:, t] = C * 1.01
+    cvp2 = _cvp_raw(h2, l2, c2, v2, L, min_periods)
+    assert np.all(cvp2[:, t] == 0.0), "degenerate trailing window cvp must be 0"
 
-    # four measure panels (crtp_level/crtp_dev/crtp_volnorm/crtp_rel)
-    res = _c164_measure_L((L, high, low, close, PLACEBO_SEED))
+    # four measure panels and identities
+    res = _c165_measure_L((L, high, low, close, volume, PLACEBO_SEED))
     Lb, real, plc = res
     assert Lb == L
-    for name in ("crtp_level", "crtp_dev", "crtp_volnorm", "crtp_rel"):
+    for name in ("cvp_level", "cvp_dev", "cvp_volnorm", "cvp_rel"):
         assert real[name].shape == (n_assets, n), name
         assert plc[name].shape == (n_assets, n), name
-    # crtp_rel == crtp_level - 0.5
-    assert np.allclose(real["crtp_rel"], real["crtp_level"] - 0.5, equal_nan=True), \
-        "crtp_rel must equal crtp_level - 0.5"
-    # crtp_dev == crp - crtp_level
-    assert np.allclose(real["crtp_dev"], crp - real["crtp_level"], equal_nan=True), \
-        "crtp_dev must equal crp - crtp_level"
+    assert np.allclose(real["cvp_rel"], real["cvp_level"] - 0.5, equal_nan=True), \
+        "cvp_rel must equal cvp_level - 0.5"
+    assert np.allclose(real["cvp_dev"], cvp - real["cvp_level"], equal_nan=True), \
+        "cvp_dev must equal cvp - cvp_level"
 
-    # placebo differs from real
-    assert not np.allclose(real["crtp_level"], plc["crtp_level"], equal_nan=True), "placebo equals real"
+    # placebo equals iid-permuted cvp recomputed with the same seed
+    rng_ = np.random.default_rng(PLACEBO_SEED)
+    cvp_p = np.full_like(cvp, np.nan, dtype=float)
+    for i in range(n_assets):
+        vals = cvp[i, :]
+        finite = np.isfinite(vals)
+        if finite.sum() >= 2:
+            perm_vals = rng_.permutation(vals[finite])
+            pos = np.flatnonzero(finite)
+            cvp_p[i, pos] = perm_vals
+    plc_expected = _four_cvp_from_cvp(cvp_p, L, min_periods)
+    for name in ("cvp_level", "cvp_dev", "cvp_volnorm", "cvp_rel"):
+        assert np.allclose(plc[name], plc_expected[name], equal_nan=True), \
+            f"placebo {name} != iid-permuted recomputation"
+    assert not np.allclose(real["cvp_level"], plc["cvp_level"], equal_nan=True), "placebo equals real"
 
-    # score->position mapping (+gate high crp -> SHORT)
+    # causality: perturbing bars strictly after t must not change cvp or measures <= t
+    for cut in (80, 200, 350):
+        h3 = high.copy(); l3 = low.copy(); c3 = close.copy(); v3 = volume.copy()
+        h3[:, cut + 1:] *= 1.01
+        l3[:, cut + 1:] *= 0.99
+        c3[:, cut + 1:] *= 1.01
+        v3[:, cut + 1:] *= 1.01
+        cvp3 = _cvp_raw(h3, l3, c3, v3, L, min_periods)
+        assert np.array_equal(cvp[:, :cut + 1], cvp3[:, :cut + 1]), \
+            f"cvp not causal at cut={cut}"
+        res3 = _c165_measure_L((L, h3, l3, c3, v3, PLACEBO_SEED))
+        _, real3, _ = res3
+        for name in ("cvp_level", "cvp_dev"):
+            assert np.array_equal(real[name][:, :cut + 1], real3[name][:, :cut + 1], equal_nan=True), \
+                f"{name} not causal at cut={cut}"
+
+    # score->position mapping (+gate high cvp -> SHORT)
     score = np.zeros((n_assets, n))
     score[:, 100] = np.linspace(-2.0, 2.0, n_assets)
     pos = xsec_positions(score, FRAC, 1)
@@ -613,45 +701,49 @@ def _c164_selftest() -> None:
     bot = np.argsort(score[:, 100])[:n_side]
     assert np.all(pos[top, 101] > 0), "highest score must be LONG"
     assert np.all(pos[bot, 101] < 0), "lowest score must be SHORT"
-    crtp_z = np.full(n_assets, 2.0)
+    cvp_z = np.full(n_assets, 2.0)
     rank_z = np.linspace(-2.0, 2.0, n_assets)
-    strength = np.abs(crtp_z) - ENTRY_Z
-    gate_pos = crtp_z >= ENTRY_Z
+    strength = np.abs(cvp_z) - ENTRY_Z
+    gate_pos = cvp_z >= ENTRY_Z
     s_pos = np.where(gate_pos, GATE_POS_SIGN * strength * rank_z, 0.0)
-    assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top crp must be SHORT"
+    assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top cvp must be SHORT"
 
-    print("[C164] selftest: crp formula/causality (trailing min/max L), M<=m zero, "
-          "four measure panels (crtp_level/crtp_dev/crtp_volnorm/crtp_rel), "
-          "crtp_rel==crtp_level-0.5, placebo differs, score->LONG/SHORT", flush=True)
+    print("[C165] selftest: cvp formula/causality (trailing VWAP+range L), volume-weighted "
+          "VWAP (not simple mean), M<=m zero, four measure panels (cvp_level/cvp_dev/"
+          "cvp_volnorm/cvp_rel), cvp_rel==cvp_level-0.5, placebo==iid-permuted "
+          "recomputation, placebo differs, score->LONG/SHORT", flush=True)
 
 
 def load_5m_ohlcv():
-    """Load the real 5m Binance spot OHLCV panel used by C62-C163 (highs/lows/closes)."""
+    """Load the real 5m Binance spot OHLCV panel used by C62-C164 (highs/lows/closes
+    and volumes)."""
     OHLCV_META = cache_dir / "campaign290_ohlcv.meta.json"
     OHLCV_DICT = cache_dir / "campaign290_ohlcv.pkl"
     if not OHLCV_META.exists():
-        raise SystemExit(f"FATAL: C164 5m meta missing: {OHLCV_META}")
+        raise SystemExit(f"FATAL: C165 5m meta missing: {OHLCV_META}")
     if not OHLCV_DICT.exists():
-        raise SystemExit(f"FATAL: C164 5m pkl missing: {OHLCV_DICT}")
+        raise SystemExit(f"FATAL: C165 5m pkl missing: {OHLCV_DICT}")
     meta = json.loads(OHLCV_META.read_text(encoding="utf-8"))
     if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
-        raise SystemExit("FATAL: C164 5m panel is not real-data-only")
+        raise SystemExit("FATAL: C165 5m panel is not real-data-only")
     obj = pd.read_pickle(OHLCV_DICT)  # noqa: S301 - cached artifact with provenance
     missing = [s for s in ASSETS_5M
-               for k in ("opens", "highs", "lows", "closes")
+               for k in ("opens", "highs", "lows", "closes", "volumes")
                if k not in obj or s not in obj[k].columns]
     if missing:
-        raise SystemExit(f"FATAL: C164 5m panel missing symbols/keys: {missing}")
+        raise SystemExit(f"FATAL: C165 5m panel missing symbols/keys: {missing}")
     cols = list(ASSETS_5M)
     opens = obj["opens"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     highs = obj["highs"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     lows = obj["lows"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     closes = obj["closes"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
+    volumes = obj["volumes"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     if not (np.all(np.isfinite(opens)) and np.all(np.isfinite(highs)) and
-            np.all(np.isfinite(lows)) and np.all(np.isfinite(closes))):
-        raise SystemExit("FATAL: C164 5m panel contains non-finite values")
+            np.all(np.isfinite(lows)) and np.all(np.isfinite(closes)) and
+            np.all(np.isfinite(volumes))):
+        raise SystemExit("FATAL: C165 5m panel contains non-finite values")
     n_bars = closes.shape[1]
-    return opens, highs, lows, closes, n_bars, meta
+    return opens, highs, lows, closes, volumes, n_bars, meta
 
 
 def main():
@@ -663,34 +755,35 @@ def main():
     parser.add_argument("--no-write", action="store_true",
                         help="validate in memory without writing metrics/reports (testing only)")
     parser.add_argument("--selftest", action="store_true",
-                        help="verify crtp mechanics and exit")
+                        help="verify cvp mechanics and exit")
     args = parser.parse_args()
 
     if args.selftest:
-        _c164_selftest()
+        _c165_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign164_close_in_trailing_range_percentile_shock_mr_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign165_close_to_vwap_deviation_percentile_shock_mr_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
-        out_metrics = Path("/tmp/c164_test_metrics.npz")
-        out_reports = Path("/tmp/c164_test_reports")
+        out_metrics = Path("/tmp/c165_test_metrics.npz")
+        out_reports = Path("/tmp/c165_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
-    opens, highs, lows, closes, n_bars, meta = load_5m_ohlcv()
+    opens, highs, lows, closes, volumes, n_bars, meta = load_5m_ohlcv()
     if args.max_bars and args.max_bars > 0:
         opens = opens[:, :args.max_bars]
         highs = highs[:, :args.max_bars]
         lows = lows[:, :args.max_bars]
         closes = closes[:, :args.max_bars]
+        volumes = volumes[:, :args.max_bars]
         n_bars = args.max_bars
     n_assets = closes.shape[0]
     meta_interval = meta.get("interval", "5m")
-    print(f"[C164] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
+    print(f"[C165] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta_interval}", flush=True)
 
-    underlying = build_underlying(highs, lows, closes, LOOKBACKS, n_workers=args.workers)
+    underlying = build_underlying(highs, lows, closes, volumes, LOOKBACKS, n_workers=args.workers)
     scores = build_scores(underlying, LOOKBACKS)
 
     compact_cache: dict = {}
@@ -880,6 +973,7 @@ def main():
         placebo_seed=PLACEBO_SEED,
         zlb_bars=ZLB_BARS,
         entry_z=ENTRY_Z,
+        eps=EPS,
         measures=np.array([name for name, _ in MEASURES], dtype=object),
         holm_p=ph,
         holm_rej=rh,
@@ -896,12 +990,12 @@ def main():
     )
 
     artifact = {
-        "campaign": 164,
+        "campaign": 165,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Intraday Close-in-Trailing-Range Percentile (CRTP) Shock Mean Reversion",
-        "family": "close_in_trailing_range_percentile_shock_mr",
-        "tool": "scripts/run_c164_close_in_trailing_range_percentile_shock_mr_costed_oos.py",
+        "hypothesis": "Cross-Sectional Intraday Close-to-VWAP Deviation Percentile (CVP) Shock Mean Reversion",
+        "family": "close_to_vwap_deviation_percentile_shock_mr",
+        "tool": "scripts/run_c165_close_to_vwap_deviation_percentile_shock_mr_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -920,13 +1014,16 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
+            "VWAP_TYPICAL_PRICE": "(high+low+close)/3",
+            "CVP_DENOMINATOR": "M-m+EPS",
+            "EPS": EPS,
         },
         "data": {
             "assets": list(ASSETS_5M),
             "n_assets": int(n_assets),
             "n_bars": int(n_bars),
             "spot_cache": {"bars": int(n_bars), "path": "data/cache/campaign290_ohlcv.pkl"},
-            "panel": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets, 2026-08-01..2026-10-30)",
+            "panel": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets, 2026-08-01..2026-10-30)",
             "interval": meta.get("interval", "5m"),
             "real_data_only": True,
             "fabricated_data": False,
@@ -941,7 +1038,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_price_close_in_trailing_range_percentile_shock_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_price_close_to_vwap_deviation_percentile_shock_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -950,7 +1047,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 164,
+            "campaign": 165,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -958,13 +1055,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 164,
+            "campaign": 165,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 164,
+            "campaign": 165,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -982,13 +1079,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 164,
+            "campaign": 165,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 164,
+            "campaign": 165,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -1004,16 +1101,16 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign164_{name}_{ts}.json"
+        path = out_reports / f"campaign165_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
-    print(f"[C164] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
+    print(f"[C165] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
           f"oos_edge_proven={oos_edge_proven} any_exposure={any_exposure} "
           f"all_costs_positive={all_costs_positive} beats_bh_rule={beats_bh_rule} "
           f"n_survive holm/bh/both={n_survive_holm}/{n_survive_bh}/{n_survive_both} "
           f"dominant={dominant_sig} share={dominant_share}", flush=True)
-    print(f"[C164] artifact: {artifact_rel}", flush=True)
-    print(f"[C164] metrics: {out_metrics}", flush=True)
+    print(f"[C165] artifact: {artifact_rel}", flush=True)
+    print(f"[C165] metrics: {out_metrics}", flush=True)
 
 
 if __name__ == "__main__":
