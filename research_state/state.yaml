@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T05:23:47Z'
-handoff_refreshed_at_utc: '2026-12-23T05:23:47Z'
+updated_at_utc: '2026-12-23T05:38:26Z'
+handoff_refreshed_at_utc: '2026-12-23T05:38:26Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C156
-next_campaign: C157
+latest_campaign_done: C158
+next_campaign: C159
 oos_edge_proven: false
-active_campaign: C156
+active_campaign: C158
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -5570,3 +5570,107 @@ c157_sweep_script_sha256: 60df65562df581b02e184e9f841ca06cc97f1e375e485fbe07f872
 c157_sweep_finished_at_utc: '2026-12-23T05:27:19Z'
 c157_metrics_path: data/cache/campaign157_rnt_shock_mr_metrics.npz
 c157_features_path: data/cache/campaign157_rnt_shock_mr_features.npz
+c158_pre_specified: >-
+  C158 -- Cross-Sectional Intraday Time-Weighted Average Price (TWAP) Deviation
+  Shock Mean Reversion (twap / twap_dev / twap_rel / twap_volnorm), a GENUINELY
+  NEW FEATURE FAMILY distinct from every C51-C157 campaign. NOT C106 -- VWAP-dev
+  is VOLUME-weighted average price deviation; C158 is TIME-weighted (causal
+  trailing mean of close) average price deviation, no volume in the TWAP
+  denominator. NOT C139 -- ATR / true-range is a volatility-level range
+  measure, C158 is a close-minus-TWAP deviation. NOT C140 -- efficiency =
+  |r| / range (return per range); C158 = close minus causal TWAP (price level
+  deviation, no return numerator). NOT C143/C144 -- signed range impulse uses
+  price direction x range magnitude; C158 is unsigned deviation from TWAP with
+  no direction factor. NOT C137 -- price acceleration is the second difference
+  of log-price; C158 is level deviation from trailing mean close. NOT C133 --
+  OU half-life mean reversion of log-price LEVEL; C158 is close deviation from
+  causal TWAP, not an AR(1) half-life fit. NOT C138 -- squared/absolute-return
+  autocorrelation; C158 is a price-level deviation, not return autocorrelation.
+  NOT C131/C136 -- drawdown depth/duration; NOT C134 -- VPIN; NOT C135 --
+  realized jump variation; NOT C128-C130 -- Kyle/Roll/Amihud price-impact;
+  NOT C120 -- ADX; NOT C70-C78 -- volume statistics; NOT C51-C59/C90-C94 --
+  entropy; NOT C59-C69 -- fractal/Hurst/DFA/DMA/HFD/corr-dim; NOT C85-C89 --
+  risk/dispersion/autocorr/sign of returns. PRE-STATED HYPOTHESIS fixed before
+  seeing OOS results: cross-sectional differences in intraday close-to-causal
+  TWAP deviation are followed by short-term cross-sectional reversal as price
+  reverts to its time-weighted average; fading assets furthest above TWAP
+  (SHORT) and furthest below TWAP (LONG) yields positive net OOS after costs.
+  Mechanic: per bar t/asset i causal twap_i[t] = trailing mean of close_i over
+  trailing L bars; raw deviation d_i[t] = close_i[t] - twap_i[t]. Over causal
+  trailing L bars four measures: twap = trailing mean of close over L (TWAP
+  level); twap_dev = close - twap (absolute deviation); twap_rel = (close -
+  twap) / close (relative deviation); twap_volnorm = (close - twap) / trailing
+  std of close over L (standardized deviation). Cross-sectional rank_z;
+  D(t) = top-tercile minus bottom-tercile mean measure; twap_z(t) = causal
+  trailing z of D over ZLB=168h=2016 bars; when twap_z>=ENTRY_Z(1.0) SHORT top
+  FRAC=1/3 furthest above TWAP / LONG bottom FRAC=1/3 furthest below TWAP;
+  <=-ENTRY_Z flip; else flat; per-asset score
+  (|twap_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high
+  deviation -> SHORT); exec t->t+1, rebalance every H bars. iid-permuted
+  placebo seed 20261528 per signal (iid-permute per-bar close series within
+  each asset, leaving bar 0 fixed, destroying close serial structure while
+  preserving the close marginal; TWAP and all four causal trailing measures and
+  all downstream z-scores recomputed on the permuted close series). WF
+  720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL
+  literal 2592-config grid: 4 TWAP-deviation measures {twap, twap_dev,
+  twap_rel, twap_volnorm} x {dev, iid-permuted-placebo} x 6 lookbacks
+  {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
+  {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
+  {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps;
+  5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/
+  binding_constraint) + metrics.npz + consolidated artifact. Panel:
+  data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV,
+  real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
+  SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO
+  --max-bars ever; no fabricated data/proxies; no in-sample tuning; no
+  threshold weakening. Runner scripts/run_c158_twap_shock_mr_costed_oos.py to be
+  written (py_compile OK + selftest OK -- smoke is validation, NOT progress),
+  then FULL literal 2592-config costed OOS sweep required
+  (python3 scripts/run_c158_twap_shock_mr_costed_oos.py, NO --max-bars). Then:
+  confirm reports/real_price_twap_shock_mr_costed_oos_<ts>.json with
+  n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule;
+  compute SHA256 of metrics.npz + artifact + every report; record c158_status
+  (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in
+  research_state/state.yaml (active_campaign:C158 next_campaign:C159
+  latest_campaign_done:C158 fresh UTC); verify yaml parses; refresh AGENTS.md
+  header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if
+  explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF
+  exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
+  WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or
+  single-config result is NOT progress and never substitutes for the full
+  literal sweep. NEXT C159 only after C158 status/SHAs recorded in state.yaml.
+c158_status: COMPLETE_FORMAL_NEGATIVE
+c158_verdict: RETRACTED
+c158_edge_proven: false
+c158_any_exposure: true
+c158_all_costs_positive: false
+c158_beats_bh_rule: false
+c158_n_trials: 2592
+c158_n_survive_holm: 0
+c158_n_survive_bh: 0
+c158_n_survive_both: 0
+c158_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c158_stability_pass: false
+c158_mde_pass: false
+c158_attribution_ok: false
+c158_dominant_signal: twap_dev
+c158_dominant_share: -0.23854143592415805
+c158_metrics_sha256: 1840a0ec80ebcff665bc27c34c623ff3455b7e01ec6631fd412ee25a8205ec4b
+c158_features_sha256: ecaef5d47fe4a10e18bb72d278b4d0b71ce0e4a83727c3dcdf75e710e7e4d47b
+c158_artifact: reports/real_price_twap_shock_mr_costed_oos_20261223T053644Z.json
+c158_artifact_sha256: 8110870d99d5640fb1ac4acfaa2eb1335c18e43453f4e7cae0bd6d793ec39428
+c158_sweep_runner: scripts/run_c158_twap_shock_mr_costed_oos.py
+c158_sweep_script_sha256: 52ce6a31a27055fd696d28ff7657889f7a5e16a9595eea0908e9525d6a5d8fff
+c158_sweep_finished_at_utc: '2026-12-23T05:36:44Z'
+c158_metrics_path: data/cache/campaign158_twap_shock_mr_metrics.npz
+c158_features_path: data/cache/campaign158_twap_shock_mr_features.npz
+c158_checkpoints: data/cache/_ckp_c158_twap_10x26208/ (6 per-L npz, full 10x26208 panel)
+c158_reports_sha256:
+  binding_constraint: 4ec4ec4e5c355bfd16a8889801eda7f94b7921c7090cd150b18c31f1e25ff97d
+  oos_sweep: c820310064016668b57bafacb6c0d29e707117f1157c26aee7b6086efd9159b9
+  summary: ac32f2b17e0e935a251911e5943a119fff9e065680d48ea29c6d63774f8500b0
+  tradable_edge_registry: 4980434019ea51aa71713cfeb513c2d33851fb07ce75e030a1427df976cbc4be
+  verdict: 8aa501e132d3d69fcec59242eda73a1ed254c8fa4afa595d1395ec090db7b48a
+c158_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c158_session_update: 'C158 DONE 20261223T053644Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c158_twap_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_twap_shock_mr_costed_oos_20261223T053644Z.json SHA 8110870d...; metrics data/cache/campaign158_twap_shock_mr_metrics.npz SHA 1840a0ec...; features data/cache/campaign158_twap_shock_mr_features.npz SHA ecaef5d4...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant twap_dev share -0.2385, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C158 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C158 NEXT_CAMPAIGN:C159 LATEST_CAMPAIGN_DONE:C158.'
