@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T11:10:09Z'
-handoff_refreshed_at_utc: '2026-12-23T11:10:09Z'
+updated_at_utc: '2026-12-23T11:24:24Z'
+handoff_refreshed_at_utc: '2026-12-23T11:24:24Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C166
-next_campaign: C17
+latest_campaign_done: C17
+next_campaign: C18
 oos_edge_proven: false
-active_campaign: C166
+active_campaign: C17
 c136_pre_specified_updated: C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative
   (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke
   configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).
@@ -7025,5 +7025,45 @@ c166_report_sha256: c10cf14210d90e87f393e39d7cb04346baec33ea8f9edb9d969b2aa4fa3c
 c166_swept_full_2592: DONE_20261223T103625Z
 c166_next_action: write scripts/run_c166_exponentially_weighted_vwap_deviation_percentile_shock_mr_costed_oos.py (py_compile OK + selftest OK), then run the FULL literal 2592-config costed OOS sweep on the real 10x26208 5m panel (NO smoke configs, NO --max-bars); confirm n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c166_status + all SHAs in research_state/state.yaml (active_campaign:C166 next_campaign:C167 latest_campaign_done:C166 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.
 c167_pre_specified: 'C17 -- Cross-Sectional Intraday Rolling Risk-Adjusted Return (Sharpe Ratio) Shock Mean Reversion (sharpe_level/sharpe_dev/sharpe_volnorm/sharpe_rel), GENUINELY NEW FEATURE FAMILY distinct from every C51-C166 campaign (NOT C165/C166 VWAP-relative close deviation CVP, NOT C106 z-scored close-VWAP deviation, NOT C158 TWAP deviation, NOT C161 volatility term-structure, NOT C160 variance-ratio, NOT C138 squared/absolute-return autocorrelation, NOT C137 price acceleration, NOT C132 return serial-correlation, NOT C133 OU half-life of log-price LEVEL, NOT C114 return-vol correlation, NOT C105 RS momentum, NOT C107 Kaufman ER, NOT C103 cross-pair lead-lag, NOT C104 vol-dispersion IQR, NOT C85-C89 risk/dispersion/autocorr/sign, NOT C79-C84 realized variance/kernels/quarticity/skew-kurt, NOT C70-C78 volume statistics, NOT C59-C69 fractal/Hurst/DFA/DMA/HFD/corr-dim, NOT C51-C59/C90-C94 entropy). Mechanic: per bar t/asset i causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); over causal trailing L bars compute mean_r=trailing mean of r and std_r=trailing std of r; sharpe_i[t]=mean_r/(std_r+eps) (causal, no lookahead; 0 if degenerate/non-finite). Four causal trailing measures over L: sharpe_level=trailing mean of sharpe over L; sharpe_dev=sharpe - trailing mean of sharpe over L; sharpe_volnorm=sharpe / trailing std of sharpe over L; sharpe_rel=sharpe_level - 0.5 (distance from neutral 0.5). Cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure; sharpe_z(t)=causal trailing z of D over ZLB=168h=2016 bars; when sharpe_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest sharpe / LONG bottom FRAC=1/3 lowest sharpe; <=-ENTRY_Z flip; else flat; per-asset score (|sharpe_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high sharpe -> SHORT); exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261537 per signal (iid-permute per-bar sharpe within each asset, preserving marginal, destroying serial structure; all four measures and downstream z-scores recomputed on permuted sharpe). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid: 4 sharpe measures {sharpe_level, sharpe_dev, sharpe_volnorm, sharpe_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c17_rolling_sharpe_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (python3 scripts/run_c17_rolling_sharpe_shock_mr_costed_oos.py, NO --max-bars). Then: confirm reports/real_price_rolling_sharpe_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c17_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C17 next_campaign:C18 latest_campaign_done:C17 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep.'
-c167_status: PENDING_PRE_SPECIFIED
+c167_status: COMPLETE_FORMAL_NEGATIVE
+c167_pre_specified_key_for_C17: true
+c17_pre_specified: 'C17 rolling-Sharpe shock MR (pre-specified under legacy key c167_pre_specified above); see c17_status/c17_* below'
+c17_status: COMPLETE_FORMAL_NEGATIVE
+c17_verdict: RETRACTED
+c17_edge_proven: false
+c17_any_exposure: true
+c17_all_costs_positive: false
+c17_beats_bh_rule: false
+c17_n_trials: 2592
+c17_n_survive_holm: 0
+c17_n_survive_bh: 0
+c17_n_survive_both: 0
+c17_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c17_stability_pass: false
+c17_mde_pass: false
+c17_attribution_ok: false
+c17_dominant_signal: sharpe_level_dev
+c17_dominant_share: -0.9042675674956699
+c17_grid_arithmetic: 4 sharpe measures {sharpe_level, sharpe_dev, sharpe_volnorm, sharpe_rel} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c17_metrics_sha256: 4e1700d4b117aedbfb99d6c7b0b210016b06736ba7d03fd752a895b01270c558
+c17_features_sha256: d1ab7010b5dc25b0e5241a8083590b9d4d283d5c562336b702e935bf5977e54e
+c17_artifact: reports/real_price_rolling_sharpe_shock_mr_costed_oos_20261223T112412Z.json
+c17_artifact_sha256: cebcc99262a85d77f80b418fa701cfbe2fb2fd6e500b9a9cd1e29a9dead4592b
+c17_sweep_runner: scripts/run_c17_rolling_sharpe_shock_mr_costed_oos.py
+c17_sweep_script_sha256: e3d31109901dc08d3bddcfe13d0c7a6dc5b33fdce2045c1074f073c6d543beef
+c17_sweep_finished_at_utc: '2026-12-23T11:24:12Z'
+c17_reports_sha256:
+  oos_sweep: 1dcaf7ed404fd3708a6c2b3912d3b979be0be5f14f2bdc58404cb31131a978e2
+  tradable_edge_registry: ee1640e5b2223570c722fd4ee69e01cda82f8f8624538d823974ac4ff2fe2dc1
+  summary: e20097f74d4f0dfecc0f7fe761da9a4b356470199539b84800c88678206f6131
+  verdict: 3eb6b7409449d84e4c56d6cabc64999c91453cd4a9a28982684e0209a24105f4
+  binding_constraint: 3fd390adc19bd6730d7a90d5c6143a793f321cc6e4a40e9c5cc88d8af648ba0e
+c17_metrics_path: data/cache/campaign17_rolling_sharpe_shock_mr_metrics.npz
+c17_features_path: data/cache/campaign17_rolling_sharpe_shock_mr_features.npz
+c17_checkpoints: data/cache/_ckp_c17_sharpe_10x26208/ (6 per-L npz, full 10x26208 panel)
+c17_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c17_session_update: 'C17 DONE 20261223T112412Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c17_rolling_sharpe_shock_mr_costed_oos.py written (py_compile OK, selftest OK) implementing causal rolling Sharpe r=log(close[t]/close[t-1]), sharpe=mean_r/(std_r+eps) over trailing L, four measures sharpe_level/sharpe_dev/sharpe_volnorm/sharpe_rel, iid-permuted placebo seed 20261537 (permute per-bar sharpe within each asset), +gate high sharpe -> SHORT. Full sweep: n_trials=2592, oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant sharpe_level_dev share -0.9042675674956699, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Artifact SHA cebcc99262...; metrics SHA 4e1700d4...; features SHA d1ab7010...; runner SHA e3d31109...; report SHAs recorded above. C112 CLOSED, C113-C166 all COMPLETE_FORMAL_NEGATIVE/RETRACTED, C17 COMPLETE_FORMAL_NEGATIVE. ACTIVE_CAMPAIGN:C17 NEXT_CAMPAIGN:C18 LATEST_CAMPAIGN_DONE:C17.'
+c17_runner_written+selftest_OK: ADDED
+c17_swept_full_2592: DONE_20261223T112412Z
+c17_next_action: 'C17 DONE (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Next: C18 only after C17 status/SHAs recorded in state.yaml; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.'
 c17_edge_proven: false
