@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T03:45:00Z'
-handoff_refreshed_at_utc: '2026-12-23T03:45:00Z'
+updated_at_utc: '2026-12-23T03:55:12Z'
+handoff_refreshed_at_utc: '2026-12-23T03:55:12Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C154
-next_campaign: C155
+latest_campaign_done: C155
+next_campaign: C156
 oos_edge_proven: false
-active_campaign: C154
+active_campaign: C155
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -5232,30 +5232,55 @@ c154_pre_specified: >-
   result is NOT progress and never substitutes for the full literal sweep.
 
 c155_pre_specified: >-
-  C155 -- Cross-Sectional Intraday Bollinger Band Width (BBW) / Volatility
-  Squeeze Shock Mean Reversion (bbw / bbw_volnorm / bbw_rel / bbw_dev), a
-  GENUINELY NEW FEATURE FAMILY distinct from every C51-C154 campaign: per-asset
-  rolling Bollinger Band Width = (upper_band - lower_band)/middle_band where
-  middle_band = rolling mean(close, L) and bands = middle +/- K*rolling_std(close,L)
-  with K=2.0, i.e. 2*rolling_std/middle*2 = 4*std/mean; equivalently
-  bbw = 4*rolling_std(close,L)/rolling_mean(close,L) (coefficient of variation
-  scaled). NOT C139/C140 -- ATR / price efficiency; NOT C147/C150 -- vol-of-vol /
-  asymmetric vol; NOT C138/C142 -- volatility clustering (return autocorr); NOT
-  C146 -- volume acceleration. Cross-sectional rank_z; D(t)=top-tercile minus
-  bottom-tercile mean bbw; bbw_z=causal trailing z over ZLB=2016 bars;
-  when bbw_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 widest bands / LONG bottom
-  FRAC=1/3 narrowest squeeze; <=-ENTRY_Z flip; else flat. Placebo iid-permutes
-  per-bar close series within each asset (seed 20261551) and recomputes all
-  measures + z-scores. WF 720/168/168; cost grid 0/5/10/20/40bps; B&H same.
-  FULL literal 2592-config grid: 4 measures {bbw, bbw_volnorm, bbw_rel,
-  bbw_dev} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,
-  1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
-  {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}=2592. Panel
-  data/cache/campaign290_ohlcv.pkl real Binance 5m, 10 assets, 26208 bars.
-  Runner scripts/run_c155_bollinger_band_width_shock_mr_costed_oos.py to be
-  written (py_compile OK + selftest OK), then FULL literal 2592-config sweep
-  (NO --max-bars). Features use close-to-close; trade P&L and B&H use
-  close-to-close log-returns. Edge rule fail-closed.
+  C155 -- Cross-Sectional Intraday Price-Volume Trend (PVT) Shock Mean
+  Reversion (pvt / pvt_volnorm / pvt_rel / pvt_dev), a GENUINELY NEW FEATURE
+  FAMILY distinct from every C51-C154 campaign: per-asset causal cumulative
+  volume-weighted log-return PVT_i[t] = PVT_i[t-1] + volume_i[t] * log(close[t]/close[t-1]),
+  PVT[0]=0, i.e. price trend confirmed/cumulated by volume. NOT C152 -- C152 is
+  the OFI LEVEL (instantaneous v*sign(r), not cumulated, not return-scaled);
+  NOT C153 -- C153 is autocorrelation of UNSIGNED log-volume, not volume-weighted
+  returns; NOT C127 -- OBV divergence (binary sign-weighted cumulative volume,
+  PVT weights by return magnitude); NOT any price-only measure (C128-C154). Four
+  causal measures over trailing L: pvt = trailing mean of PVT over L;
+  pvt_volnorm = PVT / rolling std of close-to-close log-returns over L;
+  pvt_rel = PVT / close price; pvt_dev = PVT minus its causal trailing mean over L.
+  Cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure;
+  pvt_z=causal trailing z of D over ZLB=168h=2016 bars; when pvt_z>=ENTRY_Z(1.0)
+  SHORT top FRAC=1/3 highest PVT / LONG bottom FRAC=1/3 lowest; <=-ENTRY_Z flip;
+  else flat; per-asset score (|pvt_z|-ENTRY_Z)*sign*rank_z when active else 0
+  (sign=-1 on +gate so high PVT -> SHORT); exec t->t+1, rebalance every H bars.
+  Placebo iid-permutes per-bar PVT series within each asset (seed 20261525),
+  leaving bar 0 fixed, destroying PVT trend structure while preserving the PVT
+  marginal; all four causal trailing measures and all downstream z-scores
+  recomputed on the permuted PVT series. WF 720/168/168; cost grid fee=slip
+  0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid: 4 measures
+  {pvt, pvt_volnorm, pvt_rel, pvt_dev} x {dev, iid-permuted-placebo} x 6 lookbacks
+  {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
+  x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592
+  trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports
+  (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) +
+  metrics.npz + consolidated artifact. Panel:
+  data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV,
+  real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
+  SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO
+  --max-bars ever; no fabricated data/proxies; no in-sample tuning; no
+  threshold weakening. Runner scripts/run_c155_pvt_shock_mr_costed_oos.py to be
+  written (py_compile OK + selftest OK -- smoke is validation, NOT progress),
+  then FULL literal 2592-config costed OOS sweep required
+  (python3 scripts/run_c155_pvt_shock_mr_costed_oos.py, NO --max-bars). Then:
+  confirm reports/real_price_pvt_shock_mr_costed_oos_<ts>.json with
+  n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule;
+  compute SHA256 of metrics.npz + artifact + every report; record c155_status
+  (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in
+  research_state/state.yaml (active_campaign:C155 next_campaign:C156
+  latest_campaign_done:C155 fresh UTC); verify yaml parses; refresh AGENTS.md
+  header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if
+  explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF
+  exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same
+  WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or
+  single-config result is NOT progress and never substitutes for the full
+  literal sweep. NEXT C156 only after C155 status/SHAs recorded in state.yaml.
 
 c154_status: COMPLETE_FORMAL_NEGATIVE
 c154_verdict: RETRACTED
@@ -5292,3 +5317,38 @@ c154_reports_sha256:
   verdict: 6b6b531a061b778b5bb4369b65e7bd5add120908677904f36c03eb6994456c53
 c154_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c154_session_update: 'C154 DONE 20261223T034046Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c154_ofi_ac_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_ofi_ac_shock_mr_costed_oos_20261223T034046Z.json SHA 3209193a...; metrics data/cache/campaign154_ofi_ac_shock_mr_metrics.npz SHA 761c0520...; features data/cache/campaign154_ofi_ac_shock_mr_features.npz SHA 356425df...; runner SHA 3e22fd30...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant ofi_ac1_dev share -2.658371923382245, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C154 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C154 NEXT_CAMPAIGN:C155 LATEST_CAMPAIGN_DONE:C154.'
+c155_status: COMPLETE_FORMAL_NEGATIVE
+c155_verdict: RETRACTED
+c155_edge_proven: false
+c155_any_exposure: true
+c155_all_costs_positive: false
+c155_beats_bh_rule: false
+c155_n_trials: 2592
+c155_n_survive_holm: 0
+c155_n_survive_bh: 0
+c155_n_survive_both: 0
+c155_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c155_stability_pass: false
+c155_mde_pass: false
+c155_attribution_ok: false
+c155_dominant_signal: pvt_dev
+c155_dominant_share: -0.3236959435296781
+c155_grid_arithmetic: 4 PVT measures {pvt, pvt_volnorm, pvt_rel, pvt_dev} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c155_metrics_sha256: ee996d2769796a2b761160b66b8a6ae7fd29bbc5982770a5af47caa337cf1e5c
+c155_features_sha256: 202432ab4894b39e362ac0568a48ddeaad14460f101ce4396f98a2a91ee19987
+c155_artifact: reports/real_price_pvt_shock_mr_costed_oos_20261223T035424Z.json
+c155_artifact_sha256: 2985f9f8660a27ba3ebea7c270cd0ed8428c4e893f4736273f8f86f3a6b2633e
+c155_sweep_runner: scripts/run_c155_pvt_shock_mr_costed_oos.py
+c155_sweep_script_sha256: 9029eef09b166510f4fc2041807ae993d0340af6645078faf97ade01d7a55622
+c155_sweep_finished_at_utc: '2026-12-23T03:54:24Z'
+c155_metrics_path: data/cache/campaign155_pvt_shock_mr_metrics.npz
+c155_features_path: data/cache/campaign155_pvt_shock_mr_features.npz
+c155_checkpoints: data/cache/_ckp_c155_pvt_10x26208/ (6 per-L npz, full 10x26208 panel)
+c155_reports_sha256:
+  binding_constraint: 21c96064cd1594bb8be1ce515e088a0a90776b290984c0aba98aca576e40b594
+  oos_sweep: 1d7d27fc35af7ffbfe337c013dbdcc5bf12a701899c92bd4e38678566c1ac5d7
+  summary: f964582b07188d5e77b61b2790bf2598071c1d7a35adfcdfd0dcfa3a23677cd7
+  tradable_edge_registry: 14a17208e2a07b8bda08e60900072cdb41b2c3fe7cc9c38bbe88d56fd8a91815
+  verdict: 0d12ff03728070f869dcb58965682e0e72bee60ef63729f2851514d03d4922bb
+c155_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c155_session_update: 'C155 DONE 20261223T035424Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c155_pvt_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_pvt_shock_mr_costed_oos_20261223T035424Z.json SHA 2985f9f8...; metrics data/cache/campaign155_pvt_shock_mr_metrics.npz SHA ee996d27...; features data/cache/campaign155_pvt_shock_mr_features.npz SHA 202432ab...; runner SHA 9029eef0...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant pvt_dev share -0.3236959435296781, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C155 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C155 NEXT_CAMPAIGN:C156 LATEST_CAMPAIGN_DONE:C155.'
