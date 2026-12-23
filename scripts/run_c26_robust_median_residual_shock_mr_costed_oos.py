@@ -502,7 +502,7 @@ def _c26_selftest() -> None:
         assert np.allclose(a, b, rtol=0, atol=0), "placebo changed z_i marginal"
 
     # score->portfolio: +gate shorts rich/high-measure, longs cheap/low-measure; -gate flips
-    meas = measures["rob_z"]
+    meas = measures["rob_z"].copy()
     rank_z = _asset_rank_z(meas)
     D = _top_bottom_diff(meas)
     _, gate = _trailing_z(D, ZLB_BARS, MIN_PERIODS_BASELINE)
