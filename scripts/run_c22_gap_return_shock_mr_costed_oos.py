@@ -1,52 +1,62 @@
 #!/usr/bin/env python3
-"""C21 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
-High-Low Range Autocorrelation Shock Mean Reversion on 10 spot assets at
-native 5m (2592 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every C1-C20 campaign):
-per-bar causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0);
-per-bar causal intraday high-low range return hlr_i[t]=(high[t]-low[t])/(close[t-1]+eps)
-(causal, no lookahead; hlr[0]=0; 0 if degenerate/non-finite) -- within-bar
-range as a fraction of the prior close. Over causal trailing L bars four
-measures of range PERSISTENCE (autocorrelation of the hlr series itself,
-NOT the hlr level C20, NOT C138's autocorrelation of squared/absolute
-CLOSE-TO-CLOSE returns, NOT C132's lag-k autocorrelation of return VALUES,
-NOT C89's sign autocorrelation):
-    hlr_ac1  = lag-1 autocorrelation of causal per-bar hlr over trailing L
-    hlr_ac2  = lag-2 autocorrelation of causal per-bar hlr over trailing L
-    hlr_ac_rel = hlr_ac1 / (trailing mean of hlr over L + eps)  (range
-               persistence per unit range)
-    hlr_ac_volnorm = hlr_ac1 / (trailing std of hlr over L + eps)
-               (range persistence standardized)
-Cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure;
-hlr_ac_z(t)=causal trailing z of D over ZLB=168h=2016 bars; when
-hlr_ac_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest hlr_ac / LONG bottom
-FRAC=1/3 lowest hlr_ac; <=-ENTRY_Z flip; else flat; per-asset score
-(|hlr_ac_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so
-high hlr_ac -> SHORT); exec t->t+1, rebalance every H bars.
-iid-permuted placebo seed 20261541 per signal (iid-permute per-bar hlr
-within each asset, preserving the hlr marginal while destroying serial /
-autocorrelation structure; all four measures and downstream z-scores
-recomputed on permuted hlr).
-WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows.
-FULL literal 2592-config grid: 4 hlr_ac measures {hlr_ac1, hlr_ac2,
-hlr_ac_rel, hlr_ac_volnorm} x {dev, iid-permuted-placebo} x 6 lookbacks
-{60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,
-0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}
-= 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports
-(oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) +
-metrics.npz + consolidated artifact.
-Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, real_data_only
-=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/
-DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30.
-NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies;
-no in-sample tuning; no threshold weakening.
-Runner scripts/run_c21_clv_autocorr_shock_mr_costed_oos.py.
-PRE-STATED HYPOTHESIS fixed before seeing any OOS results: persistent
-cross-sectional intraday high-low range autocorrelation (wide-range bars
-tending to follow wide-range bars) is followed by short-term cross-sectional
-reversal as range persistence fades; assets with the strongest range
-persistence shock are faded (SHORT) and the least persistent are bought
-(LONG), yielding positive net OOS after costs.
+"""C22 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
+Close-to-Open Signed Intraday Gap Shock Mean Reversion on 10 spot assets at
+native 5m (2592 pre-registered configs). GENUINELY NEW FEATURE FAMILY
+(distinct from every C1-C21 campaign): the signed intraday gap
+g_i[t] = (open[t] - close[t-1]) / close[t-1] faded cross-sectionally on a
+causal trailing gap-shock z-score; NOT high-low range/hlr (within-bar range
+C20/C21), NOT volume-scaled/signed-volume C18/C19, NOT rolling Sharpe C17,
+NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69,
+NOT ATR/range C139 (range MAGNITUDE incl. gap, not the signed gap return),
+NOT price efficiency C140/C107, NOT sign-run length C141/C126, NOT volatility
+clustering C138, NOT price acceleration C137, NOT drawdown duration C136,
+NOT jump variation C135.
+
+Per bar t and asset i, with causal log-return r_i[t] = log(close[t]/close[t-1]),
+r[0] = 0 (real Binance 5m OHLCV, no proxies), causal signed gap
+g_i[t] = (open[t] - close[t-1]) / close[t-1], g[0] = 0; 0 if non-finite.
+Over a causal trailing window of L bars four measures (higher = stronger gap
+shock):
+    gap_signed  : causal trailing mean of signed g over L  (average gap
+                  direction/size)
+    gap_abs     : causal trailing mean of |g| over L       (gap magnitude
+                  shock)
+    gap_volnorm : trailing mean |g| / trailing std(r) over L (gap vs recent
+                  vol)
+    gap_rel     : trailing mean |g| / close over L         (gap relative to
+                  price level)
+
+Cross-sectionally rank assets by the measure; rank_z_i(t) = cross-sectional z
+of asset i's rank (ascending). D(t) = top-tercile mean measure - bottom-tercile
+mean measure. gap_z(t) = causal trailing z-score of D over ZLB = 168h = 2016
+bars. When gap_z(t) >= ENTRY_Z(1.0) SHORT the top FRAC=1/3 assets (strongest
+gap shock, fade the gap) and LONG the bottom FRAC=1/3 weakest gap; <=-ENTRY_Z
+flip; else flat. Per-asset score s_i(t) = (|gap_z(t)|-ENTRY_Z) * sign *
+rank_z_i(t) when active else 0 (sign = -1 on +gate so high gap shock ->
+SHORT). Exec t->t+1, rebalance every H bars; iid-permuted placebo (seed
+20261542) per signal. WF rolling 720/168/168. Cost grid fee=slip 0/5/10/20/40bps;
+B&H benchmark on same OOS windows.
+
+Placebo: per asset, iid-permute the per-bar signed gap (seed 20261542),
+preserving the gap marginal while destroying any serial structure; recompute
+gap and all four causal trailing measures on the permuted gap.
+
+Costed OOS: per-trial cost = cost_rate(fee, slip, variant); net PnL = gross -
+cost * turnover / n_assets; sharpe = mean(pnl)/std(pnl).
+
+Edge rule (fail-closed, pre-stated): oos_edge_proven=true IFF executed
+exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF
+windows. Else false. No in-sample tuning, no threshold weakening, no fabricated
+data/proxies.
+
+DIFFERS FROM C1-C21 (genuinely different mechanic): C22 =
+CROSS-SECTIONAL INTRADAY CLOSE-TO-OPEN SIGNED INTRADAY GAP SHOCK MEAN
+REVERSION (signed open-vs-previous-close gap return faded cross-sectionally).
+Not C20/C21 high-low range or hlr autocorrelation (within-bar range), not
+C18/C19 volume statistics, not C17 rolling Sharpe, not entropy, not
+fractal/Hurst/DFA/DMA/HFD/corr-dim, not ATR range magnitude, not price
+efficiency, not sign-run length, not volatility clustering, not price
+acceleration, not drawdown duration, not jump variation.
 """
 from __future__ import annotations
 
@@ -71,17 +81,17 @@ cache_dir = ROOT / "data" / "cache"
 
 # ---- pre-registered grid ----
 MEASURES = (
-    ("hlr_ac1", "lag-1 autocorrelation of causal per-bar hlr over trailing L (range persistence)"),
-    ("hlr_ac2", "lag-2 autocorrelation of causal per-bar hlr over trailing L (range persistence)"),
-    ("hlr_ac_rel", "hlr_ac1 / (trailing mean of hlr over L + eps) (range persistence per unit range)"),
-    ("hlr_ac_volnorm", "hlr_ac1 / (trailing std of hlr over L + eps) (range persistence standardized)"),
+    ("gap_signed", "causal trailing mean of signed gap over L (average gap direction/size)"),
+    ("gap_abs", "causal trailing mean of |gap| over L (gap magnitude shock)"),
+    ("gap_volnorm", "trailing mean |gap| / trailing std(r) over L (gap vs recent vol)"),
+    ("gap_rel", "trailing mean |gap| / close over L (gap relative to price level)"),
 )
 SIGNALS = tuple(
     f"{name}_{kind}"
     for name, _ in MEASURES
     for kind in ("dev", "placebo")
 )
-LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal trailing window (rolling hlr AND measures)
+LOOKBACKS = (60, 120, 240, 480, 960, 1920)  # bars -> causal trailing window
 REBALANCES = (1, 4, 12)                     # bars
 FEES = (0.0004, 0.0007, 0.0010)
 SLIPS = (0.0, 0.0001, 0.0002)
@@ -90,9 +100,9 @@ COST_VARIANTS = ("taker", "maker_blend")
 FRAC = 1.0 / 3.0
 ALPHA = 0.05
 MIN_PERIODS_BASELINE = 3
-PLACEBO_SEED = 20261541                     # pre-stated C21 iid-permuted placebo seed
-ENTRY_Z = 1.0                               # pre-stated C21 activation z
-GATE_POS_SIGN = -1.0                        # +gate: high hlr_ac -> SHORT
+PLACEBO_SEED = 20261542                     # pre-stated C22 iid-permuted placebo seed
+ENTRY_Z = 1.0                               # pre-stated C22 activation z
+GATE_POS_SIGN = -1.0                        # +gate: high gap shock -> SHORT
 STABILITY_MIN_SVR_CORR = 0.50
 STABILITY_MIN_SIGN_CONSISTENCY = 0.70
 DOMINANT_SHARE_MIN = 0.50
@@ -260,60 +270,6 @@ def _trailing_z(x, window, min_periods=MIN_PERIODS_BASELINE):
     return mean, z
 
 
-def _trailing_autocorr(x, lag, window, min_periods=MIN_PERIODS_BASELINE):
-    """Causal lag-`lag` autocorrelation of x over trailing window ending at each t.
-
-    For window [lo, t] (lo=max(0,t-window+1)): mean over the window,
-    numerator = sum_{j=lo+lag..t} (x[j]-m)(x[j-lag]-m),
-    denominator = sum_{j=lo..t} (x[j]-m)^2.
-    NaN where insufficient points or zero denominator. No lookahead.
-    """
-    x = np.asarray(x, dtype=float)
-    ndim = x.ndim
-    if ndim == 1:
-        x = x[None, :]
-    n_assets, n = x.shape
-    ac = np.full((n_assets, n), np.nan, dtype=float)
-    if n == 0:
-        return ac[0] if ndim == 1 else ac
-    lag = int(lag)
-    finite = np.isfinite(x)
-    xf = np.where(finite, x, 0.0)
-    cx = np.concatenate([np.zeros((n_assets, 1)), np.cumsum(xf, axis=1)], axis=1)
-    cxx = np.concatenate([np.zeros((n_assets, 1)), np.cumsum(xf * xf, axis=1)], axis=1)
-    cc = np.concatenate([np.zeros((n_assets, 1)), np.cumsum(finite.astype(float), axis=1)], axis=1)
-    xx = np.zeros_like(xf)
-    if n > lag:
-        xx[:, lag:] = xf[:, lag:] * xf[:, :n - lag]
-    cxy = np.concatenate([np.zeros((n_assets, 1)), np.cumsum(xx, axis=1)], axis=1)
-    idx = np.arange(1, n + 1)          # cumsum column for bar t (0-based) is t+1
-    t0 = idx - 1                       # 0-based bar index
-    lo = np.maximum(0, t0 - window + 1)  # inclusive window start
-    R = np.arange(n_assets)[:, None]
-    count = cc[R, idx] - cc[R, lo]
-    sum_x = cx[R, idx] - cx[R, lo]
-    sum_x2 = cxx[R, idx] - cxx[R, lo]
-    mean = np.where(count >= min_periods, sum_x / np.maximum(count, 1.0), np.nan)
-    denom = sum_x2 - sum_x * sum_x / np.maximum(count, 1.0)
-    # lag-k pairs j in [lo+lag, t]
-    right_lo = lo + lag
-    num_pairs = t0 - right_lo + 1
-    sum_prod = cxy[R, idx] - cxy[R, right_lo]
-    sum_x_right = cx[R, idx] - cx[R, right_lo]
-    left_hi = np.maximum(t0 - lag + 1, 0)
-    sum_x_left = cx[R, left_hi] - cx[R, lo]
-    numerator = (sum_prod
-                 - mean * (sum_x_right + sum_x_left)
-                 + np.maximum(num_pairs, 0) * mean * mean)
-    valid = (count >= min_periods) & (num_pairs >= min_periods) & (denom > 0) & np.isfinite(mean)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        ac = np.where(valid, numerator / np.where(denom > 0, denom, np.nan), np.nan)
-    ac = np.where(np.isfinite(ac) & (np.abs(ac) <= 1.0 + 1e-9), ac, np.nan)
-    if ndim == 1:
-        return ac[0]
-    return ac
-
-
 def _log_returns(close):
     """Causal per-bar log return r[t]=log(close[t]/close[t-1]); r[0]=0."""
     close = np.asarray(close, dtype=float)
@@ -322,89 +278,97 @@ def _log_returns(close):
     return r
 
 
-def _hlr_raw(high, low, close):
-    """Causal per-bar close location within bar range clv[t]=(close-low)/(high-low+eps);
-    clv[0]=0; 0 if non-finite/degenerate. (new family: close-location-value persistence)"""
-    high = np.asarray(high, dtype=float)
-    low = np.asarray(low, dtype=float)
+def _gap_raw(open_, close):
+    """Causal per-bar signed intraday gap g[t]=(open[t]-close[t-1])/close[t-1];
+    g[0]=0; 0 if non-finite/degenerate."""
+    open_ = np.asarray(open_, dtype=float)
     close = np.asarray(close, dtype=float)
-    rng = (high - low)
-    clv = (close - low) / (rng + EPS)
-    clv = np.where(np.isfinite(clv), clv, 0.0)
-    clv = np.where(rng > 0, clv, 0.0)
-    clv[:, 0] = 0.0
-    return clv
+    prev_close = np.roll(close, 1, axis=1)
+    prev_close[:, 0] = close[:, 0]
+    gap = (open_ - prev_close) / (prev_close + EPS)
+    gap = np.where(np.isfinite(gap), gap, 0.0)
+    gap = np.where(np.abs(prev_close) > 0, gap, 0.0)
+    gap[:, 0] = 0.0
+    return gap
 
 
-def _four_hlr_ac_from_hlr(hlr, L, min_periods=MIN_PERIODS_BASELINE):
-    """Four hlr autocorrelation measures from causal per-bar hlr (trailing window L):
-        hlr_ac1        = lag-1 autocorrelation of hlr over L
-        hlr_ac2        = lag-2 autocorrelation of hlr over L
-        hlr_ac_rel     = hlr_ac1 / (trailing mean of hlr over L + eps)
-        hlr_ac_volnorm = hlr_ac1 / (trailing std of hlr over L + eps)
+def _four_gap_from_gap(gap, close, r, L, min_periods=MIN_PERIODS_BASELINE):
+    """Four gap measures from causal per-bar gap (trailing window L):
+        gap_signed   = trailing mean of signed gap over L
+        gap_abs      = trailing mean of |gap| over L
+        gap_volnorm  = trailing mean |gap| / trailing std(r) over L
+        gap_rel      = trailing mean |gap| / close over L
     """
-    hlr = np.asarray(hlr, dtype=float)
-    ac1 = _trailing_autocorr(hlr, 1, L, min_periods)
-    ac2 = _trailing_autocorr(hlr, 2, L, min_periods)
-    mean_hlr, _ = _trailing_mean(hlr, L, min_periods)
-    std_hlr, _ = _trailing_std(hlr, L, min_periods)
-    hlr_ac1 = np.where(np.isfinite(ac1), ac1, np.nan)
-    hlr_ac2 = np.where(np.isfinite(ac2), ac2, np.nan)
-    hlr_ac_rel = np.where(np.isfinite(ac1) & np.isfinite(mean_hlr),
-                          ac1 / (mean_hlr + 1e-12), np.nan)
-    hlr_ac_volnorm = np.where(np.isfinite(ac1) & np.isfinite(std_hlr) & (std_hlr > 0),
-                              ac1 / np.where(std_hlr > 0, std_hlr, np.nan), np.nan)
+    gap = np.asarray(gap, dtype=float)
+    close = np.asarray(close, dtype=float)
+    r = np.asarray(r, dtype=float)
+    abs_gap = np.abs(gap)
+    mean_gap, _ = _trailing_mean(gap, L, min_periods)
+    mean_abs_gap, _ = _trailing_mean(abs_gap, L, min_periods)
+    std_r, _ = _trailing_std(r, L, min_periods)
+    gap_signed = np.where(np.isfinite(mean_gap), mean_gap, np.nan)
+    gap_abs = np.where(np.isfinite(mean_abs_gap), mean_abs_gap, np.nan)
+    gap_volnorm = np.where(
+        np.isfinite(mean_abs_gap) & np.isfinite(std_r) & (std_r > 0),
+        mean_abs_gap / np.where(std_r > 0, std_r, np.nan),
+        np.nan,
+    )
+    gap_rel = np.where(
+        np.isfinite(mean_abs_gap) & np.isfinite(close),
+        mean_abs_gap / (close + EPS),
+        np.nan,
+    )
     return {
-        "hlr_ac1": hlr_ac1,
-        "hlr_ac2": hlr_ac2,
-        "hlr_ac_rel": hlr_ac_rel,
-        "hlr_ac_volnorm": hlr_ac_volnorm,
+        "gap_signed": gap_signed,
+        "gap_abs": gap_abs,
+        "gap_volnorm": gap_volnorm,
+        "gap_rel": gap_rel,
     }
 
 
-def _c21_measure_L(args: tuple) -> tuple:
-    """Compute the four hlr autocorrelation measures for one lookback L (real + placebo).
-    Real: causal log returns from close, per-bar hlr=(high-low)/(close_prev+eps),
-    four trailing autocorr measures over L. Placebo: iid-permute per-bar hlr within
-    each asset (seed PLACEBO_SEED), preserving the hlr marginal while destroying
-    serial/autocorrelation structure; all four causal trailing measures recomputed on
-    the permuted per-bar hlr (same L)."""
-    L, high, low, close, seed = args
+def _c22_measure_L(args: tuple) -> tuple:
+    """Compute the four gap measures for one lookback L (real + placebo).
+    Real: causal signed gap g=(open-close_prev)/close_prev, four trailing gap
+    measures over L. Placebo: iid-permute per-bar gap within each asset (seed
+    PLACEBO_SEED), preserving the gap marginal while destroying serial
+    structure; all four causal trailing measures recomputed on the permuted
+    per-bar gap (same L)."""
+    L, open_, close, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
     n_assets, T = close.shape
 
     r = _log_returns(close)
-    hlr_real = _hlr_raw(high, low, close)
-    real = _four_hlr_ac_from_hlr(hlr_real, L, min_periods)
+    gap_real = _gap_raw(open_, close)
+    real = _four_gap_from_gap(gap_real, close, r, L, min_periods)
 
-    # placebo: iid-permute per-bar hlr within each asset (finite positions),
-    # preserving the hlr marginal while destroying serial structure.
+    # placebo: iid-permute per-bar gap within each asset (finite positions),
+    # preserving the gap marginal while destroying serial structure.
     rng_ = np.random.default_rng(int(seed))
-    hlr_p = np.full_like(hlr_real, np.nan, dtype=float)
+    gap_p = np.full_like(gap_real, np.nan, dtype=float)
     for i in range(n_assets):
-        vals = hlr_real[i, :]
+        vals = gap_real[i, :]
         finite = np.isfinite(vals)
         if finite.sum() >= 2:
             vals_f = vals[finite]
             perm_vals = rng_.permutation(vals_f)
             pos = np.flatnonzero(finite)
-            hlr_p[i, pos] = perm_vals
-        hlr_p[i, ~finite] = np.nan
-    plc = _four_hlr_ac_from_hlr(hlr_p, L, min_periods)
+            gap_p[i, pos] = perm_vals
+        gap_p[i, ~finite] = np.nan
+    plc = _four_gap_from_gap(gap_p, close, r, L, min_periods)
     return L, real, plc
 
 
-def build_underlying(high, low, close, lookbacks, n_workers=4):
-    """Compute (or resume) per-L rolling-hlr autocorrelation measure panels (real + placebo)."""
-    FEATURES_CACHE = cache_dir / "campaign22_clv_autocorr_shock_mr_features.npz"
+def build_underlying(open_, close, lookbacks, n_workers=4):
+    """Compute (or resume) per-L rolling-gap measure panels (real + placebo)."""
+    FEATURES_CACHE = cache_dir / "campaign22_gap_return_shock_mr_features.npz"
     n_assets, T = close.shape
-    cd = cache_dir / f"_ckp_c21_hlr_ac_10x{T}"
+    cd = cache_dir / f"_ckpt_c22_gap_return_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
     all_keys = [(int(e), int(L)) for e in range(len(MEASURES)) for L in lookbacks]
 
     def _lp(L):
-        return cd / f"hlr_ac_L{L}.npz"
+        return cd / f"gap_return_L{L}.npz"
 
     results: dict = {}
     pending = []
@@ -436,8 +400,8 @@ def build_underlying(high, low, close, lookbacks, n_workers=4):
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_c21_measure_L,
-                              (L, high, low, close, PLACEBO_SEED))
+            futs = [ex.submit(_c22_measure_L,
+                              (L, open_, close, PLACEBO_SEED))
                     for L in pending]
             for fut in as_completed(futs):
                 L, real, plc = fut.result()
@@ -450,7 +414,7 @@ def build_underlying(high, low, close, lookbacks, n_workers=4):
                     results.setdefault((int(L), name, "real"), {})[eidx] = real[name]
                     results.setdefault((int(L), name, "placebo"), {})[eidx] = plc[name]
                 done += 1
-                print(f"[C21] rolling-hlr-autocorr features ckpt progress: {done}/{total} (L={L})", flush=True)
+                print(f"[C22] rolling-gap features ckpt progress: {done}/{total} (L={L})", flush=True)
 
     real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
     placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
@@ -464,10 +428,10 @@ def build_underlying(high, low, close, lookbacks, n_workers=4):
             save_dict[f"e{eidx}_L{L}"] = real[(eidx, L)]
             save_dict[f"e{eidx}_L{L}_placebo"] = placebo[(eidx, L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
-        print(f"[C21] wrote rolling-hlr-autocorr features cache: {FEATURES_CACHE}", flush=True)
+        print(f"[C22] wrote rolling-gap features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
-        print(f"[C21] could not write features cache: {exc}", flush=True)
-    print(f"[C21] rolling-hlr-autocorr panel done ({n_assets} assets x {T} bars)", flush=True)
+        print(f"[C22] could not write features cache: {exc}", flush=True)
+    print(f"[C22] rolling-gap panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
 
 
@@ -516,16 +480,16 @@ def cost_rate(fee, slip, variant):
 
 
 def build_scores(underlying, lookbacks):
-    """Cross-sectional rolling-hlr-autocorrelation shock score (positive = LONG).
+    """Cross-sectional rolling-gap shock score (positive = LONG).
 
-      mL_i(t)              = hlr_ac measure panel over trailing L
+      mL_i(t)              = gap measure panel over trailing L
       rank_z_i(t)           = cross-sectional z of asset i's rank of mL at bar t
       D(t)                  = mean mL of top tercile - mean mL of bottom tercile
-      hlr_ac_z(t)           = causal trailing z of D over ZLB_BARS
-      score_i(t)            = (|hlr_ac_z(t)|-ENTRY_Z) * sign * rank_z_i(t) when
-                              |hlr_ac_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
-                              (-1) on +gate so high hlr_ac -> SHORT (negative score),
-                              and +1 on -gate (flip).
+      gap_z(t)              = causal trailing z of D over ZLB_BARS
+      score_i(t)            = (|gap_z(t)|-ENTRY_Z) * sign * rank_z_i(t) when
+                              |gap_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
+                              (-1) on +gate so high gap shock -> SHORT (negative
+                              score), and +1 on -gate (flip).
     """
     scores = {}
     for m in range(len(MEASURES)):
@@ -556,10 +520,10 @@ def build_scores(underlying, lookbacks):
                 bot_mean = np.where(bot_cnt > 0, bot_sum / np.maximum(bot_cnt, 1.0), np.nan)
                 D = top_mean - bot_mean
                 D = np.where(np.isfinite(D), D, np.nan)
-                _, hlr_ac_z = _trailing_z(D, ZLB_BARS)
-                strength = np.abs(hlr_ac_z) - ENTRY_Z
-                gate_pos = np.isfinite(hlr_ac_z) & (hlr_ac_z >= ENTRY_Z)
-                gate_neg = np.isfinite(hlr_ac_z) & (hlr_ac_z <= -ENTRY_Z)
+                _, gap_z = _trailing_z(D, ZLB_BARS)
+                strength = np.abs(gap_z) - ENTRY_Z
+                gate_pos = np.isfinite(gap_z) & (gap_z >= ENTRY_Z)
+                gate_neg = np.isfinite(gap_z) & (gap_z <= -ENTRY_Z)
                 score = np.zeros((n_assets, T), dtype=float)
                 score = np.where(gate_pos[None, :], GATE_POS_SIGN * strength[None, :] * rank_z, score)
                 score = np.where(gate_neg[None, :], -GATE_POS_SIGN * strength[None, :] * rank_z, score)
@@ -567,13 +531,14 @@ def build_scores(underlying, lookbacks):
     return scores
 
 
-def _c21_selftest() -> None:
-    """Verify per-bar high-low-range-autocorrelation mechanics: hlr=(high-low)/(close_prev+eps)
-    (not rolling Sharpe), causality, lag-1/lag-2 autocorrelation formula vs manual,
-    four measure panels (hlr_ac1/hlr_ac2/hlr_ac_rel/hlr_ac_volnorm),
-    hlr_ac_rel==hlr_ac1/(trailing mean hlr+eps), hlr_ac_volnorm==hlr_ac1/(trailing std hlr+eps),
-    placebo==iid-permuted per-bar hlr recomputed, placebo differs, score->position
-    (+gate high hlr_ac -> SHORT)."""
+def _c22_selftest() -> None:
+    """Verify per-bar signed-gap mechanics: g=(open-close_prev)/close_prev
+    (not rolling Sharpe), causality, four measure panels
+    (gap_signed/gap_abs/gap_volnorm/gap_rel),
+    gap_volnorm==trailing mean |gap|/(trailing std r+eps),
+    gap_rel==trailing mean |gap|/(close+eps), placebo==iid-permuted per-bar
+    gap recomputed, placebo differs, score->position (+gate high gap shock
+    -> SHORT)."""
     rng = np.random.default_rng(PLACEBO_SEED)
     n = 400
     n_assets = 4
@@ -582,10 +547,7 @@ def _c21_selftest() -> None:
     ret = rng.standard_normal((n_assets, n)) * 0.0015
     close = base * np.exp(np.cumsum(ret, axis=1))
     close[:, 0] = base[:, 0]
-    high = close * (1.0 + rng.standard_normal((n_assets, n)) * 0.0005)
-    low = close * (1.0 - rng.standard_normal((n_assets, n)) * 0.0005)
-    high = np.maximum(high, close)
-    low = np.minimum(low, close)
+    open_ = close * (1.0 + rng.standard_normal((n_assets, n)) * 0.0004)
     L = 30
     min_periods = max(4, L // 4)
     t = 250
@@ -597,100 +559,85 @@ def _c21_selftest() -> None:
     assert np.allclose(r, expected_r, rtol=1e-12, atol=0.0), "log return formula mismatch"
     assert np.all(r[:, 0] == 0.0), "r[0] must be 0"
 
-    # per-bar hlr formula: hlr[t]=(high[t]-low[t])/(close[t-1]+eps)
-    hlr = _hlr_raw(high, low, close)
-    rng = (high - low)
-    expected_hlr = (close - low) / (rng + EPS)
-    expected_hlr = np.where(np.isfinite(expected_hlr), expected_hlr, 0.0)
-    expected_hlr = np.where(rng > 0, expected_hlr, 0.0)
-    expected_hlr[:, 0] = 0.0
-    assert np.allclose(hlr, expected_hlr, rtol=1e-12, atol=1e-15), \
-        "per-bar clv formula mismatch"
+    # per-bar signed gap formula: g[t]=(open[t]-close[t-1])/close[t-1]
+    gap = _gap_raw(open_, close)
+    prev_close = np.roll(close, 1, axis=1)
+    prev_close[:, 0] = close[:, 0]
+    expected_gap = (open_ - prev_close) / (prev_close + EPS)
+    expected_gap = np.where(np.isfinite(expected_gap), expected_gap, 0.0)
+    expected_gap = np.where(np.abs(prev_close) > 0, expected_gap, 0.0)
+    expected_gap[:, 0] = 0.0
+    assert np.allclose(gap, expected_gap, rtol=1e-12, atol=1e-15), \
+        "per-bar gap formula mismatch"
     sharpe = _trailing_mean(r, L, MIN_PERIODS_BASELINE)[0] / (_trailing_std(r, L, MIN_PERIODS_BASELINE)[0] + EPS)
-    assert not np.allclose(hlr[:, t], sharpe[:, t], rtol=1e-6, atol=1e-9), \
-        "hlr must not equal the rolling Sharpe"
-    assert np.all(np.isfinite(hlr[:, t])), "mid-series hlr should be finite"
-    assert not np.allclose(hlr[:, t], 0.0), "hlr should be non-zero mid-series"
+    assert not np.allclose(gap[:, t], sharpe[:, t], rtol=1e-6, atol=1e-9), \
+        "gap must not equal the rolling Sharpe"
+    assert np.all(np.isfinite(gap[:, t])), "mid-series gap should be finite"
+    assert not np.allclose(gap[:, t], 0.0), "gap should be non-zero mid-series"
     # causality: trailing windows ending at t
     lo = t - L + 1
-    manual_mean = np.mean(r[:, lo:t + 1], axis=1)
-    manual_std = np.std(r[:, lo:t + 1], axis=1)
-    mean_r, _ = _trailing_mean(r, L, MIN_PERIODS_BASELINE)
-    std_r, _ = _trailing_std(r, L, MIN_PERIODS_BASELINE)
-    assert np.allclose(mean_r[:, t], manual_mean, rtol=1e-12, atol=1e-15), "mean_r window mismatch"
-    assert np.allclose(std_r[:, t], manual_std, rtol=1e-12, atol=1e-15), "std_r window mismatch"
-
-    # autocorrelation formula vs manual loop at bar t
-    ac1 = _trailing_autocorr(hlr, 1, L, min_periods)
-    ac2 = _trailing_autocorr(hlr, 2, L, min_periods)
-    for k, got in ((1, ac1), (2, ac2)):
-        manual = np.full(n_assets, np.nan)
-        win = hlr[:, lo:t + 1]
-        m = np.mean(win, axis=1)
-        denom = np.sum((win - m[:, None]) ** 2, axis=1)
-        num = np.sum((win[:, k:] - m[:, None]) * (win[:, :-k] - m[:, None]), axis=1)
-        manual = np.where(denom > 0, num / np.where(denom > 0, denom, np.nan), np.nan)
-        assert np.allclose(got[:, t], manual, rtol=1e-9, atol=1e-12, equal_nan=True), \
-            f"lag-{k} autocorr mismatch at t={t}"
-    assert ac1.shape == (n_assets, n)
-    assert ac2.shape == (n_assets, n)
+    manual_mean = np.mean(gap[:, lo:t + 1], axis=1)
+    mean_gap, _ = _trailing_mean(gap, L, MIN_PERIODS_BASELINE)
+    assert np.allclose(mean_gap[:, t], manual_mean, rtol=1e-12, atol=1e-15), "mean_gap window mismatch"
 
     # four measure panels and identities
-    res = _c21_measure_L((L, high, low, close, PLACEBO_SEED))
+    res = _c22_measure_L((L, open_, close, PLACEBO_SEED))
     Lb, real, plc = res
     assert Lb == L
-    for name in ("hlr_ac1", "hlr_ac2", "hlr_ac_rel", "hlr_ac_volnorm"):
+    for name in ("gap_signed", "gap_abs", "gap_volnorm", "gap_rel"):
         assert real[name].shape == (n_assets, n), name
         assert plc[name].shape == (n_assets, n), name
-    level_t, _ = _trailing_mean(hlr, L, min_periods)
-    std_t, _ = _trailing_std(hlr, L, min_periods)
-    expected_rel = np.where(np.isfinite(real["hlr_ac1"]) & np.isfinite(level_t),
-                            real["hlr_ac1"] / (level_t + 1e-12), np.nan)
-    assert np.allclose(real["hlr_ac_rel"], expected_rel, equal_nan=True,
+    abs_gap = np.abs(gap)
+    mean_abs_gap, _ = _trailing_mean(abs_gap, L, min_periods)
+    std_r, _ = _trailing_std(r, L, min_periods)
+    expected_volnorm = np.where(
+        np.isfinite(mean_abs_gap) & np.isfinite(std_r) & (std_r > 0),
+        mean_abs_gap / np.where(std_r > 0, std_r, np.nan),
+        np.nan,
+    )
+    assert np.allclose(real["gap_volnorm"], expected_volnorm, equal_nan=True,
                        rtol=1e-9, atol=1e-12), \
-        "hlr_ac_rel must equal hlr_ac1/(trailing mean hlr+eps)"
-    expected_volnorm = np.where(np.isfinite(real["hlr_ac1"]) & np.isfinite(std_t) & (std_t > 0),
-                                real["hlr_ac1"] / np.where(std_t > 0, std_t, np.nan), np.nan)
-    assert np.allclose(real["hlr_ac_volnorm"], expected_volnorm, equal_nan=True,
+        "gap_volnorm must equal trailing mean |gap|/(trailing std r+eps)"
+    expected_rel = np.where(np.isfinite(mean_abs_gap),
+                            mean_abs_gap / (close + EPS), np.nan)
+    assert np.allclose(real["gap_rel"], expected_rel, equal_nan=True,
                        rtol=1e-9, atol=1e-12), \
-        "hlr_ac_volnorm must equal hlr_ac1/(trailing std hlr+eps)"
+        "gap_rel must equal trailing mean |gap|/(close+eps)"
 
-    # placebo equals iid-permuted per-bar hlr recomputed with the same seed
-    hlr_p = np.full_like(hlr, np.nan, dtype=float)
+    # placebo equals iid-permuted per-bar gap recomputed with the same seed
+    gap_p = np.full_like(gap, np.nan, dtype=float)
     rng_ = np.random.default_rng(PLACEBO_SEED)
     for i in range(n_assets):
-        vals = hlr[i, :]
+        vals = gap[i, :]
         finite = np.isfinite(vals)
         if finite.sum() >= 2:
             perm_vals = rng_.permutation(vals[finite])
             pos = np.flatnonzero(finite)
-            hlr_p[i, pos] = perm_vals
-        hlr_p[i, ~finite] = np.nan
-    plc_expected = _four_hlr_ac_from_hlr(hlr_p, L, min_periods)
-    for name in ("hlr_ac1", "hlr_ac2", "hlr_ac_rel", "hlr_ac_volnorm"):
+            gap_p[i, pos] = perm_vals
+        gap_p[i, ~finite] = np.nan
+    plc_expected = _four_gap_from_gap(gap_p, close, r, L, min_periods)
+    for name in ("gap_signed", "gap_abs", "gap_volnorm", "gap_rel"):
         assert np.allclose(plc[name], plc_expected[name], equal_nan=True), \
             f"placebo {name} != iid-permuted recomputation"
-    assert not np.allclose(real["hlr_ac1"], plc["hlr_ac1"], equal_nan=True), \
+    assert not np.allclose(real["gap_signed"], plc["gap_signed"], equal_nan=True), \
         "placebo equals real"
 
-    # causality: perturbing bars strictly after t must not change hlr or measures <= t
+    # causality: perturbing bars strictly after t must not change gap or measures <= t
     for cut in (80, 200, 350):
         close3 = close.copy()
         close3[:, cut + 1:] *= 1.01
-        high3 = high.copy()
-        low3 = low.copy()
-        high3[:, cut + 1:] *= 1.01
-        low3[:, cut + 1:] *= 0.99
-        hlr3 = _hlr_raw(high3, low3, close3)
-        assert np.array_equal(hlr[:, :cut + 1], hlr3[:, :cut + 1]), \
-            f"hlr not causal at cut={cut}"
-        res3 = _c21_measure_L((L, high3, low3, close3, PLACEBO_SEED))
+        open3 = open_.copy()
+        open3[:, cut + 1:] *= 1.01
+        gap3 = _gap_raw(open3, close3)
+        assert np.array_equal(gap[:, :cut + 1], gap3[:, :cut + 1]), \
+            f"gap not causal at cut={cut}"
+        res3 = _c22_measure_L((L, open3, close3, PLACEBO_SEED))
         _, real3, _ = res3
-        for name in ("hlr_ac1", "hlr_ac2"):
+        for name in ("gap_signed", "gap_abs"):
             assert np.array_equal(real[name][:, :cut + 1], real3[name][:, :cut + 1], equal_nan=True), \
                 f"{name} not causal at cut={cut}"
 
-    # score->position mapping (+gate high hlr_ac -> SHORT)
+    # score->position mapping (+gate high gap shock -> SHORT)
     score = np.zeros((n_assets, n))
     score[:, 100] = np.linspace(-2.0, 2.0, n_assets)
     pos = xsec_positions(score, FRAC, 1)
@@ -699,19 +646,18 @@ def _c21_selftest() -> None:
     bot = np.argsort(score[:, 100])[:n_side]
     assert np.all(pos[top, 101] > 0), "highest score must be LONG"
     assert np.all(pos[bot, 101] < 0), "lowest score must be SHORT"
-    hlr_ac_z = np.full(n_assets, 2.0)
+    gap_z = np.full(n_assets, 2.0)
     rank_z = np.linspace(-2.0, 2.0, n_assets)
-    strength = np.abs(hlr_ac_z) - ENTRY_Z
-    gate_pos = hlr_ac_z >= ENTRY_Z
+    strength = np.abs(gap_z) - ENTRY_Z
+    gate_pos = gap_z >= ENTRY_Z
     s_pos = np.where(gate_pos, GATE_POS_SIGN * strength * rank_z, 0.0)
-    assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top hlr_ac must be SHORT"
+    assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top gap_shock must be SHORT"
 
-    print("[C21] selftest: per-bar hlr=(high-low)/(close_prev+eps) (not rolling Sharpe), "
-          "causality, lag-1/lag-2 hlr autocorrelation vs manual, four measure panels "
-          "(hlr_ac1/hlr_ac2/hlr_ac_rel/hlr_ac_volnorm), "
-          "hlr_ac_rel==hlr_ac1/(trailing mean hlr+eps), "
-          "hlr_ac_volnorm==hlr_ac1/(trailing std hlr+eps), placebo==iid-permuted "
-          "per-bar-hlr recomputation, placebo differs, score->LONG/SHORT", flush=True)
+    print("[C22] selftest: per-bar gap=(open-close_prev)/close_prev (not rolling Sharpe), "
+          "causality, four measure panels (gap_signed/gap_abs/gap_volnorm/gap_rel), "
+          "gap_volnorm==trailing mean |gap|/(trailing std r+eps), "
+          "gap_rel==trailing mean |gap|/(close+eps), placebo==iid-permuted "
+          "per-bar-gap recomputation, placebo differs, score->LONG/SHORT", flush=True)
 
 
 def load_5m_ohlcv():
@@ -720,18 +666,18 @@ def load_5m_ohlcv():
     OHLCV_META = cache_dir / "campaign290_ohlcv.meta.json"
     OHLCV_DICT = cache_dir / "campaign290_ohlcv.pkl"
     if not OHLCV_META.exists():
-        raise SystemExit(f"FATAL: C21 5m meta missing: {OHLCV_META}")
+        raise SystemExit(f"FATAL: C22 5m meta missing: {OHLCV_META}")
     if not OHLCV_DICT.exists():
-        raise SystemExit(f"FATAL: C21 5m pkl missing: {OHLCV_DICT}")
+        raise SystemExit(f"FATAL: C22 5m pkl missing: {OHLCV_DICT}")
     meta = json.loads(OHLCV_META.read_text(encoding="utf-8"))
     if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
-        raise SystemExit("FATAL: C21 5m panel is not real-data-only")
+        raise SystemExit("FATAL: C22 5m panel is not real-data-only")
     obj = pd.read_pickle(OHLCV_DICT)  # noqa: S301 - cached artifact with provenance
     missing = [s for s in ASSETS_5M
                for k in ("opens", "highs", "lows", "closes", "volumes")
                if k not in obj or s not in obj[k].columns]
     if missing:
-        raise SystemExit(f"FATAL: C21 5m panel missing symbols/keys: {missing}")
+        raise SystemExit(f"FATAL: C22 5m panel missing symbols/keys: {missing}")
     cols = list(ASSETS_5M)
     opens = obj["opens"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     highs = obj["highs"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
@@ -741,7 +687,7 @@ def load_5m_ohlcv():
     if not (np.all(np.isfinite(opens)) and np.all(np.isfinite(highs)) and
             np.all(np.isfinite(lows)) and np.all(np.isfinite(closes)) and
             np.all(np.isfinite(volumes))):
-        raise SystemExit("FATAL: C21 5m panel contains non-finite values")
+        raise SystemExit("FATAL: C22 5m panel contains non-finite values")
     n_bars = closes.shape[1]
     return opens, highs, lows, closes, volumes, n_bars, meta
 
@@ -755,19 +701,19 @@ def main():
     parser.add_argument("--no-write", action="store_true",
                         help="validate in memory without writing metrics/reports (testing only)")
     parser.add_argument("--selftest", action="store_true",
-                        help="verify high-low-range-autocorrelation mechanics and exit")
+                        help="verify signed-gap mechanics and exit")
     args = parser.parse_args()
 
     if args.selftest:
-        _c21_selftest()
+        _c22_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign22_clv_autocorr_shock_mr_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign22_gap_return_shock_mr_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
-        out_metrics = Path("/tmp/c21_test_metrics.npz")
-        out_reports = Path("/tmp/c21_test_reports")
+        out_metrics = Path("/tmp/c22_test_metrics.npz")
+        out_reports = Path("/tmp/c22_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
     opens, highs, lows, closes, volumes, n_bars, meta = load_5m_ohlcv()
@@ -780,10 +726,10 @@ def main():
         n_bars = args.max_bars
     n_assets = closes.shape[0]
     meta_interval = meta.get("interval", "5m")
-    print(f"[C21] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
+    print(f"[C22] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta_interval}", flush=True)
 
-    underlying = build_underlying(highs, lows, closes, LOOKBACKS, n_workers=args.workers)
+    underlying = build_underlying(opens, closes, LOOKBACKS, n_workers=args.workers)
     scores = build_scores(underlying, LOOKBACKS)
 
     compact_cache: dict = {}
@@ -843,12 +789,12 @@ def main():
             "any_exposure": exposure,
         })
 
-    hlr_grid = {}
+    gap_grid = {}
     beats_grid = {}
     expo_grid = {}
     for r in results:
         k = (r["signal"], r["lookback"], r["rebalance"], r["fee"], r["slip"], r["cost_variant"])
-        hlr_grid[k] = r["vrr"]
+        gap_grid[k] = r["vrr"]
         beats_grid[k] = r["beats_bh"]
         expo_grid[k] = r["any_exposure"]
 
@@ -948,7 +894,7 @@ def main():
 
     sig_order = list(SIGNALS)
     np.savez_compressed(out_metrics,
-        hlr_grid=np.array([hlr_grid.get((s, L, H, f, sl, cv), np.nan)
+        gap_grid=np.array([gap_grid.get((s, L, H, f, sl, cv), np.nan)
                            for s in sig_order
                            for L in LOOKBACKS
                            for H in REBALANCES
@@ -993,9 +939,9 @@ def main():
         "campaign": 22,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Intraday High-Low Range Autocorrelation Shock Mean Reversion",
-        "family": "clv_autocorr_shock_mr",
-        "tool": "scripts/run_c21_clv_autocorr_shock_mr_costed_oos.py",
+        "hypothesis": "Cross-Sectional Intraday Close-to-Open Signed Intraday Gap Shock Mean Reversion",
+        "family": "gap_return_shock_mr",
+        "tool": "scripts/run_c22_gap_return_shock_mr_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -1014,8 +960,8 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "HIGH_LOW_RANGE_RETURN_FORMULA": "hlr[t]=(high[t]-low[t])/(close[t-1]+eps), hlr[0]=0; 0 if degenerate/non-finite; four measures are lag-1/lag-2 autocorrelation of per-bar hlr over L plus rel/volnorm of hlr_ac1",
-            "HLR_AC_MEASURES": ["hlr_ac1", "hlr_ac2", "hlr_ac_rel", "hlr_ac_volnorm"],
+            "GAP_RETURN_FORMULA": "g[t]=(open[t]-close[t-1])/close[t-1], g[0]=0; 0 if non-finite/degenerate; four measures are trailing mean of signed gap, trailing mean of |gap|, trailing mean |gap|/trailing std(r), trailing mean |gap|/close over L",
+            "GAP_MEASURES": ["gap_signed", "gap_abs", "gap_volnorm", "gap_rel"],
             "EPS": EPS,
         },
         "data": {
@@ -1038,7 +984,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_price_clv_autocorr_shock_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_price_gap_return_shock_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -1050,15 +996,15 @@ def main():
             "campaign": 22,
             "ts": ts,
             "n_trials": int(N_TRIALS),
-            "hlr_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in hlr_grid.items()},
+            "gap_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in gap_grid.items()},
             "beats_bh_grid": {str(k): bool(v) for k, v in beats_grid.items()},
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
             "campaign": 22,
             "ts": ts,
-            "survivors_holm": [str(k) for i, k in enumerate(hlr_grid.keys()) if rh[i]],
-            "survivors_bh": [str(k) for i, k in enumerate(hlr_grid.keys()) if rb[i]],
+            "survivors_holm": [str(k) for i, k in enumerate(gap_grid.keys()) if rh[i]],
+            "survivors_bh": [str(k) for i, k in enumerate(gap_grid.keys()) if rb[i]],
         }),
         ("summary", {
             "campaign": 22,
@@ -1104,13 +1050,13 @@ def main():
         path = out_reports / f"campaign22_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
-    print(f"[C21] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
+    print(f"[C22] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
           f"oos_edge_proven={oos_edge_proven} any_exposure={any_exposure} "
           f"all_costs_positive={all_costs_positive} beats_bh_rule={beats_bh_rule} "
           f"n_survive holm/bh/both={n_survive_holm}/{n_survive_bh}/{n_survive_both} "
           f"dominant={dominant_sig} share={dominant_share}", flush=True)
-    print(f"[C21] artifact: {artifact_rel}", flush=True)
-    print(f"[C21] metrics: {out_metrics}", flush=True)
+    print(f"[C22] artifact: {artifact_rel}", flush=True)
+    print(f"[C22] metrics: {out_metrics}", flush=True)
 
 
 if __name__ == "__main__":
