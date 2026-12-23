@@ -698,7 +698,7 @@ def main():
         _c161_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign160_vts_shock_mr_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign161_volatility_term_structure_shock_mr_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
@@ -927,9 +927,9 @@ def main():
         "campaign": 161,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Intraday Within-Bar Directional Efficiency Shock Mean Reversion",
+        "hypothesis": "Cross-Sectional Intraday Volatility Term-Structure Ratio Shock Mean Reversion",
         "family": "vts_shock_mr",
-        "tool": "scripts/run_c161_vts_shock_mr_costed_oos.py",
+        "tool": "scripts/run_c161_volatility_term_structure_shock_mr_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -1032,7 +1032,7 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign160_{name}_{ts}.json"
+        path = out_reports / f"campaign161_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
     print(f"[C161] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "

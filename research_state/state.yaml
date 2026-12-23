@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T05:38:26Z'
-handoff_refreshed_at_utc: '2026-12-23T05:38:26Z'
+updated_at_utc: '2026-12-23T07:27:41Z'
+handoff_refreshed_at_utc: '2026-12-23T07:27:41Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C160
-next_campaign: C161
+latest_campaign_done: C161
+next_campaign: C162
 oos_edge_proven: false
-active_campaign: C160
+active_campaign: C161
 c136_pre_specified_updated: C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative
   (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke
   configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).
@@ -6836,3 +6836,38 @@ state.yaml.'
 
 c161_artifact_sha256: b81f0a377365baf4a16f3b9d591f73867987dc8ad407db68a65a48c2a986547a
 c161_metrics_sha256: 9284691518838bf2b835294ff2daa2be2c572ae53400b9821e05d068048b543a
+c161_status: COMPLETE_FORMAL_NEGATIVE
+c161_verdict: RETRACTED
+c161_edge_proven: false
+c161_any_exposure: true
+c161_all_costs_positive: false
+c161_beats_bh_rule: false
+c161_n_trials: 2592
+c161_n_survive_holm: 0
+c161_n_survive_bh: 0
+c161_n_survive_both: 0
+c161_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c161_stability_pass: false
+c161_mde_pass: false
+c161_attribution_ok: false
+c161_dominant_signal: vts_dev
+c161_dominant_share: -2.034686812695043
+c161_grid_arithmetic: 4 VTS measures {vts, vts_dev, vts_rel, vts_volnorm} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c161_features_sha256: ac968d8b5638b19f5450b1445826f752ef7e86799180937d526a22d5323e5742
+c161_artifact: reports/real_price_volatility_term_structure_shock_mr_costed_oos_20261223T072256Z.json
+c161_artifact_sha256: b81f0a377365baf4a16f3b9d591f73867987dc8ad407db68a65a48c2a986547a
+c161_sweep_runner: scripts/run_c161_volatility_term_structure_shock_mr_costed_oos.py
+c161_sweep_script_sha256: 946e786cfaa22f02c0cfb76f0426d28e7945ed5ccac4664e5bc22fb25426bd93
+c161_sweep_finished_at_utc: '2026-12-23T07:22:56Z'
+c161_metrics_path: data/cache/campaign161_volatility_term_structure_shock_mr_metrics.npz
+c161_features_path: data/cache/campaign161_volatility_term_structure_shock_mr_features.npz
+c161_reports_sha256:
+  binding_constraint: 519899c41ca145d17ebe63d68c9e7b9693c72708e97ea4c19e66cb846be76d1f
+  oos_sweep: b9936c117d1fe86635329de8923aa67bf9b66df429471a71b0a41663be003893
+  summary: 9d76a2ce6fa74f24c1b76a72f4998b61ca6eee9883a4a2703fb65da1dda8a44b
+  tradable_edge_registry: 94e6182fc6dd0d71192b675a1a724b03983eb455689f8bcfd3d8a68d7cfdc6da
+  verdict: f2521320c9ec35cee9e670bd421ea4eeb7c519aa7d90bfd4713f8de040656af1
+c161_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c161_session_update: C161 DONE 20261223T072256Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c161_volatility_term_structure_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_volatility_term_structure_shock_mr_costed_oos_20261223T072256Z.json SHA b81f0a37...; metrics data/cache/campaign161_volatility_term_structure_shock_mr_metrics.npz SHA 92846915...; features data/cache/campaign161_volatility_term_structure_shock_mr_features.npz SHA ac968d8b...; runner SHA 946e786c...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant vts_dev share -2.0347, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C161 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C161 NEXT_CAMPAIGN:C162 LATEST_CAMPAIGN_DONE:C161.
+c161_pre_specified_updated: C161 -- COMPLETE ts20261223T072256Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c161_status/c161_artifact_sha256 above (kept for handoff continuity).
+c162_pre_specified: 'C162 -- next cross-sectional intraday stat-arb shock mean-reversion campaign after C161. GENUINELY NEW FEATURE FAMILY distinct from every C51-C161 campaign (NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT volume statistics C70-C78, NOT realized variance/kernels/quarticity/skew-kurt C79-C84, NOT risk/dispersion/autocorr/sign C85-C89, NOT candlestick range-position C98, NOT turning-point/bar-gap C99-C100, NOT return moments/extremes C101, NOT range-based realized vol C102, NOT lead-lag C103, NOT vol-dispersion IQR C104, NOT RS momentum C105, NOT VWAP-dev C106, NOT Kaufman ER C107, NOT overnight-intraday divergence C108, NOT CUSUM drift C109, NOT market-model residual C110, NOT range-vol deviation C111, NOT volume Fisher info C112, NOT volume-return correlation C113, NOT return-vol correlation C114, NOT return-skewness C115, NOT return-kurtosis C116, NOT return-volume divergence C117, NOT candlestick wick-body asymmetry C118, NOT range-expansion C119, NOT trend-exhaustion ADX C120, NOT bar-range containment C121, NOT RDS C122, NOT renewal rate C123, NOT swing-structure C124, NOT intraday calendar-seasonality residual C125, NOT sign streak C126, NOT OBV divergence C127, NOT Kyle price-impact C128, NOT Roll lag-1 autocovariance spread C129, NOT Amihud price-impact/illiquidity C130, NOT drawdown-from-peak C131, NOT return serial-correlation lag-k autocorr C132, NOT OU half-life mean reversion C133, NOT VPIN volume-synchronized toxicity C134, NOT realized jump variation C135, NOT drawdown duration C136, NOT price acceleration C137, NOT volatility clustering C138, NOT ATR C139, NOT price efficiency C140, NOT sign-run length C141, NOT realized skewness C148, NOT ease of movement C149, NOT asymmetric vol C150, NOT idiosyncratic vol C151, NOT OFI C152/C154, NOT PVT C155, NOT ATS C156, NOT RNT C157, NOT TWAP deviation C158, NOT within-bar directional efficiency C159, NOT volatility term-structure ratio C160/C161). PRE-STATED HYPOTHESIS must be fixed BEFORE seeing any OOS results. Mechanic must be fully causal (no lookahead); placebo must iid-permute per-bar series within each asset and recompute all measures and downstream z-scores. Runner scripts/run_c162_<feature>_shock_mr_costed_oos.py must be written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (NO smoke configs ever, NO --max-bars ever) on the real 10x26208 5m panel data/cache/campaign290_ohlcv.pkl. Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Then: confirm reports/real_price_<feature>_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c162_status + all SHAs in research_state/state.yaml (active_campaign:C162 next_campaign:C163 latest_campaign_done:C162 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter C113-C161. Real data only; no fabricated/proxy data; no threshold weakening; no in-sample tuning. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep.'
