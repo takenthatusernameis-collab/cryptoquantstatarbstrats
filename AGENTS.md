@@ -39,7 +39,7 @@ C156 DONE 20261223T043610Z — Cross-Sectional Intraday Average Trade Size (ATS 
 
 Full per-campaign SHAs, metrics SHAs, report SHAs, grid arithmetic, dominant signals, and status details: research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden.
 
-## INITIAL TASK MESSAGE (single durable handoff = AGENTS.md) — C156 DONE / C157 NEXT [REFRESHED 2026-12-23T05:23:47Z]
+## INITIAL TASK MESSAGE (single durable handoff = AGENTS.md) — C157 DONE / C158 NEXT [REFRESHED 2026-12-23T05:27:19Z]
 
 C155 is CLOSED (PVT; COMPLETE_FORMAL_NEGATIVE/RETRACTED) — full literal 2592-config costed OOS sweep complete 20261223T035424Z on the real 10x26208 5m panel (NO smoke configs, NO --max-bars). Artifact reports/real_price_pvt_shock_mr_costed_oos_20261223T035424Z.json verified: n_trials=2592, oos_edge_proven=false, verdict=RETRACTED, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant pvt_dev share -0.3236959435296781; all SHAs match research_state/state.yaml. C112 CLOSED, C113-C155 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. No further C148-C155 work; do not re-run or alter C148/C149/C150/C151/C152/C153/C154/C155.
 
