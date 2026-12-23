@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T17:12:18Z'
-handoff_refreshed_at_utc: '2026-12-23T17:12:18Z'
+updated_at_utc: '2026-12-23T17:16:20Z'
+handoff_refreshed_at_utc: '2026-12-23T17:16:20Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -125,6 +125,9 @@ c24_pre_specified: |
   the full literal sweep. NEXT C25 only after C24 status/SHAs recorded in state.yaml.
 c24_status: PENDING_FULL_SWEEP
 c24_next_action: Implement scripts/run_c24_cointegration_error_correction_pairs_shock_mr_costed_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then run the FULL literal 2592-config costed OOS sweep on the real 10x26208 5m panel (NO --max-bars); confirm n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c24_status + all SHAs in research_state/state.yaml (active_campaign:C24 next_campaign:C25 latest_campaign_done:C24 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.
+c24_full_sweep_mandatory: true
+c24_no_smoke_evidence: true
+c25_gate: C25 is NOT authorized until c24_status and all C24 SHAs are recorded in research_state/state.yaml; C24 must be the full literal 2592-config sweep, not a smoke/single-config/--max-bars run.
 c23_verified: true
 c23_verified_at_utc: '2026-12-23T15:57:00Z'
 c23_obsolete_runner_note: scripts/run_c23_twap_dev_shock_mr_costed_oos.py was an obsolete superseded C23 draft with no C23 artifact; renamed scripts/OBSOLETE_run_c23_twap_dev_shock_mr_costed_oos.py; authoritative C23 runner is scripts/run_c23_hwv_dev_shock_mr_costed_oos.py (SHA b17cc56d...). C23 status/artifact are hwv_dev.
