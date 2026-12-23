@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T01:35:44Z'
-handoff_refreshed_at_utc: '2026-12-23T01:35:44Z'
+updated_at_utc: '2026-12-23T01:50:06Z'
+handoff_refreshed_at_utc: '2026-12-23T01:50:06Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C148
-next_campaign: C149
+latest_campaign_done: C149
+next_campaign: C150
 oos_edge_proven: false
-active_campaign: C148
+active_campaign: C149
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -4662,3 +4662,41 @@ c148_reports_sha256:
   verdict: c2ba6ec6a40a1af84d6c7c93c721cd92f25d1a6619d4762d95ff5e5b4ea8f890
 c148_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
 c148_session_update: 'C148 DONE 20261223T013333Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c148_realized_skewness_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_realized_skewness_shock_mr_costed_oos_20261223T013333Z.json SHA 65a4a629...; metrics data/cache/campaign148_realized_skewness_shock_mr_metrics.npz SHA 59cb0de8...; features data/cache/campaign148_realized_skewness_shock_mr_features.npz SHA 3a986bc7...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant rskew_rel_dev share -1.158284703291806, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C148 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C148 NEXT_CAMPAIGN:C149 LATEST_CAMPAIGN_DONE:C148.'
+
+c149_pre_specified: >-
+  C149 -- Cross-Sectional Intraday Ease of Movement (EMV) Shock Mean Reversion (emv / emv_volnorm / emv_rel / emv_dev), a GENUINELY NEW FEATURE FAMILY distinct from every C51-C148 campaign. NOT C70-C78 -- C70-C78 are volume statistics (volume level/moments only, no price-movement-ease normalization); NOT C112 -- volume Fisher information; NOT C113 -- volume-return correlation; NOT C117 -- return-volume divergence; NOT C127 -- OBV divergence; NOT C134 -- VPIN volume-synchronized toxicity; NOT C146 -- volume acceleration (second difference of volume level); NOT C139 -- ATR true-range level; NOT C102 -- range-based realized-volatility estimators; NOT C143 -- signed range impulse (direction x range magnitude, no volume normalization); NOT C144 -- close-to-open signed range; NOT C145 -- open gap; NOT C138 -- squared/absolute-return autocorrelation; NOT C147 -- volatility-of-volatility; NOT C148 -- realized skewness; NOT C137 -- price acceleration; NOT C140 -- price efficiency; NOT C141 -- sign-run length; NOT C135 -- realized jump variation; NOT C131/C136 -- drawdown depth/duration; NOT C133 -- OU half-life of log-price LEVEL; NOT C132 -- lag-k return autocorrelation; NOT C128-C130 -- Kyle/Roll/Amihud price-impact/illiquidity; NOT C120 -- ADX trend exhaustion; NOT C51-C59/C90-C94 -- entropy; NOT C59-C69 -- fractal/Hurst/DFA/DMA/HFD/corr-dim. C149 measures ease of movement = how easily price moves (mid-price change scaled by range and normalized by volume), a volume-price ease shock channel NOT captured by any pure-volume, pure-range, return-moment, or drawdown campaign. PRE-STATED HYPOTHESIS fixed before seeing OOS results: cross-sectional differences in intraday ease of movement are followed by short-term cross-sectional reversal as easy-move shocks fade; fading assets with the strongest positive ease-of-movement shock yields positive net OOS after costs. Mechanic: per bar t/asset i causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); mid_i[t]=(high[t]+low[t])/2; range_i[t]=high[t]-low[t]; raw ease-of-movement e_i[t]=((mid_i[t]-mid_i[t-1])*range_i[t]*EMV_SCALE)/max(volume[t],EPS) with EMV_SCALE=1e8 (eps guard on volume); four measures over causal trailing L: emv = causal trailing mean of e over L (ease-of-movement level); emv_volnorm = emv / trailing std of close-to-close log-returns over L; emv_rel = emv / close price; emv_dev = emv - causal trailing mean over L of emv. Cross-sectional rank_z; D(t) = top-tercile minus bottom-tercile mean measure; emv_z = causal trailing z of D over ZLB=168h=2016 bars; when emv_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest ease of movement / LONG bottom FRAC=1/3 lowest; <=-ENTRY_Z flip; else flat; per-asset score (|emv_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high ease-of-movement -> SHORT); exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261519 per signal (iid-permuted per-bar ease-of-movement series within each asset, destroying serial structure while preserving the ease-of-movement marginal; all four causal trailing measures recomputed on permuted series); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid: 4 ease-of-movement measures {emv, emv_volnorm, emv_rel, emv_dev} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c149_ease_of_movement_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (python3 scripts/run_c149_ease_of_movement_shock_mr_costed_oos.py, NO --max-bars). Then: confirm reports/real_price_ease_of_movement_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c149_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C149 next_campaign:C150 latest_campaign_done:C149 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep. NEXT C150 only after C149 status/SHAs recorded in state.yaml.
+c149_status: COMPLETE_FORMAL_NEGATIVE
+c149_verdict: RETRACTED
+c149_edge_proven: false
+c149_any_exposure: true
+c149_all_costs_positive: false
+c149_beats_bh_rule: false
+c149_n_trials: 2592
+c149_n_survive_holm: 0
+c149_n_survive_bh: 0
+c149_n_survive_both: 0
+c149_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c149_stability_pass: false
+c149_mde_pass: false
+c149_attribution_ok: false
+c149_dominant_signal: emv_volnorm_dev
+c149_dominant_share: -5.633405225411799
+c149_grid_arithmetic: 4 ease-of-movement measures {emv, emv_volnorm, emv_rel, emv_dev} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c149_metrics_sha256: b61dfc3a8096280f81e936022d87635c3b66b3a8f36680adc45d3b3128fd5e50
+c149_features_sha256: 6366fa651a36b147d61090a6b9cb85734c1e2c9b934f1b9360613a93907d5c93
+c149_artifact: reports/real_price_ease_of_movement_shock_mr_costed_oos_20261223T015006Z.json
+c149_artifact_sha256: f5ca8067e5ecc514528b303a288bd6a49030bb493fdda77fe884d9391658c975
+c149_sweep_runner: scripts/run_c149_ease_of_movement_shock_mr_costed_oos.py
+c149_sweep_script_sha256: 7d7684bb820a53ff6c0cf1f79e1fc5ef36f57a2c47a26e81bbf17fac5855347b
+c149_sweep_finished_at_utc: '2026-12-23T01:50:06Z'
+c149_metrics_path: data/cache/campaign149_ease_of_movement_shock_mr_metrics.npz
+c149_features_path: data/cache/campaign149_ease_of_movement_shock_mr_features.npz
+c149_checkpoints: data/cache/_ckpt_c149_ease_of_movement_10x26208/ (6 per-L npz, full 10x26208 panel)
+c149_reports_sha256:
+  binding_constraint: a093a73b744877057548a4352ab016e7978e814475baab45f5ce85348f44bf2d
+  oos_sweep: 2e20977c5905ff55f80f86fd17192eb683f34713ea98c53eff526bb8f5559387
+  summary: 7f13b3e13b1a64b869b9a0e851033f7e9b014614694c4fc9a5382cdc50a25e07
+  tradable_edge_registry: bc45b62d7c8f93c8e57d8af4f5dc377d99be67df56aa69bdc7cdf74ec810b935
+  verdict: b9d6369f24c444f678cf0e7985ef080c62376c935035350a4108e792e27f921a
+c149_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c149_session_update: 'C149 DONE 20261223T015006Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c149_ease_of_movement_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_ease_of_movement_shock_mr_costed_oos_20261223T015006Z.json SHA f5ca8067...; metrics data/cache/campaign149_ease_of_movement_shock_mr_metrics.npz SHA b61dfc3a...; features data/cache/campaign149_ease_of_movement_shock_mr_features.npz SHA 6366fa65...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant emv_volnorm_dev share -5.633405225411799, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C149 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C149 NEXT_CAMPAIGN:C150 LATEST_CAMPAIGN_DONE:C149.'
