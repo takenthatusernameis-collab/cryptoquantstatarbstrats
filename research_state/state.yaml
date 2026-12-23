@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T14:24:00Z'
-handoff_refreshed_at_utc: '2026-12-23T14:24:00Z'
+updated_at_utc: '2026-12-23T15:13:58Z'
+handoff_refreshed_at_utc: '2026-12-23T15:13:58Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,11 +40,45 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C21
-next_campaign: C22
+latest_campaign_done: C22
+next_campaign: C23
 oos_edge_proven: false
 active_campaign: C22
 c22_pre_specified: 'C22 -- Cross-Sectional Intraday Close-to-Open Signed Intraday Gap Shock Mean Reversion (gap_signed/gap_abs/gap_volnorm/gap_rel), GENUINELY NEW FEATURE FAMILY distinct from every C1-C21 campaign (NOT high-low range/hlr C20/C21, NOT volume-scaled/signed-volume C18/C19, NOT rolling Sharpe C17, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT ATR/range C139, NOT price efficiency C140/C107, NOT sign-run length C141/C126, NOT volatility clustering C138, NOT price acceleration C137, NOT drawdown duration C136, NOT jump variation C135). PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional intraday close-to-open signed gap shocks (open vs previous close) are followed by short-term cross-sectional reversal as gaps fade; fading assets with the strongest gap shock yields positive net OOS after costs. Mechanic: per bar t/asset i causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0), causal signed gap g_i[t]=(open[t]-close[t-1])/close[t-1] (g[0]=0; 0 if non-finite/degenerate); over causal trailing L bars four measures: gap_signed=causal trailing mean of signed g over L, gap_abs=causal trailing mean of |g| over L, gap_volnorm=trailing mean |g| / trailing std(r) over L, gap_rel=trailing mean |g| / close over L; cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure; gap_z=causal trailing z of D over ZLB=168h=2016 bars; when gap_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 strongest gap / LONG bottom FRAC=1/3 weakest gap; <=-ENTRY_Z flip; else flat; per-asset score (|gap_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high gap -> SHORT); exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261542 per signal (permuted per-bar gap within each asset preserving the gap marginal while destroying serial structure; all measures + downstream z-scores recomputed on permuted gap); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; FULL literal 2592-config grid (4 measures x dev/placebo x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}) on full real 10x26208 panel (data/cache/campaign290_ohlcv.pkl, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30). NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. scripts/run_c22_gap_return_shock_mr_costed_oos.py written (py_compile OK + selftest OK), then FULL literal 2592-config costed OOS sweep required (NO smoke configs ever, NO --max-bars ever). Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
+c22_status: COMPLETE_FORMAL_NEGATIVE
+c22_verdict: RETRACTED
+c22_edge_proven: false
+c22_any_exposure: true
+c22_all_costs_positive: false
+c22_beats_bh_rule: false
+c22_n_trials: 2592
+c22_n_survive_holm: 0
+c22_n_survive_bh: 0
+c22_n_survive_both: 0
+c22_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c22_stability_pass: false
+c22_mde_pass: false
+c22_attribution_ok: false
+c22_dominant_signal: gap_volnorm_dev
+c22_dominant_share: -0.29107708198738863
+c22_grid_arithmetic: 4 gap-return measures {gap_signed, gap_abs, gap_volnorm, gap_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact.
+c22_metrics_sha256: c0adefc9bb9192a721ae9164666a2b5a02d256c6ffa9d4fdc85fc5564ec9a704
+c22_features_sha256: f953d7a4b0d3b3fc0be23dab4c170390c1c15a53ae9c75c3b764cf39b39396e5
+c22_artifact: reports/real_price_gap_return_shock_mr_costed_oos_20261223T145606Z.json
+c22_artifact_sha256: 7e91970791eee970f923bdfbe04bc378ea95275e1063d751f56da3b9ea423049
+c22_sweep_runner: scripts/run_c22_gap_return_shock_mr_costed_oos.py
+c22_sweep_script_sha256: b22af8e2d32f24a44e747c2fc548c6ec1feffcc865970ad5e65a19a487f4841f
+c22_sweep_finished_at_utc: '2026-12-23T14:56:06Z'
+c22_metrics_path: data/cache/campaign22_gap_return_shock_mr_metrics.npz
+c22_features_path: data/cache/campaign22_gap_return_shock_mr_features.npz
+c22_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c22_reports_sha256:
+  binding_constraint: 4c66d9cedd071b5ffa8b1b6922d0ff9141b79fcda6030fcd5816807cad65b36b
+  oos_sweep: f7741b989bfc7ea225f06c52ac108b3deace9453ce7eeb34ad4642d92eef68e0
+  summary: 6e9ce09838a965597691ed1f40e30ee5c4d45594cd5874fb9f56787f6dda2c1a
+  tradable_edge_registry: 35bf74d6d9ee5f90b67e7df80e4d68912ef355c826937bc7b8a8898b6d12a7f7
+  verdict: 1afd82a108fbf24879d85f0eec9e9d3879f87ff7700cb0997e2d195be62ef4cb
+c22_session_update: C22 DONE 20261223T145606Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c22_gap_return_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_gap_return_shock_mr_costed_oos_20261223T145606Z.json SHA 7e919707...; metrics data/cache/campaign22_gap_return_shock_mr_metrics.npz SHA c0adefc9...; features SHA f953d7a4...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant gap_volnorm_dev share -0.2911, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C17-C21 all COMPLETE_FORMAL_NEGATIVE/RETRACTED, C22 COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C22 NEXT_CAMPAIGN:C23 LATEST_CAMPAIGN_DONE:C22.
 c136_pre_specified_updated: C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative
   (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke
   configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).
