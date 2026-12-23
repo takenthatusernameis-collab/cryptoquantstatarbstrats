@@ -40,8 +40,8 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C23
-next_campaign: C24
+latest_campaign_done: C24
+next_campaign: C25
 oos_edge_proven: false
 active_campaign: C24
 c24_pre_specified: |
@@ -123,7 +123,36 @@ c24_pre_specified: |
   cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
   Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for
   the full literal sweep. NEXT C25 only after C24 status/SHAs recorded in state.yaml.
-c24_status: PENDING_FULL_SWEEP
+c24_status: COMPLETE_FORMAL_NEGATIVE
+c24_verdict: RETRACTED
+c24_edge_proven: false
+c24_any_exposure: true
+c24_all_costs_positive: false
+c24_beats_bh_rule: false
+c24_n_trials: 2592
+c24_n_survive_holm: 0
+c24_n_survive_bh: 0
+c24_n_survive_both: 0
+c24_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c24_stability_pass: false
+c24_mde_pass: false
+c24_attribution_ok: false
+c24_dominant_signal: cepr_rel_dev
+c24_dominant_share: -4.8853922496279605
+c24_grid_arithmetic: 4 cointegration/error-correction measures {cepr_level, cepr_dev, cepr_volnorm, cepr_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact.
+c24_metrics_sha256: 02584752ee1510166b733c08b011e38aea884d764e7150219111afe7b8378e61
+c24_artifact: reports/real_price_cointegration_error_correction_pairs_shock_mr_costed_oos_20261223T175229Z.json
+c24_artifact_sha256: ddd784781a3a768c1b99d085a40207031562e1438dfddaa0f554acea27ebd974
+c24_sweep_runner: scripts/run_c24_cointegration_error_correction_pairs_shock_mr_costed_oos.py
+c24_sweep_script_sha256: 63381604d725e29d6ae5f5a658a6884e147351b34534bd793fd04f079de2d877
+c24_sweep_finished_at_utc: '2026-12-23T17:52:29Z'
+c24_metrics_path: data/cache/campaign24_cointegration_error_correction_pairs_shock_mr_metrics.npz
+c24_reports_sha256:
+  binding_constraint: 4794aa0b4488180609cbc8a4164e0d5cd77db2db0684cf362b9acc27198be9a6
+  oos_sweep: dabc373df0f35a1451bca3282451bfe90722a64d2b4ebfc8bf080194ada4229e
+  summary: 136fa39abc44632323a69e476d043fdd423f55c62ec07114ce8d649a7a444d5c
+  tradable_edge_registry: 40422ad2f25cce0c60e8c662f2631c1708808764a5d86c6cfc8ff635c1ba2e53
+  verdict: ef1b89b783e9df030b72fbe64ffd7ab725507aeb35d7b8695a0b65cc7425388d
 c24_next_action: Implement scripts/run_c24_cointegration_error_correction_pairs_shock_mr_costed_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then run the FULL literal 2592-config costed OOS sweep on the real 10x26208 5m panel (NO --max-bars); confirm n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c24_status + all SHAs in research_state/state.yaml (active_campaign:C24 next_campaign:C25 latest_campaign_done:C24 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.
 c24_full_sweep_mandatory: true
 c24_no_smoke_evidence: true
