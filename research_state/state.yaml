@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-22T23:49:14Z'
-handoff_refreshed_at_utc: '2026-12-22T23:49:14Z'
+updated_at_utc: '2026-12-23T00:28:55Z'
+handoff_refreshed_at_utc: '2026-12-23T00:28:55Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C145
+latest_campaign_done: C146
 next_campaign: C147
 oos_edge_proven: false
-active_campaign: C146
+active_campaign: C147
 c136_pre_specified_updated: 'C136 -- COMPLETE ts20261222T195636Z RETRACTED formal negative (full literal 2592-config costed OOS sweep on full real 10x26208 5m panel, no smoke configs); see c136_status/c136_artifact_sha256 above (kept for handoff continuity).'
 c136_status: COMPLETE_FORMAL_NEGATIVE
 c136_verdict: RETRACTED
@@ -689,8 +689,8 @@ bottlenecks_note: 'BOTTLENECKS REMOVED 2026-12-22T14:18:33Z: stale queued_next_c
   processes running. NEXT C128 KIP shock MR pre-specified; full literal 2592-config
   sweep required, no smoke configs as evidence. C112 CLOSED, C113-C126 DONE, C127
   DONE.'
-queued_next_campaign: C136
-queued_next_campaign_note: 'C132 DONE 20261222T180513Z, C133 DONE 20261222T183425Z, C134 DONE 20261222T185410Z — all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweeps on real 10x26208 5m panel (NO smoke configs, NO --max-bars); oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Stale queued_next_campaign=C132 CLEARED (C132-C134 all DONE). C135 PRE-SPECIFIED NOW (cross-sectional intraday realized jump-variation shock MR, jump_variation family, distinct from C79 bipower-variation) in state.yaml c135_pre_specified BEFORE any OOS results; scripts/run_c135_jump_variation_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK), then FULL literal 2592-config costed OOS sweep on full real 10x26208 5m panel required (NO smoke configs ever, NO --max-bars ever); NEXT C136 only after C135 status/SHAs recorded in state.yaml. No sweep processes running. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
+queued_next_campaign: null
+queued_next_campaign_note: 'STALE CLEARED 2026-12-23T00:28:10Z (C136 DONE 20261222T195636Z; C145 CLOSED; C146 RUNNING). C132 DONE 20261222T180513Z, C133 DONE 20261222T183425Z, C134 DONE 20261222T185410Z — all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweeps on real 10x26208 5m panel (NO smoke configs, NO --max-bars); oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive_holm/bh/both=0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. Stale queued_next_campaign=C132 CLEARED (C132-C134 all DONE). C135 PRE-SPECIFIED NOW (cross-sectional intraday realized jump-variation shock MR, jump_variation family, distinct from C79 bipower-variation) in state.yaml c135_pre_specified BEFORE any OOS results; scripts/run_c135_jump_variation_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK), then FULL literal 2592-config costed OOS sweep on full real 10x26208 5m panel required (NO smoke configs ever, NO --max-bars ever); NEXT C136 only after C135 status/SHAs recorded in state.yaml. No sweep processes running. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: smoke/single-config is NOT progress.'
 space_status: NO_EDGE_C281B_C448
 c62_status: COMPLETE_FORMAL_NEGATIVE
 c62_verdict: RETRACTED
@@ -4543,3 +4543,45 @@ c145_session_update: 'C145 DONE 20261222T234828Z (COMPLETE_FORMAL_NEGATIVE/RETRA
 
 c146_pre_specified: >-
   C146 -- Cross-Sectional Intraday Volume Acceleration Shock Mean Reversion (vol_accel / vol_accel_abs / vol_accel_volnorm / vol_accel_dev), a GENUINELY NEW FEATURE FAMILY distinct from every C51-C145 campaign. NOT volume statistics C70-C78 (level-based volume moments), NOT C112 (volume Fisher info), NOT C113 (volume-return correlation), NOT C117 (return-volume divergence), NOT C127 (OBV divergence), NOT C134 (VPIN toxicity). C146 measures the second difference / acceleration of per-bar volume (change in volume, not volume level), a shock channel NOT captured by any volume-level or volume-correlation campaign. PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional intraday volume-acceleration shocks are followed by short-term cross-sectional mean reversion; fading assets with the strongest volume-acceleration shock yields positive net OOS after costs. Mechanic: per bar t/asset i causal volume v_i[t]; causal volume acceleration a_i[t]=v_i[t]-v_i[t-1] (a[0]=0); over causal trailing L bars four measures: vol_accel=causal trailing mean of signed a, vol_accel_abs=causal trailing mean of |a| (acceleration magnitude shock), vol_accel_volnorm=trailing mean |a| / trailing std(v) over L, vol_accel_dev=trailing mean |a| / (trailing mean |a| over L + eps) relative; causal trailing measure panel over lookback L; cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean measure; vac_z=causal trailing z of D over ZLB=168h=2016 bars; when vac_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 strongest volume-acceleration shock / LONG bottom FRAC=1/3 weakest; <=-ENTRY_Z flip; else flat; per-asset score (|vac_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high volume acceleration -> SHORT); exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261516 per signal (iid-permuted per-bar volume series within each asset, destroying volume autocorrelation/acceleration while preserving the volume marginal); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid: 4 volume-acceleration measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV, real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c146_volume_acceleration_shock_mr_costed_oos.py to be written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (python3 scripts/run_c146_volume_acceleration_shock_mr_costed_oos.py, NO --max-bars). Then: confirm reports/real_price_volume_acceleration_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c146_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C146 next_campaign:C147 latest_campaign_done:C146 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep. NEXT C147 only after C146 status/SHAs recorded in state.yaml.
+c146_runner: scripts/run_c146_volume_acceleration_shock_mr_costed_oos.py
+c146_runner_py_compile: OK
+c146_selftest: OK (volume-acceleration formula/causality, first-bar zero, four measure panels signed/abs/volnorm/dev, placebo differs, score->LONG/SHORT mapping)
+c146_pre_specified_present: true (fixed before any OOS result; do not re-specify)
+c146_sweep_started_utc: '2026-12-23T00:27:47Z'
+c146_sweep_pid: 22338
+c146_sweep_status: COMPLETE_FULL_LITERAL_2592 (full real 10x26208 5m panel, NO smoke configs, NO --max-bars, no fabricated data/proxies, no in-sample tuning; finished 20261223T002757Z)
+c146_status: COMPLETE_FORMAL_NEGATIVE
+c146_verdict: RETRACTED
+c146_edge_proven: false
+c146_any_exposure: true
+c146_all_costs_positive: false
+c146_beats_bh_rule: false
+c146_n_trials: 2592
+c146_n_survive_holm: 0
+c146_n_survive_bh: 0
+c146_n_survive_both: 0
+c146_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c146_stability_pass: false
+c146_mde_pass: false
+c146_attribution_ok: false
+c146_dominant_signal: vol_accel_abs_dev
+c146_dominant_share: -0.6329028627499003
+c146_grid_arithmetic: 4 volume-acceleration measures {vol_accel, vol_accel_abs, vol_accel_volnorm, vol_accel_dev} x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps.
+c146_metrics_sha256: 0d8380514639702b70c424a1234828990598b7601566bbc8b8b33169f6de7b50
+c146_features_sha256: a1d17d31972b43118a2545512e7d21b4f177f62c6ccef378374ad7ae6ade9b14
+c146_artifact: reports/real_price_volume_acceleration_shock_mr_costed_oos_20261223T002757Z.json
+c146_artifact_sha256: dc3bfd4cc205b4c0d007550fe29a9a45ed2f95a2f793d464f7799297bb01b190
+c146_sweep_runner: scripts/run_c146_volume_acceleration_shock_mr_costed_oos.py
+c146_sweep_script_sha256: 074e22c82bd6cdc0c87b41f277d25b197be5e3f37b990d16dd4a7e5de26bdec5
+c146_sweep_finished_at_utc: '2026-12-23T00:27:57Z'
+c146_metrics_path: data/cache/campaign146_volume_acceleration_shock_mr_metrics.npz
+c146_features_path: data/cache/campaign146_volume_acceleration_shock_mr_features.npz
+c146_checkpoints: data/cache/_ckpt_c146_volume_acceleration_shock_mr_10x26208/ (6 per-L npz, full 10x26208 panel)
+c146_reports_sha256:
+  binding_constraint: fb350538cb2148190ad7f46e19eac6d25d55903d10370d234d58f09be7504001
+  oos_sweep: b2505f61cba90b6927e91c5e333e4fe1ad5ff833acfbae891909d99db267aca5
+  summary: 10ea9df525fa486566f83f578484560f32aacbedc30c92fbdba0ae900a4dad4b
+  tradable_edge_registry: 76b76eb5f548d55da4d938d741e2a3aeb7d678cd9af71890d257aa839c9b96b1
+  verdict: 1b1644945c7627c824e2ebf68c0c1db166b6f9bf146f871eeb8a2b24e6b68413
+c146_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 WF 720/168/168 cost grid fee=slip 0/5/10/20/40bps; full literal 2592-config costed OOS sweep, no smoke config
+c146_session_update: 'C146 DONE 20261223T002757Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c146_volume_acceleration_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_volume_acceleration_shock_mr_costed_oos_20261223T002757Z.json SHA dc3bfd4c...; metrics data/cache/campaign146_volume_acceleration_shock_mr_metrics.npz SHA 0d838051...; features data/cache/campaign146_volume_acceleration_shock_mr_features.npz SHA a1d17d31...; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant vol_accel_abs_dev share -0.6329028627499003, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112 CLOSED, C113-C146 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C146 NEXT_CAMPAIGN:C147 LATEST_CAMPAIGN_DONE:C146.'
