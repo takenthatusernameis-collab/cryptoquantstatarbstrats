@@ -11890,5 +11890,34 @@ c71_metrics_sha256: 675e2c403c6bd90468ab57dfe44dcd476bfcbb2c714b00a6f802fd970f35
 active_campaign: C72
 next_campaign: C72
 latest_campaign_done: C71
-updated_at_utc: '2026-12-24T23:01:43Z'
-handoff_refreshed_at_utc: '2026-12-24T23:01:43Z'
+updated_at_utc: '2026-12-24T23:03:17Z'
+handoff_refreshed_at_utc: '2026-12-24T23:03:17Z'
+
+# C72 pre-specified 2026-12-24T23:03:17Z (rankdev; genuinely new price-only stat-arb family distinct from C1-C71); full sweep NOT yet run.
+c72_pre_specified: "rankdev: Cross-Sectional Price-Level Decile-Rank Deviation Mean Reversion; per bar d_i[t] = pct_rank_j(log_price_i[t]) cross-sectionally among the 10 assets (ordinal percentile rank 0..1, price-only, volume-free, scale-invariant; distinct from C71 cardinal log-price level deviation from median); deviation q_i[t] = d_i[t] - 0.5 (median rank); causal trailing z of q over lookback L; 4 measures {rank_dev, rank_abs_dev, rank_volnorm, rank_rel} x {real, iid-permuted-placebo seed 20261706} = 8 DEV signals; grid 8 x 6 lookbacks{60,120,240,480,960,1920} x 3 rebalances{1,4,12} x 3 fees{0.0004,0.0007,0.0010} x 3 slips{0.0,0.0001,0.0002} x 2 cost variants{taker,maker_blend} = 2592; panel data/cache/campaign70_tailrisk_5m (real 10x315648 USDT-M 5m perp_close from C312); pre-registered in state.yaml c72_family/c72_family_note/c72_grid/c72_panel; distinct from C1-C71 (NOT volume, NOT copula, NOT cointegration, NOT skew/kurtosis, NOT autocorrelation, NOT lead-lag, NOT momentum/reversal, NOT C71 cardinal median-deviation; C72 uses cross-sectional percentile rank deviation); fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep."
+c72_pre_specified_note: pre-specify C72 as a genuinely new price-only close-based stat-arb family distinct from C1-C71 before any OOS results; C72 uses cross-sectional percentile-rank deviation (ordinal, scale-invariant) vs C71 cardinal log-price median deviation; then build scripts build_c72_*.py, preflight_c72.py, selftest_c72.py, run_c72_*_oos.py (py_compile OK + selftest OK).
+c72_grid: 2592
+c72_grid_detail: 8 signals x 6 lookbacks 60/120/240/480/960/1920 x 3 rebalances 1/4/12 x 3 fees 0.0004/0.0007/0.0010 x 3 slips 0.0/0.0001/0.0002 x 2 cost variants taker/maker_blend
+c72_panel: data/cache/campaign70_tailrisk_5m/
+c72_panel_detail: real 10x315648 USDT-M 5m perp_close; price-only, volume-free; real_data_only=true, fabricated_data=false
+c72_family: Cross-Sectional Price-Level Decile-Rank Deviation Mean Reversion
+c72_family_note: 4 measures rank_dev/rank_abs_dev/rank_volnorm/rank_rel x real/iid-permuted-placebo = 8 signals; per bar t d_i[t] = cross-sectional percentile rank of log_price_i[t] minus 0.5; causal trailing z over lookback L; cross-sectional top/bottom tercile fade short-rich long-cheap; dollar-neutral; rebalance every H bars; costs on turnover; WF 720/168/168; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
+c72_status: PRE_SPECIFIED
+c72_verdict: pre_specified_not_built
+c72_edge_proven: false
+c72_any_exposure: false
+c72_all_costs_positive: false
+c72_beats_bh_rule: false
+c72_binding_constraint: none
+c72_n_trials: 0
+c72_scripts_built: false
+c72_selftest_ok: false
+c72_preflight_ok: false
+c72_full_literal_sweep: false
+c72_smoke_only: false
+c72_no_max_bars: true
+c72_no_single_config: true
+c72_no_smoke_evidence: true
+c72_next_action: build scripts build_c72_*.py, preflight_c72.py, selftest_c72.py, run_c72_*_oos.py (py_compile OK + selftest OK); run preflight_c72.py ready:true/blocked_reasons=[]; then run the FULL literal 2592-config costed OOS sweep via scripts/run_c72_*_oos.py with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution; confirm n_trials=2592; apply fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c72_status + all SHAs + c72_reports_sha256; set active_campaign:C73 next_campaign:C73 latest_campaign_done:C72 fresh UTC; verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION; if C72 cannot be completed, record c72_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+c72_full_sweep_mandatory: true
+c72_no_smoke_evidence: true
