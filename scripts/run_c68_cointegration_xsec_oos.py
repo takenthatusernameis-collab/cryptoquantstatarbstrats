@@ -442,6 +442,7 @@ def main():
         net_bar = gross_bar - cost * turn_bar / n_assets
         sd = float(np.std(pnl))
         sharpe = float(np.mean(pnl) / sd) if sd > 0 else np.nan
+        pval = one_sided_p(pnl)
 
         results.append({
             "signal": sig,
@@ -451,7 +452,7 @@ def main():
             "slip": float(slip),
             "cost_variant": cv,
             "sharpe": sharpe,
-            "pnl": pnl.tolist(),
+            "pval": pval,
             "pnl_total": float(np.nansum(pnl)),
             "gross_total": float(np.nansum(gross_total)),
             "turn_total": float(turn_total),
@@ -465,7 +466,7 @@ def main():
         sharpe_grid[k] = r["sharpe"]
 
     # Multiple testing
-    pvals = np.array([one_sided_p(np.array(r["pnl"])) for r in results])
+    pvals = np.array([r["pval"] for r in results], dtype=float)
     ph, rh = holm_adjust(pvals)
     pb, rb = bh_adjust(pvals)
 
