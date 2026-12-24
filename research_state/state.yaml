@@ -44,7 +44,7 @@ latest_campaign_done: C65
 next_campaign: C66
 oos_edge_proven: false
 active_campaign: C66
-c66_status: NOT_STARTED_PRE_SPECIFIED
+c66_status_stale_pre_execution: NOT_STARTED_PRE_SPECIFIED
 c66_pre_specified: 'multi-horizon volatility-scaled time-series momentum/reversal, 8 signals, 2592 grid, same 10x315648 USDT-M perp panel'
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
@@ -11300,11 +11300,11 @@ c64_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE in data/cache/_ckpt_leadl
 c64_session_update: C64 DONE 20261224T142434Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on the real 10x315648 5m perp panel data/cache/campaign64_leadlag_5m/, NO smoke/NO --max-bars/NO single-config; 80/80 checkpoints and campaign64_leadlag_features.npz complete; preflight_c64.py ready:true/blocked_reasons=[]; selftest_c64.py OK). Cross-asset lead-lag / information-flow family (ll_1/ll_2/ll_4/ll_8 dev + placebo; forward leak-free beta of r_i[s+1] on the lagged equal-weight OTHER-9-asset return, W_b=240 fallback 128). Runner SHA 01d07a5ed22d7251fcd556c34a707208481907be629387391dd44e83bb31421b; preflight SHA b6765722107bf9a19e148890a870459ff757aa3c9171fe15a0f4dafe8f6d4810; selftest SHA 9fad664a1dd248eb2703deb5322dd2e3a61a6d0a5b1720d7eca6fe7759b78dd1; build SHA 49c1244d42c91ac0d4a4cb855bde2139476290637cd3d5bde81711fc12750f9d. Metrics SHA 1743fabf5f0f53916de1740818f06f98e77cad9405728656dee829062ac510b1; features SHA 00d6a727d4869942dfdde9c55ff49a70aefe213792760837d86d81bc99d289b3; fresh 5 report SHAs recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant ll_2_dev share -57.97341807076795, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C65 NEXT_CAMPAIGN:C65 LATEST_CAMPAIGN_DONE:C64. Stale pre-lineage c64-c69 DFA/DMA/HFD/VR/BDS/CD blocks were renamed legacy_c64_dfa_/legacy_c65_dma_/legacy_c66_hfd_/legacy_c67_varratio_/legacy_c68_bds_/legacy_c69_cd_* (non-evidence); the new C64 is the cross-asset lead-lag campaign above. No further C64 work; next session MUST begin C65. Do NOT re-run or alter completed campaigns C17-C63 or the stale legacy_c64-c69 blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
 c64_next_action: C64 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA 01d07a5ed22d7251fcd556c34a707208481907be629387391dd44e83bb31421b; full literal 2592-config costed OOS sweep executed 2026-12-24T14:24:34Z on the real 10x315648 5m panel data/cache/campaign64_leadlag_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant ll_2_dev share -57.97341807076795, binding multiple_testing, stability/mde/attribution false, all_cost_slices_positive=false, beats_bh=false, verdict RETRACTED. ACTIVE_CAMPAIGN:C65 NEXT_CAMPAIGN:C65 LATEST_CAMPAIGN_DONE:C64. C64 pre-registered spec retained in build_c64_leadlag_features.py/preflight_c64.py/selftest_c64.py/run_c64_leadlag_xsec_oos.py. No further C64 work; next session MUST begin C65. Do NOT re-run or alter completed campaigns C17-C63 or the stale legacy_c64-c69 blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
 
-latest_campaign_done: C65
-next_campaign: C66
-active_campaign: C66
-updated_at_utc: '2026-12-24T16:07:08Z'
-handoff_refreshed_at_utc: '2026-12-24T16:07:08Z'
+latest_campaign_done: C66
+next_campaign: C67
+active_campaign: C67
+updated_at_utc: '2026-12-24T17:07:18Z'
+handoff_refreshed_at_utc: '2026-12-24T17:07:18Z'
 
 
 c65_pre_specified: |
@@ -11451,5 +11451,50 @@ c66_pre_specified: |
   else COMPLETE_FORMAL_NEGATIVE/RETRACTED.  A smoke/single-config/--max-bars
   result is NOT progress and never substitutes for the full literal sweep.
 
-c66_status: NOT_STARTED_PRE_SPECIFIED
-c66_next_action: C66 is PRE-SPECIFIED but NOT built/run (c66_status=NOT_STARTED_PRE_SPECIFIED). The next session MUST build the real 10x315648 5m panel data/cache/campaign66_tsmom_5m/ and features data/cache/campaign66_tsmom_features.npz (real_data_only=true, fabricated_data=false; multi-horizon volatility-scaled time-series momentum/reversal, 4 dev + 4 placebo, 80/80 checkpoints), run preflight_c66.py (ready:true/blocked_reasons=[]) and selftest_c66.py (OK), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config, confirm n_trials=2592 and apply the fail-closed rule (RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution AND exposure>0 AND ALL cost slices OOS net>0 AND beats B&H; else COMPLETE_FORMAL_NEGATIVE/RETRACTED), compute SHA256 of metrics.npz + artifact + every report, record c66_status + all SHAs + c66_reports_sha256 in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C67 next_campaign:C67 latest_campaign_done:C66 fresh UTC, refresh AGENTS.md, verify yaml parses, commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter completed campaigns C17-C65 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C66 cannot be completed, record c66_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+c66_status: COMPLETE_FORMAL_NEGATIVE
+c66_next_action_stale: C66 is PRE-SPECIFIED but NOT built/run (c66_status=NOT_STARTED_PRE_SPECIFIED). The next session MUST build the real 10x315648 5m panel data/cache/campaign66_tsmom_5m/ and features data/cache/campaign66_tsmom_features.npz (real_data_only=true, fabricated_data=false; multi-horizon volatility-scaled time-series momentum/reversal, 4 dev + 4 placebo, 80/80 checkpoints), run preflight_c66.py (ready:true/blocked_reasons=[]) and selftest_c66.py (OK), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config, confirm n_trials=2592 and apply the fail-closed rule (RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution AND exposure>0 AND ALL cost slices OOS net>0 AND beats B&H; else COMPLETE_FORMAL_NEGATIVE/RETRACTED), compute SHA256 of metrics.npz + artifact + every report, record c66_status + all SHAs + c66_reports_sha256 in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C67 next_campaign:C67 latest_campaign_done:C66 fresh UTC, refresh AGENTS.md, verify yaml parses, commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter completed campaigns C17-C65 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C66 cannot be completed, record c66_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+
+c66_verdict: RETRACTED
+c66_edge_proven: false
+c66_n_trials: 2592
+c66_full_literal_sweep: true
+c66_sweep_status: COMPLETE_FULL_SWEEP
+c66_smoke_only: false
+c66_no_max_bars: true
+c66_no_single_config: true
+c66_no_smoke_evidence: true
+c66_stability_pass: false
+c66_mde_pass: false
+c66_attribution_ok: false
+c66_binding_constraint: multiple_testing
+c66_dominant: mom_mid_dev share -112.56271591446982
+c66_exposure: true
+c66_all_cost_slices_positive: false
+c66_beats_bh: false
+c66_n_survive_holm: 0
+c66_n_survive_bh: 0
+c66_n_survive_both: 0
+c66_metrics_sha256: f04ff41df355f0660da18051ae78104b8a2a3d419d2cf5a141fbb82e54ead12c
+c66_artifact_sha256: f04ff41df355f0660da18051ae78104b8a2a3d419d2cf5a141fbb82e54ead12c
+c66_features_sha256: e07509be21ec0cd361c4dc6672473440684e94a19f3d31ac5ddec38eb6c27fd9
+c66_feature_meta_sha256: fc4278a088dc2723268d8c73c2a6601748530695a2ef37b245b748ad71c527a2
+c66_panel_meta_sha256: 6f93b41d01a7c9fd4ea098f6adf668fba93db437fd29bcd1f78c4f80751b9a39
+c66_panel_provenance_sha256: b454b3990e1de6f65110e1559c1c9dbacfe41f61c71ff44e0f4250e41b106da3
+c66_runner_sha256: b1bd87b911eb07ce708ad1e42309053eb2b80da4b2446cccb0e84acf1f170bfc
+c66_preflight_sha256: 5a40731f7e1c7a469f1c6ef4c63f157675c687ab67d42f41495d55d0ebc384ce
+c66_selftest_sha256: 59222bfaacf58d0705aa35361aa9aa74a22b42cad9cee59192e4db7abda89600
+c66_build_sha256: 300ac62344ba7237ee67dc48c10cffbdbf8a524a2b99093811443f2639c63d7f
+c66_reports_sha256:
+  oos_sweep: aa85c052fd7365335c4aba8a00befc3ce2df125bb305defb70bb11648ea9dca2
+  tradable_edge_registry: 964230f6ec52e2c4096c89c6425c34e23d53b63994d39507ef240e208e32b234
+  summary: 37a4c434ea45cace688d24de5f38845b33cbfb37ed1538391ae725bb8854aa7d
+  verdict: cdab38c89a23ab217c5672c0f798c5d48da0ed8e22f7c3a83dee16490c44a25b
+  binding_constraint: 60f8d5a2b75a3e381d821b75b01d167bbee73ffb023cc852be154986afcaca8d
+c66_sweep_finished_at_utc: '2026-12-24T17:06:27Z'
+c66_verified_at_utc: '2026-12-24T17:07:18Z'
+c66_data_panel: data/cache/campaign66_tsmom_5m/ (real 10x315648 5m USDT-M perp_close derived from C312, 2023-01-01..2025-12-31, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, real_data_only=true, fabricated_data=false, price-only perp_close, volume-free); features data/cache/campaign66_tsmom_features.npz (10x315648, 4 dev + 4 placebo multi-horizon vol-scaled momentum/reversal panels, SHA e07509be21ec0cd361c4dc6672473440684e94a19f3d31ac5ddec38eb6c27fd9); checkpoints 80/80 (40 real + 40 placebo) in data/cache/_ckpt_c66_10x315648/.
+c66_features_path: data/cache/campaign66_tsmom_features.npz
+c66_metrics_path: data/cache/campaign66_tsmom_metrics.npz
+c66_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE in data/cache/_ckpt_c66_10x315648/
+c66_session_update: C66 DONE 20261224T170627Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on the real data/cache/campaign66_tsmom_5m/ 10x315648 5m USDT-M perp panel, NO smoke/NO --max-bars/NO single-config; panel rebuilt --force from C312 + 80/80 checkpoints; preflight_c66.py ready:true/blocked_reasons=[]; selftest_c66.py OK; metrics SHA f04ff41df355f0660da18051ae78104b8a2a3d419d2cf5a141fbb82e54ead12c; features SHA e07509be21ec0cd361c4dc6672473440684e94a19f3d31ac5ddec38eb6c27fd9; runner SHA b1bd87b911eb07ce708ad1e42309053eb2b80da4b2446cccb0e84acf1f170bfc; preflight SHA 5a40731f7e1c7a469f1c6ef4c63f157675c687ab67d42f41495d55d0ebc384ce; selftest SHA 59222bfaacf58d0705aa35361aa9aa74a22b42cad9cee59192e4db7abda89600; build SHA 300ac62344ba7237ee67dc48c10cffbdbf8a524a2b99093811443f2639c63d7f; 5 fresh report SHAs recorded above). oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant mom_mid_dev share -112.56271591446982, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C67 NEXT_CAMPAIGN:C67 LATEST_CAMPAIGN_DONE:C66. No further C66 work; next session MUST begin C67. Do NOT re-run or alter completed campaigns C17-C65 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
+c66_next_action: C66 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA b1bd87b911eb07ce708ad1e42309053eb2b80da4b2446cccb0e84acf1f170bfc; full literal 2592-config costed OOS sweep executed 2026-12-24T17:06:27Z on the real 10x315648 5m panel data/cache/campaign66_tsmom_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant mom_mid_dev share -112.56271591446982, binding multiple_testing, stability/mde/attribution false, all_cost_slices_positive=false, beats_bh=false, verdict RETRACTED. ACTIVE_CAMPAIGN:C67 NEXT_CAMPAIGN:C67 LATEST_CAMPAIGN_DONE:C66. C66 pre-registered spec retained in build_c66_tsmom_features.py/preflight_c66.py/selftest_c66.py/run_c66_tsmom_xsec_oos.py. No further C66 work; next session MUST begin C67 - C67 must be pre-specified as a genuinely new price-only stat-arb family distinct from C1-C66, build panel/features, run preflight_c67.py (ready:true/blocked_reasons=[]) and selftest_c67.py (OK), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config, compute SHAs, record c67_status + all SHAs in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C68 next_campaign:C68 latest_campaign_done:C67 fresh UTC, refresh AGENTS.md, verify yaml parses, commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter completed campaigns C17-C66 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C67 cannot be completed, record c67_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
