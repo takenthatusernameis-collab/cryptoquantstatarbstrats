@@ -11773,21 +11773,52 @@ c69_session_update: C69 DONE 20261224T192704Z (COMPLETE_FORMAL_NEGATIVE/RETRACTE
 c69_next_action: C69 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA 2918eaf9e473194994ae4f0758efab24b2efd6210f648806becf53c2768de650; full literal 2592-config costed OOS sweep executed 2026-12-24T19:27:04Z on the real 10x315648 5m panel data/cache/campaign69_copula_taildep_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant u_mean_dev share -5.677618545073857, binding multiple_testing, stability/mde/attribution false, all_cost_slices_positive=false, beats_bh=false, verdict RETRACTED. ACTIVE_CAMPAIGN:C70 NEXT_CAMPAIGN:C70 LATEST_CAMPAIGN_DONE:C69. C69 pre-registered spec retained in build_c69_copula_taildep_features.py/preflight_c69.py/selftest_c69.py/run_c69_copula_taildep_xsec_oos.py. No further C69 work; next session MUST begin C70 - C70 must be pre-specified as a genuinely new price-only stat-arb family distinct from C1-C69. Do NOT re-run or alter completed campaigns C17-C69 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C70 cannot be completed, record c70_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
 
 c70_status: COMPLETE_FORMAL_NEGATIVE
-c70_pre_specified: 'C70 -- Rolling tail-risk asymmetry / expected-shortfall-spread cross-sectional
-  mean reversion (es_low_05/es_high_05/spread_05/asym_05/es_low_10/es_high_10/spread_10/asym_10),
-  a GENUINELY NEW price-only stat-arb family distinct from C1-C69. NOT C69 rolling empirical
-  copula tail-dependence; NOT C68 cointegration residual-z; NOT C67 skewness/kurtosis reversal;
-  NOT C66 volatility-scaled momentum/reversal; NOT C65 autocorrelation; NOT C64 cross-asset
-  lead-lag; NOT C61 return-sign run-length; NOT C62 vol-duration run-length; price-only
-  perp_close, volume-free, 10x315648 5m USDT-M perp panel. 8 DEV signals x 6 lookbacks
-  {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
-  x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials;
-  4 PLACEBO signals (attribution only, not trials). Full literal costed OOS sweep mandatory.'
-c70_next_action: Build panel/features (scripts/build_c70_tailrisk_features.py), run
-  preflight_c70.py (ready:true/blocked_reasons=[]) and selftest_c70.py (OK), then the
-  full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config,
-  confirm n_trials=2592 and apply the fail-closed rule, compute SHA256 of metrics.npz +
-  artifact + every report, record c70_status + all SHAs + c70_reports_sha256 in
-  research_state/state.yaml (namespace/stale keys so nothing overrides the current block),
-  set active_campaign:C71 next_campaign:C71 latest_campaign_done:C70 fresh UTC, verify
-  yaml parses, refresh AGENTS.md, commit ONLY if explicitly requested -> EXIT SESSION.
+c70_verdict: RETRACTED
+c70_edge_proven: false
+c70_any_exposure: true
+c70_all_costs_positive: false
+c70_beats_bh_rule: false
+c70_n_trials: 2592
+c70_n_survive_holm: 0
+c70_n_survive_bh: 0
+c70_n_survive_both: 0
+c70_binding_constraint: multiple_testing
+c70_stability_pass: false
+c70_mde_pass: false
+c70_attribution_ok: false
+c70_dominant_signal: spread_10_dev
+c70_dominant_share: -1.2616244300057124
+c70_grid_arithmetic: '8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 4 PLACEBO signals (attribution only, not trials); 5 standard cost slices; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz; real_data_only=true, fabricated_data=false; price-only perp_close, volume-free, 10x315648 5m USDT-M perp panel'
+c70_metrics_path: data/cache/campaign70_tailrisk_metrics.npz
+c70_metrics_sha256: 96f1145fc81fbb2a7e127c150074b592c5d4b5f15c4cb2cfdd6266fef43bf19a
+c70_features_path: data/cache/campaign70_tailrisk_features.npz
+c70_features_sha256: 6d338e22f2e283373729c968a60eff3c16174b22bc4dc766c061ca668e66a49b
+c70_runner: scripts/run_c70_tailrisk_xsec_oos.py
+c70_runner_sha256: 87b1140b9a02944b24fa3f10b5e4e34afdc3c54ebaef4d91b02c70ecbf6c31da
+c70_build_script: scripts/build_c70_tailrisk_features.py
+c70_build_sha256: 5d67e73bcecd07354c870ea343964a93ca2c806858622a069797c074b542c6f6
+c70_preflight_runner: scripts/preflight_c70.py
+c70_selftest_runner: scripts/selftest_c70.py
+c70_data_panel: data/cache/campaign70_tailrisk_5m/ (real 10x315648 5m USDT-M perp_close derived from C312, 2023-01-01..2025-12-31, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, real_data_only=true, fabricated_data=false, price-only perp_close, volume-free); features data/cache/campaign70_tailrisk_features.npz (10x315648, 8 DEV + 4 placebo rolling tail-risk asymmetry / expected-shortfall-spread aggregation panels, W_TAIL=256, tail levels 0.05/0.10, SHA 6d338e22f2e283373729c968a60eff3c16174b22bc4dc766c061ca668e66a49b)
+c70_artifact: reports/campaign70_summary_20261224T202729Z.json
+c70_artifact_sha256: bd669cf293b33269f341604ff7d96cab5dafe41c2fe1af15273c530236e08691
+c70_sweep_finished_at_utc: '2026-12-24T20:27:29Z'
+c70_status_utc: '2026-12-24T20:29:29Z'
+c70_verified_at_utc: '2026-12-24T20:29:29Z'
+c70_full_literal_sweep: true
+c70_smoke_only: false
+c70_no_max_bars: true
+c70_no_single_config: true
+c70_no_smoke_evidence: true
+c70_reports_sha256:
+  oos_sweep: 5d9b49d4e09f9c0af95f43c34d6831f1268a7a17b3fc3025e2ebf6c99fad3192
+  tradable_edge_registry: 9f2e8489e8244c402aae2b594ce80b35d3d085fcd4edfb145820c95429b4242d
+  summary: bd669cf293b33269f341604ff7d96cab5dafe41c2fe1af15273c530236e08691
+  verdict: 4fdf866a485eae7bfab5ecea2d62009257003ce37d5dfee137865191f8688dba
+  binding_constraint: 2af1654d58fbcd3c743a51761acbc847c69fa75bf08ba2ab10e432718574ae75
+c70_next_action: C70 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, full sweep executed 2026-12-24T20:27:29Z on the real 10x315648 5m panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant spread_10_dev share -1.2616244300057124, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. All C70 SHAs recorded. ACTIVE_CAMPAIGN:C71 NEXT_CAMPAIGN:C71 LATEST_CAMPAIGN_DONE:C70. No further C70 work; next session MUST begin C71 (pre-specify C71 as a genuinely new price-only stat-arb family distinct from C1-C70 before the next heavy sweep). Do NOT re-run or alter completed campaigns C17-C70 or the stale `legacy_c64_*`–`legacy_c72_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C71 cannot be completed, record c71_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+active_campaign: C71
+next_campaign: C71
+latest_campaign_done: C70
+updated_at_utc: '2026-12-24T20:29:29Z'
+handoff_refreshed_at_utc: '2026-12-24T20:29:29Z'
