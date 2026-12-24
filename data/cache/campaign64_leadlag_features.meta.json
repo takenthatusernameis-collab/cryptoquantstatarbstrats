@@ -1,0 +1,117 @@
+{
+  "generated_at_utc": "20261224T142229Z",
+  "campaign": 64,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign64_leadlag_5m.meta.json",
+  "source_panel_meta_sha256": "e67945f0ddd8237b69366fcfd1017fc92894145e82b22d74d4c9e2438fa38d31",
+  "source_panel_provenance_sha256": "7139c1a6c22f8c3e5d3a99d194cb8c9006ab00445580fa893c3f76b6f61a7fde",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "ll_1",
+    "ll_2",
+    "ll_4",
+    "ll_8"
+  ],
+  "features": {
+    "ll_1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ll_2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ll_4": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ll_8": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "ll_1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ll_2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ll_4": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ll_8": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "leadlag_params": {
+    "measure": "cross_asset_lead_lag_information_flow",
+    "lags_bars": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "window_W_b": 240,
+    "fallback_W_b": 128,
+    "measure_keys": [
+      "ll_1",
+      "ll_2",
+      "ll_4",
+      "ll_8"
+    ],
+    "signals_dev": [
+      "ll_1_dev",
+      "ll_2_dev",
+      "ll_4_dev",
+      "ll_8_dev"
+    ],
+    "signals_placebo": [
+      "ll_1_placebo",
+      "ll_2_placebo",
+      "ll_4_placebo",
+      "ll_8_placebo"
+    ],
+    "placebo_seed": 20261462,
+    "placebo": "per_asset_temporally_iid_permutation_of_cross_asset_leader",
+    "standardization": "r[0]=0; trailing W_b=240 (fallback 128) beta of r_i on lagged equal-weight OTHER-asset return; score=beta*leader"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "00d6a727d4869942dfdde9c55ff49a70aefe213792760837d86d81bc99d289b3",
+  "feature_meta_sha256": "7c1a7edb81a46d638f1c0d465b47b3231d82f6921399a37d152d83af351b9015"
+}
