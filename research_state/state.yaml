@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T10:11:04Z'
-handoff_refreshed_at_utc: '2026-12-24T10:11:04Z'
+updated_at_utc: '2026-12-24T10:27:41Z'
+handoff_refreshed_at_utc: '2026-12-24T10:27:41Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C58
-next_campaign: C59
+latest_campaign_done: C59
+next_campaign: C60
 oos_edge_proven: false
-active_campaign: C59
+active_campaign: C60
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -1604,25 +1604,96 @@ c135_session_update: C135 DONE 20261222T194243Z (COMPLETE_FORMAL_NEGATIVE/RETRAC
   binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112
   CLOSED, C113-C135 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C135 NEXT_CAMPAIGN:C136
   LATEST_CAMPAIGN_DONE:C135.
+c59_pre_specified: |
+  C59 -- rigorous costed out-of-sample test of the price-only Hurst Exponent /
+  R/S Rescaled-Range Fractal Long-Memory Scaling stat-arb family on 10 USDT-M
+  linear perps at native 5m (2592 pre-registered configs). GENUINELY NEW FAMILY
+  (not a re-skin of any frozen prior campaign), distinct from C58 Fractal
+  Efficiency / Kaufman ER (fixed-block path geometry, not a multi-scale R/S
+  slope), C57 Excess Entropy, C56 Haar Wavelet-Packet Entropy, and the C42-C55
+  volume-weighted even-power-moment series. Price-only (perp_close),
+  volume-free. Mechanic: Panel data/cache/campaign59_hurst_5m/ (real Binance 5m
+  USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/
+  DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648,
+  2023-01-01T00:00Z..2025-12-31T23:55Z; real_data_only=true,
+  fabricated_data=false). Per asset i and bar t, causal log return
+  r_i[t]=log(close_i[t]/close_i[t-1]) (r_i[0]=0), causal trailing mean/std over
+  W_q=256 (fallback 128), standardized return
+  z[t]=(r[t]-mu[t])/sigma[t] (z[t]=0 if sigma[t]<=0/non-finite). Hurst exponent
+  over block-scale sets B: H(t)=slope of regressing log(mean_RS_b) on log(b),
+  b in B, where mean_RS_b is the mean R/S statistic
+  RS(x)=(max(cumsum(x-mean(x)))-min(cumsum(x-mean(x))))/std(x) over
+  non-overlapping sub-blocks of size b within the trailing window.
+  Block-scale sets: hurst_bs4={4,8,16,32}, hurst_bs5={4,8,16,32,64},
+  hurst_bs6={2,4,8,16,32}, hurst_bs7={8,16,32,64}. 4 dev signals
+  {hurst_bs4_dev,hurst_bs5_dev,hurst_bs6_dev,hurst_bs7_dev} + 4 iid-permuted
+  placebo signals {hurst_bs4_placebo,...,hurst_bs7_placebo} (seed 20261459).
+  Single-leg dollar-neutral perp PnL with costs on turnover (taker=fee+slip;
+  maker_blend=0.5*fee+slip). Full literal 2592-config grid: 8 signals x 6
+  lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
+  {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
+  {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40} bps; 5
+  standard reports (oos_sweep/tradable_edge_registry/summary/verdict/
+  binding_constraint) + metrics.npz. Runner
+  scripts/run_c59_hurst_xsec_oos.py (SHA c3efd337dc7be5a6ffeab85bac3282b2b01f7a1cb4c666ab10b39b21866fec92)
+  + preflight scripts/preflight_c59.py (SHA cdeef37f24cd86ef0c65e82f36b6ca403dc059f60524a26be1905310a77962cd)
+  + selftest scripts/selftest_c59.py (SHA e5654fb16733e67069ad5ea7508bde415efc2774b6095819138ac9b35709d6ae),
+  then FULL literal 2592-config costed OOS sweep (python3
+  scripts/run_c59_hurst_xsec_oos.py, NO --max-bars, NO smoke configs, NO
+  single-config substitution). No in-sample tuning, no threshold weakening, no
+  fabricated/proxy data. Fail-closed rule: oos_edge_proven=true IFF exposure>0
+  AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows;
+  else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true
+  (Holm+BH both survivors > 0 AND stability AND MDE AND attribution);
+  otherwise RETRACTED formal negative. A smoke/single-config/--max-bars result
+  is NOT progress and never substitutes for the full literal sweep.
+c59_prebuilt_note: "C59 runner/preflight/panel were already present from the 2026-12-18 Hurst lineage; preflight ready:true; no rebuild required; full sweep executed 2026-12-24T10:27:20Z."
 c59_status: COMPLETE_FORMAL_NEGATIVE
+c59_status_utc: '2026-12-24T10:27:41Z'
 c59_verdict: RETRACTED
 c59_edge_proven: false
+c59_n_trials: 2592
+c59_n_trials_expected: 2592
 c59_n_survive_holm: 0
 c59_n_survive_bh: 0
 c59_n_survive_both: 0
-c59_binding_constraint: multiple_testing
-c59_dominant_signal: hurst_bs5_dev
-c59_dominant_share: -24.377990866231986
+c59_full_literal_sweep: true
+c59_sweep_status: COMPLETE_FULL_SWEEP
+c59_full_sweep_mandatory: true
+c59_smoke_only: false
+c59_no_max_bars: true
+c59_no_single_config: true
+c59_no_smoke_evidence: true
 c59_stability_pass: false
 c59_mde_pass: false
 c59_attribution_ok: false
+c59_dominant_signal: hurst_bs5_dev
+c59_dominant_share: -24.377990866231986
+c59_binding_constraint: multiple_testing
+c59_preflight_runner: scripts/preflight_c59.py
+c59_preflight_sha256: cdeef37f24cd86ef0c65e82f36b6ca403dc059f60524a26be1905310a77962cd
+c59_sweep_runner: scripts/run_c59_hurst_xsec_oos.py
+c59_sweep_script_sha256: c3efd337dc7be5a6ffeab85bac3282b2b01f7a1cb4c666ab10b39b21866fec92
+c59_selftest_runner: scripts/selftest_c59.py
+c59_selftest_sha256: e5654fb16733e67069ad5ea7508bde415efc2774b6095819138ac9b35709d6ae
+c59_selftest_status: OK (py_compile OK; 2592-config grid; 48 score panels; positions; determinism)
 c59_metrics_sha256: 84ea3fba4b82edfc854f2be60864157fe2f9b080836cd4e87ce6b23cec97ab87
+c59_metrics_path: data/cache/campaign59_hurst_metrics.npz
+c59_features_sha256: 404059f07877c8c8fe0c758416f2f2b646af27b61af1a326d0e95e7965be07d4
+c59_features_path: data/cache/campaign59_hurst_features.npz
+c59_artifact: data/cache/campaign59_hurst_metrics.npz
+c59_artifact_sha256: 84ea3fba4b82edfc854f2be60864157fe2f9b080836cd4e87ce6b23cec97ab87
+c59_sweep_finished_at_utc: '2026-12-24T10:27:20Z'
+c59_completion_recorded_utc: '2026-12-24T10:27:41Z'
 c59_reports_sha256:
-  binding_constraint: fc39014f4f055b22301e874bf655057dcde28d686ebb431fa5334f0b23c37f77
-  oos_sweep: dd6c4e7c612526eeecddbc8f80e761190a83615b847e1aa7f51aa149fb64ebca
-  summary: fc6e5f1e64b7c833df27ad0779f37baf1e99e39e77d56827ec007a7185551b12
-  tradable_edge_registry: 193811411d609577705566143dac996444fbfa4dd87c958e94579f75d967b129
-  verdict: 2fb2c5f2e4974e569e78573c82e1ba35aeb4f72af326b8bbdad7b57ee1363c67
+  binding_constraint: 025c96cedb54dd34e83b285e015f56ecb76059fe81829ac7288a94c7c085847b
+  oos_sweep: cdaa146516601516d78e6821c6bc767b3d81fbdb9563b5284c4cde6fefaf82fc
+  summary: 18ae501ad8d34460c654c4f1a86c3baa78d869a2245efdf3dd998dc977dc4d08
+  tradable_edge_registry: 28a08da247e2e7195a2d29a1dbc8d96e1d6ba0b77116c82956e4c9f8da767c20
+  verdict: 8bcca2ac6f8cddd53ffaf3cd8bac350c0d050f08655ec33dc3c6f185209fa079
+c59_data_panel: data/cache/campaign59_hurst_5m/ (real Binance 5m USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false); preflight ready:true, blocked_reasons=[]
+c59_session_update: C59 DONE 20261224T102720Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m panel, NO smoke/NO --max-bars/NO single-config). Runner scripts/run_c59_hurst_xsec_oos.py SHA c3efd337...; preflight SHA cdeef37f...; selftest OK. Metrics SHA 84ea3fba...; features SHA 404059f0...; fresh 5 report SHAs recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant hurst_bs5_dev share -24.377990866231986, binding multiple_testing, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C60 NEXT_CAMPAIGN:C60 LATEST_CAMPAIGN_DONE:C59. C59 pre-registered spec retained in c59_pre_specified. No further C59 work; next session may begin C60 only after C60 runner/preflight/panel are built and preflight-ready. Do NOT re-run or alter completed campaigns C17-C59.
+c59_next_action: C59 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA c3efd337dc7be5a6ffeab85bac3282b2b01f7a1cb4c666ab10b39b21866fec92; full literal 2592-config costed OOS sweep executed 2026-12-24T10:27:20Z on the real 10x315648 5m panel data/cache/campaign59_hurst_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant hurst_bs5_dev share -24.377990866231986, binding multiple_testing, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C60 NEXT_CAMPAIGN:C60 LATEST_CAMPAIGN_DONE:C59. C59 pre-registered spec retained in c59_pre_specified. No further C59 work; next session may begin C60 only after C60 runner/preflight/panel are built and preflight-ready. Do NOT re-run or alter completed campaigns C17-C59.
 c60_status: COMPLETE_FORMAL_NEGATIVE
 c60_verdict: RETRACTED
 c60_edge_proven: false
@@ -10644,14 +10715,15 @@ c55_reports_sha256:
 c55_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV+base_volume+quote_volume, 26 symbols x 26208 bars; 10-asset subset BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars); WF 720/168/168; volume-weighted twenty-sixth moment raw=volume*r^26; placebo seed 20261576
 c55_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
 c55_next_action: C55 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 87d775f98f5a45758bd9b7e94214c793663c394548e7987b490a76030db3c25f; full literal 2592-config costed OOS sweep executed 2026-12-24T09:12:07Z on the real 10x26208 5m panel, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant vwtwentysix_level_dev share -0.02458318033638837, verdict RETRACTED. ACTIVE_CAMPAIGN:C56 NEXT_CAMPAIGN:C56 LATEST_CAMPAIGN_DONE:C55. C56 follows only after C55 is recorded. Do NOT re-run or alter completed campaigns C17-C55.
-latest_campaign_done: C58
-next_campaign: C59
-active_campaign: C59
+latest_campaign_done: C59
+next_campaign: C60
+active_campaign: C60
 c55_completion_recorded_utc: '2026-12-24T09:12:07Z'
 c54_completion_recorded_utc: '2026-12-24T09:06:26Z'
 c56_completion_recorded_utc: '2026-12-24T09:30:00Z'
 c57_completion_recorded_utc: '2026-12-24T09:33:00Z'
 c58_completion_recorded_utc: '2026-12-24T10:11:04Z'
+c59_completion_recorded_utc: '2026-12-24T10:27:41Z'
 c56_pre_specified: |
   C56 -- rigorous costed out-of-sample test of the price-only Haar Wavelet-Packet
   Entropy (WPE) stat-arb family on 10 USDT-M linear perps at native 5m (2592
