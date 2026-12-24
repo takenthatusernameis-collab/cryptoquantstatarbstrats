@@ -1,0 +1,179 @@
+{
+  "generated_at_utc": "20261224T191117Z",
+  "campaign": 69,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign69_copula_taildep_5m.meta.json",
+  "source_panel_meta_sha256": "36c54f1c3663a260962ceb329a899980068b0308d48bfe81fdaece972757f6cc",
+  "source_panel_provenance_sha256": "a207ab473d2ad61b13f88dda3549f0ed941cf6cadf588948eb7e5a303f61ad04",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "dev_keys": [
+    "u_mean",
+    "u_best",
+    "u_median",
+    "u_min",
+    "l_mean",
+    "l_best",
+    "l_median",
+    "l_min"
+  ],
+  "placebo_keys": [
+    "p_u_mean",
+    "p_u_best",
+    "p_l_mean",
+    "p_l_best"
+  ],
+  "features": {
+    "u_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "u_best": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "u_median": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "u_min": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "l_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "l_best": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "l_median": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "l_min": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "p_u_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "p_u_best": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "p_l_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "p_l_best": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "copula_params": {
+    "measure": "rolling_empirical_copula_tail_dependence",
+    "basket": "equal_weight_other_9",
+    "thresholds": [
+      0.9,
+      0.95,
+      0.99
+    ],
+    "window_W": 256,
+    "min_window": 64,
+    "aggregations": {
+      "upper": [
+        "mean",
+        "best",
+        "median",
+        "min"
+      ],
+      "lower": [
+        "mean",
+        "best",
+        "median",
+        "min"
+      ]
+    },
+    "dev_keys": [
+      "u_mean",
+      "u_best",
+      "u_median",
+      "u_min",
+      "l_mean",
+      "l_best",
+      "l_median",
+      "l_min"
+    ],
+    "placebo_keys": [
+      "p_u_mean",
+      "p_u_best",
+      "p_l_mean",
+      "p_l_best"
+    ],
+    "signals_dev": [
+      "u_mean_dev",
+      "u_best_dev",
+      "u_median_dev",
+      "u_min_dev",
+      "l_mean_dev",
+      "l_best_dev",
+      "l_median_dev",
+      "l_min_dev"
+    ],
+    "signals_placebo": [
+      "p_u_mean",
+      "p_u_best",
+      "p_l_mean",
+      "p_l_best"
+    ],
+    "placebo_seed": 20261464,
+    "placebo": "per_asset_circular_shift_of_log_return",
+    "standardization": "causal log-return vs equal-weight other-9 basket; trailing empirical copula tail dependence at tau=0.90/0.95/0.99 with W_COP=256; four upper and four lower aggregations across thresholds; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "9062437db2cd9c2892852cd3f47745216dd8485ef9191054d48e1348a6d498bb",
+  "feature_meta_sha256": "7fe93019308213ff8ec313c828e95b644e7fa9950b4ef4ee3be5f032cea899aa"
+}

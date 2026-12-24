@@ -1,0 +1,215 @@
+{
+  "generated_at_utc": "20261224T190912Z",
+  "campaign": 69,
+  "part": "panel_build",
+  "interval": "5m",
+  "bar_ms": 300000,
+  "source_interval": "usdt_m_5m_klines_taker_delta_ms",
+  "source_campaign": 312,
+  "source_cache": "data/cache/campaign312_usdt_m_ofi_5m",
+  "source_meta": "data/cache/campaign312_usdt_m_ofi_5m.meta.json",
+  "source_meta_sha256": "49ee1f32107da1be9b0ddfba11627232a62d218054c9c4968745b910620f147b",
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "n_symbols": 10,
+  "n_universe": 10,
+  "n_grid_bars": 315648,
+  "window_start_month": "2023-01",
+  "window_end_month": "2025-12",
+  "grid_start_utc": "2023-01-01 00:00:00+00:00",
+  "grid_end_utc": "2025-12-31 23:55:00+00:00",
+  "grid_construction": "intersection_of_c312_perp_5m_bars",
+  "fields": [
+    "index_ms",
+    "perp_close",
+    "log_return",
+    "log_price",
+    "abs_ret",
+    "funding_rate",
+    "sign"
+  ],
+  "storage": "per_asset_float32_npz_shards",
+  "shard_dir": "data/cache/campaign69_copula_taildep_5m",
+  "shard_sha256": {
+    "ADAUSDT": "a47f7d9782c7e9adbed0fe3be322a9e51bd2e41c4bdd37e46e0c82c751f2a1ea",
+    "AVAXUSDT": "ebc5318cb40ee1f6b40fb3cc002b129d91530b836804e0b7203230b035f354b2",
+    "BNBUSDT": "385a12d9e800793e4fc6867f8f2ebabbaf35a29659310ae03d85430e46d6fab7",
+    "BTCUSDT": "42d1cafd1a0f838dcf14487f7803d7d7396fc04ce77f8a7866da6fdda5529f6d",
+    "DOGEUSDT": "12d761c8d40b9ae1c20050234a89213c32bdd1e815f0bf4669b9710473155556",
+    "DOTUSDT": "07d5db95358e8a7151eb3e7355495afff9a9c46eb72d270dd17cbf7688349900",
+    "ETHUSDT": "6056f66bf4b9cc78285288efbbf94e1fcc002ad430b7d243cb87045ee04fd1d3",
+    "LINKUSDT": "09c0165dea083337d034d09387559f28ba90a89766e3830c5ef6a2b6db6af8f2",
+    "SOLUSDT": "d838782099f65bd08e815a181d8d86bb45a4c3fac8a867591162282511233dc3",
+    "XRPUSDT": "9e50f1b2cd094963de6b2debc89b99df713de0319abbfd34a005bafb0e38eb95"
+  },
+  "shard_bytes": {
+    "ADAUSDT": 4321495,
+    "AVAXUSDT": 5430997,
+    "BNBUSDT": 5414691,
+    "BTCUSDT": 6030760,
+    "DOGEUSDT": 5049762,
+    "DOTUSDT": 4309434,
+    "ETHUSDT": 6053976,
+    "LINKUSDT": 5035937,
+    "SOLUSDT": 5581225,
+    "XRPUSDT": 4608980
+  },
+  "total_shard_bytes": 51837257,
+  "max_shard_bytes": 6053976,
+  "cache_budget_bytes": 100000000,
+  "push_limit_bytes": 100000000,
+  "under_push_limit": true,
+  "under_cache_budget": true,
+  "n_buckets_tod_dow": 2016,
+  "copula_params": {
+    "measure": "rolling_empirical_copula_tail_dependence",
+    "basket": "equal_weight_other_9",
+    "thresholds": [
+      0.9,
+      0.95,
+      0.99
+    ],
+    "window_W": 256,
+    "min_window": 64,
+    "estimator": "trailing empirical copula tail dependence of asset i log-return r_i vs equal-weight other-9 basket B_i over window W_COP=256; upper lam_U = P(r_i>=Q_i(tau) and B_i>=Q_B(tau)) / P(B_i>=Q_B(tau)); lower lam_L uses the (1-tau) quantiles; 0 when the basket-tail denominator is 0/non-finite; first W_COP-1 bars are 0 (insufficient window)",
+    "aggregations": {
+      "upper": [
+        "mean",
+        "best",
+        "median",
+        "min"
+      ],
+      "lower": [
+        "mean",
+        "best",
+        "median",
+        "min"
+      ]
+    },
+    "dev_keys": [
+      "u_mean",
+      "u_best",
+      "u_median",
+      "u_min",
+      "l_mean",
+      "l_best",
+      "l_median",
+      "l_min"
+    ],
+    "placebo_keys": [
+      "p_u_mean",
+      "p_u_best",
+      "p_l_mean",
+      "p_l_best"
+    ],
+    "signals_dev": [
+      "u_mean_dev",
+      "u_best_dev",
+      "u_median_dev",
+      "u_min_dev",
+      "l_mean_dev",
+      "l_best_dev",
+      "l_median_dev",
+      "l_min_dev"
+    ],
+    "signals_placebo": [
+      "p_u_mean",
+      "p_u_best",
+      "p_l_mean",
+      "p_l_best"
+    ],
+    "placebo_seed": 20261464,
+    "placebo": "per_asset_circular_shift_of_log_return",
+    "standardization": "causal log-return vs equal-weight other-9 basket; trailing empirical copula tail dependence at tau=0.90/0.95/0.99 with W_COP=256; four upper and four lower aggregations across thresholds; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions"
+  },
+  "field_definition": "perp_close: real 5m kline close from C312 (strictly positive, gap-free); log_return=log(c[t]/c[t-1]) (r[0]=0) derived from perp_close; log_price=log(perp_close) real; abs_ret=|log_return|; funding_rate all-NaN control (USDT-M funding unreachable in this environment); sign=sign(log_return) (+1/-1/0, sign[0]=0). Runner computes, per asset i, the equal-weight other-9 basket B_i and the trailing empirical copula upper/lower tail dependence at tau=0.90/0.95/0.99 over W_COP=256, then four upper and four lower aggregations across thresholds; the identical functional on per-asset circularly shifted log-return surrogates (seed 20261464-derived) gives the four PLACEBO signals. Single-leg dollar-neutral perp PnL with costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Gates: Holm+BH at alpha=0.05 (BOTH), MDE, stability, signal-vs-placebo attribution. PRE-REGISTERED NaN policy: first W_COP-1 bars are 0 (insufficient window); tail dependence 0 when the basket-tail denominator is 0/non-finite; runner z-score NaN where baseline min_periods/std degenerate; NaN-score bars weight 0.",
+  "funding_source": "unreachable_fapi_451_and_not_in_monthly_archives_nan_control_only",
+  "network_ingest": false,
+  "resample": false,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "fetch_real_data_only": true,
+  "fetch_fabricated_data": false,
+  "executed_fills": false,
+  "manifest_sha256": "701e298b154fa47a7362450ce58a5c0f0b0cf9bc82db8edae3a982f76a50ea6e",
+  "nan_policy": {
+    "log_return": "causal log-return from real strictly-positive perp_close; always finite (r[0]=0)",
+    "log_price": "log(perp_close); always finite for positive close",
+    "abs_ret": "|log_return|; always finite",
+    "funding_rate": "all-NaN control only (USDT-M funding unreachable in this environment)",
+    "sign": "sign(log_return) (+1/-1/0); always finite",
+    "runner_nan": "tail dependence 0 for the first W_COP-1 bars and when the basket-tail denominator is 0/non-finite; seasonal z-score NaN where baseline min_periods/std degenerate; NaN-score bars weight 0.",
+    "raw_nan_observed": {
+      "ADAUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "AVAXUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "BNBUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "BTCUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "DOGEUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "DOTUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "ETHUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "LINKUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "SOLUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      },
+      "XRPUSDT": {
+        "log_return": 0,
+        "log_price": 0,
+        "abs_ret": 0,
+        "sign": 0
+      }
+    }
+  }
+}

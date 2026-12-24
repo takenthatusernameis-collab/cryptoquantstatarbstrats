@@ -11711,3 +11711,63 @@ c69_pre_specified: |
   else COMPLETE_FORMAL_NEGATIVE/RETRACTED. Build scripts/build_c69_copula_taildep_features.py,
   scripts/preflight_c69.py, scripts/selftest_c69.py, scripts/run_c69_copula_taildep_xsec_oos.py, then run
   the FULL literal 2592-config costed OOS sweep (NO --max-bars, NO smoke, NO single-config, NO --no-write).
+
+# ---- C69 result (current lineage, appended 2026-12-24T19:27:26Z) ----
+active_campaign: C70
+next_campaign: C70
+latest_campaign_done: C69
+updated_at_utc: '2026-12-24T19:27:26Z'
+handoff_refreshed_at_utc: '2026-12-24T19:27:26Z'
+c69_status: COMPLETE_FORMAL_NEGATIVE
+c69_verdict: RETRACTED
+c69_edge_proven: false
+c69_n_trials: 2592
+c69_full_literal_sweep: true
+c69_sweep_status: COMPLETE_FULL_SWEEP
+c69_smoke_only: false
+c69_no_max_bars: true
+c69_no_single_config: true
+c69_no_smoke_evidence: true
+c69_stability_pass: false
+c69_mde_pass: false
+c69_attribution_ok: false
+c69_binding_constraint: multiple_testing
+c69_dominant: u_mean_dev share -5.677618545073857
+c69_exposure: true
+c69_all_cost_slices_positive: false
+c69_beats_bh: false
+c69_n_survive_holm: 0
+c69_n_survive_bh: 0
+c69_n_survive_both: 0
+c69_n_dev_signals: 8
+c69_n_placebo_signals: 4
+c69_metrics_sha256: 307113c091790af707d8e0f82f2c3f45a6c9661d346ba637375c3fc8433daf13
+c69_artifact_sha256: 307113c091790af707d8e0f82f2c3f45a6c9661d346ba637375c3fc8433daf13
+c69_features_sha256: 9062437db2cd9c2892852cd3f47745216dd8485ef9191054d48e1348a6d498bb
+c69_feature_meta_sha256: d1b6e943cb5a7c90eec196b2886e9af79644561b2027a7514aa911ed9a8607b3
+c69_panel_meta_sha256: 36c54f1c3663a260962ceb329a899980068b0308d48bfe81fdaece972757f6cc
+c69_panel_provenance_sha256: a207ab473d2ad61b13f88dda3549f0ed941cf6cadf588948eb7e5a303f61ad04
+c69_runner_sha256: 2918eaf9e473194994ae4f0758efab24b2efd6210f648806becf53c2768de650
+c69_preflight_sha256: 6f7b76bfed8034e14ae34685e0728db379cf73d6f89887d7f2326d6a5f879d25
+c69_selftest_sha256: 910d4b2666a4826122c067c274d446cce48f32c03d717c120d8519350f1b2f27
+c69_build_sha256: e71241157a79d32575d96af1715cd33434114869e095460e0eb85beb305871ae
+c69_sweep_script_sha256: 2918eaf9e473194994ae4f0758efab24b2efd6210f648806becf53c2768de650
+c69_reports_sha256:
+  oos_sweep: f8e4237b9e9f77d0505634c1207bd461c95a4013ceb5cdcf8a90bb98f8b993f3
+  tradable_edge_registry: 5ed33edbca7e8d77de728e6469bba717014414c49c07d2382f55065c021fe07d
+  summary: adfaa6421b3f6bfb505b8fc77cac7f282f986d7996fabfed031894c173e1ba76
+  verdict: f963c4a95558b45dd0aeea779f560b15d2fc37c918a5302ced8989d5a367ce47
+  binding_constraint: 341bdc38aff4912108d9baeab021a4d13e77a4d867e3ff8ef1493a465dec881b
+c69_sweep_finished_at_utc: '2026-12-24T19:27:04Z'
+c69_status_utc: '2026-12-24T19:27:26Z'
+c69_verified_at_utc: '2026-12-24T19:27:26Z'
+c69_sweep_runner: scripts/run_c69_copula_taildep_xsec_oos.py
+c69_preflight_runner: scripts/preflight_c69.py
+c69_selftest_runner: scripts/selftest_c69.py
+c69_build_script: scripts/build_c69_copula_taildep_features.py
+c69_data_panel: data/cache/campaign69_copula_taildep_5m/ (real 10x315648 5m USDT-M perp_close derived from C312, 2023-01-01..2025-12-31, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, real_data_only=true, fabricated_data=false, price-only perp_close, volume-free); features data/cache/campaign69_copula_taildep_features.npz (10x315648, 8 DEV + 4 placebo rolling empirical copula tail-dependence aggregation panels, W_COP=256, taus 0.90/0.95/0.99, SHA 9062437db2cd9c2892852cd3f47745216dd8485ef9191054d48e1348a6d498bb); checkpoints 120/120 (10 assets x 12 keys) in data/cache/_ckpt_c69_10x315648/.
+c69_features_path: data/cache/campaign69_copula_taildep_features.npz
+c69_metrics_path: data/cache/campaign69_copula_taildep_metrics.npz
+c69_checkpoints: 120/120 (10 assets x 12 keys) COMPLETE in data/cache/_ckpt_c69_10x315648/
+c69_session_update: C69 DONE 20261224T192704Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on the real data/cache/campaign69_copula_taildep_5m/ 10x315648 5m USDT-M perp panel, NO smoke/NO --max-bars/NO single-config; panel + features BUILT AND VERIFIED pre-sweep - features SHA 9062437db2cd9c2892852cd3f47745216dd8485ef9191054d48e1348a6d498bb, panel meta SHA 36c54f1c3663a260962ceb329a899980068b0308d48bfe81fdaece972757f6cc, provenance SHA a207ab473d2ad61b13f88dda3549f0ed941cf6cadf588948eb7e5a303f61ad04, 120/120 checkpoints; preflight_c69.py ready:true/blocked_reasons=[]; selftest_c69.py OK; runner SHA 2918eaf9e473194994ae4f0758efab24b2efd6210f648806becf53c2768de650, preflight SHA 6f7b76bfed8034e14ae34685e0728db379cf73d6f89887d7f2326d6a5f879d25, selftest SHA 910d4b2666a4826122c067c274d446cce48f32c03d717c120d8519350f1b2f27, build SHA e71241157a79d32575d96af1715cd33434114869e095460e0eb85beb305871ae; 5 fresh report SHAs recorded above). oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant u_mean_dev share -5.677618545073857, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C70 NEXT_CAMPAIGN:C70 LATEST_CAMPAIGN_DONE:C69. No further C69 work; next session MUST begin C70. Do NOT re-run or alter completed campaigns C17-C69 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
+c69_next_action: C69 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA 2918eaf9e473194994ae4f0758efab24b2efd6210f648806becf53c2768de650; full literal 2592-config costed OOS sweep executed 2026-12-24T19:27:04Z on the real 10x315648 5m panel data/cache/campaign69_copula_taildep_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant u_mean_dev share -5.677618545073857, binding multiple_testing, stability/mde/attribution false, all_cost_slices_positive=false, beats_bh=false, verdict RETRACTED. ACTIVE_CAMPAIGN:C70 NEXT_CAMPAIGN:C70 LATEST_CAMPAIGN_DONE:C69. C69 pre-registered spec retained in build_c69_copula_taildep_features.py/preflight_c69.py/selftest_c69.py/run_c69_copula_taildep_xsec_oos.py. No further C69 work; next session MUST begin C70 - C70 must be pre-specified as a genuinely new price-only stat-arb family distinct from C1-C69. Do NOT re-run or alter completed campaigns C17-C69 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C70 cannot be completed, record c70_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
