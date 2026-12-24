@@ -1,0 +1,118 @@
+{
+  "generated_at_utc": "20261224T132437Z",
+  "campaign": 62,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign62_voldown_5m.meta.json",
+  "source_panel_meta_sha256": "512e1a366e39a13ea0bb0ab44c377dc3e06d93de8a947603cc2fa263d172ba6d",
+  "source_panel_provenance_sha256": "387d1823cfe96ebc38942867be5c2009bcc9a6acc8ec37df1506df536414b15c",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "vr_u1",
+    "vr_u15",
+    "vr_u2",
+    "vr_u25"
+  ],
+  "features": {
+    "vr_u1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "vr_u15": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "vr_u2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "vr_u25": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "vr_u1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "vr_u15": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "vr_u2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "vr_u25": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "voldown_params": {
+    "measure": "multi_threshold_absolute_excursion_run_length_persistence",
+    "window_W_q": 256,
+    "window_W_rl": 512,
+    "fallback_W_q": 128,
+    "thresholds_sigma": [
+      1.0,
+      1.5,
+      2.0,
+      2.5
+    ],
+    "measure_keys": [
+      "vr_u1",
+      "vr_u15",
+      "vr_u2",
+      "vr_u25"
+    ],
+    "signals_dev": [
+      "vr_u1_dev",
+      "vr_u15_dev",
+      "vr_u2_dev",
+      "vr_u25_dev"
+    ],
+    "signals_placebo": [
+      "vr_u1_placebo",
+      "vr_u15_placebo",
+      "vr_u2_placebo",
+      "vr_u25_placebo"
+    ],
+    "placebo_seed": 20261462,
+    "placebo": "seeded_iid_permutation_of_standardized_returns",
+    "standardization": "z[t]=(r[t]-mu[t])/sigma[t], r=log(c[t]/c[t-1]), r[0]=0, W_q=256 (fallback 128)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "030acf60aafa47b9697609905182fece30e208ba5b9cdfe8297754b9940a4c68",
+  "feature_meta_sha256": "2aaf32bba5982518384fe4a4b7b83992c40f017cf0ed47f184b373e9300fd0af"
+}

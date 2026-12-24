@@ -11126,3 +11126,60 @@ next_campaign: C62
 active_campaign: C62
 updated_at_utc: '2026-12-24T13:05:37Z'
 handoff_refreshed_at_utc: '2026-12-24T13:05:37Z'
+c62_status: COMPLETE_FORMAL_NEGATIVE
+c62_status_utc: '2026-12-24T13:28:46Z'
+c62_verdict: RETRACTED
+c62_edge_proven: false
+c62_n_trials: 2592
+c62_n_trials_expected: 2592
+c62_n_survive_holm: 0
+c62_n_survive_bh: 0
+c62_n_survive_both: 0
+c62_full_literal_sweep: true
+c62_sweep_status: COMPLETE_FULL_SWEEP
+c62_full_sweep_mandatory: true
+c62_smoke_only: false
+c62_no_max_bars: true
+c62_no_single_config: true
+c62_no_smoke_evidence: true
+c62_stability_pass: false
+c62_mde_pass: false
+c62_attribution_ok: false
+c62_dominant_signal: vr_u25_dev
+c62_dominant_share: -2.2017180543735515
+c62_binding_constraint: multiple_testing
+c62_exposure: true
+c62_all_cost_slices_positive: false
+c62_beats_bh: false
+c62_preflight_runner: scripts/preflight_c62.py
+c62_preflight_sha256: 868bb688d95a79531c4b2d86515902380c4455ff7db68a0352ba37c2e9a3b7ce
+c62_preflight_status: ready:true, blocked_reasons=[]
+c62_sweep_runner: scripts/run_c62_voldown_xsec_oos.py
+c62_sweep_script_sha256: 98d36a1d7a153873add067afd8dfcdd9f60ded4a6b53f82d2dc92565f0098970
+c62_selftest_runner: scripts/selftest_c62.py
+c62_selftest_sha256: f342d2c1b6920d705f29c9b9468d7e60f0dc38c169733ab1c2d31494d28073d6
+c62_selftest_status: OK (py_compile OK; 2592-config grid; vectorized vs naive vol run-length maxdiff 0.0; z maxdiff 5.640e-14; white/AR(1)/placebo excursion sanity; NaN/determinism; scoring/positions; kernel distinctness vs C61 run-length, C59 R/S, C58 efficiency, C60 MF-DFA)
+c62_metrics_sha256: e6b22a895e16015b88432b77b2ec5a729ae4dc3795e648c06a5f5f1fb64f277c
+c62_metrics_path: data/cache/campaign62_voldown_metrics.npz
+c62_features_sha256: 030acf60aafa47b9697609905182fece30e208ba5b9cdfe8297754b9940a4c68
+c62_features_path: data/cache/campaign62_voldown_features.npz
+c62_artifact: data/cache/campaign62_voldown_metrics.npz
+c62_artifact_sha256: e6b22a895e16015b88432b77b2ec5a729ae4dc3795e648c06a5f5f1fb64f277c
+c62_build_script: scripts/build_c62_voldown_features.py
+c62_build_script_sha256: 588c8f501f249b6e45bf8dfa4e5b1d2ae89b17a26c0a15d876c21d7eddc3151e
+c62_sweep_finished_at_utc: '2026-12-24T13:28:46Z'
+c62_completion_recorded_utc: '2026-12-24T13:32:38Z'
+c62_reports_sha256:
+  oos_sweep: e84fbc21a4763b2f8f6104709a765e5a48c8ef94f462d7ec455ad5df13676910
+  tradable_edge_registry: 76fc42c24df7232e516497e368f7f92a76ea586b4e15f7351a2897319812444c
+  summary: e9ebc9f59cea74f3c29328740c08b7ea1b794b156cfa486eb882a8846cd1ca65
+  verdict: 39ff30debe4e1978b62ad6b72ee1dee22da9ec1a27d661f084d428d027a0ac85
+  binding_constraint: 6157e3ed436b94af4ca8f399f48a8c0999c4ce318c8a325802e87cf0400c5d10
+c62_data_panel: data/cache/campaign62_voldown_5m/ (real Binance 5m USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false); features data/cache/campaign62_voldown_features.npz (10x315648, 4 measures + 4 placebos, 80/80 checkpoints in data/cache/_ckpt_voldown_10x315648/); preflight ready:true, blocked_reasons=[]; selftest OK.
+c62_session_update: C62 DONE 20261224T132846Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m panel data/cache/campaign62_voldown_5m/, NO smoke/NO --max-bars/NO single-config; feature build 80/80 checkpoints and campaign62_voldown_features.npz complete; preflight_c62.py ready:true/blocked_reasons=[]; selftest_c62.py OK). Runner scripts/run_c62_voldown_xsec_oos.py SHA 98d36a1d7a153873add067afd8dfcdd9f60ded4a6b53f82d2dc92565f0098970; preflight SHA 868bb688d95a79531c4b2d86515902380c4455ff7db68a0352ba37c2e9a3b7ce; selftest SHA f342d2c1b6920d705f29c9b9468d7e60f0dc38c169733ab1c2d31494d28073d6; build SHA 588c8f501f249b6e45bf8dfa4e5b1d2ae89b17a26c0a15d876c21d7eddc3151e. Metrics SHA e6b22a895e16015b88432b77b2ec5a729ae4dc3795e648c06a5f5f1fb64f277c; features SHA 030acf60aafa47b9697609905182fece30e208ba5b9cdfe8297754b9940a4c68; fresh 5 report SHAs recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant vr_u25_dev share -2.2017180543735515, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C63 NEXT_CAMPAIGN:C63 LATEST_CAMPAIGN_DONE:C62. No further C62 work; next session MUST begin C63.
+c62_next_action: C62 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA 98d36a1d7a153873add067afd8dfcdd9f60ded4a6b53f82d2dc92565f0098970; full literal 2592-config costed OOS sweep executed 2026-12-24T13:28:46Z on the real 10x315648 5m panel data/cache/campaign62_voldown_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant vr_u25_dev share -2.2017180543735515, binding multiple_testing, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C63 NEXT_CAMPAIGN:C63 LATEST_CAMPAIGN_DONE:C62. C62 pre-registered spec retained in build_c62_voldown_features.py/preflight_c62.py/selftest_c62.py/run_c62_voldown_xsec_oos.py. No further C62 work; next session begins C63. Do NOT re-run or alter completed campaigns C17-C62. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
+latest_campaign_done: C63
+next_campaign: C63
+active_campaign: C63
+updated_at_utc: '2026-12-24T13:32:38Z'
+handoff_refreshed_at_utc: '2026-12-24T13:32:38Z'
