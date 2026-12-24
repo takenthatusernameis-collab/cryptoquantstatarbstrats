@@ -438,15 +438,17 @@ def main():
     n_assets = len(symbols)
     n_bars = int(meta.get("n_grid_bars") or 0)
 
-    log_return = np.empty((n_assets, n_bars), dtype=np.float32)
+    log_price_arr = np.empty((n_assets, n_bars), dtype=np.float64)
     bucket = np.empty(n_bars, dtype=int)
     idx_ms = None
     for i, s in enumerate(symbols):
         with np.load(CACHE_DIR / f"{s}.npz") as z:
-            log_return[i] = np.asarray(z["log_return"], dtype=np.float32)
+            log_price_arr[i] = np.asarray(z["log_price"], dtype=np.float64)
             if i == 0:
                 idx_ms = np.asarray(z["index_ms"], dtype="int64")
                 bucket[:] = (idx_ms // BAR_MS) % (7 * 288)  # weekday * 288 + tod
+    log_return = np.zeros((n_assets, n_bars), dtype=np.float32)
+    log_return[:, 1:] = np.diff(log_price_arr, axis=1).astype(np.float32)
     idx = pd.to_datetime(idx_ms, unit="ms", utc=True)
 
     underlying = load_underlying(log_return, n_workers=(args.workers or 4))
