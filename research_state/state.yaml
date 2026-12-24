@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C46
-next_campaign: C47
+latest_campaign_done: C50
+next_campaign: C51
 oos_edge_proven: false
-active_campaign: C47
+active_campaign: C51
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -10114,10 +10114,162 @@ c49_reports_sha256:
   verdict: 756ce9d4919959456552e682a9a4326853322a99f7e65e261dd48e0aa7a19cba
 c49_next_action: C49 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 95694879bce12d35c548ea7f6801a06af70c92555e85a3e582dc372c02e04028; full literal 2592-config costed OOS sweep executed on the real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant vwfourteen_level_dev share -0.20156813429897105, verdict RETRACTED. ACTIVE_CAMPAIGN:C50 NEXT_CAMPAIGN:C50 LATEST_CAMPAIGN_DONE:C49. C50-C58 follow only after C49 closure.
 c49_completion_recorded_utc: '2026-12-24T07:05:37Z'
-c50_status: PENDING_FULL_SWEEP
+c50_pre_specified: |
+  C50 -- Cross-Sectional Intraday Volume-Weighted Sixteenth-Moment Shock Mean Reversion (VW-SIXTEENTH)
+  (vwsixteen_level/vwsixteen_dev/vwsixteen_volnorm/vwsixteen_rel), a GENUINELY NEW causal cross-sectional
+  intraday sixteenth-power-moment feature family distinct from every C1-C49 and C52-C167 campaign. It is
+  NOT C42/C43/C44 (volume-weighted power moments volume*r^2 / volume*r^4 / volume*r^6), NOT C45
+  (volume-weighted bipower variation volume*|r[t]|*|r[t-1]|), NOT C46 (volume-weighted EIGHTH moment
+  volume*r^8), NOT C47 (volume-weighted TENTH moment volume*r^10), NOT C48 (volume-weighted TWELFTH
+  moment volume*r^12), NOT C49 (volume-weighted FOURTEENTH moment volume*r^14). It is also NOT C79-C84
+  realized variance/kernels/quarticity/skew-kurt (UNWEIGHTED close-to-close realized moment/kernel
+  features), NOT C116 return kurtosis (unweighted), NOT C148 realized skewness (unweighted), NOT C147
+  volatility-of-volatility, NOT C160 variance ratio, NOT C161 volatility term structure, NOT C34/C35
+  seasonality residuals, NOT C132/C138 return autocorrelation, NOT C146 volume acceleration, NOT C112
+  volume Fisher information, NOT C153 volume serial correlation, NOT C154 OFI serial correlation, NOT
+  C127 OBV divergence, NOT C134 VPIN, NOT C130 Amihud, NOT C128 Kyle, NOT C129 Roll, NOT C139 ATR, NOT
+  C140 efficiency, NOT C141 sign-run length, NOT C142 range-vol autocorrelation, NOT C143 signed range
+  impulse, NOT C144 close-to-open signed range, NOT C145 open gap, NOT C96 taildep, NOT C85 ES 99, NOT
+  C87 ret_range.
+  Mechanic: Panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume, 26 symbols
+  x 26208 bars); select the 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/
+  LINKUSDT/AVAXUSDT/LTCUSDT -> real 10x26208 panel; real_data_only=true, fabricated_data=false. Per
+  asset i and bar t, causal log return r_i[t]=log(close_i[t]/close_i[t-1]) (r_i[0]=0). Per-bar
+  volume-weighted sixteenth-power-return raw: vwsixteen_raw_i[t]=volume_i[t]*r_i[t]^16 (base volume as
+  the weight; quote_volume is not used). Four causal trailing-L measures over L: vwsixteen_level=trailing
+  mean(vwsixteen_raw over L); vwsixteen_dev=vwsixteen_raw-trailing mean(vwsixteen_raw over L);
+  vwsixteen_volnorm=vwsixteen_raw/(trailing std(vwsixteen_raw over L)+eps);
+  vwsixteen_rel=vwsixteen_raw/(trailing mean(|vwsixteen_raw| over L)+eps). Cross-sectional rank_z of
+  trailing-L mean vwsixteen_raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m;
+  vwsixteen_m_z(t)=causal trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate
+  (>=1.0) SHORT top FRAC=1/3 by trailing-L mean vwsixteen_raw / LONG bottom FRAC=1/3; on -gate (<=-1.0)
+  flip; else flat; dollar-neutral gross<=1; per-asset score=(|vwsixteen_m_z|-1)*sign*rank_z when active
+  else 0 (sign=-1 on +gate/+1 on -gate); exec t->t+1; rebalance every H bars.
+  iid-permuted placebo seed 20261570 per signal: iid-permute each asset's sixteenth-power log-return
+  series within the sample preserving its per-asset marginal while destroying serial structure; keep base
+  volume real; recompute volume-weighted raw and all four measures and downstream z-scores.
+  WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows on close-to-close log
+  returns. FULL literal 2592-config grid: 4 VW-SIXTEENTH measures x {dev, iid-permuted-placebo} x 6
+  lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3
+  slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices
+  {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/
+  binding_constraint) + metrics.npz + consolidated artifact.
+  Runner scripts/run_c50_volume_weighted_sixteenth_moment_costed_oos.py (py_compile OK + selftest OK;
+  smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep executed
+  2026-12-24T07:13:45Z (python3 scripts/run_c50_volume_weighted_sixteenth_moment_costed_oos.py, NO
+  --max-bars, NO smoke configs, NO single-config substitution). Result: n_trials=2592,
+  full_literal_sweep=true, smoke_only=false, verdict=RETRACTED, oos_edge_proven=false,
+  n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant
+  vwsixteen_level_dev share -0.1701259129054656, all five cost slices OOS net<0 and not beating B&H.
+  No in-sample tuning, no threshold weakening, no fabricated/proxy data.
+  Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats
+  B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true
+  (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal
+  negative. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes
+  for the full literal sweep.
+c50_grid_arithmetic: 4 VW-SIXTEENTH measures {vwsixteen_level, vwsixteen_dev, vwsixteen_volnorm, vwsixteen_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; 5 standard reports + metrics.npz + consolidated artifact.
 c50_full_sweep_mandatory: true
 c50_no_smoke_evidence: true
 c50_gate: C50 AUTHORIZED. C42-C49 are COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all their SHAs recorded in research_state/state.yaml. C50 must be the full literal 2592-config sweep, not a smoke/single-config/--max-bars run. C51-C58 follow only after C50 is formally closed.
-active_campaign: C50
-next_campaign: C50
-latest_campaign_done: C49
+c50_status: COMPLETE_FORMAL_NEGATIVE
+c50_status_utc: '2026-12-24T07:13:45Z'
+c50_verdict: RETRACTED
+c50_edge_proven: false
+c50_any_exposure: true
+c50_all_costs_positive: false
+c50_beats_bh_rule: false
+c50_n_trials: 2592
+c50_n_survive_holm: 0
+c50_n_survive_bh: 0
+c50_n_survive_both: 0
+c50_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c50_stability_pass: false
+c50_mde_pass: false
+c50_attribution_ok: false
+c50_dominant_signal: vwsixteen_level_dev
+c50_dominant_share: -0.1701259129054656
+c50_metrics_sha256: b22ea5970178dfacd485b97065c2ae5c9f93a0e0035b2ae6b494e4224542cbfd
+c50_artifact: reports/real_price_volume_weighted_sixteenth_moment_costed_oos_20261224T071345Z.json
+c50_artifact_sha256: 4912b7ae4df57daa0b849f0cdc12b30b9a02175e899c717438f69004b3f1e21f
+c50_sweep_runner: scripts/run_c50_volume_weighted_sixteenth_moment_costed_oos.py
+c50_sweep_script_sha256: 8b68132e05e7a4273f1ff64b3253be2a42dfa12cb40dccc6d21deedfd58bd74c
+c50_sweep_status: COMPLETE_FULL_SWEEP
+c50_metrics_path: data/cache/campaign50_volume_weighted_sixteenth_moment_metrics.npz
+c50_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV+quote_volume, 26 symbols x 26208 bars; 10-asset subset BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars); WF 720/168/168; volume-weighted sixteenth moment raw=volume*r^16
+c50_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c50_reports_sha256:
+  binding_constraint: 03f052266e0dfd8976f7cb83aa9926ced45486dc14ff5a5750a2afdf039752e6
+  oos_sweep: bda9f6b35b91f0b7444a12ec3548c42ebb68134721e06ff2df99244b3197573f
+  summary: 9d75943654c13a67a0de51c83f4c809713189aff2223055001aae279af05e0ff
+  tradable_edge_registry: aef7dabb962de0c1de86791a311be40732904b83b450b59f220ba6f6cbde92b0
+  verdict: 9936c417d771be1a9165c1351fa73b28c79b3c1b258f87f31e2c290d708f4634
+c50_next_action: C50 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 8b68132e05e7a4273f1ff64b3253be2a42dfa12cb40dccc6d21deedfd58bd74c; full literal 2592-config costed OOS sweep executed 2026-12-24T07:13:45Z on the real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant vwsixteen_level_dev share -0.1701259129054656, verdict RETRACTED. ACTIVE_CAMPAIGN:C51 NEXT_CAMPAIGN:C51 LATEST_CAMPAIGN_DONE:C50. C51-C58 follow only after C50 closure. C51 runner/pre-spec built (VW-EIGHTEENTH, raw=volume*r^18) but full literal 2592-config sweep NOT YET RUN; the next agent MUST run it with NO smoke/NO --max-bars/NO single-config and record all SHAs.
+c50_completion_recorded_utc: '2026-12-24T07:16:23Z'
+active_campaign: C51
+next_campaign: C51
+latest_campaign_done: C50
+
+
+c51_pre_specified: |
+  C51 -- Cross-Sectional Intraday Volume-Weighted Eighteenth-Moment Shock Mean Reversion (VW-EIGHTEENTH)
+  (vweighteen_level/vweighteen_dev/vweighteen_volnorm/vweighteen_rel), a GENUINELY NEW causal
+  cross-sectional intraday eighteenth-power-moment feature family distinct from every C1-C50 and
+  C52-C167 campaign. It is NOT C42/C43/C44 (volume-weighted power moments volume*r^2 / volume*r^4 /
+  volume*r^6), NOT C45 (volume-weighted bipower variation volume*|r[t]|*|r[t-1]|), NOT C46
+  (volume-weighted EIGHTH moment volume*r^8), NOT C47 (volume-weighted TENTH moment volume*r^10), NOT
+  C48 (volume-weighted TWELFTH moment volume*r^12), NOT C49 (volume-weighted FOURTEENTH moment
+  volume*r^14), and NOT C50 (volume-weighted SIXTEENTH moment volume*r^16). It is also NOT C79-C84
+  realized variance/kernels/quarticity/skew-kurt (UNWEIGHTED close-to-close realized moment/kernel
+  features), NOT C116 return kurtosis (unweighted), NOT C148 realized skewness (unweighted), NOT C147
+  volatility-of-volatility, NOT C160 variance ratio, NOT C161 volatility term structure, NOT C34/C35
+  seasonality residuals, NOT C132/C138 return autocorrelation, NOT C146 volume acceleration, NOT C112
+  volume Fisher information, NOT C153 volume serial correlation, NOT C154 OFI serial correlation, NOT
+  C127 OBV divergence, NOT C134 VPIN, NOT C130 Amihud, NOT C128 Kyle, NOT C129 Roll, NOT C139 ATR, NOT
+  C140 efficiency, NOT C141 sign-run length, NOT C142 range-vol autocorrelation, NOT C143 signed range
+  impulse, NOT C144 close-to-open signed range, NOT C145 open gap, NOT C96 taildep, NOT C85 ES 99, NOT
+  C87 ret_range.
+  Mechanic: Panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume, 26 symbols
+  x 26208 bars); select the 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/
+  LINKUSDT/AVAXUSDT/LTCUSDT -> real 10x26208 panel; real_data_only=true, fabricated_data=false. Per
+  asset i and bar t, causal log return r_i[t]=log(close_i[t]/close_i[t-1]) (r_i[0]=0). Per-bar
+  volume-weighted eighteenth-power-return raw: vweighteen_raw_i[t]=volume_i[t]*r_i[t]^18 (base volume as
+  the weight; quote_volume is not used). Four causal trailing-L measures over L: vweighteen_level=trailing
+  mean(vweighteen_raw over L); vweighteen_dev=vweighteen_raw-trailing mean(vweighteen_raw over L);
+  vweighteen_volnorm=vweighteen_raw/(trailing std(vweighteen_raw over L)+eps);
+  vweighteen_rel=vweighteen_raw/(trailing mean(|vweighteen_raw| over L)+eps). Cross-sectional rank_z of
+  trailing-L mean vweighteen_raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m;
+  vweighteen_m_z(t)=causal trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate
+  (>=1.0) SHORT top FRAC=1/3 by trailing-L mean vweighteen_raw / LONG bottom FRAC=1/3; on -gate (<=-1.0)
+  flip; else flat; dollar-neutral gross<=1; per-asset score=(|vweighteen_m_z|-1)*sign*rank_z when active
+  else 0 (sign=-1 on +gate/+1 on -gate); exec t->t+1; rebalance every H bars.
+  iid-permuted placebo seed 20261570 per signal: iid-permute each asset's eighteenth-power log-return
+  series within the sample preserving its per-asset marginal while destroying serial structure; keep base
+  volume real; recompute volume-weighted raw and all four measures and downstream z-scores.
+  WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows on close-to-close log
+  returns. FULL literal 2592-config grid: 4 VW-EIGHTEENTH measures x {dev, iid-permuted-placebo} x 6
+  lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3
+  slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices
+  {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/
+  binding_constraint) + metrics.npz + consolidated artifact.
+  Runner scripts/run_c51_volume_weighted_eighteenth_moment_costed_oos.py (py_compile OK + selftest OK;
+  smoke is validation, NOT progress). FULL literal 2592-config costed OOS sweep NOT YET RUN: c51_status
+  is PENDING_FULL_SWEEP and no C51 metrics.npz, artifact, report, or SHA exists yet. The next agent MUST
+  run `python3 scripts/run_c51_volume_weighted_eighteenth_moment_costed_oos.py` with NO --max-bars, NO
+  smoke configs, NO --no-write, and NO single-config substitution. A smoke or single-config result is
+  NOT progress and never substitutes for the full literal sweep. No in-sample tuning, no threshold
+  weakening, no fabricated/proxy data.
+  Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats
+  B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true
+  (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal
+  negative.
+c51_grid_arithmetic: 4 VW-EIGHTEENTH measures {vweighteen_level, vweighteen_dev, vweighteen_volnorm, vweighteen_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; 5 standard reports + metrics.npz + consolidated artifact. Full sweep NOT YET RUN (PENDING_FULL_SWEEP).
+c51_full_sweep_mandatory: true
+c51_no_smoke_evidence: true
+c51_gate: C51 AUTHORIZED. C50 is COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all its SHAs recorded in research_state/state.yaml. C51 must be the full literal 2592-config sweep, not a smoke/single-config/--max-bars run. C52-C58 follow only after C51 is formally closed.
+c51_status: PENDING_FULL_SWEEP
+c51_pre_spec_written: true
+c51_runner_built: true
+c51_full_sweep_run: false
+c51_sweep_runner: scripts/run_c51_volume_weighted_eighteenth_moment_costed_oos.py
+c51_sweep_script_sha256: 5f5f792331f9639d5f715abf386b805c20a219d1de19257152421a7a34b0970b
+c51_next_action: C51 runner/pre-spec BUILT (VW-EIGHTEENTH, raw=volume*r^18) but full literal 2592-config sweep NOT YET RUN; c51_status=PENDING_FULL_SWEEP. The next agent MUST run `python3 scripts/run_c51_volume_weighted_eighteenth_moment_costed_oos.py` with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution, confirm n_trials=2592, compute SHA256 of metrics.npz + artifact + every report, record c51_status + all SHAs in research_state/state.yaml, refresh this handoff, and only then advance to C52. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. Do NOT re-run or alter completed campaigns C17-C50.
