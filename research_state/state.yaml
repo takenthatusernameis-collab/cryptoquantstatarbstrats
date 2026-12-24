@@ -11821,23 +11821,23 @@ c70_next_action: C70 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full
 # Stale legacy quote-volume c70/c71/c72 blocks renamed legacy_c70_*/legacy_c71_*/legacy_c72_*
 # (non-evidence) above; they do NOT override this current price-only C71 block.
 # PyYAML last duplicate top-level key wins: this appended block is authoritative for C71.
-c71_status: NOT_PRE_SPECIFIED
-c71_verdict: not run
+c71_status: PRE_SPECIFIED
+c71_verdict: pre_specified_built_ready_for_sweep
 c71_edge_proven: false
 c71_any_exposure: false
 c71_all_costs_positive: false
 c71_beats_bh_rule: false
 c71_binding_constraint: none
 c71_n_trials: 0
-c71_scripts_built: false
-c71_selftest_ok: false
-c71_preflight_ok: false
+c71_scripts_built: true
+c71_selftest_ok: true
+c71_preflight_ok: true
 c71_full_literal_sweep: false
 c71_smoke_only: false
 c71_no_max_bars: true
 c71_no_single_config: true
 c71_no_smoke_evidence: true
-c71_pre_specified: not_yet_written
+c71_pre_specified: "leveldev: Cross-Sectional Price-Level Median-Deviation Mean Reversion; per bar d_i[t]=log_price_i[t]-median_j(log_price_j[t]) (causal cross-sectional median, price-only, volume-free); causal trailing z of d over lookback L; 4 measures {level_dev, level_abs_dev, level_volnorm, level_rel} x {real, iid-permuted-placebo seed 20261705}=8 DEV signals; grid 8x6 lookbacks{60,120,240,480,960,1920} x 3 rebalances{1,4,12} x 3 fees{0.0004,0.0007,0.0010} x 3 slips{0.0,0.0001,0.0002} x 2 cost variants{taker,maker_blend}=2592; panel data/cache/campaign70_tailrisk_5m (real 10x315648 USDT-M 5m perp_close from C312); pre-registered in state.yaml c71_family/c71_family_note/c71_grid/c71_panel; distinct from C1-C70 (NOT volume, NOT copula, NOT cointegration, NOT skew/kurtosis, NOT autocorrelation, NOT lead-lag, NOT momentum/reversal); fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep."
 c71_pre_specified_note: pre-specify C71 as a genuinely new price-only close-based stat-arb
   family distinct from C1-C70 before any OOS results; NOT volume, NOT copula, NOT
   cointegration, NOT skew/kurtosis, NOT autocorrelation, NOT lead-lag, NOT
@@ -11849,6 +11849,10 @@ c71_grid_detail: 8 signals x 6 lookbacks 60/120/240/480/960/1920 x 3 rebalances 
 c71_panel: data/cache/campaign70_tailrisk_5m/
 c71_panel_detail: real 10x315648 USDT-M 5m perp_close; price-only, volume-free;
   real_data_only=true, fabricated_data=false
+c71_features_sha256: b89afb75961d3eb0f5f10dbf6a272bb28698e5a7746d36223f2e9ea25227a40c
+c71_feature_meta_sha256: dd3011c394f6829e4309aa53f3f343d3afa8db33abe5bfee98a7abcafc9c5c86
+c71_panel_meta_sha256: cb2242cb503ca5acb00f0c161ac80f1ea6e87c693f3fc76f02a0577f0e384a1f
+c71_provenance_sha256: fd5db61b7aef9c806b477c7ed56a3602c63686059b86825258f978aea8fe49c1
 c71_family: Cross-Sectional Price-Level Median-Deviation Mean Reversion
 c71_family_note: 4 measures level_dev/level_abs_dev/level_volnorm/level_rel x real/iid-permuted-placebo
   = 8 signals; per bar t d_i[t] = log_price_i[t] minus median_j log_price_j[t]; causal
@@ -11872,5 +11876,5 @@ c71_next_action: pre-specify C71 (record c71_pre_specified), build scripts, run
 active_campaign: C71
 next_campaign: C71
 latest_campaign_done: C70
-updated_at_utc: '2026-12-24T20:38:34Z'
-handoff_refreshed_at_utc: '2026-12-24T20:38:34Z'
+updated_at_utc: '2026-12-24T22:12:29Z'
+handoff_refreshed_at_utc: '2026-12-24T22:12:29Z'

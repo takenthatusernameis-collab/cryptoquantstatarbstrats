@@ -81,7 +81,7 @@ FEATURE_META = cache_dir / "campaign71_leveldev_features.meta.json"
 METRICS_CACHE = cache_dir / "campaign71_leveldev_metrics.npz"
 
 # ---- pre-registered grid ----
-SIGNALS = c71feat.SIGNALS_DEV          # 8 DEV signals (*_real / *_placebo)
+SIGNALS = c71feat.SIGNALS_DEV + c71feat.SIGNALS_PLACEBO  # 8 DEV signals (*_real / *_placebo)
 REAL_SIGNALS = c71feat.SIGNALS_DEV[:4]  # 4 real signals
 PLACEBO_SIGNALS = c71feat.SIGNALS_PLACEBO  # 4 placebo signals
 # 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost = 2592 = N_TRIALS
@@ -282,23 +282,29 @@ def _seasonal_sharpe_corr(net_bar: np.ndarray, bx: "_BucketIndex",
 
 # ------------------------------------------------------- measure computation
 def _rolling_mean_std(x: np.ndarray, L: int) -> tuple[np.ndarray, np.ndarray]:
-    """Causal trailing mean/std of x over window L (including current bar).
-    First L-1 bars: nan."""
+    """Causal trailing mean/std of x over window L (including current bar), applied
+    along the last (time) axis with all leading axes (assets) vectorized.  NaN-aware:
+    NaN values are excluded from the window sum/count; windows with no finite values
+    yield nan.  First L-1 bars: nan."""
     x = np.asarray(x, dtype=np.float64)
-    T = len(x)
-    mean = np.full(T, np.nan, dtype=np.float64)
-    std = np.full(T, np.nan, dtype=np.float64)
+    T = x.shape[-1]
+    mean = np.full_like(x, np.nan, dtype=np.float64)
+    std = np.full_like(x, np.nan, dtype=np.float64)
     if T < L:
         return mean, std
-    cs = np.concatenate([[0.0], np.cumsum(x)])
-    cs2 = np.concatenate([[0.0], np.cumsum(x * x)])
-    for t in range(L - 1, T):
-        s = cs[t + 1] - cs[t + 1 - L]
-        s2 = cs2[t + 1] - cs2[t + 1 - L]
-        m = s / L
-        v = s2 / L - m * m
-        mean[t] = m
-        std[t] = np.sqrt(max(v, 0.0))
+    xf = np.where(np.isfinite(x), x, 0.0)
+    fin = np.isfinite(x).astype(np.float64)
+    cs = np.concatenate([np.zeros_like(x[..., :1]), np.cumsum(xf, axis=-1)], axis=-1)
+    cs2 = np.concatenate([np.zeros_like(x[..., :1]), np.cumsum(xf * xf, axis=-1)], axis=-1)
+    cfn = np.concatenate([np.zeros_like(x[..., :1]), np.cumsum(fin, axis=-1)], axis=-1)
+    s = cs[..., L:] - cs[..., :T - L + 1]
+    s2 = cs2[..., L:] - cs2[..., :T - L + 1]
+    cnt = cfn[..., L:] - cfn[..., :T - L + 1]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        m = np.where(cnt > 0, s / np.maximum(cnt, 1.0), np.nan)
+        v = s2 / np.maximum(cnt, 1.0) - m * m
+        mean[..., L - 1:] = np.where(cnt > 0, m, np.nan)
+        std[..., L - 1:] = np.where(cnt > 0, np.sqrt(np.maximum(v, 0.0)), np.nan)
     return mean, std
 
 
@@ -335,9 +341,9 @@ def build_scores(underlying: dict, bucket: np.ndarray, lookbacks: tuple[int, ...
         d = np.asarray(d, dtype=np.float64)  # (n_assets, T)
         n_assets, T = d.shape
         # causal trailing z of d over L
-        d_mean, d_std = _rolling_mean_std(d, L)
+        d_mean, d_std = _rolling_mean_std(d, L)  # (n_assets, T)
         with np.errstate(divide="ignore", invalid="ignore"):
-            z = (d - d_mean[:, None]) / np.where(d_std[:, None] > 0, d_std[:, None], np.nan)
+            z = (d - d_mean) / np.where(d_std > 0, d_std, np.nan)
         z = np.where(np.isfinite(z), z, np.nan)
         # derive measure from z (causal trailing stats over L)
         m = _measure_from_z(z, L, measure)  # (n_assets, T)
@@ -489,11 +495,14 @@ def main():
         pval = one_sided_p(pnl)
 
         # matched placebo surrogate on the identical parameter config (attribution only)
-        ps = MATCHED_PLACEBO[sig]
-        pgross_bar, pturn_bar, pgross_total, pturn_total = get_gross_turn(ps, L, H)
-        pnl_p = pgross_total - cost * pturn_total / n_assets
-        psd = float(np.std(pnl_p))
-        psharpe = float(np.mean(pnl_p) / psd) if psd > 0 else np.nan
+        ps = MATCHED_PLACEBO.get(sig)
+        if ps is None:
+            psharpe = float("nan")
+        else:
+            pgross_bar, pturn_bar, pgross_total, pturn_total = get_gross_turn(ps, L, H)
+            pnl_p = pgross_total - cost * pturn_total / n_assets
+            psd = float(np.std(pnl_p))
+            psharpe = float(np.mean(pnl_p) / psd) if psd > 0 else np.nan
 
         results.append({
             "signal": sig,

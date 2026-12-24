@@ -1,0 +1,73 @@
+{
+  "generated_at_utc": "20261224T220240Z",
+  "campaign": 71,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign71_leveldev_5m.meta.json",
+  "source_panel_meta_sha256": "cb2242cb503ca5acb00f0c161ac80f1ea6e87c693f3fc76f02a0577f0e384a1f",
+  "source_panel_provenance_sha256": "fd5db61b7aef9c806b477c7ed56a3602c63686059b86825258f978aea8fe49c1",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "real_key": "d_real",
+  "placebo_key": "d_placebo",
+  "signals_dev": [
+    "level_dev_real",
+    "level_abs_dev_real",
+    "level_volnorm_real",
+    "level_rel_real"
+  ],
+  "signals_placebo": [
+    "level_dev_placebo",
+    "level_abs_dev_placebo",
+    "level_volnorm_placebo",
+    "level_rel_placebo"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "c71_params": {
+    "measure": "cross_sectional_price_level_median_deviation_mean_reversion",
+    "measures": [
+      "level_dev",
+      "level_abs_dev",
+      "level_volnorm",
+      "level_rel"
+    ],
+    "signals_dev": [
+      "level_dev_real",
+      "level_abs_dev_real",
+      "level_volnorm_real",
+      "level_rel_real"
+    ],
+    "signals_placebo": [
+      "level_dev_placebo",
+      "level_abs_dev_placebo",
+      "level_volnorm_placebo",
+      "level_rel_placebo"
+    ],
+    "placebo_seed": 20261705,
+    "placebo": "per_asset_iid_permute_of_d",
+    "standardization": "causal trailing z of cross-sectional median deviation d over lookback L; four measures {level_dev, level_abs_dev, level_volnorm, level_rel} for real + iid-permuted-placebo = eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "b89afb75961d3eb0f5f10dbf6a272bb28698e5a7746d36223f2e9ea25227a40c",
+  "feature_meta_sha256": "447fcd24594e37b94f6f16940111819916944c619bf7f8f6a2d5d90706789545"
+}

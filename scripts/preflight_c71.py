@@ -1,40 +1,33 @@
 #!/usr/bin/env python3
 """C71 preflight: fail-closed verification of the real C71 USDT-M price-only
-cross-sectional median-envelope distance feature cache before the C71 runner
-sweeps the pre-registered costed OOS grid.
+cross-sectional price-level median-deviation mean-reversion feature cache
+before the C71 runner sweeps the pre-registered costed OOS grid.
 
 Verifies:
 - the per-asset float32 ``.npz`` shards exist under
-  ``data/cache/campaign71_medenv_5m/`` and every shard SHA256 + byte size
+  ``data/cache/campaign71_leveldev_5m/`` and every shard SHA256 + byte size
   matches the meta manifest;
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
-  no network ingest, no resampling), interval=5m, source campaign=312, source
+  no network ingest, no resampling), interval=5m, source campaign=70, source
   host intact, every shard < 100 MB (GitHub push limit), and the total cache
   under the 100 MB budget;
 - the common 5m grid is non-empty and inside 2023-01..2025-12;
 - all 10 symbols present with finite, positive perp_close AND finite
-  log_return, log_price, abs_ret, sign on the common grid (derived from
-  perp_close, log_price=log(perp_close), r[0]=0, sign[0]=0);
-- the ``funding_rate`` leg is present and all-NaN (control only; USDT-M
-  funding is unreachable in this environment);
-- PRE-REGISTERED raw NaN policy fail-closed gate: perp_close, log_return,
-  log_price, abs_ret, sign carry ZERO NaN (real, gap-free derived inputs);
-  funding all-NaN;
-- MEDIAN-ENVELOPE parameters recorded (W_MED=256, MIN_WINDOW=64,
-  measures {level_dev, level_abs_dev, level_volnorm, level_rel, mean_dev,
-  mean_abs_dev, range_position, log_med_ratio}, estimator=trailing
-  median-envelope price-level distance with 0 on degenerate windows and 0 for
-  the first W_MED-1 bars, dev_keys 8, placebo_keys 4, signals_dev 8 *_dev,
-  signals_placebo 4, placebo per-asset circular shift of log_price,
-  seed 20261704-derived);
+  log_price (log_price=log(perp_close)) AND finite d on the common grid;
+- PRE-REGISTERED raw NaN policy fail-closed gate: perp_close, log_price, d
+  carry ZERO NaN (real, gap-free derived inputs);
+- C71 level-deviation parameters recorded (measures
+  {level_dev, level_abs_dev, level_volnorm, level_rel} x {real,
+  iid-permuted-placebo} = 8 DEV signals, d_i[t] = log_price_i[t] -
+  median_j(log_price_j[t]) per bar, z_i[t,L] = causal trailing z of d over
+  lookback L, placebo = per-asset iid permutation of d, seed 20261705-derived);
 - the features npz + feature meta exist and are faithful: features SHA256
-  matches the feature meta, 12 arrays (8 real DEV + 4 placebo) each shaped
-  (n_assets, n_grid_bars), and the recorded median-envelope params match the
+  matches the feature meta, 2 arrays (d_real, d_placebo) each shaped
+  (n_assets, n_grid_bars), and the recorded level-deviation params match the
   panel meta;
 - feature NaN policy: finite fractions per key are reported and must be
-  positive (median-envelope distance 0 for the first W_MED-1 bars and on
-  degenerate windows; runner z-score NaN where baseline min_periods/std
-  degenerate; NaN-score bars weight 0).
+  positive (runner z-score NaN where baseline min_periods/std degenerate;
+  NaN-score bars weight 0).
 
 Never fetches, imputes, resamples, or fabricates data. Exit 0 iff ready:true.
 """
@@ -49,89 +42,73 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CACHE_DIR = ROOT / "data" / "cache" / "campaign71_medenv_5m"
-CACHE_META = ROOT / "data" / "cache" / "campaign71_medenv_5m.meta.json"
-CACHE_PROV = ROOT / "data" / "cache" / "campaign71_medenv_5m.provenance.json"
-FEATURES_CACHE = ROOT / "data" / "cache" / "campaign71_medenv_features.npz"
-FEATURE_META = ROOT / "data" / "cache" / "campaign71_medenv_features.meta.json"
+CACHE_DIR = ROOT / "data" / "cache" / "campaign71_leveldev_5m"
+CACHE_META = ROOT / "data" / "cache" / "campaign71_leveldev_5m.meta.json"
+CACHE_PROV = ROOT / "data" / "cache" / "campaign71_leveldev_5m.provenance.json"
+FEATURES_CACHE = ROOT / "data" / "cache" / "campaign71_leveldev_features.npz"
+FEATURE_META = ROOT / "data" / "cache" / "campaign71_leveldev_features.meta.json"
 PUSH_LIMIT_BYTES = 100_000_000
 CACHE_BUDGET_BYTES = 100_000_000
 
 EXPECTED_INTERVAL = "5m"
 EXPECTED_SOURCE_INTERVAL = "usdt_m_5m_klines_taker_delta_ms"
-EXPECTED_SOURCE_CAMPAIGN = 312
+EXPECTED_SOURCE_CAMPAIGN = 70
 N_SYMBOLS = 10
 
-FIELDS = ["index_ms", "perp_close", "log_return", "log_price",
-          "abs_ret", "funding_rate", "sign"]
-W_MED = 256
-MIN_WINDOW = 64
-DEV_KEYS = ["med_dev", "med_abs_dev", "med_volnorm_dev", "med_ratio_dev",
-            "mean_z_dev", "mean_abs_z_dev", "range_position_dev", "log_med_ratio_dev"]
-PLACEBO_KEYS = ["p_med_dev", "p_med_abs_dev", "p_med_volnorm_dev", "p_med_ratio_dev"]
-SIGNALS_DEV = list(DEV_KEYS)
-SIGNALS_PLACEBO = list(PLACEBO_KEYS)
-EXPECTED_FEATURE_KEYS = DEV_KEYS + PLACEBO_KEYS
-EXPECTED_PLACEBO_SEED = 20261704
+FIELDS = ["index_ms", "perp_close", "log_price", "d"]
+REAL_KEY = "d_real"
+PLACEBO_KEY = "d_placebo"
+EXPECTED_FEATURE_KEYS = [REAL_KEY, PLACEBO_KEY]
+PLACEBO_SEED = 20261705
+EPS = 1e-12
 
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _feature_integrity_report(pc: np.ndarray, lr: np.ndarray, lp: np.ndarray,
-                              ar: np.ndarray, fr: np.ndarray,
-                              sg: np.ndarray) -> dict:
-    lr_nan = int(np.isnan(lr).sum())
+def _feature_integrity_report(pc: np.ndarray, lp: np.ndarray,
+                              d: np.ndarray) -> dict:
     lp_nan = int(np.isnan(lp).sum())
-    ar_nan = int(np.isnan(ar).sum())
-    sg_nan = int(np.isnan(sg.astype(float)).sum())
-    raw_nan_total = int(np.isnan(pc).sum()) + lr_nan + lp_nan + ar_nan + sg_nan
+    d_nan = int(np.isnan(d).sum())
+    raw_nan_total = int(np.isnan(pc).sum()) + lp_nan + d_nan
     log_price_ok = bool(np.isfinite(lp).all()
                         and np.allclose(lp, np.log(pc), rtol=0.0, atol=1e-5))
     return {
         "len": int(len(pc)),
         "perp_close_all_finite": bool(np.isfinite(pc).all()),
         "perp_close_all_positive": bool((pc[np.isfinite(pc)] > 0).all()) if np.isfinite(pc).any() else False,
-        "log_return_nan": lr_nan,
-        "log_return_all_finite": bool(np.isfinite(lr).all()),
-        "log_return_first_zero": bool(len(lr) > 0 and lr[0] == 0.0),
         "log_price_nan": lp_nan,
         "log_price_all_finite": bool(np.isfinite(lp).all()),
         "log_price_equals_log_close": log_price_ok,
-        "abs_ret_nan": ar_nan,
-        "abs_ret_all_finite": bool(np.isfinite(ar).all()),
-        "abs_ret_nonnegative": bool((ar[np.isfinite(ar)] >= 0).all()) if np.isfinite(ar).any() else False,
-        "sign_nan": sg_nan,
-        "sign_all_finite": bool(np.isfinite(sg.astype(float)).all()),
-        "sign_values_valid": bool(np.isin(sg, [-1, 0, 1]).all()),
-        "funding_all_nan_control_only": bool(np.isnan(fr).all()),
+        "d_nan": d_nan,
+        "d_all_finite": bool(np.isfinite(d).all()),
         "raw_nan_total": raw_nan_total,
         "ok": bool(np.isfinite(pc).all() and (pc[np.isfinite(pc)] > 0).all()
-                   and np.isfinite(lr).all()
+                   and np.isfinite(lp).all()
                    and log_price_ok
-                   and np.isfinite(ar).all()
-                   and np.isfinite(sg.astype(float)).all()
-                   and np.isnan(fr).all()
+                   and np.isfinite(d).all()
                    and raw_nan_total == 0),
     }
 
 
-def _medenv_params_ok(hp: dict) -> bool:
+def _leveldev_params_ok(hp: dict) -> bool:
+    measures = list(hp.get("measures") or [])
     return (
-        hp.get("measure") == "cross_sectional_price_level_median_envelope_distance"
-        and int(hp.get("window_W") or 0) == W_MED
-        and int(hp.get("min_window") or 0) == MIN_WINDOW
-        and list(hp.get("dev_keys") or []) == DEV_KEYS
-        and list(hp.get("placebo_keys") or []) == PLACEBO_KEYS
-        and list(hp.get("signals_dev") or []) == SIGNALS_DEV
-        and list(hp.get("signals_placebo") or []) == PLACEBO_KEYS
-        and int(hp.get("placebo_seed") or 0) == EXPECTED_PLACEBO_SEED
-        and hp.get("placebo") == "per_asset_circular_shift_of_log_price"
-        and set(["med_dev", "med_abs_dev", "med_volnorm_dev", "med_ratio_dev",
-                 "mean_z_dev", "mean_abs_z_dev", "range_position_dev", "log_med_ratio_dev"]
-                ).issubset(set(hp.get("measures") or []))
-        and f"W_MED={W_MED}" in str(hp.get("standardization") or "")
+        hp.get("measure") == "cross_sectional_price_level_median_deviation_mean_reversion"
+        and set(["level_dev", "level_abs_dev", "level_volnorm", "level_rel"]
+                ).issubset(set(measures))
+        and list(hp.get("signals_dev") or []) == [
+            "level_dev_real", "level_abs_dev_real", "level_volnorm_real",
+            "level_rel_real"]
+        and list(hp.get("signals_placebo") or []) == [
+            "level_dev_placebo", "level_abs_dev_placebo",
+            "level_volnorm_placebo", "level_rel_placebo"]
+        and int(hp.get("placebo_seed") or 0) == PLACEBO_SEED
+        and hp.get("placebo") == "per_asset_iid_permute_of_d"
+        and "z" in str(hp.get("standardization") or "")
+        and "lookback" in str(hp.get("standardization") or "")
+        and (hp.get("d_definition") is None or "median_j(log_price_j[t])" in str(hp.get("d_definition") or ""))
     )
 
 
@@ -176,7 +153,7 @@ def main() -> int:
         shard_ok &= ok
 
     total_shard_bytes = sum(int(v) for v in shard_bytes_meta.values())
-    hp = meta.get("medenv_params", {}) or {}
+    hp = meta.get("c71_params", {}) or {}
     flags_ok = (
         meta.get("interval") == EXPECTED_INTERVAL
         and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
@@ -194,7 +171,7 @@ def main() -> int:
         and int(meta.get("max_shard_bytes") or 0) < PUSH_LIMIT_BYTES
         and int(meta.get("total_shard_bytes") or 0) < CACHE_BUDGET_BYTES
         and meta.get("fields") == FIELDS
-        and _medenv_params_ok(hp)
+        and _leveldev_params_ok(hp)
     )
     checks["meta"] = {
         "interval": meta.get("interval"),
@@ -210,7 +187,7 @@ def main() -> int:
         "executed_fills": meta.get("executed_fills"),
         "storage": meta.get("storage"),
         "fields": meta.get("fields"),
-        "medenv_params": hp,
+        "c71_params": hp,
         "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
         "total_shard_mb": round(int(meta.get("total_shard_bytes") or 0) / 1e6, 2),
         "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
@@ -223,7 +200,7 @@ def main() -> int:
         "ok": bool(flags_ok),
     }
     if not flags_ok:
-        blocked.append("C71 meta flags/interval/source/no-network/no-resample/size/fields/medenv params mismatch")
+        blocked.append("C71 meta flags/interval/source/no-network/no-resample/size/fields/leveldev params mismatch")
     checks["shards"] = {"n_shards": len(shard_sha_meta), "ok": bool(shard_ok), "detail": shard_detail}
     if not shard_ok:
         blocked.append("one or more C71 shards missing / sha or size mismatch / over push limit")
@@ -278,12 +255,9 @@ def main() -> int:
                     d["grid_match"] = False
                     ok = False
             pc = np.asarray(z["perp_close"], dtype=float)
-            lr = np.asarray(z["log_return"], dtype=float)
             lp = np.asarray(z["log_price"], dtype=float)
-            ar = np.asarray(z["abs_ret"], dtype=float)
-            fr = np.asarray(z["funding_rate"], dtype=float)
-            sg = np.asarray(z["sign"], dtype=int)
-        rep = _feature_integrity_report(pc, lr, lp, ar, fr, sg)
+            dv = np.asarray(z["d"], dtype=float)
+        rep = _feature_integrity_report(pc, lp, dv)
         d["fields"] = rep
         feature_integrity[s] = rep
         ok &= rep["ok"]
@@ -293,16 +267,13 @@ def main() -> int:
 
     checks["per_symbol"] = {"n_symbols": n_symbols, "detail": detail, "ok": bool(all_ok)}
     if not all_ok:
-        blocked.append("one or more C71 symbols failed perp_close/log_return/abs_ret/sign/funding/grid checks")
+        blocked.append("one or more C71 symbols failed perp_close/log_price/d/grid checks")
     fi_ok = bool(feature_integrity and all(v.get("ok") is True for v in feature_integrity.values()))
     raw_nan_total = int(sum(v.get("raw_nan_total", 0) for v in feature_integrity.values()))
     checks["feature_integrity"] = {
         "ok": fi_ok,
         "raw_nan_total": raw_nan_total,
-        "policy": "perp_close/log_return/log_price/abs_ret/sign carry ZERO NaN; "
-                  "log_price=log(perp_close); funding_rate all-NaN control; "
-                  "rolling median-envelope price-level distance is 0 for the first "
-                  f"W_MED={W_MED} bars and on degenerate windows; "
+        "policy": "perp_close/log_price/d carry ZERO NaN; log_price=log(perp_close); "
                   "runner z-score NaN where baseline min_periods/std degenerate; "
                   "NaN-score bars weight 0.",
         "per_shard": feature_integrity,
@@ -343,8 +314,8 @@ def main() -> int:
                         f_ok = False
         except Exception:  # noqa: BLE001
             f_ok = False
-        fhp = fmeta.get("medenv_params", {}) or {}
-        if not _medenv_params_ok(fhp):
+        fhp = fmeta.get("c71_params", {}) or {}
+        if not _leveldev_params_ok(fhp):
             f_ok = False
         if fmeta.get("real_data_only") is not True or fmeta.get("fabricated_data") is not False:
             f_ok = False
@@ -368,7 +339,7 @@ def main() -> int:
             "n_assets": n_symbols,
             "n_bars": n_grid,
             "keys": EXPECTED_FEATURE_KEYS,
-            "medenv_params": fhp,
+            "c71_params": fhp,
             "finite_report": finite_report,
         }
         if not f_ok:
