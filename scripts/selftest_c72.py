@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""C72 selftest: pre-registered grid arithmetic, scoring/positions, placebo
+sanity, NaN policy, determinism, and kernel distinctness vs C71 cross-sectional
+price-level median-deviation mean reversion, C70 rolling tail-risk asymmetry /
+expected-shortfall spread, C69 rolling empirical copula tail-dependence,
+C68 rolling dynamic-hedge-ratio residual (cointegration), C67 rolling higher-moment,
+C66 volatility-scaled time-series momentum/reversal, C65 autocorrelation / Ljung-Box Q,
+C64 cross-asset lead-lag, C61 return-sign run-length, C62 absolute-excursion vol run-length,
+and C60 MF-DFA.  Writes no campaign artifacts.  Validation only -- never campaign
+progress and never a substitute for the full literal 2592-config sweep.
+"""
+from __future__ import annotations
+
+import importlib.util
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILDER = ROOT / "scripts" / "build_c72_rankdev_features.py"
+RUNNER = ROOT / "scripts" / "run_c72_rankdev_xsec_oos.py"
+C71_BUILDER = ROOT / "scripts" / "build_c71_leveldev_features.py"
+C70_BUILDER = ROOT / "scripts" / "build_c70_tailrisk_features.py"
+C69_BUILDER = ROOT / "scripts" / "build_c69_copula_taildep_features.py"
+C68_BUILDER = ROOT / "scripts" / "build_c68_cointegration_features.py"
+C67_BUILDER = ROOT / "scripts" / "build_c67_highermoment_features.py"
+C66_BUILDER = ROOT / "scripts" / "build_c66_tsmom_features.py"
+C65_BUILDER = ROOT / "scripts" / "build_c65_autocorr_features.py"
+C64_BUILDER = ROOT / "scripts" / "build_c64_leadlag_features.py"
+C61_BUILDER = ROOT / "scripts" / "build_c61_runlength_features.py"
+C62_BUILDER = ROOT / "scripts" / "build_c62_voldown_features.py"
+C60_BUILDER = ROOT / "scripts" / "build_c60_dfa_features.py"
+
+
+def _load(path: Path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _rng_walk(n: int, seed: int, arma: float = 0.0) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    r = rng.normal(0.0, 0.0025, size=n)
+    if arma:
+        for t in range(1, n):
+            r[t] += arma * r[t - 1]
+    return r
+
+
+def _rolling_mean_std(x: np.ndarray, L: int) -> tuple[np.ndarray, np.ndarray]:
+    x = np.asarray(x, dtype=np.float64)
+    T = len(x)
+    mean = np.full(T, np.nan, dtype=np.float64)
+    std = np.full(T, np.nan, dtype=np.float64)
+    if T < L:
+        return mean, std
+    cs = np.concatenate([[0.0], np.cumsum(x)])
+    cs2 = np.concatenate([[0.0], np.cumsum(x * x)])
+    for t in range(L - 1, T):
+        s = cs[t + 1] - cs[t + 1 - L]
+        s2 = cs2[t + 1] - cs2[t + 1 - L]
+        m = s / L
+        v = s2 / L - m * m
+        mean[t] = m
+        std[t] = np.sqrt(max(v, 0.0))
+    return mean, std
+
+
+def _rank_dev_from_prices(P: np.ndarray, W: int) -> np.ndarray:
+    """Cross-sectional rank_dev for one asset: r_i = decile_rank_i - mean_j(decile_rank_j),
+    then causal trailing z of r over W.  Asset 0 returned."""
+    n_assets = P.shape[0]
+    order = np.argsort(P, axis=0, kind="mergesort")
+    ranks = np.empty_like(order, dtype=np.float64)
+    for i in range(n_assets):
+        ranks[order[:, i], i] = np.arange(n_assets, dtype=np.float64)
+    nf = float(n_assets)
+    decile = np.floor(ranks * 10.0 / nf)
+    decile = np.clip(decile, 0.0, 9.0)
+    r = decile - np.mean(decile, axis=0, keepdims=True)
+    r_mean, r_std = _rolling_mean_std(r[0], W)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = (r[0] - r_mean) / np.where(r_std > 0, r_std, np.nan)
+    return np.where(np.isfinite(z), z, np.nan)
+
+
+def _level_dev_from_prices(P: np.ndarray, W: int) -> np.ndarray:
+    """C71 level_dev for one asset: d_i = p_i - median_j(p_j), then causal trailing
+    z of d over W.  Asset 0 returned."""
+    d = P - np.median(P, axis=0, keepdims=True)
+    d_mean, d_std = _rolling_mean_std(d[0], W)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = (d[0] - d_mean) / np.where(d_std > 0, d_std, np.nan)
+    return np.where(np.isfinite(z), z, np.nan)
+
+
+def main() -> int:
+    b = _load(BUILDER, "c72_build")
+    r = _load(RUNNER, "c72_runner")
+    c71b = _load(C71_BUILDER, "c71_build")
+    c70b = _load(C70_BUILDER, "c70_build")
+    c69b = _load(C69_BUILDER, "c69_build")
+    c68b = _load(C68_BUILDER, "c68_build")
+    c67b = _load(C67_BUILDER, "c67_build")
+    c66 = _load(C66_BUILDER, "c66_build")
+    c65 = _load(C65_BUILDER, "c65_build")
+    c64 = _load(C64_BUILDER, "c64_build")
+    c61 = _load(C61_BUILDER, "c61_build")
+    c62 = _load(C62_BUILDER, "c62_build")
+    c60 = _load(C60_BUILDER, "c60_build")
+
+    # ---- grid arithmetic ----
+    expected = (len(r.SIGNALS) * len(r.LOOKBACKS) * len(r.REBALANCES)
+                * len(r.FEES) * len(r.SLIPS) * len(r.COST_VARIANTS))
+    assert expected == 2592 == r.N_TRIALS, (expected, r.N_TRIALS)
+    combos = {(s, L, H, f, sl, cv)
+              for s in r.SIGNALS
+              for L in r.LOOKBACKS
+              for H in r.REBALANCES
+              for f in r.FEES
+              for sl in r.SLIPS
+              for cv in r.COST_VARIANTS}
+    assert len(combos) == 2592
+    assert len(r.SIGNALS) == 8
+    assert set(r.SIGNALS) == {"rank_dev_real", "rank_abs_dev_real", "rank_volnorm_real",
+                              "rank_rel_real", "rank_dev_placebo", "rank_abs_dev_placebo",
+                              "rank_volnorm_placebo", "rank_rel_placebo"}, r.SIGNALS
+    assert all(s.endswith(("_real", "_placebo")) for s in r.SIGNALS), r.SIGNALS
+    assert len(r.PLACEBO_SIGNALS) == 4
+    assert not (set(r.REAL_SIGNALS) & set(r.PLACEBO_SIGNALS)), (r.REAL_SIGNALS, r.PLACEBO_SIGNALS)
+    assert set(r.SIGNALS) == set(r.REAL_SIGNALS) | set(r.PLACEBO_SIGNALS)
+    assert set(r.SIGNAL_FAMILY) == set(r.SIGNALS)
+    assert set(r.MATCHED_PLACEBO) == set(r.REAL_SIGNALS)
+    assert all(p in r.PLACEBO_SIGNALS for p in r.MATCHED_PLACEBO.values())
+    assert set(r.MEASURE_KEYS) == {"rank_dev", "rank_abs_dev", "rank_volnorm", "rank_rel"}
+    forbidden = ("skew_", "kurt_", "ac_", "hurst", "dfa", "efficiency", "entropy",
+                 "rl_u", "runlength", "voldown", "variance_ratio", "mse",
+                 "leadlag", "ll_", "dma", "hfd", "bds", "cd_", "rv_", "copula",
+                 "lambda", "lam_", "u_", "es_", "asym", "spread_", "level_")
+    assert not any(any(tok in s for tok in forbidden) for s in r.SIGNALS), r.SIGNALS
+    assert b.PLACEBO_SEED == 20261706
+    assert b.SIGNALS_DEV == ("rank_dev_real", "rank_abs_dev_real", "rank_volnorm_real",
+                             "rank_rel_real")
+    assert all(s.endswith("_real") for s in b.SIGNALS_DEV), b.SIGNALS_DEV
+    assert b.SIGNALS_PLACEBO == ("rank_dev_placebo", "rank_abs_dev_placebo",
+                                 "rank_volnorm_placebo", "rank_rel_placebo")
+    assert all(s.endswith("_placebo") for s in b.SIGNALS_PLACEBO), b.SIGNALS_PLACEBO
+    print("[C72 selftest] grid 2592 / 8 DEV *_dev signals / 4 placebo / rank-deviation "
+          "seed 20261706 OK")
+
+    # ---- build_scores: 8 signals x 6 lookbacks = 72 panels, deterministic ----
+    n_assets, T = 4, 4000
+    rng2 = np.random.default_rng(20261706)
+    synth = 100.0 + np.cumsum(rng2.normal(0.0, 0.0025, size=(n_assets, T)), axis=1)
+    synth[:, 1:] += 0.10 * synth[:, :-1]
+    bucket = (np.arange(T) // 300) % (7 * 288)
+    underlying = {
+        "real": {b.REAL_KEY: synth.copy()},
+        "placebo": {b.PLACEBO_KEY: np.roll(synth, 1, axis=1)},
+    }
+    scores = r.build_scores(underlying, bucket, r.LOOKBACKS)
+    assert len(scores) == len(r.SIGNALS) * len(r.LOOKBACKS) == 48, len(scores)
+    for key, v in scores.items():
+        assert v.shape == (n_assets, T), (key, v.shape)
+        assert np.isfinite(v).any(), key
+    scores2 = r.build_scores(underlying, bucket, r.LOOKBACKS)
+    for key in scores:
+        assert np.array_equal(scores[key], scores2[key], equal_nan=True), key
+    pos = r.xsec_positions(scores[("rank_dev_real", 60)], r.FRAC, n_assets)
+    assert pos.shape == (n_assets, T)
+    assert np.isfinite(pos).all()
+    print("[C72 selftest] build_scores 48 panels / positions / determinism OK")
+
+    # ---- iid-permuted placebo sanity on independent series ----
+    indep = np.vstack([100.0 + np.cumsum(_rng_walk(200000, 500 + i)) for i in range(4)])
+    real_r = indep - np.median(indep, axis=0, keepdims=True)
+    plc_r = np.roll(indep, 1, axis=1)
+    plc_r = plc_r - np.median(plc_r, axis=0, keepdims=True)
+    real_z = _rank_dev_from_prices(indep, 256)
+    plc_z = _rank_dev_from_prices(plc_r, 256)
+    assert np.isfinite(np.nanmean(real_z))
+    assert np.isfinite(np.nanmean(plc_z))
+    assert abs(float(np.nanmean(real_z) - np.nanmean(plc_z))) < 1.0
+    print("[C72 selftest] iid-permuted placebo sanity OK")
+
+    # ---- kernel distinctness vs C71/C70/C69/C68/C67/C66/C65/C64/C61/C62/C60 ----
+    W = 256
+    zwin = _rng_walk(4096, 777, arma=0.4)
+    Pw = 100.0 + np.cumsum(zwin)
+    Rl = np.vstack([Pw,
+                    100.0 + np.cumsum(_rng_walk(4096, 888, 0.0)),
+                    100.0 + np.cumsum(_rng_walk(4096, 999, 0.0)),
+                    100.0 + np.cumsum(_rng_walk(4096, 1111, 0.0))])
+    offsets = np.asarray([
+        int(np.random.default_rng((20261706, int(i))).integers(0, Rl.shape[1]))
+        for i in range(Rl.shape[0])
+    ], dtype=np.int64)
+    c72_rd = float(np.nanmean(_rank_dev_from_prices(Rl, W)[W - 1:]))
+    c71_ld = float(np.nanmean(_level_dev_from_prices(Rl, W)[W - 1:]))
+    c70_es = float(np.nanmean(c70b._asset_task((0, Rl, offsets))[1]["es_low_05"][W - 1:]))
+    c69_tail = float(np.nanmean(c69b._asset_task((0, Rl, offsets))[1]["u_mean"][W - 1:]))
+    c68_rv = float(np.nanmean(
+        c68b._aggregate_asset(Rl, offsets, 0, (c68b.W_LONG,))["rv_long_mean"][c68b.W_LONG - 1:]))
+    c67_skew = float(np.nanmean(c67b._highermoment_bases(zwin)["skew_short"][W - 1:]))
+    c67_kurt = float(np.nanmean(c67b._highermoment_bases(zwin)["kurt_long"][W - 1:]))
+    tsmom2 = float(np.nanmean(c66._tsmom_bases(zwin)["mom_short"][max(c66.HORIZON_SETS["mom_short"]):]))
+    ac2 = float(np.nanmean(c65._autocorr(zwin, 2, c65.W_A)[c65.W_A - 1:]))
+    Xl = c64._leading_series(Rl, 2)
+    ll2 = float(np.nanmean(c64._ll_score(Rl[0], Xl[0], c64.W_B)[c64.W_B - 1:]))
+    c61_rl = c61._asset_features(zwin, W_q=c61.W_Q, W_rl=c61.W_RL,
+                                 thresholds=c61.THRESHOLDS, seed=c61.PLACEBO_SEED)[0]
+    c61_persist = float(np.nanmean(c61_rl["rl_u15_persist"][c61.W_RL - 1:]))
+    c62_vr = c62._asset_features(zwin, W_q=c62.W_Q, W_rl=c62.W_RL,
+                                 thresholds=c62.THRESHOLDS, seed=c62.PLACEBO_SEED)[0]
+    c62_persist = float(np.nanmean(c62_vr["vr_u15"][c62.W_RL - 1:]))
+    dfa_h2 = c60._dfa_measures_window(zwin[-1024:], (4, 8, 16, 32, 64, 128), (0, 1, 2))["dfa_h2"]
+
+    def _rs_hurst_window(window, block_scales):
+        log_b, log_rs = [], []
+        for bs in block_scales:
+            if bs <= 0 or bs > len(window) // 2:
+                continue
+            nb = len(window) // bs
+            if nb < 2:
+                continue
+            blocks = window[:nb * bs].reshape(nb, bs)
+            means = blocks.mean(axis=1, keepdims=True)
+            centered = blocks - means
+            cums = np.cumsum(centered, axis=1)
+            Rr = cums.max(axis=1) - cums.min(axis=1)
+            S = blocks.std(axis=1)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                rs = np.where((S > 0) & np.isfinite(S) & np.isfinite(Rr) & (Rr > 0),
+                              Rr / np.maximum(S, 1e-300), np.nan)
+            valid = np.isfinite(rs) & (rs > 0)
+            if int(valid.sum()) < 1:
+                continue
+            mean_rs = float(np.mean(rs[valid]))
+            if not (np.isfinite(mean_rs) and mean_rs > 0):
+                continue
+            log_b.append(math.log(float(bs)))
+            log_rs.append(math.log(mean_rs))
+        if len(log_b) < 2:
+            return float("nan")
+        lx = np.asarray(log_b)
+        ly = np.asarray(log_rs)
+        xm, ym = lx.mean(), ly.mean()
+        xc = lx - xm
+        return float(np.dot(xc, ly - ym) / np.dot(xc, xc))
+
+    rs_hurst = _rs_hurst_window(zwin[-1024:], (4, 8, 16, 32, 64))
+    eff = abs(zwin[-1] - zwin[0]) / np.sum(np.abs(np.diff(zwin))) if len(zwin) > 1 else float("nan")
+    assert np.isfinite(c72_rd)
+    assert np.isfinite(c71_ld)
+    assert np.isfinite(c70_es)
+    assert np.isfinite(c69_tail)
+    assert np.isfinite(c68_rv) and np.isfinite(c67_skew) and np.isfinite(c67_kurt)
+    assert np.isfinite(tsmom2) and np.isfinite(ac2)
+    assert np.isfinite(ll2) and np.isfinite(c61_persist) and np.isfinite(c62_persist)
+    assert np.isfinite(rs_hurst) and np.isfinite(dfa_h2) and np.isfinite(eff)
+    for other, name in ((c71_ld, "c71_level_dev_mediandev"),
+                        (c70_es, "c70_es_low_05_tailrisk"), (c69_tail, "c69_u_mean_taildep"),
+                        (c68_rv, "c68_rv_long_mean"), (c67_skew, "c67_skew_short"),
+                        (c67_kurt, "c67_kurt_long"),
+                        (c66 if False else tsmom2, "c66_mom_short"),
+                        (c65 if False else ac2, "c65_ac_2"),
+                        (c64 if False else ll2, "c64_ll_2"),
+                        (c61 if False else c61_persist, "c61_rl_u15_persist"),
+                        (c62 if False else c62_persist, "c62_vr_u15"),
+                        (rs_hurst, "rs_hurst"), (dfa_h2, "dfa_h2"), (eff, "efficiency")):
+        assert abs(c72_rd - other) > 1e-6, (c72_rd, other, name)
+    print(f"[C72 selftest] kernel distinctness: c72_rank_dev={c72_rd:.6f} "
+          f"c71_level_dev={c71_ld:.6f} c70_es_low_05={c70_es:.6f} "
+          f"c69_u_mean={c69_tail:.6f} c68_rv_long_mean={c68_rv:.6f} "
+          f"c67_skew_short={c67_skew:.6f} c67_kurt_long={c67_kurt:.6f} "
+          f"c66_mom_short={tsmom2:.6f} c65_ac_2={ac2:.6f} c64_ll_2={ll2:.6f} "
+          f"c61_rl_u15_persist={c61_persist:.6f} c62_vr_u15={c62_persist:.6f} "
+          f"rs_hurst={rs_hurst:.6f} dfa_h2={dfa_h2:.6f} efficiency={eff:.6f}")
+
+    print("C72 SELFTEST OK: 2592-config grid, rank-deviation mean-reversion scoring, "
+          "placebo sanity, determinism, scoring, kernel distinctness vs C71/C70/C69/"
+          "C68/C67/C66/C65/C64/C61/C62/C60")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

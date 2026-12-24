@@ -11902,8 +11902,8 @@ c72_panel: data/cache/campaign70_tailrisk_5m/
 c72_panel_detail: real 10x315648 USDT-M 5m perp_close; price-only, volume-free; real_data_only=true, fabricated_data=false
 c72_family: Cross-Sectional Price-Level Decile-Rank Deviation Mean Reversion
 c72_family_note: 4 measures rank_dev/rank_abs_dev/rank_volnorm/rank_rel x real/iid-permuted-placebo = 8 signals; per bar t d_i[t] = cross-sectional percentile rank of log_price_i[t] minus 0.5; causal trailing z over lookback L; cross-sectional top/bottom tercile fade short-rich long-cheap; dollar-neutral; rebalance every H bars; costs on turnover; WF 720/168/168; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
-c72_status: PRE_SPECIFIED
-c72_verdict: pre_specified_not_built
+c72_status: COMPLETE_FORMAL_NEGATIVE
+c72_verdict: RETRACTED
 c72_edge_proven: false
 c72_any_exposure: false
 c72_all_costs_positive: false
