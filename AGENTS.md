@@ -1,6 +1,6 @@
-**Handoff refreshed:** 2026-12-24T04:21:54Z. **State verified** 2026-12-24T04:21:54Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
+**Handoff refreshed:** 2026-12-24T04:25:54Z. **State verified** 2026-12-24T04:25:54Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
 
-## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T04:21:54Z)
+## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T04:25:54Z)
 
 Repository: **cryptoquantstatarbstrats** (crypto quant stat-arb strategies). Priority inferred from the repository name: crypto-market statistical arbitrage research on **real Binance data**; do not substitute generic ML, proxy data, or non-crypto work. Fail-closed, real-data-only, costed OOS edge validation.
 
