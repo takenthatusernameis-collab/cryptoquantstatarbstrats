@@ -1,6 +1,6 @@
-**Handoff refreshed:** 2026-12-24T01:35:06Z. **State verified** 2026-12-24T01:35:06Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
+**Handoff refreshed:** 2026-12-24T02:08:59Z. **State verified** 2026-12-24T02:08:59Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
 
-## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T01:30:56Z)
+## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T02:08:59Z)
 
 Repository: cryptoquantstatarbstrats (crypto quant stat-arb strategies). Prioritize crypto-market stat-arb research on real Binance data; do not substitute generic ML, proxy data, or non-crypto work.
 
@@ -42,7 +42,7 @@ C37 must be a GENUINELY NEW causal cross-sectional intraday feature family with 
 
 ## CAMPAIGNS STATUS LIST
 
-c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c32_status=COMPLETE_FORMAL_NEGATIVE; c32_verdict=RETRACTED; c32_edge_proven=false; c33_status=COMPLETE_FORMAL_NEGATIVE; c33_verdict=RETRACTED; c33_edge_proven=false; c34_status=COMPLETE_FORMAL_NEGATIVE; c34_verdict=RETRACTED; c34_edge_proven=false; c34_n_trials=2592; c34_full_sweep_mandatory=true; c34_no_smoke_evidence=true; C34 runner/metrics/reports/artifact/SHAs recorded in state.yaml. c35_status=COMPLETE_FORMAL_NEGATIVE; c35_verdict=RETRACTED; c35_edge_proven=false; c35_n_trials=2592; c35_full_sweep_mandatory=true; c35_no_smoke_evidence=true; C35 runner/metrics/reports/artifact/SHAs recorded in state.yaml; full literal sweep executed 2026-12-24T00:44:44Z. c36_status=COMPLETE_FORMAL_NEGATIVE; c36_verdict=RETRACTED; c36_edge_proven=false; c36_n_trials=2592; c36_full_sweep_mandatory=true; c36_no_smoke_evidence=true; C36 runner/metrics/reports/artifact/SHAs recorded in state.yaml; full literal sweep executed 2026-12-24T01:25:15Z. **active_campaign:C37 next_campaign:C38 latest_campaign_done:C36 fresh UTC 2026-12-24T01:30:56Z.**
+c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c32_status=COMPLETE_FORMAL_NEGATIVE; c32_verdict=RETRACTED; c32_edge_proven=false; c33_status=COMPLETE_FORMAL_NEGATIVE; c33_verdict=RETRACTED; c33_edge_proven=false; c34_status=COMPLETE_FORMAL_NEGATIVE; c34_verdict=RETRACTED; c34_edge_proven=false; c34_n_trials=2592; c34_full_sweep_mandatory=true; c34_no_smoke_evidence=true; C34 runner/metrics/reports/artifact/SHAs recorded in state.yaml. c35_status=COMPLETE_FORMAL_NEGATIVE; c35_verdict=RETRACTED; c35_edge_proven=false; c35_n_trials=2592; c35_full_sweep_mandatory=true; c35_no_smoke_evidence=true; C35 runner/metrics/reports/artifact/SHAs recorded in state.yaml; full literal sweep executed 2026-12-24T00:44:44Z. c36_status=COMPLETE_FORMAL_NEGATIVE; c36_verdict=RETRACTED; c36_edge_proven=false; c36_n_trials=2592; c36_full_sweep_mandatory=true; c36_no_smoke_evidence=true; C36 runner/metrics/reports/artifact/SHAs recorded in state.yaml; full literal sweep executed 2026-12-24T01:25:15Z. **active_campaign:C37 next_campaign:C38 latest_campaign_done:C36 fresh UTC 2026-12-24T02:08:59Z.**
 
 ## BOTTLENECK / PARALLEL-SESSION CHECK
 
