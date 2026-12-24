@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """C37 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
-Return-Skewness Seasonality Residual Shock Mean Reversion (RAUTO-SEAS) on 10 spot
+Return-Autocorrelation Seasonality Residual Shock Mean Reversion (RAUTO-SEAS) on 10 spot
 assets at native 5m (2592 pre-registered configs). GENUINELY NEW FEATURE
 FAMILY distinct from every C1-C35 and C51-C167 campaign: NOT C125 (return
 seasonality residual; C125 raw = return - time-of-day return profile; C37 raw
@@ -46,10 +46,10 @@ iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances
 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps;
 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/
 binding_constraint) + metrics.npz + consolidated artifact.
-Runner scripts/run_c36_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py
+Runner scripts/run_c37_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py
 (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL
 literal 2592-config costed OOS sweep (python3
-scripts/run_c36_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py,
+scripts/run_c37_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py,
 NO --max-bars, NO smoke configs, NO single-config substitution). No in-sample
 tuning, no threshold weakening, no fabricated/proxy data.
 """
@@ -660,7 +660,7 @@ def _rauto_selftest() -> None:
           "gross<=1/net=0, real+placebo causality, n_trials=2592", flush=True)
 
 
-def load_5m_ohlcv_c36():
+def load_5m_ohlcv_c37():
     """Load the real 5m Binance spot OHLCV panel (closes -> log returns -> rolling autocorrelation)."""
     OHLCV_META = cache_dir / "campaign290_ohlcv.meta.json"
     OHLCV_DICT = cache_dir / "campaign290_ohlcv.pkl"
@@ -705,7 +705,7 @@ def main():
         _rauto_selftest()
         return 0
 
-    log_ret, closes, n_bars, meta = load_5m_ohlcv_c36()
+    log_ret, closes, n_bars, meta = load_5m_ohlcv_c37()
     smoke_only = bool(args.max_bars > 0 or args.no_write)
     if args.max_bars and args.max_bars > 0:
         log_ret = log_ret[:, :args.max_bars]
@@ -737,8 +737,8 @@ def main():
     out_metrics = METRICS_CACHE
     out_reports = reports
     if smoke_only:
-        out_metrics = Path("/tmp/c36_smoke_metrics.npz")
-        out_reports = Path("/tmp/c36_smoke_reports")
+        out_metrics = Path("/tmp/c37_smoke_metrics.npz")
+        out_reports = Path("/tmp/c37_smoke_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
     compact_cache: dict = {}
@@ -952,12 +952,12 @@ def main():
     )
 
     artifact = {
-        "campaign": 36,
+        "campaign": 37,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Intraday Return-Skewness Seasonality Residual Shock Mean Reversion (RAUTO-SEAS)",
+        "hypothesis": "Cross-Sectional Intraday Return-Autocorrelation Seasonality Residual Shock Mean Reversion (RAUTO-SEAS)",
         "family": "return_autocorrelation_seasonality_residual_shock_mr",
-        "tool": "scripts/run_c36_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py",
+        "tool": "scripts/run_c37_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -1016,7 +1016,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 36,
+            "campaign": 37,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "full_literal_sweep": bool(not smoke_only),
@@ -1026,7 +1026,7 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 36,
+            "campaign": 37,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),
@@ -1034,7 +1034,7 @@ def main():
             "survivors_bh": [str(k) for i, k in enumerate(grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 36,
+            "campaign": 37,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),
@@ -1054,7 +1054,7 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 36,
+            "campaign": 37,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),
@@ -1062,7 +1062,7 @@ def main():
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 36,
+            "campaign": 37,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),

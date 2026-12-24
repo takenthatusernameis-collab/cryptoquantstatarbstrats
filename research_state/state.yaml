@@ -9407,3 +9407,38 @@ c36_reports_sha256:
   summary: fc28ff235bd7bcc56a48587806ff59b78b66c9abcff7334222a3fa443322567b
   tradable_edge_registry: 2a76988785990d776f13d4955db2dbe12daf71f6b93c4c18b219af193cf91f2a
   verdict: 01fd44e5c4a187500fa8adeadd5a8dd2dc480bb1c8344954c1946cb8e4978891
+c37_pre_specified: 'C37 -- Cross-Sectional Intraday Return-Autocorrelation Seasonality Residual Shock Mean Reversion (RAUTO-SEAS) (rauto_level/rauto_dev/rauto_volnorm/rauto_rel), a GENUINELY NEW causal cross-sectional intraday feature family distinct from every C1-C36 and C51-C167 campaign. NOT C36 (rolling skewness of returns; C37 uses rolling lag-1 autocorrelation of log returns, not skewness), NOT C115 (return skewness levels; C37 uses autocorrelation seasonality residual, not skewness levels), NOT C125 (return seasonality residual of return levels; C37 raw = rolling autocorrelation - time-of-day autocorrelation profile, a serial-dependence statistic not a return-level seasonality residual), NOT C35 (volatility seasonality residual of log high/low; C37 uses return autocorrelation not volatility), NOT C34 (volume seasonality residual; C37 uses return autocorrelation not volume), NOT C33 (close-position-within-range; C37 uses autocorrelation not range position). Mechanic: Panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume, 26 symbols x 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z). Select the 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT -> real 10x26208 panel; real_data_only=true, fabricated_data=false. UTC 5m bars align 288/day (91 days x 288 = 26208, no gaps). Per asset i, log returns r_i[t] = log(close_i[t]/close_i[t-1]), r[0]=0. Causal lag-1 rolling autocorrelation rho_i[t] over trailing SK=12 bars of r (Pearson correlation of r[t-SK+1..t-1] vs r[t-SK+2..t]), requiring >=SK bars else NaN. Per asset i and UTC 5m bucket b (0..287), causal intraday autocorrelation profile profile_i[b,d] = median over prior UTC days d''<d of rho_i[d''*288+b], requiring >=3 prior days else NaN; strictly prior days only, no same-day/future data. raw_i[t] = rho_i[t] - profile_i[bucket(t),day(t)] (NaN if profile non-finite). Four causal trailing-L measures: rauto_level = trailing mean(raw over L); rauto_dev = raw - trailing mean(raw over L); rauto_volnorm = raw/(trailing std(raw over L)+eps); rauto_rel = raw/(trailing mean(|raw| over L)+eps). Cross-sectional rank_z of trailing-L mean raw; D_m(t) = top-tercile minus bottom-tercile mean of measure m; rauto_m_z(t) = causal trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate SHORT top FRAC=1/3 by trailing-L mean raw / LONG bottom FRAC=1/3; on -gate flip; else flat; dollar-neutral gross<=1; per-asset score=(|rauto_m_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate, +1 on -gate); exec t->t+1; rebalance every H bars. iid-permuted placebo seed 20261557 per signal: iid-permute each asset''s log-return series within the sample preserving its marginal (fix the first warmup block), then RECOMPUTE rolling autocorrelation, causal profile, raw, all four measures and downstream z-scores; this destroys the time-of-day autocorrelation-seasonality relationship while preserving the per-asset return marginal. WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows on close-to-close log returns. FULL literal 2592-config grid: 4 RAUTO-SEAS measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Runner scripts/run_c37_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config substitution). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative. No in-sample tuning, no threshold weakening, no fabricated/proxy data. Heavy work mandatory: a smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. Runner must assert N_TRIALS==2592 and must refuse to record C37 as complete unless the full 2592-config sweep was executed; it prints SMOKE_ONLY_NOT_PROGRESS for any partial/smoke run.'
+c37_grid_arithmetic: 4 RAUTO-SEAS measures {rauto_level, rauto_dev, rauto_volnorm, rauto_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps.
+c37_full_sweep_mandatory: true
+c37_no_smoke_evidence: true
+c37_status: COMPLETE_FORMAL_NEGATIVE
+c37_verdict: RETRACTED
+c37_edge_proven: false
+c37_n_trials: 2592
+c37_next_action: C37 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C37 SHAs recorded; full literal 2592-config costed OOS sweep executed on real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. ACTIVE_CAMPAIGN:C37 NEXT_CAMPAIGN:C38 LATEST_CAMPAIGN_DONE:C37.
+c37_any_exposure: true
+c37_all_costs_positive: false
+c37_beats_bh_rule: false
+c37_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c37_n_survive_holm: 0
+c37_n_survive_bh: 0
+c37_n_survive_both: 0
+c37_stability_pass: false
+c37_mde_pass: false
+c37_attribution_ok: false
+c37_dominant_signal: rauto_level_dev
+c37_dominant_share: -1.7500538609747647
+c37_metrics_sha256: 66b13c2329b414d27e2bc926b6d84f6d70e9f56cf0721298f3df8f7e5b9dce9e
+c37_artifact: reports/real_price_return_autocorrelation_seasonality_residual_shock_mr_costed_oos_20261224T022001Z.json
+c37_artifact_sha256: 71b38aafe151f3e8cba778cd456d5b3e263d70eb9282d6f01945a3a52f27bd1f
+c37_sweep_runner: scripts/run_c37_return_autocorrelation_seasonality_residual_shock_mr_costed_oos.py
+c37_sweep_script_sha256: 104feb5d529d4f623d2062f0de89bdd30e5abcd5fe301ee3201328ccf725d920
+c37_sweep_finished_at_utc: '2026-12-24T02:20:01Z'
+c37_metrics_path: data/cache/campaign37_return_autocorrelation_seasonality_residual_shock_mr_metrics.npz
+c37_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c37_reports_sha256:
+  binding_constraint: 8809adb740af1ff6096a07f8d1003a87ab255bb8101ca42da2ac3c26701bddbf
+  oos_sweep: 92e7e5e446d391bdb677d1ce6891584ee8fae8ca76863af9537dd8d1afffcb71
+  summary: 2e0021025ffe28e4bdebf6275a5c4f0577ba29cf7c251f477b311acb0954e611
+  tradable_edge_registry: 3e3ac7076f49d0e2690168cf2830675615e82a1e20637f340402c4f4029ad1b0
+  verdict: 135c05612218dc2754a55a474d738e4a90817f7ba0bc80ac61eb2d169279a071
