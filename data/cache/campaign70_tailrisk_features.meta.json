@@ -1,0 +1,169 @@
+{
+  "generated_at_utc": "20261224T201627Z",
+  "campaign": 70,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign70_tailrisk_5m.meta.json",
+  "source_panel_meta_sha256": "eef18a81de79f2b3a6055b592f878add83c15c38ae8d0c57809b25f634d61d52",
+  "source_panel_provenance_sha256": "44726990ce893d83eecedd3b580f963a232b832497cc86688b01c98a035b860e",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "dev_keys": [
+    "es_low_05",
+    "es_high_05",
+    "spread_05",
+    "asym_05",
+    "es_low_10",
+    "es_high_10",
+    "spread_10",
+    "asym_10"
+  ],
+  "placebo_keys": [
+    "p_es_low_05",
+    "p_es_high_05",
+    "p_spread_05",
+    "p_asym_05"
+  ],
+  "features": {
+    "es_low_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "es_high_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "spread_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "asym_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "es_low_10": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "es_high_10": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "spread_10": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "asym_10": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "p_es_low_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "p_es_high_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "p_spread_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "p_asym_05": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "tailrisk_params": {
+    "measure": "rolling_tail_risk_asymmetry_expected_shortfall_spread",
+    "tail_levels": [
+      0.05,
+      0.1
+    ],
+    "window_W": 256,
+    "min_window": 64,
+    "measures": [
+      "es_low",
+      "es_high",
+      "spread",
+      "asym"
+    ],
+    "dev_keys": [
+      "es_low_05",
+      "es_high_05",
+      "spread_05",
+      "asym_05",
+      "es_low_10",
+      "es_high_10",
+      "spread_10",
+      "asym_10"
+    ],
+    "placebo_keys": [
+      "p_es_low_05",
+      "p_es_high_05",
+      "p_spread_05",
+      "p_asym_05"
+    ],
+    "signals_dev": [
+      "es_low_05_dev",
+      "es_high_05_dev",
+      "spread_05_dev",
+      "asym_05_dev",
+      "es_low_10_dev",
+      "es_high_10_dev",
+      "spread_10_dev",
+      "asym_10_dev"
+    ],
+    "signals_placebo": [
+      "p_es_low_05",
+      "p_es_high_05",
+      "p_spread_05",
+      "p_asym_05"
+    ],
+    "placebo_seed": 20261704,
+    "placebo": "per_asset_circular_shift_of_log_return",
+    "standardization": "causal trailing expected-shortfall asymmetry of own log-returns at alpha=0.05/0.10 over W_TAIL=256; four measures x two tail levels = eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "6d338e22f2e283373729c968a60eff3c16174b22bc4dc766c061ca668e66a49b",
+  "feature_meta_sha256": "3ce11cbf42adad273ad28f468205f640e5d7836af7a7f9813c9bd16479ea5437"
+}
