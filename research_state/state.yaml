@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T00:39:29Z'
-handoff_refreshed_at_utc: '2026-12-24T00:39:29Z'
+updated_at_utc: '2026-12-24T00:44:56Z'
+handoff_refreshed_at_utc: '2026-12-24T00:44:56Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C34
-next_campaign: C35
+latest_campaign_done: C35
+next_campaign: C36
 oos_edge_proven: false
-active_campaign: C34
+active_campaign: C35
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -9338,3 +9338,38 @@ c34_reports_sha256:
   summary: 99fe343820014051d796297ddf0750beddb73dc9737a775f02b6aa51e8afb171
   tradable_edge_registry: 6c8da14042eef32e2b449aa66015bf67799daea21413097f161226dd132ff791
   verdict: 32ab6d8e17225f64b95d3b40939857fb40403ba867ea79be9a082904994bebfc
+c35_pre_specified: 'C35 -- Cross-Sectional Intraday Volatility-Seasonality Residual Shock Mean Reversion (VSR-VOL) (vsr_level/vsr_dev/vsr_volnorm/vsr_rel), a GENUINELY NEW FEATURE FAMILY distinct from every C1-C34 and C51-C167 campaign. NOT C125 (return seasonality residual: C35 raw = log(high/low) - time-of-day volatility profile, different data channel/statistic), NOT C34 (volume seasonality residual: C35 uses volatility not volume), NOT C70-C78 (volume statistics levels), NOT C79-C84 (realized variance/kernels/quarticity/skew-kurt levels, not an intraday seasonality residual), NOT C137/C138/C139/C147 (price acceleration/volatility clustering/ATR/vol-of-vol levels), NOT C33 (close-position-within-range), NOT C32 (range-to-quote-volume lead-lag). Mechanic: per asset i and UTC 5m bucket b (0..287), causal intraday volatility profile profile_i[b,d]=median over prior UTC days d_prior<d of log(high_i[d_prior*288+b]/low_i[d_prior*288+b]), requiring >=3 prior days else NaN (strictly prior days only); raw_i[t]=log(high_i[t]/low_i[t])-profile_i[bucket(t),day(t)] (NaN if profile non-finite); four causal trailing-L measures vsr_level=trailing mean(raw over L), vsr_dev=raw-trailing mean(raw over L), vsr_volnorm=raw/(trailing std(raw over L)+eps), vsr_rel=raw/(trailing mean(|raw| over L)+eps); cross-sectional rank_z of trailing-L mean raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m; vsr_m_z(t)=causal trailing z of D_m over ZLB=168h=2016 bars; ENTRY_Z=1.0; FRAC=1/3; on +gate SHORT top FRAC=1/3 by trailing-L mean raw / LONG bottom 1/3, on -gate flip, else flat, dollar-neutral gross<=1, per-asset score=(|vsr_m_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate/+1 on -gate); exec t->t+1; rebalance every H bars; iid-permuted placebo seed 20261555 per signal (iid-permute each asset log(high/low) within sample preserving marginal, fix first warmup block, recompute causal profile/raw/four measures/downstream z). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; FULL literal 2592-config grid (4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}); 5 cost slices {0,5,10,20,40}bps; 5 reports + metrics.npz + consolidated artifact. Runner scripts/run_c35_volatility_seasonality_residual_shock_mr_costed_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config substitution). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative. No in-sample tuning, no threshold weakening, no fabricated/proxy data. Heavy work mandatory: a smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. Runner must assert N_TRIALS==2592 and must refuse to record C35 as complete unless the full 2592-config sweep was executed; it prints SMOKE_ONLY_NOT_PROGRESS for any partial/smoke run.'
+c35_grid_arithmetic: 4 VSR-VOL measures {vsr_level, vsr_dev, vsr_volnorm, vsr_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps.
+c35_full_sweep_mandatory: true
+c35_no_smoke_evidence: true
+c35_status: COMPLETE_FORMAL_NEGATIVE
+c35_verdict: RETRACTED
+c35_edge_proven: false
+c35_n_trials: 2592
+c35_next_action: C35 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C35 SHAs recorded; full literal 2592-config costed OOS sweep executed on real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. ACTIVE_CAMPAIGN:C35 NEXT_CAMPAIGN:C36 LATEST_CAMPAIGN_DONE:C35.
+c35_session_update: C35 DONE 20261224T004444Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c35_volatility_seasonality_residual_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_volatility_seasonality_residual_shock_mr_costed_oos_20261224T004444Z.json SHA 0214dc28...; metrics data/cache/campaign35_volatility_seasonality_residual_shock_mr_metrics.npz SHA 2dfd938e...; runner SHA e0675f60...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant vsr_level_dev share -1.0574636232752934, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C17-C34 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C35 COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C35 NEXT_CAMPAIGN:C36 LATEST_CAMPAIGN_DONE:C35.
+c35_n_survive_holm: 0
+c35_n_survive_bh: 0
+c35_n_survive_both: 0
+c35_any_exposure: true
+c35_all_costs_positive: false
+c35_beats_bh_rule: false
+c35_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c35_stability_pass: false
+c35_mde_pass: false
+c35_attribution_ok: false
+c35_dominant_signal: vsr_level_dev
+c35_dominant_share: -1.0574636232752934
+c35_metrics_sha256: 2dfd938e313e1a36b86b02e92302714b7d17b0f19072f4f727b15acc2853657f
+c35_artifact: reports/real_price_volatility_seasonality_residual_shock_mr_costed_oos_20261224T004444Z.json
+c35_artifact_sha256: 0214dc28c41791fd13e99207029bf732b6338e770bdf64203b2b8a2749fbfd77
+c35_sweep_runner: scripts/run_c35_volatility_seasonality_residual_shock_mr_costed_oos.py
+c35_sweep_script_sha256: e0675f60cf2a136a106779171f8614128f614f4a8d903f53606be7cb27e32c4f
+c35_sweep_finished_at_utc: '2026-12-24T00:44:44Z'
+c35_metrics_path: data/cache/campaign35_volatility_seasonality_residual_shock_mr_metrics.npz
+c35_reports_sha256:
+  binding_constraint: 5a3c6039ad3b820b63647267e629c46438265fc3399f9d291c13f3a2f0af03a2
+  oos_sweep: ff9c64c31c2268e0816ae0376c255e2bfd653121baa67d545c177dd79f402d58
+  summary: 17c5b4dde3371d4a6024bf648d90e521711f5705a64a34a5aee985f1ad6f04a9
+  tradable_edge_registry: 5993579bf73687cc3f710c7ac072edb1502f57d0bc8f76a4a54d57a188205761
+  verdict: 5da1fdbc839656749bda8c94b33b9a19f2f8a0f052f58305256d7485d533a163
