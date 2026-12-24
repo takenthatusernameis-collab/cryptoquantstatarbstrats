@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-23T23:34:51Z'
-handoff_refreshed_at_utc: '2026-12-23T23:34:51Z'
+updated_at_utc: '2026-12-24T00:20:51Z'
+handoff_refreshed_at_utc: '2026-12-24T00:20:51Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -41,9 +41,9 @@ reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C2
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
 latest_campaign_done: C33
-next_campaign: C34
+next_campaign: C35
 oos_edge_proven: false
-active_campaign: C33
+active_campaign: C34
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -9242,3 +9242,85 @@ c33_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS 
   AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict
   RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND
   MDE AND attribution); otherwise RETRACTED formal negative.
+c34_pre_specified: 'C34 -- Cross-Sectional Intraday Volume-Seasonality Residual Shock
+  Mean Reversion (VSR; vsr_level/vsr_dev/vsr_volnorm/vsr_rel), GENUINELY NEW FEATURE
+  FAMILY distinct from every C1-C33 and C51-C167 campaign. NOT C125 (intraday
+  calendar-SEASONALITY RESIDUAL OF RETURNS; C125 raw = return - time-of-day return
+  profile; C34 raw = log quote_volume - time-of-day quote_volume profile, a different
+  data channel and statistic); NOT C112 (volume Fisher information); NOT C146 (volume
+  acceleration shock); NOT C153 (volume serial correlation); NOT C155 (PVT);
+  NOT C156 (ATS = quote/base volume); NOT C157 (RNT = quote/range); NOT C163 (SVRI =
+  signed quote/range); NOT C70-C78 (volume statistics levels); NOT C106 (VWAP
+  deviation), C158 (TWAP deviation), C159 (within-bar directional efficiency),
+  C160 (variance ratio), C161 (volatility term structure), C164 (close-in-trailing-
+  range percentile), C165/C166 (VWAP/EWMA-VWAP deviation percentile), C33
+  (close-position-within-range), C32 (range-to-quote-volume lead-lag). Mechanic:
+  panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume,
+  26 symbols x 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z); select the 10
+  assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/
+  AVAXUSDT/LTCUSDT -> 10x26208 real panel, real_data_only=true,
+  fabricated_data=false. UTC 5m bars align 288/day (91 days x 288 = 26208, no gaps).
+  Per asset i and UTC 5m bucket b (0..287), causal intraday volume profile
+  profile_i[b,d] = median over prior UTC days d''<d of
+  log(quote_volume_i[d''*288+b]+1), requiring >=3 prior days, else NaN; strictly
+  prior days only, no same-day/future data. raw_i[t] = log(quote_volume_i[t]+1) -
+  profile_i[bucket(t),day(t)] (NaN if profile non-finite). Four causal trailing-L
+  measures: vsr_level = trailing mean(raw over L); vsr_dev = raw - trailing mean(raw
+  over L); vsr_volnorm = raw/(trailing std(raw over L)+eps); vsr_rel =
+  raw/(trailing mean(|raw| over L)+eps). Cross-sectional rank_z of trailing-L mean
+  raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m; vsr_m_z(t)=causal
+  trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate SHORT
+  top FRAC=1/3 by trailing-L mean raw / LONG bottom FRAC=1/3; on -gate flip; else
+  flat; dollar-neutral gross<=1; per-asset score=(|vsr_m_z|-1)*sign*rank_z when
+  active else 0 (sign=-1 on +gate, +1 on -gate); exec t->t+1; rebalance every H
+  bars. iid-permuted placebo seed 20261554 per signal: iid-permute each asset''s log
+  quote_volume series within the sample preserving its marginal (fix the first warmup
+  block), then RECOMPUTE the causal profile and raw and all four measures and
+  downstream z-scores; this destroys the time-of-day volume-seasonality relationship
+  while preserving the per-asset volume marginal. WF 720/168/168; cost grid fee=slip
+  0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid (4 VSR
+  measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x
+  3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+  {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}); 5 cost slices
+  {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/
+  verdict/binding_constraint) + metrics.npz + consolidated artifact. Runner
+  scripts/run_c34_volume_seasonality_residual_shock_mr_costed_oos.py (py_compile OK
+  + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config
+  costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config substitution).
+  Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS
+  net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
+  Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability
+  AND MDE AND attribution); otherwise RETRACTED formal negative. No in-sample tuning,
+  no threshold weakening, no fabricated/proxy data. Heavy work mandatory: a smoke/
+  single-config/--max-bars result is NOT progress and never substitutes for the full
+  literal sweep. Runner must assert N_TRIALS==2592 and must refuse to record C34 as
+  complete unless the full 2592-config sweep was executed; it should print
+  SMOKE_ONLY_NOT_PROGRESS for any partial/smoke run.'
+c34_grid_arithmetic: 4 VSR measures {vsr_level, vsr_dev, vsr_volnorm, vsr_rel} x
+  {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3
+  rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+  {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost
+  slices {0,5,10,20,40}bps.
+c34_full_sweep_mandatory: true
+c34_no_smoke_evidence: true
+c34_status: PENDING_FULL_SWEEP
+c34_verdict: NOT_RUN
+c34_edge_proven: false
+c34_n_trials: 2592
+c34_next_action: C34 NOT YET EXECUTED; no runner/metrics/reports/artifact exists.
+  Write scripts/run_c34_volume_seasonality_residual_shock_mr_costed_oos.py
+  (py_compile OK + selftest OK; smoke validation only), then run the FULL literal
+  2592-config costed OOS sweep with NO --max-bars/NO smoke/NO single-config
+  substitution; confirm n_trials=2592 and oos_edge_proven per the fail-closed rule;
+  compute SHA256 of metrics.npz + artifact + every report; record c34_status + all
+  SHAs in research_state/state.yaml (active_campaign:C34 next_campaign:C35
+  latest_campaign_done:C34 fresh UTC); verify yaml parses; refresh AGENTS.md header +
+  INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly
+  requested -> EXIT SESSION. Do NOT re-run or alter C17-C33. A smoke/single-config/
+  --max-bars result is NOT progress.
+c34_session_update: C34 PRE-SPECIFIED ONLY as of 2026-12-24T00:20:51Z; no runner,
+  metrics npz, reports, or artifact exists; active_campaign:C34 next_campaign:C35
+  latest_campaign_done:C33. C17-C33 all COMPLETE_FORMAL_NEGATIVE/RETRACTED and must
+  NOT be re-run or altered. C34 is a genuinely new volume-seasonality-residual
+  family, distinct from C125 (return seasonality residual) and all C51-C167 volume
+  campaigns; full literal 2592-config sweep mandatory.
