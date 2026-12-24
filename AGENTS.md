@@ -1,4 +1,4 @@
-**Handoff refreshed:** 2026-12-24T00:20:51Z. **State verified** 2026-12-24T00:20:51Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
+**Handoff refreshed:** 2026-12-24T00:22:13Z. **State verified** 2026-12-24T00:22:13Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
 
 ## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T00:20Z)
 
@@ -40,7 +40,7 @@ C34 must be a GENUINELY NEW causal cross-sectional intraday feature family with 
 
 ## CAMPAIGNS STATUS LIST
 
-c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c32_status=COMPLETE_FORMAL_NEGATIVE; c32_verdict=RETRACTED; c32_edge_proven=false; c33_status=COMPLETE_FORMAL_NEGATIVE; c33_verdict=RETRACTED; c33_edge_proven=false. **c34_status=PENDING_FULL_SWEEP; c34_verdict=NOT_RUN; c34_edge_proven=false; c34_n_trials=2592 (pre-registered); c34_full_sweep_mandatory=true; c34_no_smoke_evidence=true; no C34 runner/metrics/reports/artifact/SHAs yet.** active_campaign:C34 next_campaign:C35 latest_campaign_done:C33 fresh UTC 2026-12-24T00:20:51Z.
+c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c32_status=COMPLETE_FORMAL_NEGATIVE; c32_verdict=RETRACTED; c32_edge_proven=false; c33_status=COMPLETE_FORMAL_NEGATIVE; c33_verdict=RETRACTED; c33_edge_proven=false. **c34_status=PENDING_FULL_SWEEP; c34_verdict=NOT_RUN; c34_edge_proven=false; c34_n_trials=2592 (pre-registered); c34_full_sweep_mandatory=true; c34_no_smoke_evidence=true; no C34 runner/metrics/reports/artifact/SHAs yet.** active_campaign:C34 next_campaign:C35 latest_campaign_done:C33 fresh UTC 2026-12-24T00:22:13Z.
 
 ## BOTTLENECK / PARALLEL-SESSION CHECK
 
