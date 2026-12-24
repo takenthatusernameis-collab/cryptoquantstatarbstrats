@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T00:22:13Z'
-handoff_refreshed_at_utc: '2026-12-24T00:22:13Z'
+updated_at_utc: '2026-12-24T00:39:29Z'
+handoff_refreshed_at_utc: '2026-12-24T00:39:29Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,7 +40,7 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C33
+latest_campaign_done: C34
 next_campaign: C35
 oos_edge_proven: false
 active_campaign: C34
@@ -1505,23 +1505,22 @@ c119_status: COMPLETE_FORMAL_NEGATIVE
 c120_status: COMPLETE_FORMAL_NEGATIVE
 c118_status: COMPLETE_FORMAL_NEGATIVE
 c94_status: COMPLETE_FORMAL_NEGATIVE
-c94_sweep_refresh: "2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real\
-  \ + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact\
-  \ reports/real_price_sample_entropy_shock_mr_costed_oos_20261221T003059Z.json SHA\
-  \ effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a402905; oos_edge_proven=false,\
-  \ all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED\
-  \ formal negative; dominant sampen_m3_r020_dev share -2.9572295818061343; n_survive_holm/bh/both=0).\
-  \ generate_campaign94_artifacts.py FRESH validation PASSED (ok:true, canonical latest\
-  \ artifact reports/real_price_sample_entropy_shock_mr_costed_oos_20261221T003059Z.json\
-  \ SHA effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a402905). emit_campaign94_registry.py\
-  \ running persistent (bgp_295fd6a27001ikpBeJpwVc6HIW; full pytest suite) \u2014\
-  \ when done record c94_registry_sha256, then C95 is NEXT FOCUS: smoke-validate on\
-  \ real slice -> FULL literal 2592-config costed OOS sweep on full real 10x26208\
-  \ panel (NO smoke configs ever) -> emit registry -> record c95_status + SHAs ->\
-  \ add c96_pre_specified -> active_campaign:C95 next_campaign:C96 fresh UTC -> verify\
-  \ yaml -> re-arm exactly ONE wakeup -> replace AGENTS.md header + INITIAL TASK MESSAGE\
-  \ -> ONE commit -> EXIT. cancel_wakeup: check list before scheduling (do not stack\
-  \ two)."
+c94_sweep_refresh: '2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/480 = 240 real
+  + 240 placebo checkpoints in data/cache/_ckpt_c94_sample_entropy_10x26208/; artifact
+  reports/real_price_sample_entropy_shock_mr_costed_oos_20261221T003059Z.json SHA
+  effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a402905; oos_edge_proven=false,
+  all_costs_positive=false, beats_bh_rule=false -> COMPLETE_FORMAL_NEGATIVE, RETRACTED
+  formal negative; dominant sampen_m3_r020_dev share -2.9572295818061343; n_survive_holm/bh/both=0).
+  generate_campaign94_artifacts.py FRESH validation PASSED (ok:true, canonical latest
+  artifact reports/real_price_sample_entropy_shock_mr_costed_oos_20261221T003059Z.json
+  SHA effa93387bcce23a075941baef7fa20b5c9348ad62454b8b6934fe3b5a402905). emit_campaign94_registry.py
+  running persistent (bgp_295fd6a27001ikpBeJpwVc6HIW; full pytest suite) — when done
+  record c94_registry_sha256, then C95 is NEXT FOCUS: smoke-validate on real slice
+  -> FULL literal 2592-config costed OOS sweep on full real 10x26208 panel (NO smoke
+  configs ever) -> emit registry -> record c95_status + SHAs -> add c96_pre_specified
+  -> active_campaign:C95 next_campaign:C96 fresh UTC -> verify yaml -> re-arm exactly
+  ONE wakeup -> replace AGENTS.md header + INITIAL TASK MESSAGE -> ONE commit -> EXIT.
+  cancel_wakeup: check list before scheduling (do not stack two).'
 active_initial_task: 'C98 Close-Within-Range (candlestick range-position) Shock Mean
   Reversion -- FULL SWEEP COMPLETE at 2026-12-21T07:00:47Z on full real 10x26208 price-only
   5m panel (10 assets, 26208 bars, NO smoke). Canonical artifact reports/real_price_close_within_range_shock_mr_costed_oos_20261221T070047Z.json
@@ -1674,21 +1673,21 @@ c61_sweep_finished_at_utc: 2026-12-18 16:12:41+00:00
 handoff:
   single_authoritative: true
   file: AGENTS.md
-  note: "Single authoritative handoff is AGENTS.md top (written 2026-12-18T19:32Z).\
-    \ C59/C60/C61/C62/C63/C64/C65/C66/C67/C68 COMPLETE RETRACTED formal negative (SHAs\
-    \ 84ea3fba4b82edfc854f2be60864157fe2f9b080836cd4e87ce6b23cec97ab87, 27d9afa8297f329e81c03f53d693446f5456502a955c3dc94d90099c755ab61c,\
-    \ 51f3c2db978b15d22b67b79dc9458c95f5921b3ed83d7d809b6f92484a9f8877, b011b9900aa8c5a6a50fa3d2ca66346fcac9c096e15391443f681b50cfc412fa,\
-    \ 3bb8cbb9f35c9857a7ca265f65f7aaa8896fc6eec77eb9c8584ad349106531d2, 4111a746be0a90e729d758637b1c79f0c128a84514f2ec2cde24ac81c89ecf96,\
-    \ 71be3402cb6e93f7cbe343a9a6854e8328c5c4e77d5571387b1d4599be271fe5, 0b0cc2a5eb16fb949738404bf2275a8312188d3e626b2870a24caa32bc71be1e,\
-    \ b99363cd4487ef5865bb7d2510fda0011be05d3dca80b5eba7cc7108a338bef3, b9b83f82949f94fec4ae5959bb5808c36e5d4d03b29479f1c9f87233ad8d3640\
-    \ respectively). C69 Correlation Dimension (Grassberger\u2013Procaccia) price-only\
-    \ 5m RUNNING -- scripts/run_c69_correlation_dimension_xsec_oos.py --workers 4\
-    \ (one process bgp_28a95c25500167DsBs5NS3qOZZ), 16/80 checkpoints (4/10 real assets)\
-    \ at 2026-12-18T19:31Z in data/cache/_ckpt_c69_correlation_dimension_10x26208/;\
-    \ 80/80 target then literal 2592-config costed OOS sweep on the full real 10x26208\
-    \ panel; exactly ONE wakeup wku_28aa3fbe5001bbKiSoGaN3yILj due 2026-12-19T01:32:12Z\
-    \ (prior wku_28a9d73c2001rR8VjS6dmPW1bu and wku_28aa20a69001c7ehfOqxTGuWb2 not\
-    \ pending). Do NOT re-run C59-C68. Do NOT re-launch C69 while its process is alive."
+  note: Single authoritative handoff is AGENTS.md top (written 2026-12-18T19:32Z).
+    C59/C60/C61/C62/C63/C64/C65/C66/C67/C68 COMPLETE RETRACTED formal negative (SHAs
+    84ea3fba4b82edfc854f2be60864157fe2f9b080836cd4e87ce6b23cec97ab87, 27d9afa8297f329e81c03f53d693446f5456502a955c3dc94d90099c755ab61c,
+    51f3c2db978b15d22b67b79dc9458c95f5921b3ed83d7d809b6f92484a9f8877, b011b9900aa8c5a6a50fa3d2ca66346fcac9c096e15391443f681b50cfc412fa,
+    3bb8cbb9f35c9857a7ca265f65f7aaa8896fc6eec77eb9c8584ad349106531d2, 4111a746be0a90e729d758637b1c79f0c128a84514f2ec2cde24ac81c89ecf96,
+    71be3402cb6e93f7cbe343a9a6854e8328c5c4e77d5571387b1d4599be271fe5, 0b0cc2a5eb16fb949738404bf2275a8312188d3e626b2870a24caa32bc71be1e,
+    b99363cd4487ef5865bb7d2510fda0011be05d3dca80b5eba7cc7108a338bef3, b9b83f82949f94fec4ae5959bb5808c36e5d4d03b29479f1c9f87233ad8d3640
+    respectively). C69 Correlation Dimension (Grassberger–Procaccia) price-only 5m
+    RUNNING -- scripts/run_c69_correlation_dimension_xsec_oos.py --workers 4 (one
+    process bgp_28a95c25500167DsBs5NS3qOZZ), 16/80 checkpoints (4/10 real assets)
+    at 2026-12-18T19:31Z in data/cache/_ckpt_c69_correlation_dimension_10x26208/;
+    80/80 target then literal 2592-config costed OOS sweep on the full real 10x26208
+    panel; exactly ONE wakeup wku_28aa3fbe5001bbKiSoGaN3yILj due 2026-12-19T01:32:12Z
+    (prior wku_28a9d73c2001rR8VjS6dmPW1bu and wku_28aa20a69001c7ehfOqxTGuWb2 not pending).
+    Do NOT re-run C59-C68. Do NOT re-launch C69 while its process is alive.
 bottlenecks_verified_at_utc: 2026-12-22 10:40:00+00:00
 bottlenecks_note: 'BOTTLENECKS REMOVED 2026-12-22T14:18:33Z: stale queued_next_campaign=C70
   (from 2026-12-18) CLEARED because C69-C126 are all COMPLETE_FORMAL_NEGATIVE; stale
@@ -3737,8 +3736,8 @@ c109_dominant_share: -2.0262987096340543
 c109_metrics_sha256: a1d7a09bb8e27af1d258c139dd256db0a71d6c5ee90f38bb13f2ad3b57fef367
 c109_artifact: reports/real_price_cusum_drift_shock_mr_costed_oos_20261222T014359Z.json
 c109_artifact_sha256: 1446a5db706536b5a4f65d51e12b51ae40059c324aa8337ee1af3ad258cc574d
-c109_registry: "reports/strategy_edge_registry_20261222T034515Z.json (DONE \u2014\
-  \ C109 continuity embedded in C110 registry; no standalone C109 registry file emitted)"
+c109_registry: reports/strategy_edge_registry_20261222T034515Z.json (DONE — C109 continuity
+  embedded in C110 registry; no standalone C109 registry file emitted)
 c109_registry_sha256: 02d4268237fc03d2bd79e4253a2c2d0a7782bafff447571ca052baf4d48c336f
 c109_registry_emitted_at_utc: '2026-12-22T03:45:15Z'
 c109_registry_bgp: bgp_29bda66c70018FdSgElDWQIDoP (pid 3158, PERSISTENT, COMPLETED/EXITED)
@@ -3894,48 +3893,47 @@ c111_registry_status: EMITTED_PYTEST_TERMINATED
 c111_registry_note: Registry emitted after killing the wedged pytest child; oos_edge_proven=false,
   C110 continuity included, honest pytest rc=-15 (full suite not completed). C112
   registry supersedes this file.
-c112_pre_specified: "C112 -- NEXT FOCUS CAMPAIGN. Volume Fisher Information Shock\
-  \ MR (genuinely new feature family distinct from C51-C111: NOT entropy C51-C59/C90-C94,\
-  \ NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT volume statistics C70-C78,\
-  \ NOT close-to-close variance/vol C79-C84, NOT risk/dispersion/autocorr/sign C85-C89,\
-  \ NOT candlestick range-position C98, NOT turning-point-rate/bar-gap C99-C100, NOT\
-  \ return moments/extremes C101, NOT range-based realized vol estimators C102, NOT\
-  \ C103 cross-pair lead-lag, NOT C104 vol-dispersion IQR, NOT C105 rank-RS momentum\
-  \ shock MR, NOT C106 VWAP-dev rank shock MR, NOT C107 Kaufman ER rank shock MR,\
-  \ NOT C108 overnight-intraday divergence rank shock MR, NOT C109 CUSUM drift rank\
-  \ shock MR, NOT C110 market-model residual rank shock MR, NOT C111 range-vol deviation\
-  \ rank shock MR). PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent\
-  \ cross-sectional Fisher-information sharpness shocks in log-volume returns are\
-  \ followed by short-term cross-sectional reversal; fading the highest Fisher-information\
-  \ assets and buying the lowest yields positive net OOS after costs. MECHANIC: per\
-  \ bar t, per asset i, r_i(t)=log(v_i[t]/v_i[t-1]) on log-volume returns; rolling\
-  \ Fisher Information (amplitude form) over W_FI=168 on r_t with BINS=20 histogram\
-  \ over window range, FI=4*sum((sqrt(p_{i+1})-sqrt(p_i))^2)/(bins-1); signal z=(FI-ALB_mean)/ALB_std\
-  \ baseline ALB=336, shock=|z|; ENTRY_Z=1.5: z>0 (high-FI sharpness shock) fade SHORT\
-  \ (-1), z<=-ENTRY_Z (low-FI flatness shock) fade LONG (+1); exit_z<0.5 or max_hold=24\
-  \ or flip; exec t->t+1; WF 720/168/168; cost grid [[0,0],[5,5],[10,10],[20,20],[40,40]]\
-  \ bps; B&H same OOS windows. scripts EXIST: scripts/run_real_quote_volume_fisher_information_shock_mr_costed_oos.py\
-  \ (py_compile OK), scripts/_make_c112_step2_artifacts.py (py_compile OK). Data:\
-  \ data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl\
-  \ (spot 1h, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 bars,\
-  \ 2026-04-01..2026-10-30) + data/cache/volume_1h_full.pkl + volume_1h_full.meta.json\
-  \ + volume_1h_full.provenance.json. Prior artifact reports/real_quote_volume_fisher_information_shock_mr_costed_oos_20261107T001916Z.json\
-  \ SHA 893fe91b513dc5a7f41e6d6104ce8d6d7eaf4bcd764091abade13905782a30f6 (oos_edge_proven=false,\
-  \ 11-asset 1h panel single-config, NOT 2592-config, NOT full panel \u2014 MUST be\
-  \ re-run as full literal 2592-config costed OOS sweep on full available real panel).\
-  \ Edge rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND ALL cost-grid\
-  \ slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.\
-  \ NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold\
-  \ weakening. NEXT SESSION ACTIONS: (1) poll C111 registry (pid 19670, do NOT re-launch\
-  \ while alive); (2) once registry lands record c111_registry_sha256; (3) RUN FULL\
-  \ LITERAL 2592-CONFIG COSTED OOS SWEEP for C112 on full real panel (expand run_real_quote_volume_fisher_information_shock_mr_costed_oos.py\
-  \ to 2592 grid: W_FI {84,168,336} x BINS {10,20,40} x ALB {168,336,672} x ENTRY_Z\
-  \ {1.0,1.5,2.0} x EXIT_Z {0.25,0.5} x MAX_HOLD {12,24} x cost grid 5 slices x ...\
-  \ = 2592) on data/cache/volume_1h_full.pkl + spot cache; (4) confirm oos_edge_proven\
-  \ per fail-closed rule; (5) python3 scripts/_make_c112_step2_artifacts.py (ingest+registry+summary);\
-  \ (6) record c112_status + SHAs + registry SHA (active_campaign:C112 next_campaign:C113\
-  \ latest_campaign_done:C112); (7) verify yaml parses; (8) refresh AGENTS.md header\
-  \ + INITIAL TASK MESSAGE; (9) EXIT SESSION IMMEDIATELY."
+c112_pre_specified: 'C112 -- NEXT FOCUS CAMPAIGN. Volume Fisher Information Shock
+  MR (genuinely new feature family distinct from C51-C111: NOT entropy C51-C59/C90-C94,
+  NOT fractal/Hurst/DFA/DMA/HFD/corr-dim C59-C69, NOT volume statistics C70-C78, NOT
+  close-to-close variance/vol C79-C84, NOT risk/dispersion/autocorr/sign C85-C89,
+  NOT candlestick range-position C98, NOT turning-point-rate/bar-gap C99-C100, NOT
+  return moments/extremes C101, NOT range-based realized vol estimators C102, NOT
+  C103 cross-pair lead-lag, NOT C104 vol-dispersion IQR, NOT C105 rank-RS momentum
+  shock MR, NOT C106 VWAP-dev rank shock MR, NOT C107 Kaufman ER rank shock MR, NOT
+  C108 overnight-intraday divergence rank shock MR, NOT C109 CUSUM drift rank shock
+  MR, NOT C110 market-model residual rank shock MR, NOT C111 range-vol deviation rank
+  shock MR). PRE-STATED HYPOTHESIS fixed before seeing OOS results: persistent cross-sectional
+  Fisher-information sharpness shocks in log-volume returns are followed by short-term
+  cross-sectional reversal; fading the highest Fisher-information assets and buying
+  the lowest yields positive net OOS after costs. MECHANIC: per bar t, per asset i,
+  r_i(t)=log(v_i[t]/v_i[t-1]) on log-volume returns; rolling Fisher Information (amplitude
+  form) over W_FI=168 on r_t with BINS=20 histogram over window range, FI=4*sum((sqrt(p_{i+1})-sqrt(p_i))^2)/(bins-1);
+  signal z=(FI-ALB_mean)/ALB_std baseline ALB=336, shock=|z|; ENTRY_Z=1.5: z>0 (high-FI
+  sharpness shock) fade SHORT (-1), z<=-ENTRY_Z (low-FI flatness shock) fade LONG
+  (+1); exit_z<0.5 or max_hold=24 or flip; exec t->t+1; WF 720/168/168; cost grid
+  [[0,0],[5,5],[10,10],[20,20],[40,40]] bps; B&H same OOS windows. scripts EXIST:
+  scripts/run_real_quote_volume_fisher_information_shock_mr_costed_oos.py (py_compile
+  OK), scripts/_make_c112_step2_artifacts.py (py_compile OK). Data: data/cache/0bab5d6a902481b313752a935d4517c9ec3b07e9a5064db5805b77dbe631fcf7.pkl
+  (spot 1h, 11 assets ADA/AVAX/BNB/BTC/DOT/ETH/LINK/LTC/POL/SOL/XRP, 5112 bars, 2026-04-01..2026-10-30)
+  + data/cache/volume_1h_full.pkl + volume_1h_full.meta.json + volume_1h_full.provenance.json.
+  Prior artifact reports/real_quote_volume_fisher_information_shock_mr_costed_oos_20261107T001916Z.json
+  SHA 893fe91b513dc5a7f41e6d6104ce8d6d7eaf4bcd764091abade13905782a30f6 (oos_edge_proven=false,
+  11-asset 1h panel single-config, NOT 2592-config, NOT full panel — MUST be re-run
+  as full literal 2592-config costed OOS sweep on full available real panel). Edge
+  rule (fail-closed): oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
+  NO smoke configs ever; no fabricated data/proxies; no in-sample tuning; no threshold
+  weakening. NEXT SESSION ACTIONS: (1) poll C111 registry (pid 19670, do NOT re-launch
+  while alive); (2) once registry lands record c111_registry_sha256; (3) RUN FULL
+  LITERAL 2592-CONFIG COSTED OOS SWEEP for C112 on full real panel (expand run_real_quote_volume_fisher_information_shock_mr_costed_oos.py
+  to 2592 grid: W_FI {84,168,336} x BINS {10,20,40} x ALB {168,336,672} x ENTRY_Z
+  {1.0,1.5,2.0} x EXIT_Z {0.25,0.5} x MAX_HOLD {12,24} x cost grid 5 slices x ...
+  = 2592) on data/cache/volume_1h_full.pkl + spot cache; (4) confirm oos_edge_proven
+  per fail-closed rule; (5) python3 scripts/_make_c112_step2_artifacts.py (ingest+registry+summary);
+  (6) record c112_status + SHAs + registry SHA (active_campaign:C112 next_campaign:C113
+  latest_campaign_done:C112); (7) verify yaml parses; (8) refresh AGENTS.md header
+  + INITIAL TASK MESSAGE; (9) EXIT SESSION IMMEDIATELY.'
 c112_status: COMPLETE_FORMAL_NEGATIVE
 c112_verdict: RETRACTED
 c112_edge_proven: false
@@ -5501,63 +5499,62 @@ c134_session_update: C134 DONE 20261222T185410Z (COMPLETE_FORMAL_NEGATIVE/RETRAC
   binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C112
   CLOSED, C113-C134 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C134 NEXT_CAMPAIGN:C135
   LATEST_CAMPAIGN_DONE:C134.
-c135_pre_specified: "C135 -- Cross-Sectional Intraday Realized Jump Variation Shock\
-  \ Mean Reversion (jv_abs/jv_signed/jv_volnorm/jv_rel), GENUINELY NEW FEATURE FAMILY\
-  \ distinct from every C51-C134 campaign (NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim\
-  \ C59-C69, NOT volume statistics C70-C78, NOT realized variance/kernels/quarticity/skew-kurt\
-  \ C79-C84 -- C79 = bipower variation continuous component alone NOT jump variation,\
-  \ C81 = close realized variance level NOT RV-BV jump decomposition, NOT risk/dispersion/autocorr/sign\
-  \ C85-C89 -- C89 = autocorrelation of RETURN SIGNS not jump stats, NOT candlestick\
-  \ range-position C98, NOT turning-point/bar-gap C99-C100, NOT return moments/extremes\
-  \ C101, NOT range-based realized vol C102, NOT lead-lag C103, NOT vol-dispersion\
-  \ IQR C104, NOT RS momentum C105, NOT VWAP-dev C106, NOT Kaufman ER C107, NOT overnight-intraday\
-  \ divergence C108, NOT CUSUM drift C109, NOT market-model residual C110, NOT range-vol\
-  \ deviation C111, NOT volume Fisher info C112, NOT volume-return correlation C113,\
-  \ NOT return-vol correlation C114, NOT return-skewness C115, NOT return-kurtosis\
-  \ C116, NOT return-volume divergence C117, NOT candlestick wick-body asymmetry C118,\
-  \ NOT range-expansion C119, NOT trend-exhaustion ADX C120, NOT bar-range containment\
-  \ C121, NOT RDS C122, NOT renewal rate C123, NOT swing-structure C124, NOT intraday\
-  \ calendar-seasonality residual C125, NOT sign streak C126, NOT OBV divergence C127,\
-  \ NOT Kyle price-impact C128, NOT Roll lag-1 autocovariance spread C129, NOT Amihud\
-  \ price-impact/illiquidity C130, NOT drawdown-from-peak C131, NOT return serial-correlation\
-  \ lag-k autocorr C132, NOT OU half-life mean reversion C133, NOT VPIN volume-synchronized\
-  \ toxicity C134). Realized variance jump/discontinuity decomposition: per bar t/asset\
-  \ i causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); over causal trailing\
-  \ L bars RV=sum(r^2), bipower BV=(pi/2)*sum(|r_t|*|r_{t-1}|), realized jump variation\
-  \ JV=max(RV-BV,0); four measures, higher = stronger jump shock: jv_abs=JV magnitude;\
-  \ jv_signed=sign(causal sum of r*|r| over L)*JV (directional jump persistence);\
-  \ jv_volnorm=JV/causal trailing mean RV over L (jump intensity vs continuous vol);\
-  \ jv_rel=JV/(causal trailing mean JV over L+eps) (relative jump spike). Cross-sectional\
-  \ rank_z; D(t)=top-tercile minus bottom-tercile mean measure; jv_z(t)=causal trailing\
-  \ z of D over ZLB=168h=2016 bars; when jv_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest\
-  \ jump-shock assets / LONG bottom FRAC=1/3; <=-ENTRY_Z flip; else flat; per-asset\
-  \ score=(|jv_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1 on +gate so high\
-  \ jump shock -> SHORT); exec t->t+1, rebalance every H bars; iid-permuted placebo\
-  \ seed 20261505 per signal (distinct from C134 20261504); WF 720/168/168; cost grid\
-  \ fee=slip 0/5/10/20/40bps; B&H same OOS windows. FULL literal 2592-config grid:\
-  \ 4 jump-variation measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920}\
-  \ x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002}\
-  \ x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps;\
-  \ 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint)\
-  \ + metrics.npz + consolidated artifact. PRE-STATED HYPOTHESIS fixed before seeing\
-  \ OOS results: persistent cross-sectional intraday realized jump-variation (price-discontinuity)\
-  \ shocks are followed by short-term cross-sectional relief/reversal; fading the\
-  \ strongest jump-shock assets yields positive net OOS after costs. No fabricated\
-  \ data/proxies; real Binance 5m spot OHLCV only (data/cache/campaign290_ohlcv.pkl,\
-  \ real_data_only=true, fabricated_data=false); 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT;\
-  \ 26208 bars, 2026-08-01..2026-10-30; no in-sample tuning; no threshold weakening;\
-  \ NO smoke configs ever as evidence; NO --max-bars ever. Runner scripts/run_c135_jump_variation_shock_mr_costed_oos.py\
-  \ to be written (py_compile OK + selftest OK \u2014 smoke is validation, NOT progress).\
-  \ Required work: python3 scripts/run_c135_jump_variation_shock_mr_costed_oos.py\
-  \ full sweep no --max-bars; confirm reports/real_price_jump_variation_shock_mr_costed_oos_<ts>.json\
-  \ n_trials=2592 and oos_edge_proven per fail-closed rule; compute SHA256 of metrics.npz\
-  \ + artifact + every report; record c135_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN)\
-  \ + all SHAs in state.yaml (active_campaign:C135 next_campaign:C136 latest_campaign_done:C134\
-  \ fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE\
-  \ + campaigns list with fresh UTC; commit ONLY if explicitly requested; EXIT SESSION.\
-  \ Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices\
-  \ OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.\
-  \ HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file."
+c135_pre_specified: 'C135 -- Cross-Sectional Intraday Realized Jump Variation Shock
+  Mean Reversion (jv_abs/jv_signed/jv_volnorm/jv_rel), GENUINELY NEW FEATURE FAMILY
+  distinct from every C51-C134 campaign (NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA/DMA/HFD/corr-dim
+  C59-C69, NOT volume statistics C70-C78, NOT realized variance/kernels/quarticity/skew-kurt
+  C79-C84 -- C79 = bipower variation continuous component alone NOT jump variation,
+  C81 = close realized variance level NOT RV-BV jump decomposition, NOT risk/dispersion/autocorr/sign
+  C85-C89 -- C89 = autocorrelation of RETURN SIGNS not jump stats, NOT candlestick
+  range-position C98, NOT turning-point/bar-gap C99-C100, NOT return moments/extremes
+  C101, NOT range-based realized vol C102, NOT lead-lag C103, NOT vol-dispersion IQR
+  C104, NOT RS momentum C105, NOT VWAP-dev C106, NOT Kaufman ER C107, NOT overnight-intraday
+  divergence C108, NOT CUSUM drift C109, NOT market-model residual C110, NOT range-vol
+  deviation C111, NOT volume Fisher info C112, NOT volume-return correlation C113,
+  NOT return-vol correlation C114, NOT return-skewness C115, NOT return-kurtosis C116,
+  NOT return-volume divergence C117, NOT candlestick wick-body asymmetry C118, NOT
+  range-expansion C119, NOT trend-exhaustion ADX C120, NOT bar-range containment C121,
+  NOT RDS C122, NOT renewal rate C123, NOT swing-structure C124, NOT intraday calendar-seasonality
+  residual C125, NOT sign streak C126, NOT OBV divergence C127, NOT Kyle price-impact
+  C128, NOT Roll lag-1 autocovariance spread C129, NOT Amihud price-impact/illiquidity
+  C130, NOT drawdown-from-peak C131, NOT return serial-correlation lag-k autocorr
+  C132, NOT OU half-life mean reversion C133, NOT VPIN volume-synchronized toxicity
+  C134). Realized variance jump/discontinuity decomposition: per bar t/asset i causal
+  log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); over causal trailing L bars
+  RV=sum(r^2), bipower BV=(pi/2)*sum(|r_t|*|r_{t-1}|), realized jump variation JV=max(RV-BV,0);
+  four measures, higher = stronger jump shock: jv_abs=JV magnitude; jv_signed=sign(causal
+  sum of r*|r| over L)*JV (directional jump persistence); jv_volnorm=JV/causal trailing
+  mean RV over L (jump intensity vs continuous vol); jv_rel=JV/(causal trailing mean
+  JV over L+eps) (relative jump spike). Cross-sectional rank_z; D(t)=top-tercile minus
+  bottom-tercile mean measure; jv_z(t)=causal trailing z of D over ZLB=168h=2016 bars;
+  when jv_z>=ENTRY_Z(1.0) SHORT top FRAC=1/3 highest jump-shock assets / LONG bottom
+  FRAC=1/3; <=-ENTRY_Z flip; else flat; per-asset score=(|jv_z|-ENTRY_Z)*sign*rank_z
+  when active else 0 (sign=-1 on +gate so high jump shock -> SHORT); exec t->t+1,
+  rebalance every H bars; iid-permuted placebo seed 20261505 per signal (distinct
+  from C134 20261504); WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same
+  OOS windows. FULL literal 2592-config grid: 4 jump-variation measures x {dev, iid-permuted-placebo}
+  x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
+  x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials;
+  5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint)
+  + metrics.npz + consolidated artifact. PRE-STATED HYPOTHESIS fixed before seeing
+  OOS results: persistent cross-sectional intraday realized jump-variation (price-discontinuity)
+  shocks are followed by short-term cross-sectional relief/reversal; fading the strongest
+  jump-shock assets yields positive net OOS after costs. No fabricated data/proxies;
+  real Binance 5m spot OHLCV only (data/cache/campaign290_ohlcv.pkl, real_data_only=true,
+  fabricated_data=false); 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT;
+  26208 bars, 2026-08-01..2026-10-30; no in-sample tuning; no threshold weakening;
+  NO smoke configs ever as evidence; NO --max-bars ever. Runner scripts/run_c135_jump_variation_shock_mr_costed_oos.py
+  to be written (py_compile OK + selftest OK — smoke is validation, NOT progress).
+  Required work: python3 scripts/run_c135_jump_variation_shock_mr_costed_oos.py full
+  sweep no --max-bars; confirm reports/real_price_jump_variation_shock_mr_costed_oos_<ts>.json
+  n_trials=2592 and oos_edge_proven per fail-closed rule; compute SHA256 of metrics.npz
+  + artifact + every report; record c135_status (COMPLETE_FORMAL_NEGATIVE or COMPLETE_EDGE_PROVEN)
+  + all SHAs in state.yaml (active_campaign:C135 next_campaign:C136 latest_campaign_done:C134
+  fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE
+  + campaigns list with fresh UTC; commit ONLY if explicitly requested; EXIT SESSION.
+  Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
+  HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.'
 c141_status: COMPLETE_FORMAL_NEGATIVE
 c141_verdict: RETRACTED
 c141_edge_proven: false
@@ -8104,51 +8101,50 @@ c164_reports_sha256:
   binding_constraint: a13c3066d88fd58051def22038cc879c629c0c9241f7768d90f20881f281ebbc
 c164_metrics_path: data/cache/campaign164_close_in_trailing_range_percentile_shock_mr_metrics.npz
 c164_features_path: data/cache/campaign164_close_in_trailing_range_percentile_shock_mr_features.npz
-c165_pre_specified: "C165 \u2014 Cross-Sectional Intraday Close-to-VWAP Deviation\
-  \ Percentile Shock Mean Reversion (cvp_level/cvp_dev/cvp_volnorm/cvp_rel), GENUINELY\
-  \ NEW FEATURE FAMILY distinct from every C51-C164 campaign (NOT C98 close-within-current-range,\
-  \ NOT C121 binary bar-range containment, NOT C131 drawdown-from-trailing-peak, NOT\
-  \ C139 ATR magnitude, NOT C140 efficiency/|return|/range, NOT C163 SVRI signed quote-volume-per-range,\
-  \ NOT C164 CRTP close-in-trailing-range percentile). Mechanic: per bar t/asset i\
-  \ causal log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); causal trailing VWAP\
-  \ vwap_i[t] = sum(p*q)/sum(q) over trailing L using causal typical-price tp=(high+low+close)/3\
-  \ and volume q; causal trailing range m_i[t]=min(low[t-L+1..t]), M_i[t]=max(high[t-L+1..t]);\
-  \ cvp_i[t] = (close[t]-vwap_i[t]) / (M_i[t]-m_i[t] + eps) (0 if degenerate/non-finite)\
-  \ \u2014 close position relative to VWAP within the trailing range. Four causal\
-  \ trailing measures over L: cvp_level=trailing mean of cvp; cvp_dev=cvp - trailing\
-  \ mean of cvp; cvp_volnorm=cvp / trailing std of cvp; cvp_rel=cvp_level - 0.5 (distance\
-  \ from neutral 0.5). Cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile\
-  \ mean measure; cvp_z(t)=causal trailing z of D over ZLB=168h=2016 bars; when cvp_z>=ENTRY_Z(1.0)\
-  \ SHORT top FRAC=1/3 highest cvp / LONG bottom FRAC=1/3 lowest cvp; <=-ENTRY_Z flip;\
-  \ else flat; per-asset score (|cvp_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1\
-  \ on +gate so high cvp -> SHORT); exec t->t+1, rebalance every H bars. iid-permuted\
-  \ placebo seed 20261535 per signal (iid-permute per-bar cvp within each asset, preserving\
-  \ cvp marginal, destroying serial structure; all four measures and downstream z-scores\
-  \ recomputed on permuted cvp). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps;\
-  \ B&H same WF windows. FULL literal 2592-config grid: 4 cvp measures {cvp_level,\
-  \ cvp_dev, cvp_volnorm, cvp_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920}\
-  \ x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002}\
-  \ x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps;\
-  \ 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint)\
-  \ + metrics.npz + consolidated artifact. Panel: data/cache/campaign290_ohlcv.pkl\
-  \ (real Binance 5m spot OHLCV, real_data_only=true, fabricated_data=false), 10 assets\
-  \ BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,\
-  \ 26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars\
-  \ ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening.\
-  \ Runner scripts/run_c165_close_to_vwap_deviation_percentile_shock_mr_costed_oos.py\
-  \ to be written (py_compile OK + selftest OK -- smoke is validation, NOT progress),\
-  \ then FULL literal 2592-config costed OOS sweep required (NO --max-bars). Then:\
-  \ confirm reports/real_price_close_to_vwap_deviation_percentile_shock_mr_costed_oos_<ts>.json\
-  \ with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute\
-  \ SHA256 of metrics.npz + artifact + every report; record c165_status (COMPLETE_FORMAL_NEGATIVE\
-  \ or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C165\
-  \ next_campaign:C166 latest_campaign_done:C165 fresh UTC); verify yaml parses; refresh\
-  \ AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit\
-  \ ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true\
-  \ IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same\
-  \ WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config\
-  \ result is NOT progress and never substitutes for the full literal sweep. NEXT\
-  \ C166 only after C165 status/SHAs recorded in state.yaml."
+c165_pre_specified: 'C165 — Cross-Sectional Intraday Close-to-VWAP Deviation Percentile
+  Shock Mean Reversion (cvp_level/cvp_dev/cvp_volnorm/cvp_rel), GENUINELY NEW FEATURE
+  FAMILY distinct from every C51-C164 campaign (NOT C98 close-within-current-range,
+  NOT C121 binary bar-range containment, NOT C131 drawdown-from-trailing-peak, NOT
+  C139 ATR magnitude, NOT C140 efficiency/|return|/range, NOT C163 SVRI signed quote-volume-per-range,
+  NOT C164 CRTP close-in-trailing-range percentile). Mechanic: per bar t/asset i causal
+  log-return r_i[t]=log(close[t]/close[t-1]) (r[0]=0); causal trailing VWAP vwap_i[t]
+  = sum(p*q)/sum(q) over trailing L using causal typical-price tp=(high+low+close)/3
+  and volume q; causal trailing range m_i[t]=min(low[t-L+1..t]), M_i[t]=max(high[t-L+1..t]);
+  cvp_i[t] = (close[t]-vwap_i[t]) / (M_i[t]-m_i[t] + eps) (0 if degenerate/non-finite)
+  — close position relative to VWAP within the trailing range. Four causal trailing
+  measures over L: cvp_level=trailing mean of cvp; cvp_dev=cvp - trailing mean of
+  cvp; cvp_volnorm=cvp / trailing std of cvp; cvp_rel=cvp_level - 0.5 (distance from
+  neutral 0.5). Cross-sectional rank_z; D(t)=top-tercile minus bottom-tercile mean
+  measure; cvp_z(t)=causal trailing z of D over ZLB=168h=2016 bars; when cvp_z>=ENTRY_Z(1.0)
+  SHORT top FRAC=1/3 highest cvp / LONG bottom FRAC=1/3 lowest cvp; <=-ENTRY_Z flip;
+  else flat; per-asset score (|cvp_z|-ENTRY_Z)*sign*rank_z when active else 0 (sign=-1
+  on +gate so high cvp -> SHORT); exec t->t+1, rebalance every H bars. iid-permuted
+  placebo seed 20261535 per signal (iid-permute per-bar cvp within each asset, preserving
+  cvp marginal, destroying serial structure; all four measures and downstream z-scores
+  recomputed on permuted cvp). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps;
+  B&H same WF windows. FULL literal 2592-config grid: 4 cvp measures {cvp_level, cvp_dev,
+  cvp_volnorm, cvp_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920}
+  x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002}
+  x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps;
+  5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint)
+  + metrics.npz + consolidated artifact. Panel: data/cache/campaign290_ohlcv.pkl (real
+  Binance 5m spot OHLCV, real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
+  26208 bars, 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars
+  ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner
+  scripts/run_c165_close_to_vwap_deviation_percentile_shock_mr_costed_oos.py to be
+  written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then
+  FULL literal 2592-config costed OOS sweep required (NO --max-bars). Then: confirm
+  reports/real_price_close_to_vwap_deviation_percentile_shock_mr_costed_oos_<ts>.json
+  with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute
+  SHA256 of metrics.npz + artifact + every report; record c165_status (COMPLETE_FORMAL_NEGATIVE
+  or COMPLETE_EDGE_PROVEN) + all SHAs in research_state/state.yaml (active_campaign:C165
+  next_campaign:C166 latest_campaign_done:C165 fresh UTC); verify yaml parses; refresh
+  AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit
+  ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF
+  exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows;
+  else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result
+  is NOT progress and never substitutes for the full literal sweep. NEXT C166 only
+  after C165 status/SHAs recorded in state.yaml.'
 c165_status: COMPLETE_FORMAL_NEGATIVE
 c165_verdict: RETRACTED
 c165_edge_proven: false
@@ -9244,83 +9240,101 @@ c33_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS 
   MDE AND attribution); otherwise RETRACTED formal negative.
 c34_pre_specified: 'C34 -- Cross-Sectional Intraday Volume-Seasonality Residual Shock
   Mean Reversion (VSR; vsr_level/vsr_dev/vsr_volnorm/vsr_rel), GENUINELY NEW FEATURE
-  FAMILY distinct from every C1-C33 and C51-C167 campaign. NOT C125 (intraday
-  calendar-SEASONALITY RESIDUAL OF RETURNS; C125 raw = return - time-of-day return
-  profile; C34 raw = log quote_volume - time-of-day quote_volume profile, a different
-  data channel and statistic); NOT C112 (volume Fisher information); NOT C146 (volume
-  acceleration shock); NOT C153 (volume serial correlation); NOT C155 (PVT);
-  NOT C156 (ATS = quote/base volume); NOT C157 (RNT = quote/range); NOT C163 (SVRI =
-  signed quote/range); NOT C70-C78 (volume statistics levels); NOT C106 (VWAP
-  deviation), C158 (TWAP deviation), C159 (within-bar directional efficiency),
-  C160 (variance ratio), C161 (volatility term structure), C164 (close-in-trailing-
-  range percentile), C165/C166 (VWAP/EWMA-VWAP deviation percentile), C33
-  (close-position-within-range), C32 (range-to-quote-volume lead-lag). Mechanic:
-  panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume,
-  26 symbols x 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z); select the 10
-  assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/
-  AVAXUSDT/LTCUSDT -> 10x26208 real panel, real_data_only=true,
-  fabricated_data=false. UTC 5m bars align 288/day (91 days x 288 = 26208, no gaps).
-  Per asset i and UTC 5m bucket b (0..287), causal intraday volume profile
-  profile_i[b,d] = median over prior UTC days d''<d of
-  log(quote_volume_i[d''*288+b]+1), requiring >=3 prior days, else NaN; strictly
-  prior days only, no same-day/future data. raw_i[t] = log(quote_volume_i[t]+1) -
-  profile_i[bucket(t),day(t)] (NaN if profile non-finite). Four causal trailing-L
+  FAMILY distinct from every C1-C33 and C51-C167 campaign. NOT C125 (intraday calendar-SEASONALITY
+  RESIDUAL OF RETURNS; C125 raw = return - time-of-day return profile; C34 raw = log
+  quote_volume - time-of-day quote_volume profile, a different data channel and statistic);
+  NOT C112 (volume Fisher information); NOT C146 (volume acceleration shock); NOT
+  C153 (volume serial correlation); NOT C155 (PVT); NOT C156 (ATS = quote/base volume);
+  NOT C157 (RNT = quote/range); NOT C163 (SVRI = signed quote/range); NOT C70-C78
+  (volume statistics levels); NOT C106 (VWAP deviation), C158 (TWAP deviation), C159
+  (within-bar directional efficiency), C160 (variance ratio), C161 (volatility term
+  structure), C164 (close-in-trailing- range percentile), C165/C166 (VWAP/EWMA-VWAP
+  deviation percentile), C33 (close-position-within-range), C32 (range-to-quote-volume
+  lead-lag). Mechanic: panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot
+  OHLCV+quote_volume, 26 symbols x 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z);
+  select the 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/
+  AVAXUSDT/LTCUSDT -> 10x26208 real panel, real_data_only=true, fabricated_data=false.
+  UTC 5m bars align 288/day (91 days x 288 = 26208, no gaps). Per asset i and UTC
+  5m bucket b (0..287), causal intraday volume profile profile_i[b,d] = median over
+  prior UTC days d''<d of log(quote_volume_i[d''*288+b]+1), requiring >=3 prior days,
+  else NaN; strictly prior days only, no same-day/future data. raw_i[t] = log(quote_volume_i[t]+1)
+  - profile_i[bucket(t),day(t)] (NaN if profile non-finite). Four causal trailing-L
   measures: vsr_level = trailing mean(raw over L); vsr_dev = raw - trailing mean(raw
-  over L); vsr_volnorm = raw/(trailing std(raw over L)+eps); vsr_rel =
-  raw/(trailing mean(|raw| over L)+eps). Cross-sectional rank_z of trailing-L mean
-  raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m; vsr_m_z(t)=causal
-  trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate SHORT
-  top FRAC=1/3 by trailing-L mean raw / LONG bottom FRAC=1/3; on -gate flip; else
-  flat; dollar-neutral gross<=1; per-asset score=(|vsr_m_z|-1)*sign*rank_z when
-  active else 0 (sign=-1 on +gate, +1 on -gate); exec t->t+1; rebalance every H
-  bars. iid-permuted placebo seed 20261554 per signal: iid-permute each asset''s log
-  quote_volume series within the sample preserving its marginal (fix the first warmup
-  block), then RECOMPUTE the causal profile and raw and all four measures and
-  downstream z-scores; this destroys the time-of-day volume-seasonality relationship
-  while preserving the per-asset volume marginal. WF 720/168/168; cost grid fee=slip
-  0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid (4 VSR
-  measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x
-  3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
-  {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}); 5 cost slices
+  over L); vsr_volnorm = raw/(trailing std(raw over L)+eps); vsr_rel = raw/(trailing
+  mean(|raw| over L)+eps). Cross-sectional rank_z of trailing-L mean raw; D_m(t)=top-tercile
+  minus bottom-tercile mean of measure m; vsr_m_z(t)=causal trailing z of D_m over
+  ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate SHORT top FRAC=1/3 by trailing-L
+  mean raw / LONG bottom FRAC=1/3; on -gate flip; else flat; dollar-neutral gross<=1;
+  per-asset score=(|vsr_m_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate,
+  +1 on -gate); exec t->t+1; rebalance every H bars. iid-permuted placebo seed 20261554
+  per signal: iid-permute each asset''s log quote_volume series within the sample
+  preserving its marginal (fix the first warmup block), then RECOMPUTE the causal
+  profile and raw and all four measures and downstream z-scores; this destroys the
+  time-of-day volume-seasonality relationship while preserving the per-asset volume
+  marginal. WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows.
+  FULL literal 2592-config grid (4 VSR measures x {dev, iid-permuted-placebo} x 6
+  lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
+  x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}); 5 cost slices
   {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/
-  verdict/binding_constraint) + metrics.npz + consolidated artifact. Runner
-  scripts/run_c34_volume_seasonality_residual_shock_mr_costed_oos.py (py_compile OK
-  + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config
-  costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config substitution).
-  Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS
-  net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
+  verdict/binding_constraint) + metrics.npz + consolidated artifact. Runner scripts/run_c34_volume_seasonality_residual_shock_mr_costed_oos.py
+  (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal
+  2592-config costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config
+  substitution). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
+  slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE.
   Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability
   AND MDE AND attribution); otherwise RETRACTED formal negative. No in-sample tuning,
   no threshold weakening, no fabricated/proxy data. Heavy work mandatory: a smoke/
   single-config/--max-bars result is NOT progress and never substitutes for the full
   literal sweep. Runner must assert N_TRIALS==2592 and must refuse to record C34 as
-  complete unless the full 2592-config sweep was executed; it should print
-  SMOKE_ONLY_NOT_PROGRESS for any partial/smoke run.'
-c34_grid_arithmetic: 4 VSR measures {vsr_level, vsr_dev, vsr_volnorm, vsr_rel} x
-  {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3
-  rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
-  {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost
-  slices {0,5,10,20,40}bps.
+  complete unless the full 2592-config sweep was executed; it should print SMOKE_ONLY_NOT_PROGRESS
+  for any partial/smoke run.'
+c34_grid_arithmetic: 4 VSR measures {vsr_level, vsr_dev, vsr_volnorm, vsr_rel} x {dev,
+  iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12}
+  x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
+  {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps.
 c34_full_sweep_mandatory: true
 c34_no_smoke_evidence: true
-c34_status: PENDING_FULL_SWEEP
-c34_verdict: NOT_RUN
+c34_status: COMPLETE_FORMAL_NEGATIVE
+c34_verdict: RETRACTED
 c34_edge_proven: false
 c34_n_trials: 2592
-c34_next_action: C34 NOT YET EXECUTED; no runner/metrics/reports/artifact exists.
-  Write scripts/run_c34_volume_seasonality_residual_shock_mr_costed_oos.py
-  (py_compile OK + selftest OK; smoke validation only), then run the FULL literal
-  2592-config costed OOS sweep with NO --max-bars/NO smoke/NO single-config
-  substitution; confirm n_trials=2592 and oos_edge_proven per the fail-closed rule;
-  compute SHA256 of metrics.npz + artifact + every report; record c34_status + all
-  SHAs in research_state/state.yaml (active_campaign:C34 next_campaign:C35
-  latest_campaign_done:C34 fresh UTC); verify yaml parses; refresh AGENTS.md header +
-  INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly
-  requested -> EXIT SESSION. Do NOT re-run or alter C17-C33. A smoke/single-config/
-  --max-bars result is NOT progress.
-c34_session_update: C34 PRE-SPECIFIED ONLY as of 2026-12-24T00:20:51Z; no runner,
-  metrics npz, reports, or artifact exists; active_campaign:C34 next_campaign:C35
-  latest_campaign_done:C33. C17-C33 all COMPLETE_FORMAL_NEGATIVE/RETRACTED and must
-  NOT be re-run or altered. C34 is a genuinely new volume-seasonality-residual
-  family, distinct from C125 (return seasonality residual) and all C51-C167 volume
-  campaigns; full literal 2592-config sweep mandatory.
+c34_next_action: C34 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all
+  C34 SHAs recorded; full literal 2592-config costed OOS sweep executed on real 10x26208
+  5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false,
+  beats_bh_rule=false), n_survive holm/bh/both=0/2088/0, binding all_cost_slices_nonpositive_and_not_beating_bh,
+  verdict RETRACTED. ACTIVE_CAMPAIGN:C34 NEXT_CAMPAIGN:C35 LATEST_CAMPAIGN_DONE:C34.
+c34_session_update: C34 DONE 20261224T003501Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED,
+  full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO
+  --max-bars). Runner scripts/run_c34_volume_seasonality_residual_shock_mr_costed_oos.py
+  written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_volume_seasonality_residual_shock_mr_costed_oos_20261224T003501Z.json
+  SHA 9f01588c...; metrics data/cache/campaign34_volume_seasonality_residual_shock_mr_metrics.npz
+  SHA bee856ba...; runner SHA ae9f23a7...; report SHAs recorded above; oos_edge_proven=false,
+  any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/2088/0,
+  dominant vsr_volnorm_dev share 1.1812502021073186, binding all_cost_slices_nonpositive_and_not_beating_bh,
+  verdict RETRACTED. C17-C33 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C34 COMPLETE_FORMAL_NEGATIVE/RETRACTED.
+  ACTIVE_CAMPAIGN:C34 NEXT_CAMPAIGN:C35 LATEST_CAMPAIGN_DONE:C34.
+c34_n_survive_holm: 0
+c34_n_survive_bh: 2088
+c34_n_survive_both: 0
+c34_any_exposure: true
+c34_all_costs_positive: false
+c34_beats_bh_rule: false
+c34_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c34_stability_pass: true
+c34_mde_pass: true
+c34_attribution_ok: true
+c34_dominant_signal: vsr_volnorm_dev
+c34_dominant_share: 1.1812502021073186
+c34_metrics_sha256: bee856ba18c194cd646a964dffb1aa5580eaa479711b6c09202831c48292ce41
+c34_artifact: reports/real_price_volume_seasonality_residual_shock_mr_costed_oos_20261224T003501Z.json
+c34_artifact_sha256: 9f01588c8b094050e84bd496964449e3bf91b28397d42a7fd4413d05f3d33cf6
+c34_sweep_runner: scripts/run_c34_volume_seasonality_residual_shock_mr_costed_oos.py
+c34_sweep_script_sha256: ae9f23a75d68045b78c92c182f62c3d3c346a2eb20970c03fc24a5e03dfe91bd
+c34_sweep_finished_at_utc: '2026-12-24T00:35:01Z'
+c34_metrics_path: data/cache/campaign34_volume_seasonality_residual_shock_mr_metrics.npz
+c34_reports_sha256:
+  binding_constraint: 999391962fcff2e24f8a014a94d55c4729ad291691ba4502066bb33c6b3a5d22
+  oos_sweep: 2ceff989fb8f09f2b04759d930354fa9d89df1ffcd2840954c20bb5a1e77d896
+  summary: 99fe343820014051d796297ddf0750beddb73dc9737a775f02b6aa51e8afb171
+  tradable_edge_registry: 6c8da14042eef32e2b449aa66015bf67799daea21413097f161226dd132ff791
+  verdict: 32ab6d8e17225f64b95d3b40939857fb40403ba867ea79be9a082904994bebfc
