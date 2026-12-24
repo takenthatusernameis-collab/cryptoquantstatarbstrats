@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T01:35:06Z'
-handoff_refreshed_at_utc: '2026-12-24T01:35:06Z'
+updated_at_utc: '2026-12-24T02:37:05Z'
+handoff_refreshed_at_utc: '2026-12-24T02:37:05Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C36
-next_campaign: C38
+latest_campaign_done: C37
+next_campaign: C39
 oos_edge_proven: false
-active_campaign: C37
+active_campaign: C38
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -9442,3 +9442,38 @@ c37_reports_sha256:
   summary: 2e0021025ffe28e4bdebf6275a5c4f0577ba29cf7c251f477b311acb0954e611
   tradable_edge_registry: 3e3ac7076f49d0e2690168cf2830675615e82a1e20637f340402c4f4029ad1b0
   verdict: 135c05612218dc2754a55a474d738e4a90817f7ba0bc80ac61eb2d169279a071
+c38_pre_specified: 'C38 -- Cross-Sectional Intraday Bar Shadow Asymmetry Shock Mean Reversion (BSA) (bsa_level/bsa_dev/bsa_volnorm/bsa_rel), a GENUINELY NEW causal cross-sectional intraday feature family distinct from every C1-C37 and C51-C167 campaign. NOT C33 close-position-within-range (C38 uses upper-vs-lower shadow imbalance, not close position within range), NOT C118 candlestick wick-body asymmetry (C38 compares upper shadow vs lower shadow, not total wick vs body), NOT C119 range-expansion (C38 uses shadow balance, not range size), NOT C34 volume seasonality residual (C38 uses OHLC shadows not volume), NOT C35 volatility seasonality residual, NOT C36 return skewness seasonality residual, NOT C37 return autocorrelation seasonality residual, NOT C22 close-to-open signed gap, NOT C23 high-to-VWAP deviation, NOT C125 return seasonality residual, NOT C115 return skewness levels. Mechanic: Panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume, 26 symbols x 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z). Select the 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT -> real 10x26208 panel; real_data_only=true, fabricated_data=false. Per asset i and bar t, causal: upper_shadow_i[t]=high_i[t]-max(close_i[t], open_i[t]); lower_shadow_i[t]=min(close_i[t], open_i[t])-low_i[t]; range_i[t]=high_i[t]-low_i[t]; bsa_raw_i[t]=(upper_shadow_i[t]-lower_shadow_i[t])/(range_i[t]+eps). Positive=more upper shadow (price rejected at the high); negative=more lower shadow (price rejected at the low). Four causal trailing-L measures over L: bsa_level=trailing mean(bsa_raw over L); bsa_dev=bsa_raw-trailing mean(bsa_raw over L); bsa_volnorm=bsa_raw/(trailing std(bsa_raw over L)+eps); bsa_rel=bsa_raw/(trailing mean(|bsa_raw| over L)+eps). Cross-sectional rank_z of trailing-L mean bsa_raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m; bsa_m_z(t)=causal trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate (>=1.0) SHORT top FRAC=1/3 by trailing-L mean bsa_raw / LONG bottom FRAC=1/3; on -gate (<=-1.0) flip; else flat; dollar-neutral gross<=1; per-asset score=(|bsa_m_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate/+1 on -gate); exec t->t+1; rebalance every H bars. iid-permuted placebo seed 20261558 per signal: iid-permute each asset''s bsa_raw series within the sample preserving its marginal while destroying serial structure; recompute all four measures and downstream z-scores. WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows on close-to-close log returns. FULL literal 2592-config grid: 4 BSA measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Runner scripts/run_c38_bar_shadow_asymmetry_shock_mr_costed_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config substitution). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative. No in-sample tuning, no threshold weakening, no fabricated/proxy data. Heavy work mandatory: a smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. Runner must assert N_TRIALS==2592 and must refuse to record C38 as complete unless the full 2592-config sweep was executed; it prints SMOKE_ONLY_NOT_PROGRESS for any partial/smoke run.'
+c38_grid_arithmetic: 4 BSA measures {bsa_level, bsa_dev, bsa_volnorm, bsa_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps.
+c38_full_sweep_mandatory: true
+c38_no_smoke_evidence: true
+c38_status: COMPLETE_FORMAL_NEGATIVE
+c38_verdict: RETRACTED
+c38_edge_proven: false
+c38_n_trials: 2592
+c38_next_action: C38 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C38 SHAs recorded; full literal 2592-config costed OOS sweep executed on real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. ACTIVE_CAMPAIGN:C38 NEXT_CAMPAIGN:C39 LATEST_CAMPAIGN_DONE:C37.
+c38_any_exposure: true
+c38_all_costs_positive: false
+c38_beats_bh_rule: false
+c38_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c38_n_survive_holm: 0
+c38_n_survive_bh: 0
+c38_n_survive_both: 0
+c38_stability_pass: false
+c38_mde_pass: false
+c38_attribution_ok: false
+c38_dominant_signal: bsa_level_dev
+c38_dominant_share: -3.20056295781245
+c38_metrics_sha256: 3c0ee4295dcf672096ead59d12e44dc722a52e85ecbae1f228b1f89951d63366
+c38_artifact: reports/real_price_bar_shadow_asymmetry_shock_mr_costed_oos_20261224T023705Z.json
+c38_artifact_sha256: c6ca06bc4605b2c2ee91b91068a691020b80f6e6da2a28d7e02a321832952c92
+c38_sweep_runner: scripts/run_c38_bar_shadow_asymmetry_shock_mr_costed_oos.py
+c38_sweep_script_sha256: c87577161e3d6bc26a9f90827fd7dc057d22ad9a88219b4a69801e30b19ee208
+c38_sweep_finished_at_utc: '2026-12-24T02:37:05Z'
+c38_metrics_path: data/cache/campaign38_bar_shadow_asymmetry_shock_mr_metrics.npz
+c38_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c38_reports_sha256:
+  binding_constraint: 37e819c09938685aeeb17a66f0622f4c9f9b7088c1f32ecbb725e693dbbc5f51
+  oos_sweep: d7391736041020f42847333d8df6593119654bad9c2a988aa932a171511f70d5
+  summary: 0a4d773e203e3b70b2ca5fbcb3d8ff95260a5078cd7d16c453f749254e47709f
+  tradable_edge_registry: 513b03adbcafea0a9ea53c313e9ae4c21f836e407f74cfb5561410dbcd357ac8
+  verdict: 1c445a063f419561f82b0f9f83e1f21b2e736f07c42ca25009f237a4d61728a2
