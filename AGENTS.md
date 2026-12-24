@@ -1,6 +1,6 @@
-**Handoff refreshed:** 2026-12-24T03:34:54Z. **State verified** 2026-12-24T03:34:54Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
+**Handoff refreshed:** 2026-12-24T03:41:52Z. **State verified** 2026-12-24T03:41:52Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
 
-## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T03:34:54Z)
+## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T03:41:52Z)
 
 Repository: cryptoquantstatarbstrats (crypto quant stat-arb strategies). Prioritize crypto-market stat-arb research on real Binance data; do not substitute generic ML, proxy data, or non-crypto work.
 
@@ -30,12 +30,12 @@ C33-C39 all COMPLETE_FORMAL_NEGATIVE/RETRACTED (see state.yaml for per-campaign 
 
 ## CAMPAIGNS STATUS LIST
 
-c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c33-c39 all COMPLETE_FORMAL_NEGATIVE/RETRACTED; c40_status=COMPLETE_FORMAL_NEGATIVE; c40_verdict=RETRACTED; c40_edge_proven=false; c40_n_trials=2592; c40_full_sweep_mandatory=true; c40_no_smoke_evidence=true; C40 runner/metrics/reports/artifact/SHAs recorded in state.yaml; full literal sweep executed 2026-12-24T03:34:54Z. **active_campaign:C41 next_campaign:C41 latest_campaign_done:C40 fresh UTC 2026-12-24T03:34:54Z.**
+c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c33-c39 all COMPLETE_FORMAL_NEGATIVE/RETRACTED; c40_status=COMPLETE_FORMAL_NEGATIVE; c40_verdict=RETRACTED; c40_edge_proven=false; c40_n_trials=2592; c40_full_sweep_mandatory=true; c40_no_smoke_evidence=true; C40 runner/metrics/reports/artifact/SHAs recorded in state.yaml; full literal sweep executed 2026-12-24T03:34:54Z. **active_campaign:C41 next_campaign:C41 latest_campaign_done:C40 fresh UTC 2026-12-24T03:41:52Z.**
 
 ## BOTTLENECK / PARALLEL-SESSION CHECK
 
-No multiple active sessions; shared board has no peer messages or blocked workers. No background campaign processes running. Dependencies (numpy/scipy/pandas/pytest) installed and verified; real 10x26208 5m panel available (26x26208 source, 10-asset subset by symbol). C34-C40 all complete (RETRACTED formal negative, full sweeps executed). No bottlenecks; single sequential campaign line C17->C41. active_campaign:C41 next_campaign:C41 latest_campaign_done:C40 fresh UTC 2026-12-24T03:34:54Z.
+No multiple active sessions; shared board has no peer messages or blocked workers. No background campaign processes running. Dependencies (numpy/scipy/pandas/pytest) installed and verified; real 10x26208 5m panel available (26x26208 source, 10-asset subset by symbol). C34-C40 all complete (RETRACTED formal negative, full sweeps executed). No bottlenecks; single sequential campaign line C17->C41. active_campaign:C41 next_campaign:C41 latest_campaign_done:C40 fresh UTC 2026-12-24T03:41:52Z.
 
 ## SESSION EXIT PROTOCOL
 
-After C40 is fully executed (runner written, py_compile OK, selftest OK, FULL literal 2592-config sweep complete, no smoke/no --max-bars/no single-config, SHAs computed, status recorded in research_state/state.yaml, this handoff refreshed with fresh UTC, yaml verified), commit ONLY if explicitly requested, then EXIT SESSION. Do not re-run or alter completed campaigns C17-C40. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
+After C41 is fully executed (runner written, py_compile OK, selftest OK, FULL literal 2592-config sweep complete, no smoke/no --max-bars/no single-config, SHAs computed, status recorded in research_state/state.yaml, this handoff refreshed with fresh UTC, yaml verified), commit ONLY if explicitly requested, then EXIT SESSION. Do not re-run or alter completed campaigns C17-C40. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If the full sweep cannot be completed, record c41_status=PENDING_FULL_SWEEP, do not claim completion, and exit with the blocker.
