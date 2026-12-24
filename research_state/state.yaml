@@ -9927,3 +9927,20 @@ c46_sweep_status: COMPLETE_FULL_SWEEP
 c46_metrics_path: data/cache/campaign46_volume_weighted_eighth_moment_metrics.npz
 c46_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV+quote_volume, 26 symbols x 26208 bars; 10-asset subset, 26208 bars, 2026-08-01..2026-10-30); raw=volume*r^8
 c46_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c47_status: COMPLETE_FORMAL_NEGATIVE
+c47_status_utc: '2026-12-24T06:28:08Z'
+c47_verdict: RETRACTED
+c47_edge_proven: false
+c47_n_trials: 2592
+c47_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c47_dominant_signal: vwten_level_dev
+c47_dominant_share: -0.23636121513397798
+c47_metrics_sha256: 3f2741e1b55bd493e5aa68dd58f936896f0beb8ca9343fda6aaace1d8535cea7
+c47_artifact: reports/real_price_volume_weighted_tenth_moment_costed_oos_20261224T062808Z.json
+c47_artifact_sha256: 787d6b0b80e7d2aba09036978df98a32efae50b41c7598506072400c1b09028a
+c47_sweep_runner: scripts/run_c47_volume_weighted_tenth_moment_costed_oos.py
+c47_sweep_script_sha256: ff44e811602fe72c71143b90cf65db394294f277c2def5e1840594b7c69ed22c
+c47_sweep_status: COMPLETE_FULL_SWEEP
+active_campaign: C48
+next_campaign: C48
+latest_campaign_done: C47
