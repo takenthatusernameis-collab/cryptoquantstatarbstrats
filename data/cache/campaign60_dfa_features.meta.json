@@ -1,0 +1,124 @@
+{
+  "generated_at_utc": "20261224T120917Z",
+  "campaign": 60,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign60_dfa_5m.meta.json",
+  "source_panel_meta_sha256": "0aa27335a8f5a68d7881ae22cf0a29b2ed080723f399c6e671cbecd9c6e8bb06",
+  "source_panel_provenance_sha256": "fecf05c5f48d080df2bcc0c67e6160375d22cd25d2246dd7309403146f7748c2",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "dfa_h0",
+    "dfa_h1",
+    "dfa_h2",
+    "dfa_spread"
+  ],
+  "features": {
+    "dfa_h0": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "dfa_h1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "dfa_h2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "dfa_spread": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "dfa_h0": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "dfa_h1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "dfa_h2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "dfa_spread": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "dfa_params": {
+    "measure": "multifractal_detrended_fluctuation_analysis_mfdfa",
+    "window_W_q": 256,
+    "window_W_dfa": 1024,
+    "scales": [
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "q_values": [
+      0,
+      1,
+      2
+    ],
+    "measure_keys": [
+      "dfa_h0",
+      "dfa_h1",
+      "dfa_h2",
+      "dfa_spread"
+    ],
+    "signals_dev": [
+      "dfa_h0_dev",
+      "dfa_h1_dev",
+      "dfa_h2_dev",
+      "dfa_spread_dev"
+    ],
+    "signals_placebo": [
+      "dfa_h0_placebo",
+      "dfa_h1_placebo",
+      "dfa_h2_placebo",
+      "dfa_spread_placebo"
+    ],
+    "placebo_seed": 20261460,
+    "placebo": "seeded_iid_permutation_of_standardized_returns",
+    "standardization": "z[t]=(r[t]-mu[t])/sigma[t], r=log(c[t]/c[t-1]), r[0]=0, W_q=256 (fallback 128)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "466b3fd9e32396f9a95d78c6713b0bd11e4c2e4f0a6bb0089cfbeda09436ccb6",
+  "feature_meta_sha256": "9bb383a362d61a6aaa784dcdeebf9e0524e3d3be76fa5ad716819ef50c897e6b"
+}
