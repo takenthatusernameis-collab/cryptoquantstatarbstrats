@@ -1,0 +1,117 @@
+{
+  "generated_at_utc": "20261224T143459Z",
+  "campaign": 65,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign65_autocorr_5m.meta.json",
+  "source_panel_meta_sha256": "ec532b373578de2a3e23fbdb89f99936fdf63d6d7aac2ed721961246d1294f31",
+  "source_panel_provenance_sha256": "de08baef185d230405297653a850754684e1aeabc8bf0ceece358985400e774c",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "ac_1",
+    "ac_2",
+    "ac_4",
+    "ac_8"
+  ],
+  "features": {
+    "ac_1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ac_2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ac_4": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ac_8": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "ac_1": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ac_2": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ac_4": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "ac_8": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "autocorr_params": {
+    "measure": "univariate_linear_autocorrelation_ljung_box",
+    "lags_bars": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "window_W_a": 256,
+    "fallback_W_a": 128,
+    "measure_keys": [
+      "ac_1",
+      "ac_2",
+      "ac_4",
+      "ac_8"
+    ],
+    "signals_dev": [
+      "ac_1_dev",
+      "ac_2_dev",
+      "ac_4_dev",
+      "ac_8_dev"
+    ],
+    "signals_placebo": [
+      "ac_1_placebo",
+      "ac_2_placebo",
+      "ac_4_placebo",
+      "ac_8_placebo"
+    ],
+    "placebo_seed": 20261462,
+    "placebo": "per_asset_temporally_iid_permutation_of_return_series",
+    "standardization": "r[0]=0; trailing W_a=256 (expanding early) Pearson Corr(r_i[s], r_i[s-k]); ac_k=rho_k; seasonal same-(weekday,tod) expanding z-score"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "9357bed9ea75ef1e1ed97369884dd6d0860587a6bd17824b105b14ac36047ee0",
+  "feature_meta_sha256": "c5e03cf0e187b89f4dba5f3095177bb77bef0d5dbd2ca135ecb13739907f42db"
+}
