@@ -579,19 +579,19 @@ def main():
     # Write 5 SHA256 reports
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 67,
+            "campaign": 68,
             "ts": ts,
             "n_trials": N_TRIALS,
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 67,
+            "campaign": 68,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 67,
+            "campaign": 68,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -609,13 +609,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 67,
+            "campaign": 68,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding_constraint,
         }),
         ("binding_constraint", {
-            "campaign": 67,
+            "campaign": 68,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -636,7 +636,7 @@ def main():
 
     # Print summary
     summary = {
-        "campaign": 67,
+        "campaign": 68,
         "ts": ts,
         "verdict": verdict,
         "edge_proven": edge_proven,
