@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T00:44:56Z'
-handoff_refreshed_at_utc: '2026-12-24T00:44:56Z'
+updated_at_utc: '2026-12-24T01:26:04Z'
+handoff_refreshed_at_utc: '2026-12-24T01:26:04Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C35
-next_campaign: C36
+latest_campaign_done: C36
+next_campaign: C37
 oos_edge_proven: false
-active_campaign: C35
+active_campaign: C36
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -9373,3 +9373,37 @@ c35_reports_sha256:
   summary: 17c5b4dde3371d4a6024bf648d90e521711f5705a64a34a5aee985f1ad6f04a9
   tradable_edge_registry: 5993579bf73687cc3f710c7ac072edb1502f57d0bc8f76a4a54d57a188205761
   verdict: 5da1fdbc839656749bda8c94b33b9a19f2f8a0f052f58305256d7485d533a163
+c36_pre_specified: 'C36 -- Cross-Sectional Intraday Return-Skewness Seasonality Residual Shock Mean Reversion (RSK-SEAS) (rsk_level/rsk_dev/rsk_volnorm/rsk_rel), a GENUINELY NEW causal cross-sectional intraday feature family distinct from every C1-C35 and C51-C167 campaign. NOT C125 (return seasonality residual: C125 raw = return - time-of-day return profile; C36 raw = rolling skewness of log returns - time-of-day skewness profile), NOT C34 (volume seasonality residual: C36 uses return skewness not volume), NOT C35 (volatility seasonality residual: C36 uses return skewness not log high/low), NOT C115 (return skewness levels: C36 uses seasonality residual of skewness, not skewness levels), NOT C70-C78 (volume statistics levels), NOT C79-C84 (realized variance/kernels/quarticity/skew-kurt levels), NOT C137/C138/C139/C147 (price acceleration/volatility clustering/ATR/vol-of-vol levels), NOT C33 (close-position-within-range), NOT C32 (range-to-quote-volume lead-lag), NOT C22 (close-to-open signed gap), NOT C23 (high-to-VWAP deviation). Mechanic: Panel data/cache/campaign290_ohlcv.pkl real Binance 5m spot OHLCV+quote_volume 26 symbols x 26208 bars 2026-08-01T00:00Z..2026-10-30T23:55Z; select 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT -> real 10x26208 panel, real_data_only=true, fabricated_data=false; UTC 5m bars align 288/day (91 days x 288 = 26208, no gaps). Per asset i and UTC 5m bucket b (0..287), causal intraday skewness profile profile_i[b,d]=median over prior UTC days d_prior<d of roll_skew_i[d_prior*288+b] where roll_skew_i[t]=causal rolling skewness of log(close_i[t]/close_i[t-1]) over trailing SK=12 bars (r[0]=0), requiring >=3 prior days else NaN; strictly prior days only, no same-day/future data. raw_i[t]=roll_skew_i[t]-profile_i[bucket(t),day(t)] (NaN if profile non-finite). Four causal trailing-L measures: rsk_level=trailing mean(raw over L); rsk_dev=raw-trailing mean(raw over L); rsk_volnorm=raw/(trailing std(raw over L)+eps); rsk_rel=raw/(trailing mean(|raw| over L)+eps). Cross-sectional rank_z of trailing-L mean raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m; rsk_m_z(t)=causal trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate SHORT top FRAC=1/3 by trailing-L mean raw / LONG bottom FRAC=1/3, on -gate flip, else flat; dollar-neutral gross<=1; per-asset score=(|rsk_m_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate, +1 on -gate); exec t->t+1; rebalance every H bars. iid-permuted placebo seed 20261556 per signal: iid-permute each asset log-return series within sample preserving marginal (fix first warmup block), then RECOMPUTE rolling skewness, causal profile, raw, all four measures and downstream z-scores; destroys time-of-day skewness-seasonality relationship while preserving per-asset return marginal. WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows on close-to-close log returns. FULL literal 2592-config grid: 4 RSK-SEAS measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. 5 cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Runner scripts/run_c36_return_skewness_seasonality_residual_shock_mr_costed_oos.py (py_compile OK + selftest OK), then FULL literal 2592-config costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config substitution); runner asserts N_TRIALS==2592 and refuses to record C36 complete unless full 2592-config sweep executed; any partial/smoke run prints SMOKE_ONLY_NOT_PROGRESS. Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.'
+c36_full_sweep_mandatory: true
+c36_no_smoke_evidence: true
+c36_status: COMPLETE_FORMAL_NEGATIVE
+c36_verdict: RETRACTED
+c36_edge_proven: false
+c36_n_trials: 2592
+c36_next_action: C36 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C36 SHAs recorded; full literal 2592-config costed OOS sweep executed on real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. ACTIVE_CAMPAIGN:C36 NEXT_CAMPAIGN:C37 LATEST_CAMPAIGN_DONE:C36.
+c36_session_update: C36 DONE 20261224T012515Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke configs/NO --max-bars). Runner scripts/run_c36_return_skewness_seasonality_residual_shock_mr_costed_oos.py written (py_compile OK, selftest OK), then full sweep. Artifact reports/real_price_return_skewness_seasonality_residual_shock_mr_costed_oos_20261224T012515Z.json SHA b74557d0...; metrics data/cache/campaign36_return_skewness_seasonality_residual_shock_mr_metrics.npz SHA 0a6dd488...; runner SHA b50e0f86...; report SHAs recorded above; oos_edge_proven=false, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, n_survive holm/bh/both=0/0/0, dominant rsk_level_dev share -1.8012, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. C17-C35 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C36 COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C36 NEXT_CAMPAIGN:C37 LATEST_CAMPAIGN_DONE:C36.
+c36_n_survive_holm: 0
+c36_n_survive_bh: 0
+c36_n_survive_both: 0
+c36_any_exposure: true
+c36_all_costs_positive: false
+c36_beats_bh_rule: false
+c36_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c36_stability_pass: false
+c36_mde_pass: false
+c36_attribution_ok: false
+c36_dominant_signal: rsk_level_dev
+c36_dominant_share: -1.8012
+c36_metrics_sha256: 0a6dd4882bb9f70a50c7bdb92e38191fb224b63eab491c2b3e62d3a534b222e7
+c36_artifact: reports/real_price_return_skewness_seasonality_residual_shock_mr_costed_oos_20261224T012515Z.json
+c36_artifact_sha256: b74557d0cfb947d928a870e078f434eea84a106c6f0d20b7538dc46dded21bfc
+c36_sweep_runner: scripts/run_c36_return_skewness_seasonality_residual_shock_mr_costed_oos.py
+c36_sweep_script_sha256: b50e0f86d089a56efd3c4b1e77bae8c613da745a9a407f228bd0c8d41539d777
+c36_sweep_finished_at_utc: '2026-12-24T01:25:15Z'
+c36_metrics_path: data/cache/campaign36_return_skewness_seasonality_residual_shock_mr_metrics.npz
+c36_reports_sha256:
+  binding_constraint: 90148977c33bd2060cea95a4302560dd0a6d844e6930d3506e5c0de4fe04e1d9
+  oos_sweep: edfe0fac0bb4dc08242bbcae3f4a51d77c720f1f4ae47e9a51de1bf7cbd4c2bb
+  summary: fc28ff235bd7bcc56a48587806ff59b78b66c9abcff7334222a3fa443322567b
+  tradable_edge_registry: 2a76988785990d776f13d4955db2dbe12daf71f6b93c4c18b219af193cf91f2a
+  verdict: 01fd44e5c4a187500fa8adeadd5a8dd2dc480bb1c8344954c1946cb8e4978891
