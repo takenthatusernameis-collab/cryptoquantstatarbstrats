@@ -1,4 +1,4 @@
-**Handoff refreshed:** 2026-12-24T00:07:52Z. **State verified** 2026-12-24T00:07:52Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
+**Handoff refreshed:** 2026-12-24T00:12:55Z. **State verified** 2026-12-24T00:12:55Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
 
 ## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb)
 
@@ -27,7 +27,7 @@ C112 CLOSED. C59-C32 DONE (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 
 
 ## CAMPAIGNS STATUS LIST
 
-c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c32_status=COMPLETE_FORMAL_NEGATIVE; c32_verdict=RETRACTED; c32_edge_proven=false; c33_status=COMPLETE_FORMAL_NEGATIVE; c33_verdict=RETRACTED; c33_edge_proven=false. active_campaign:C33 next_campaign:C34 latest_campaign_done:C33 fresh UTC 2026-12-24T00:07:52Z.
+c59-c32 all COMPLETE_FORMAL_NEGATIVE/RETRACTED per state.yaml; c112_status=CLOSED; c17-c32 all COMPLETE_FORMAL_NEGATIVE (RETRACTED); c32_status=COMPLETE_FORMAL_NEGATIVE; c32_verdict=RETRACTED; c32_edge_proven=false; c33_status=COMPLETE_FORMAL_NEGATIVE; c33_verdict=RETRACTED; c33_edge_proven=false. active_campaign:C33 next_campaign:C34 latest_campaign_done:C33 fresh UTC 2026-12-24T00:12:55Z.
 
 ## BOTTLENECK / PARALLEL-SESSION CHECK
 
