@@ -9552,3 +9552,6 @@ c41_grid_arithmetic: 4 TPV measures {tpv_level, tpv_dev, tpv_volnorm, tpv_rel} x
 c41_full_sweep_mandatory: true
 c41_no_smoke_evidence: true
 c41_gate: C41 AUTHORIZED. C40 is COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C40 SHAs recorded in research_state/state.yaml (artifact 680b69f586f9b90857c5743393d6e68d1559fa31332617d33a59da0a43266986, metrics a3373f6f9538960da0b4ae5bee928f3e5734368d73171ca9a90e104394d05de5, runner 6816b07fb6babe2824783bd5c0a125c7614c5545bc81a7db515ad5a58044488b). C41 must be the full literal 2592-config sweep, not a smoke/single-config/--max-bars run.
+c41_status: NOT_STARTED
+c41_status_utc: '2026-12-24T03:46:00Z'
+c41_next_action: C41 AUTHORIZED and NOT_STARTED. No C41 runner/metrics/reports/artifact/SHAs exist yet. Execute the FULL literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke/NO --max-bars/single-config. Then record c41_status + all SHAs, verify yaml parses, refresh AGENTS.md header/INITIAL TASK MESSAGE/campaigns list with fresh UTC, commit ONLY if explicitly requested, EXIT SESSION. active_campaign:C41 next_campaign:C41 latest_campaign_done:C40.
