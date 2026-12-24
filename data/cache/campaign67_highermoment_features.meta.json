@@ -1,0 +1,118 @@
+{
+  "generated_at_utc": "20261224T171141Z",
+  "campaign": 67,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign67_highermoment_5m.meta.json",
+  "source_panel_meta_sha256": "5f48ccbba568d3155996aee666000decd51b8f1fd22be92ff4cb3d34c7bb7985",
+  "source_panel_provenance_sha256": "f3450befb7aaf5abf6319959ddf21f6f7dc41f4aad6a85b3398b82ba710f6458",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "skew_short",
+    "skew_long",
+    "kurt_short",
+    "kurt_long"
+  ],
+  "features": {
+    "skew_short": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "skew_long": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "kurt_short": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "kurt_long": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "skew_short": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "skew_long": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "kurt_short": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "kurt_long": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "highermoment_params": {
+    "measure": "rolling_window_higher_moment_skew_excess_kurtosis_reversal",
+    "window_W_short": 64,
+    "window_W_long": 256,
+    "fallback_W": 32,
+    "windows": {
+      "skew_short": 64,
+      "skew_long": 256,
+      "kurt_short": 64,
+      "kurt_long": 256
+    },
+    "measure_keys": [
+      "skew_short",
+      "skew_long",
+      "kurt_short",
+      "kurt_long"
+    ],
+    "signals_dev": [
+      "skew_short_dev",
+      "skew_long_dev",
+      "kurt_short_dev",
+      "kurt_long_dev"
+    ],
+    "signals_placebo": [
+      "skew_short_placebo",
+      "skew_long_placebo",
+      "kurt_short_placebo",
+      "kurt_long_placebo"
+    ],
+    "placebo_seed": 20261464,
+    "placebo": "per_asset_temporally_iid_permutation_of_return_series",
+    "standardization": "r[0]=0; trailing rolling skewness / excess kurtosis over W_short=64 / W_long=256 with fallback_W=32 expanding early; 0 when v<=0/non-finite; seasonal same-(weekday,tod) expanding z-score; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "be0d4323ff448447ad7ba09e7bfe6da61e54bbd79c51880d84ee03d171e0e113",
+  "feature_meta_sha256": "29f0a3740f07e3f9d91f6aae74a5a014f7303a85f19063e2cdf68b3eb53cc738"
+}

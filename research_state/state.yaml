@@ -11498,3 +11498,125 @@ c66_metrics_path: data/cache/campaign66_tsmom_metrics.npz
 c66_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE in data/cache/_ckpt_c66_10x315648/
 c66_session_update: C66 DONE 20261224T170627Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on the real data/cache/campaign66_tsmom_5m/ 10x315648 5m USDT-M perp panel, NO smoke/NO --max-bars/NO single-config; panel rebuilt --force from C312 + 80/80 checkpoints; preflight_c66.py ready:true/blocked_reasons=[]; selftest_c66.py OK; metrics SHA f04ff41df355f0660da18051ae78104b8a2a3d419d2cf5a141fbb82e54ead12c; features SHA e07509be21ec0cd361c4dc6672473440684e94a19f3d31ac5ddec38eb6c27fd9; runner SHA b1bd87b911eb07ce708ad1e42309053eb2b80da4b2446cccb0e84acf1f170bfc; preflight SHA 5a40731f7e1c7a469f1c6ef4c63f157675c687ab67d42f41495d55d0ebc384ce; selftest SHA 59222bfaacf58d0705aa35361aa9aa74a22b42cad9cee59192e4db7abda89600; build SHA 300ac62344ba7237ee67dc48c10cffbdbf8a524a2b99093811443f2639c63d7f; 5 fresh report SHAs recorded above). oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant mom_mid_dev share -112.56271591446982, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C67 NEXT_CAMPAIGN:C67 LATEST_CAMPAIGN_DONE:C66. No further C66 work; next session MUST begin C67. Do NOT re-run or alter completed campaigns C17-C65 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
 c66_next_action: C66 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA b1bd87b911eb07ce708ad1e42309053eb2b80da4b2446cccb0e84acf1f170bfc; full literal 2592-config costed OOS sweep executed 2026-12-24T17:06:27Z on the real 10x315648 5m panel data/cache/campaign66_tsmom_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant mom_mid_dev share -112.56271591446982, binding multiple_testing, stability/mde/attribution false, all_cost_slices_positive=false, beats_bh=false, verdict RETRACTED. ACTIVE_CAMPAIGN:C67 NEXT_CAMPAIGN:C67 LATEST_CAMPAIGN_DONE:C66. C66 pre-registered spec retained in build_c66_tsmom_features.py/preflight_c66.py/selftest_c66.py/run_c66_tsmom_xsec_oos.py. No further C66 work; next session MUST begin C67 - C67 must be pre-specified as a genuinely new price-only stat-arb family distinct from C1-C66, build panel/features, run preflight_c67.py (ready:true/blocked_reasons=[]) and selftest_c67.py (OK), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config, compute SHAs, record c67_status + all SHAs in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C68 next_campaign:C68 latest_campaign_done:C67 fresh UTC, refresh AGENTS.md, verify yaml parses, commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter completed campaigns C17-C66 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C67 cannot be completed, record c67_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+
+c67_status: COMPLETE_FORMAL_NEGATIVE
+c67_verdict: RETRACTED
+c67_edge_proven: false
+c67_n_trials: 2592
+c67_n_trials_expected: 2592
+c67_full_literal_sweep: true
+c67_full_sweep_mandatory: true
+c67_sweep_status: COMPLETE_FULL_SWEEP
+c67_smoke_only: false
+c67_no_max_bars: true
+c67_no_single_config: true
+c67_no_smoke_evidence: true
+c67_stability_pass: false
+c67_mde_pass: false
+c67_attribution_ok: false
+c67_binding_constraint: multiple_testing
+c67_dominant: kurt_long_dev share -4.998272090367351
+c67_exposure: true
+c67_all_cost_slices_positive: false
+c67_beats_bh: false
+c67_n_survive_holm: 0
+c67_n_survive_bh: 0
+c67_n_survive_both: 0
+c67_metrics_sha256: 4cf63315c34f20ca4773d31ab8913aa0d86b97e0778a671f5c7055f258e088f9
+c67_artifact_sha256: 4cf63315c34f20ca4773d31ab8913aa0d86b97e0778a671f5c7055f258e088f9
+c67_features_sha256: be0d4323ff448447ad7ba09e7bfe6da61e54bbd79c51880d84ee03d171e0e113
+c67_feature_meta_sha256: 3bdd5e3bc6f2ba6dbfc01e3c35721b8fad0eb1e4445324c67276ae4a34556501
+c67_panel_meta_sha256: 5f48ccbba568d3155996aee666000decd51b8f1fd22be92ff4cb3d34c7bb7985
+c67_panel_provenance_sha256: f3450befb7aaf5abf6319959ddf21f6f7dc41f4aad6a85b3398b82ba710f6458
+c67_runner_sha256: 6f428cd9454750537358fca6a01ac8216779b32f343dc7361085e47819db7f24
+c67_preflight_sha256: b1de910ec0e36897a053948863e2019dd16b4bc8c07ae6a99c5d48070136ea25
+c67_selftest_sha256: 70cac140d8ab70aa89820565948154c3d96e10b256b3501e892ec5c9b3e0b8dd
+c67_build_sha256: 136dfb9272847446a381db91b19b09052eec4559c02315295fd21825bb0f3314
+c67_sweep_script_sha256: 6f428cd9454750537358fca6a01ac8216779b32f343dc7361085e47819db7f24
+c67_reports_sha256:
+  oos_sweep: decc239b4f041726a281a8b1cd629d6558612ea3138ed2777bf791cd19c4eefc
+  tradable_edge_registry: 5ae0ea6e0c9b8ea69f2a63fade5f2c5b16a8dc91f91ba7a4028cb5c9bfd0ce1e
+  summary: c651cbc99e86e5a2978b5e30ac6abdb292139b879a564b0e030d523a37d55637
+  verdict: e5fdd9a083bf5a53f1d85eef0d8014e04485f5a0b26965e3a2aebfb0b7d61a81
+  binding_constraint: 081dc445e62e8ae1c857a1e202ddac70194411a184b0ce47b2f1195c2bb8ae07
+c67_sweep_finished_at_utc: '2026-12-24T17:21:31Z'
+c67_status_utc: '2026-12-24T17:21:44Z'
+c67_verified_at_utc: '2026-12-24T17:21:44Z'
+c67_sweep_runner: scripts/run_c67_highermoment_xsec_oos.py
+c67_preflight_runner: scripts/preflight_c67.py
+c67_selftest_runner: scripts/selftest_c67.py
+c67_build_script: scripts/build_c67_highermoment_features.py
+c67_data_panel: data/cache/campaign67_highermoment_5m/ (real 10x315648 5m USDT-M perp_close derived from C312, 2023-01-01..2025-12-31, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, real_data_only=true, fabricated_data=false, price-only perp_close, volume-free); features data/cache/campaign67_highermoment_features.npz (10x315648, 4 dev + 4 placebo rolling-window skewness/excess-kurtosis panels, SHA be0d4323ff448447ad7ba09e7bfe6da61e54bbd79c51880d84ee03d171e0e113); checkpoints 80/80 (40 real + 40 placebo) in data/cache/_ckpt_c67_10x315648/.
+c67_features_path: data/cache/campaign67_highermoment_features.npz
+c67_metrics_path: data/cache/campaign67_highermoment_metrics.npz
+c67_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE in data/cache/_ckpt_c67_10x315648/
+c67_pre_specified: |
+  C67 -- rigorous costed out-of-sample test of the price-only ROLLING-WINDOW
+  HIGHER-MOMENT (SKEWNESS / EXCESS-KURTOSIS) REVERSAL stat-arb family on 10 USDT-M
+  linear perps at native 5m (2592 pre-registered configs).
+
+  GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C66)
+  ------------------------------------------------------------------------
+  C67 is a univariate, price-only higher-moment / distributional family: for each
+  asset i and bar t, the causal log-return r_i[t]=log(c_i[t]/c_i[t-1]) is
+  summarized over a trailing window W by its biased-population sample skewness
+  g1=(m3-3*m1*m2+2*m1^3)/v^1.5 and excess kurtosis g2=(m4-4*m1*m3+6*m1^2*m2-
+  3*m1^4)/v^2-3, where m1..m4 are the trailing window means of r,r^2,r^3,r^4 and
+  v=m2-m1^2. Two window lengths are used: W_short=64 and W_long=256 bars
+  (trailing, with a 32-bar expanding fallback). Four DEV signals are skew_short
+  (W=64), skew_long (W=256), kurt_short (W=64), and kurt_long (W=256). Four
+  PLACEBO signals are the identical functional on the per-asset temporally
+  i.i.d.-permuted return series (seed 20261464-derived), preserving the marginal
+  distribution but destroying serial dependence in the higher moments. The
+  runner z-scores each measure against its same-(weekday,tod) expanding seasonal
+  baseline over trailing lookback L and runs the pre-registered costed OOS grid;
+  positions are cross-sectional top/bottom tercile (rank-based), so extreme
+  kurtosis values are rank-robust. This is DISTINCT from C65 univariate linear
+  autocorrelation / Ljung-Box Q (second-moment linear predictability), C66
+  multi-horizon volatility-scaled time-series momentum/reversal (first-moment
+  weighted trend + vol scaling), C64 cross-asset lead-lag / information flow
+  (uses other assets), C61 return-sign run-length, C62 absolute-excursion
+  volatility run-length, C63 mean-square-error area, C60 MF-DFA (integrated-
+  series q-scaling), C59 Hurst/R/S rescaled-range long-memory scaling (level
+  R/S slope), C58 Fractal Efficiency, C57 Excess Entropy, C56 Haar
+  Wavelet-Packet Entropy, and C42-C55 volume-weighted even-power moments
+  (volume-weighted, cross-sectional, even powers only). C67 is price-only
+  (perp_close), volume-free, and targets the 3rd/4th central moments
+  (skewness / excess kurtosis) of the return distribution over rolling windows.
+  NOT the stale legacy_c67_varratio block (renamed legacy_c67_varratio_*;
+  non-evidence).
+
+  Panel (real, SHA-verified): data/cache/campaign312_usdt_m_ofi_5m/ (10 USDT-M
+  perps ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/
+  SOLUSDT/XRPUSDT, 5m, 2023-01-01..2025-12-31, n_grid_bars=315648); derived
+  panel and checkpoints under data/cache/campaign67_highermoment_5m/ and
+  data/cache/_ckpt_c67_10x315648/; features
+  data/cache/campaign67_highermoment_features.npz (10x315648, 4 dev + 4 placebo
+  rolling higher-moment panels, SHA be0d4323ff448447ad7ba09e7bfe6da61e54bbd79c51880d84ee03d171e0e113).
+  real_data_only=true, fabricated_data=false.
+
+  8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12}
+  x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost
+  variants {taker,maker_blend} = 2592 trials (literal pre-registered grid;
+  lookbacks are grid labels with the same causal same-(weekday,tod) expanding
+  seasonal baseline, matching the established C62/C64/C65/C66 literal-grid
+  convention). 5 cost slices {0,5,10,20,40} bps; 5 standard reports
+  (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) +
+  metrics.npz + consolidated artifact. Runner
+  scripts/run_c67_highermoment_xsec_oos.py + preflight scripts/preflight_c67.py
+  + selftest scripts/selftest_c67.py + build
+  scripts/build_c67_highermoment_features.py, then the FULL literal 2592-config
+  costed OOS sweep (NO --max-bars, NO smoke, NO single-config, NO --no-write).
+
+  Fail-closed rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if
+  Holm+BH both survivors>0 AND stability AND MDE AND attribution; else
+  COMPLETE_FORMAL_NEGATIVE/RETRACTED.  A smoke/single-config/--max-bars result is
+  NOT progress and never substitutes for the full literal sweep.
+c67_session_update: C67 DONE 20261224T172131Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on the real data/cache/campaign67_highermoment_5m/ 10x315648 5m USDT-M perp panel, NO smoke/NO --max-bars/NO single-config; panel rebuilt from C312 + 80/80 checkpoints; preflight_c67.py ready:true/blocked_reasons=[]; selftest_c67.py OK; metrics SHA 4cf63315c34f20ca4773d31ab8913aa0d86b97e0778a671f5c7055f258e088f9; features SHA be0d4323ff448447ad7ba09e7bfe6da61e54bbd79c51880d84ee03d171e0e113; runner SHA 6f428cd9454750537358fca6a01ac8216779b32f343dc7361085e47819db7f24; preflight SHA b1de910ec0e36897a053948863e2019dd16b4bc8c07ae6a99c5d48070136ea25; selftest SHA 70cac140d8ab70aa89820565948154c3d96e10b256b3501e892ec5c9b3e0b8dd; build SHA 136dfb9272847446a381db91b19b09052eec4559c02315295fd21825bb0f3314; 5 fresh report SHAs recorded above). oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant kurt_long_dev share -4.998272090367351, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C68 NEXT_CAMPAIGN:C68 LATEST_CAMPAIGN_DONE:C67. No further C67 work; next session MUST begin C68. Do NOT re-run or alter completed campaigns C17-C66 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
+c67_next_action: C67 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA 6f428cd9454750537358fca6a01ac8216779b32f343dc7361085e47819db7f24; full literal 2592-config costed OOS sweep executed 2026-12-24T17:21:31Z on the real 10x315648 5m panel data/cache/campaign67_highermoment_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant kurt_long_dev share -4.998272090367351, binding multiple_testing, stability/mde/attribution false, all_cost_slices_positive=false, beats_bh=false, verdict RETRACTED. ACTIVE_CAMPAIGN:C68 NEXT_CAMPAIGN:C68 LATEST_CAMPAIGN_DONE:C67. C67 pre-registered spec retained in build_c67_highermoment_features.py/preflight_c67.py/selftest_c67.py/run_c67_highermoment_xsec_oos.py. No further C67 work; next session MUST begin C68 - C68 must be pre-specified as a genuinely new price-only stat-arb family distinct from C1-C67. Do NOT re-run or alter completed campaigns C17-C67 or the stale `legacy_c64_*`–`legacy_c69_*` blocks. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.
+active_campaign: C68
+next_campaign: C68
+latest_campaign_done: C67
+updated_at_utc: '2026-12-24T17:21:44Z'
+handoff_refreshed_at_utc: '2026-12-24T17:21:44Z'
