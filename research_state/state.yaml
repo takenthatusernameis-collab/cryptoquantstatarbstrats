@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C59
-next_campaign: C60
+latest_campaign_done: C60
+next_campaign: C61
 oos_edge_proven: false
-active_campaign: C60
+active_campaign: C61
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -1699,6 +1699,11 @@ c60_verdict: RETRACTED
 c60_edge_proven: false
 c60_n_trials: 2592
 c60_full_literal_sweep: true
+c60_sweep_status: COMPLETE_FULL_SWEEP
+c60_smoke_only: false
+c60_no_max_bars: true
+c60_no_single_config: true
+c60_no_smoke_evidence: true
 c60_n_survive_holm: 0
 c60_n_survive_bh: 0
 c60_n_survive_both: 0
@@ -1708,19 +1713,40 @@ c60_dominant_share: -19.25960319554139
 c60_stability_pass: false
 c60_mde_pass: false
 c60_attribution_ok: false
+c60_exposure: true
+c60_all_cost_slices_positive: false
+c60_beats_bh: false
 c60_metrics_sha256: dc10e7107f9947a1fb3d481c2fd5f116a2bddae22cfca2dd032d3e4df8e74375
+c60_artifact: data/cache/campaign60_dfa_metrics.npz
+c60_artifact_sha256: dc10e7107f9947a1fb3d481c2fd5f116a2bddae22cfca2dd032d3e4df8e74375
+c60_metrics_path: data/cache/campaign60_dfa_metrics.npz
 c60_features_sha256: 466b3fd9e32396f9a95d78c6713b0bd11e4c2e4f0a6bb0089cfbeda09436ccb6
+c60_features_path: data/cache/campaign60_dfa_features.npz
 c60_sweep_runner: scripts/run_c60_dfa_xsec_oos.py
+c60_sweep_runner_sha256: ac8654749c8bd90e2946ddade7ba36802c5876b3521297bda9b75a5cfcbdf907
+c60_preflight_sha256: c32069e787a65d23c2a3110327f9471c7327764ad932dcebe92ef8cd9cfa8dae
+c60_selftest_sha256: 916a088e8b4344e552c9270fcdba06984f6d099d10c5a00ea63dec46465b5626
+c60_sweep_finished_at_utc: '2026-12-24T12:16:11Z'
+c60_completion_recorded_utc: '2026-12-24T12:18:00Z'
 c60_reports_sha256:
-  binding_constraint: 31de9fb86c4100e32a37ac9aaa02582e6988a13ff1a88dd3af1ad84fb875748c
-  oos_sweep: 867cc49e7f216450c11c96f48a114393ea6c469254556a5836860efe31525bdd
-  summary: f611a4593677f9dfa1322dff8be56661ce7a59782875f6759f5f5810ffcf71b1
-  tradable_edge_registry: a3c004eb51062d6d8a875a7e70773b826ede75cb3fdbb54e3d29f91da2d65ffd
-  verdict: db3f9866893caf67e19600aa3d927825b811d8f754f28f015375db05e9346e9c
-c60_sweep_runner: scripts/run_c60_sample_entropy_xsec_oos.py
-c60_metrics_path: data/cache/campaign60_sample_entropy_metrics.npz
-c60_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T15:46:42Z in
+  binding_constraint: ef6fc6cceb5d3540b82323c3950f17b8a0d1bfb47009e96f2d05214d0e821ffe
+  oos_sweep: 12ebafbfb9bee3ab96697d552b2264416091c9b7f7593d8d2208ec2beb84f018
+  summary: 71178073bcf52768c273f4257f085e6166b968d4856fc4d7f46e00d9043f5140
+  tradable_edge_registry: f7e90473b271f457ed8386cc740267574ec2061fe1f5d298cb62ec1903dea161
+  verdict: 0038e96376ac68cfe70be3022f0e3d94bf240968c7e9da986b39dc5459862433
+c60_data_panel: 'data/cache/campaign60_dfa_5m/ (real Binance 5m USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false); features data/cache/campaign60_dfa_features.npz (10x315648, 4 measures + 4 placebos, 80/80 checkpoints in data/cache/_ckpt_dfa_10x315648/); preflight ready:true, blocked_reasons=[]; selftest OK (vectorized vs naive DFA maxdiff 8.58e-14).'
+c60_session_update: 'C60 DONE 20261224T121611Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m panel, NO smoke/NO --max-bars/NO single-config; feature build 80/80 checkpoints and campaign60_dfa_features.npz complete at 20261224T120917Z). Runner scripts/run_c60_dfa_xsec_oos.py SHA ac8654749c8bd90e2946ddade7ba36802c5876b3521297bda9b75a5cfcbdf907; preflight SHA c32069e787a65d23c2a3110327f9471c7327764ad932dcebe92ef8cd9cfa8dae; selftest SHA 916a088e8b4344e552c9270fcdba06984f6d099d10c5a00ea63dec46465b5626. Metrics SHA dc10e7107f9947a1fb3d481c2fd5f116a2bddae22cfca2dd032d3e4df8e74375; features SHA 466b3fd9e32396f9a95d78c6713b0bd11e4c2e4f0a6bb0089cfbeda09436ccb6; fresh 5 report SHAs recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant dfa_h2_dev share -19.25960319554139, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C61 NEXT_CAMPAIGN:C61 LATEST_CAMPAIGN_DONE:C60. No c61_pre_specified exists for the current lineage; C61 must be pre-specified then built+executed with a full literal 2592-config sweep. Do NOT re-run or alter completed campaigns C17-C59 or C60.'
+c60_next_action: 'C60 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA ac8654749c8bd90e2946ddade7ba36802c5876b3521297bda9b75a5cfcbdf907; full literal 2592-config costed OOS sweep executed 2026-12-24T12:16:11Z (first complete run 12:13:12Z, identical metrics SHA dc10e710...) on the real 10x315648 5m panel data/cache/campaign60_dfa_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant dfa_h2_dev share -19.25960319554139, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C61 NEXT_CAMPAIGN:C61 LATEST_CAMPAIGN_DONE:C60. C60 pre-registered spec retained in build_c60_dfa_features.py/preflight_c60.py/run_c60_dfa_xsec_oos.py. No further C60 work; next session MUST begin C61: pre-specify C61 (new price-only family distinct from C59-C60 and the legacy C61 LZC), build panel/features, run preflight_c61.py (ready:true, blocked_reasons=[]), run selftest_c61.py (OK), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config, compute SHAs, record c61_status + all SHAs in research_state/state.yaml, refresh AGENTS.md, verify yaml parses, commit ONLY if explicitly requested, EXIT SESSION. Do NOT re-run or alter completed campaigns C17-C60.'
+# STALE LEGACY DUPLICATE -- NOT C60 EVIDENCE (sample-entropy lineage, completed 2026-12-18T15:46:42Z).
+# The current C60 is the MF-DFA block above. Do not cite this block or
+# data/cache/campaign60_sample_entropy_metrics.npz as C60 evidence.
+legacy_c60_sample_entropy_sweep_runner: scripts/run_c60_sample_entropy_xsec_oos.py
+legacy_c60_sample_entropy_metrics_path: data/cache/campaign60_sample_entropy_metrics.npz
+legacy_c60_sample_entropy_checkpoints: 80/80 (40 real + 40 placebo) COMPLETE at 2026-12-18T15:46:42Z in
   data/cache/_ckpt_sampen_10x5112/
+# STALE LEGACY DUPLICATE -- prior-lineage C61 (LZC shock MR, completed 2026-12-18T16:12:41Z).
+# The current-lineage C61 is NOT this block; it is undefined/not yet built.
+# Do not cite this block as current C61 evidence.
 c61_status: COMPLETE_FORMAL_NEGATIVE
 c61_verdict: RETRACTED
 c61_edge_proven: false
@@ -10719,9 +10745,9 @@ c55_reports_sha256:
 c55_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV+base_volume+quote_volume, 26 symbols x 26208 bars; 10-asset subset BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars); WF 720/168/168; volume-weighted twenty-sixth moment raw=volume*r^26; placebo seed 20261576
 c55_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
 c55_next_action: C55 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 87d775f98f5a45758bd9b7e94214c793663c394548e7987b490a76030db3c25f; full literal 2592-config costed OOS sweep executed 2026-12-24T09:12:07Z on the real 10x26208 5m panel, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant vwtwentysix_level_dev share -0.02458318033638837, verdict RETRACTED. ACTIVE_CAMPAIGN:C56 NEXT_CAMPAIGN:C56 LATEST_CAMPAIGN_DONE:C55. C56 follows only after C55 is recorded. Do NOT re-run or alter completed campaigns C17-C55.
-latest_campaign_done: C59
-next_campaign: C60
-active_campaign: C60
+latest_campaign_done: C60
+next_campaign: C61
+active_campaign: C61
 c55_completion_recorded_utc: '2026-12-24T09:12:07Z'
 c54_completion_recorded_utc: '2026-12-24T09:06:26Z'
 c56_completion_recorded_utc: '2026-12-24T09:30:00Z'
