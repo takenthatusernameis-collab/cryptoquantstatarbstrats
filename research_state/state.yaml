@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T03:09:21Z'
-handoff_refreshed_at_utc: '2026-12-24T03:09:21Z'
+updated_at_utc: '2026-12-24T03:18:09Z'
+handoff_refreshed_at_utc: '2026-12-24T03:18:09Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C38
+latest_campaign_done: C39
 next_campaign: C40
 oos_edge_proven: false
-active_campaign: C39
+active_campaign: C40
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -9477,3 +9477,38 @@ c38_reports_sha256:
   summary: 0a4d773e203e3b70b2ca5fbcb3d8ff95260a5078cd7d16c453f749254e47709f
   tradable_edge_registry: 513b03adbcafea0a9ea53c313e9ae4c21f836e407f74cfb5561410dbcd357ac8
   verdict: 1c445a063f419561f82b0f9f83e1f21b2e736f07c42ca25009f237a4d61728a2
+c39_pre_specified: 'C39 -- Cross-Sectional Intraday Body-Efficiency Shock Mean Reversion (BEFF) (beff_level/beff_dev/beff_volnorm/beff_rel), a GENUINELY NEW causal cross-sectional intraday feature family distinct from every C1-C38 and C51-C167 campaign. NOT C38 bar-shadow-asymmetry (C39 uses body/range trending intensity |close-open|/(high-low), C38 uses directional shadow imbalance (upper-lower)/range), NOT C33 close-position-within-range, NOT C34 volume seasonality residual, NOT C35 volatility seasonality residual, NOT C36 return skewness seasonality residual, NOT C37 return autocorrelation seasonality residual, NOT C22 close-to-open signed gap, NOT C23 high-to-VWAP deviation, NOT C24 cointegration/error-correction pairs, NOT C25 PCA residual, NOT C26 robust median residual, NOT C125 return seasonality residual, NOT C115 return skewness levels. Mechanic: Panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume, 26 symbols x 26208 bars); select the 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT -> real 10x26208 panel; real_data_only=true, fabricated_data=false. Per asset i and bar t, causal: body_i[t]=abs(close_i[t]-open_i[t]); range_i[t]=high_i[t]-low_i[t]; beff_raw_i[t]=body_i[t]/(range_i[t]+eps). Positive=larger body share of range (strong intraday trend/trending intensity); near-zero=doji/chop. Four causal trailing-L measures over L: beff_level=trailing mean(beff_raw over L); beff_dev=beff_raw-trailing mean(beff_raw over L); beff_volnorm=beff_raw/(trailing std(beff_raw over L)+eps); beff_rel=beff_raw/(trailing mean(|beff_raw| over L)+eps). Cross-sectional rank_z of trailing-L mean beff_raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m; beff_m_z(t)=causal trailing z of D_m over ZLB=168h=2016 bars. ENTRY_Z=1.0; FRAC=1/3; on +gate (>=1.0) SHORT top FRAC=1/3 by trailing-L mean beff_raw / LONG bottom FRAC=1/3; on -gate (<=-1.0) flip; else flat; dollar-neutral gross<=1; per-asset score=(|beff_m_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate/+1 on -gate); exec t->t+1; rebalance every H bars. iid-permuted placebo seed 20261558 per signal: iid-permute each asset beff_raw series within the sample preserving its marginal while destroying serial structure; recompute all four measures and downstream z-scores. WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows on close-to-close log returns. FULL literal 2592-config grid: 4 BEFF measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+quote_volume, real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01T00:00Z..2026-10-30T23:55Z. NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c39_body_efficiency_shock_mr_costed_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (NO --max-bars). Then: confirm reports/real_price_body_efficiency_shock_mr_costed_oos_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c39_status + all SHAs in research_state/state.yaml (active_campaign:C39 next_campaign:C40 latest_campaign_done:C39 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep.'
+c39_grid_arithmetic: 4 BEFF measures {beff_level, beff_dev, beff_volnorm, beff_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact.
+c39_full_sweep_mandatory: true
+c39_no_smoke_evidence: true
+c39_status: COMPLETE_FORMAL_NEGATIVE
+c39_verdict: RETRACTED
+c39_edge_proven: false
+c39_n_trials: 2592
+c39_next_action: C39 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C39 SHAs recorded; full literal 2592-config costed OOS sweep executed on real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. ACTIVE_CAMPAIGN:C39 NEXT_CAMPAIGN:C40 LATEST_CAMPAIGN_DONE:C38.
+c39_any_exposure: true
+c39_all_costs_positive: false
+c39_beats_bh_rule: false
+c39_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c39_n_survive_holm: 0
+c39_n_survive_bh: 0
+c39_n_survive_both: 0
+c39_stability_pass: false
+c39_mde_pass: false
+c39_attribution_ok: false
+c39_dominant_signal: beff_level_dev
+c39_dominant_share: -2.799195903859953
+c39_metrics_sha256: 2386f2772ecce20fc186e9fa06473567fcbf55dbb683c3709686aa0eebc1d021
+c39_artifact: reports/real_price_body_efficiency_shock_mr_costed_oos_20261224T031809Z.json
+c39_artifact_sha256: 57d3fa953a12b74c702ceb2af32c2b458af1735ed115de640e189d2fdd32af1d
+c39_sweep_runner: scripts/run_c39_body_efficiency_shock_mr_costed_oos.py
+c39_sweep_script_sha256: 5b5ebd08aff4e7a3419b5fbf2906f9c845970ecf3ab4af58c2558fb0702ecc45
+c39_sweep_finished_at_utc: '2026-12-24T03:18:09Z'
+c39_metrics_path: data/cache/campaign39_body_efficiency_shock_mr_metrics.npz
+c39_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c39_reports_sha256:
+  binding_constraint: 3432ce08f3f9ca10c0827ab13675c7ec7e80fa1764697b8120926c574217ba78
+  oos_sweep: 830d26c337a7fe2c17e6ae8d1af2b198b4bea7dc1ed17236247ebf659e90a430
+  summary: ca2b180bfb0be49d0e64fc06c6a6027da53afadbb1698860c779f60007fd742a
+  tradable_edge_registry: b49e8dfdae3c1715271ee8d654b1ecfdd45ed424f1e380bb8a58750dcf7e8488
+  verdict: 4a21f7cf07d629a2c78000c4344b3ab0ad4becd6a7a20f11a24bca0ef020e8f8
