@@ -10971,4 +10971,158 @@ c58_reports_sha256:
   verdict: c232e0c0feea9c99cf8434f5cb3cbe2f31a63e98b7202e36df28063dadc12499
   binding_constraint: a48e0a2ee9902a289a406408afaf54be8525490b566749e685458587d1403443
 c58_data_panel: data/cache/campaign58_fractal_efficiency_5m/ (real Binance 5m USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false); preflight ready:true, blocked_reasons=[]
-c58_next_action: C58 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA a762b28d91e10105876a432c365200fe9a7cfe9f11bcd6854277419de544839f; full literal 2592-config costed OOS sweep executed 2026-12-24T10:11:04Z on the real 10x315648 5m panel data/cache/campaign58_fractal_efficiency_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant fe_b3_dev share -63.11707714055936, binding multiple_testing, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C59 NEXT_CAMPAIGN:C59 LATEST_CAMPAIGN_DONE:C58. C58 pre-registered spec retained in c58_pre_specified. No further C58 work; next session may begin C59 only after C59 runner/preflight/panel are built and preflight-ready. Do NOT re-run or alter completed campaigns C17-C58.
+c58_next_action: C58 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA a762b28d91e10105876a432c365200fe9a7cfe9f11bcd6854277419de544839f; full literal 2592-config costed OOS sweep executed 2026-12-24T10:11:04Z on the real 10x315648 5m panel data/cache/campaign58_fractal_efficiency_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant fe_b3_dev share -63.11707714055936, binding multiple_testing, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C59 NEXT_CAMPAIGN:C59 LATEST_CAMPAIGN_DONE:C58. C58 pre-registered spec retained in c58_pre_specified.
+
+# ============================================================
+# CURRENT C61 — price-only multi-threshold run-length / excursion persistence
+# COMPLETE 2026-12-24T13:04:36Z (full literal 2592-config costed OOS sweep).
+# This block supersedes the stale legacy C61 LZC block above; PyYAML uses the
+# last duplicate top-level key, so the c61_* keys below are effective.
+# ============================================================
+c61_pre_specified: |
+  C61 -- rigorous costed out-of-sample test of the price-only multi-threshold
+  run-length / excursion persistence stat-arb family on 10 USDT-M linear perps
+  at native 5m (2592 pre-registered configs). GENUINELY NEW FAMILY (not a
+  re-skin of any frozen prior campaign C1-C60), distinct from C60 MF-DFA
+  (integrated-series q-scaling), C59 Hurst/R/S rescaled-range long-memory
+  scaling, C58 Fractal Efficiency / Kaufman ER, C57 Excess Entropy, C56 Haar
+  Wavelet-Packet Entropy, and the C42-C55 volume-weighted even-power-moment
+  series. Price-only (perp_close), volume-free. Mechanic: Panel
+  data/cache/campaign61_runlength_5m/ (real Binance 5m USDT-M perp closes from
+  C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/
+  LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648, 2023-01-01T00:00Z..
+  2025-12-31T23:55Z; real_data_only=true, fabricated_data=false). Per asset i
+  and bar t, causal log return r_i[t]=log(close_i[t]/close_i[t-1])
+  (r_i[0]=0), causal trailing mean/std over W_q=256 (fallback 128),
+  standardized return z[t]=(r[t]-mu[t])/sigma[t] (z[t]=0 if sigma[t]<=0/
+  non-finite). For each threshold u in {1.0,1.5,2.0} sigma, current up-run
+  length cU_u[t] (consecutive z>u ending at t) and current down-run length
+  cD_u[t] (consecutive z<-u ending at t). Over trailing W_rl=512, let mU_u,
+  mD_u be the finite means of cU_u, cD_u in [t-W_rl+1,t]. Four dev measures:
+  rl_u1_asym=log((mU_1+1)/(mD_1+1)); rl_u15_asym=log((mU_1.5+1)/
+  (mD_1.5+1)); rl_u2_asym=log((mU_2+1)/(mD_2+1)); rl_u15_persist=log(
+  mU_1.5+1). Four iid-permuted-placebo signals use the same functionals on the
+  seeded permutation of z (seed 20261461), preserving the marginal and
+  destroying serial/excursion geometry. Single-leg dollar-neutral perp PnL
+  with costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Full
+  literal 2592-config grid: 8 signals x 6 lookbacks {60,120,240,480,960,1920}
+  x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+  {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials;
+  5 cost slices {0,5,10,20,40} bps; 5 standard reports (oos_sweep/
+  tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz +
+  consolidated artifact. Runner scripts/run_c61_runlength_xsec_oos.py
+  (py_compile OK + selftest OK) + preflight scripts/preflight_c61.py
+  (ready:true, blocked_reasons=[]) + selftest scripts/selftest_c61.py (OK:
+  vectorized vs naive run-length maxdiff 0.0, z maxdiff 5.64e-14, white/AR(1)/
+  placebo excursion sanity, NaN/determinism, scoring, kernel distinctness vs
+  C59 R/S, C58 efficiency, C60 MF-DFA), then FULL literal 2592-config costed
+  OOS sweep (python3 scripts/run_c61_runlength_xsec_oos.py, NO --max-bars, NO
+  smoke configs, NO single-config substitution). No in-sample tuning, no
+  threshold weakening, no fabricated/proxy data. Fail-closed rule:
+  oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND
+  OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict
+  RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability
+  AND MDE AND attribution); otherwise RETRACTED formal negative. A
+  smoke/single-config/--max-bars result is NOT progress and never substitutes
+  for the full literal sweep.
+c61_status: COMPLETE_FORMAL_NEGATIVE
+c61_status_utc: '2026-12-24T13:04:36Z'
+c61_verdict: RETRACTED
+c61_edge_proven: false
+c61_n_trials: 2592
+c61_n_trials_expected: 2592
+c61_n_survive_holm: 0
+c61_n_survive_bh: 0
+c61_n_survive_both: 0
+c61_full_literal_sweep: true
+c61_sweep_status: COMPLETE_FULL_SWEEP
+c61_full_sweep_mandatory: true
+c61_smoke_only: false
+c61_no_max_bars: true
+c61_no_single_config: true
+c61_no_smoke_evidence: true
+c61_stability_pass: false
+c61_mde_pass: false
+c61_attribution_ok: false
+c61_dominant_signal: rl_u15_persist_dev
+c61_dominant_share: -1.976695156269991
+c61_binding_constraint: multiple_testing
+c61_exposure: true
+c61_all_cost_slices_positive: false
+c61_beats_bh: false
+c61_preflight_runner: scripts/preflight_c61.py
+c61_preflight_sha256: 12a28d6e0b7138e78753767aa59e3bb1718001d5905b3f9b3aad780129831773
+c61_sweep_runner: scripts/run_c61_runlength_xsec_oos.py
+c61_sweep_script_sha256: 1a95eb4219f698c55f42993c6ee34c7e49b1d9554a99974c1e4ee12b70c8d733
+c61_selftest_runner: scripts/selftest_c61.py
+c61_selftest_sha256: 8f128f5614962abd5cf44a6a02b6ba9d42c1095e0da99c467939784ac8986d10
+c61_selftest_status: OK (py_compile OK; 2592-config grid; vectorized vs naive run-length maxdiff 0.0; z maxdiff 5.640e-14; white/AR(1)/placebo excursion sanity; NaN/determinism; scoring/positions; kernel distinctness vs C59 R/S, C58 efficiency, C60 MF-DFA)
+c61_metrics_sha256: 1edd02947e99fe5ab5f43c27df4880b346732e31c9ca0bd2c004569c20c62b96
+c61_metrics_path: data/cache/campaign61_runlength_metrics.npz
+c61_features_sha256: 8abba1e9019b461ebc1fa127617ac57c5a36c387e7294b64a06d37973229b824
+c61_features_path: data/cache/campaign61_runlength_features.npz
+c61_artifact: data/cache/campaign61_runlength_metrics.npz
+c61_artifact_sha256: 1edd02947e99fe5ab5f43c27df4880b346732e31c9ca0bd2c004569c20c62b96
+c61_build_script: scripts/build_c61_runlength_features.py
+c61_build_script_sha256: 0dd610483a3e95952126b15cd361e4cb13d75456bb895b8f70393278e3256acf
+c61_sweep_finished_at_utc: '2026-12-24T13:04:36Z'
+c61_completion_recorded_utc: '2026-12-24T13:05:37Z'
+c61_reports_sha256:
+  oos_sweep: 013d0d41de9e7a0fc134b867fbbe4c537b6ec7a086aaf046ae5c4c502351b3fa
+  tradable_edge_registry: e43e28cc78a7e53ef515be325c8ea4b6ebb0f4b66f1852591c8f4f11fbb73cf7
+  summary: 2f3932bcc7d0f67a5f6123deca3c720ddc6a4667b1585bd05708183689ec12cd
+  verdict: 9bb63651dba90b4f00d9a832ecab5f58de5873d2354530ec928783b9d853288b
+  binding_constraint: 83d6e34cdb73806c3486c4ebbb0dab2dcb18b5341ee046a63122e0125d861b70
+c61_data_panel: data/cache/campaign61_runlength_5m/ (real Binance 5m USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false); features data/cache/campaign61_runlength_features.npz (10x315648, 4 measures + 4 placebos, 80/80 checkpoints in data/cache/_ckpt_runlength_10x315648/); preflight ready:true, blocked_reasons=[]; selftest OK.
+c61_session_update: C61 DONE 20261224T130436Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m panel, NO smoke/NO --max-bars/NO single-config; feature build 80/80 checkpoints and campaign61_runlength_features.npz complete; preflight_c61.py ready:true/blocked_reasons=[]; selftest_c61.py OK). Runner scripts/run_c61_runlength_xsec_oos.py SHA 1a95eb4219f698c55f42993c6ee34c7e49b1d9554a99974c1e4ee12b70c8d733; preflight SHA 12a28d6e0b7138e78753767aa59e3bb1718001d5905b3f9b3aad780129831773; selftest SHA 8f128f5614962abd5cf44a6a02b6ba9d42c1095e0da99c467939784ac8986d10; build SHA 0dd610483a3e95952126b15cd361e4cb13d75456bb895b8f70393278e3256acf. Metrics SHA 1edd02947e99fe5ab5f43c27df4880b346732e31c9ca0bd2c004569c20c62b96; features SHA 8abba1e9019b461ebc1fa127617ac57c5a36c387e7294b64a06d37973229b824; fresh 5 report SHAs recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant rl_u15_persist_dev share -1.976695156269991, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C62 NEXT_CAMPAIGN:C62 LATEST_CAMPAIGN_DONE:C61. No further C61 work; next session MUST build+execute C62 (pre-specified below) with the full literal 2592-config sweep. Do NOT re-run or alter completed campaigns C17-C61.
+c61_next_action: C61 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA 1a95eb4219f698c55f42993c6ee34c7e49b1d9554a99974c1e4ee12b70c8d733; full literal 2592-config costed OOS sweep executed 2026-12-24T13:04:36Z on the real 10x315648 5m panel data/cache/campaign61_runlength_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant rl_u15_persist_dev share -1.976695156269991, binding multiple_testing, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C62 NEXT_CAMPAIGN:C62 LATEST_CAMPAIGN_DONE:C61. C61 pre-registered spec retained in build_c61_runlength_features.py/preflight_c61.py/selftest_c61.py/run_c61_runlength_xsec_oos.py. No further C61 work; next session MUST begin C62 - C62 is pre-specified below as a new price-only volatility run-length / absolute-return excursion persistence family distinct from C61 return-sign run-length, C60 MF-DFA, C59 Hurst/R/S, C58 efficiency, C57/C56 entropy, and C42-C55 moments; build panel/features, run preflight_c62.py (ready:true/blocked_reasons=[]) and selftest_c62.py (OK), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config, compute SHAs, record c62_status + all SHAs in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C63 next_campaign:C63 latest_campaign_done:C62 fresh UTC, refresh AGENTS.md, verify yaml parses, commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter completed campaigns C17-C61. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C62 cannot be completed, record c62_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+c62_status: NOT_STARTED_PRE_SPECIFIED
+c62_pre_specified: |
+  C62 -- rigorous costed out-of-sample test of the price-only multi-threshold
+  volatility run-length / absolute-return excursion persistence stat-arb family
+  on 10 USDT-M linear perps at native 5m (2592 pre-registered configs).
+  GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C61),
+  distinct from C61 multi-threshold run-length / excursion persistence of
+  return SIGN z (directional up/down runs), C60 MF-DFA (integrated-series
+  q-scaling), C59 Hurst/R/S rescaled-range long-memory scaling, C58 Fractal
+  Efficiency / Kaufman ER, C57 Excess Entropy, C56 Haar Wavelet-Packet Entropy,
+  and the C42-C55 volume-weighted even-power-moment series. Price-only
+  (perp_close), volume-free. Mechanic: Panel data/cache/campaign62_voldown_5m/
+  (real Binance 5m USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/
+  BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT,
+  n_grid_bars=315648, 2023-01-01T00:00Z..2025-12-31T23:55Z; real_data_only=
+  true, fabricated_data=false). Per asset i and bar t, causal log return
+  r_i[t]=log(close_i[t]/close_i[t-1]) (r_i[0]=0), causal trailing mean/std
+  over W_q=256 (fallback 128), standardized return z[t]=(r[t]-mu[t])/sigma[t]
+  (z[t]=0 if sigma[t]<=0/non-finite), and absolute standardized return
+  a[t]=|z[t]|. For each threshold u in {1.0,1.5,2.0,2.5} sigma, current
+  absolute-excursion run length cA_u[t] = consecutive a>u ending at t (0
+  otherwise). Over trailing W_rl=512, let mA_u[t] be the finite mean of cA_u
+  in [t-W_rl+1,t]. Four dev measures: vr_u1=log(mA_1+1); vr_u15=log(mA_1.5+1);
+  vr_u2=log(mA_2+1); vr_u25=log(mA_2.5+1). Four iid-permuted-placebo signals
+  use the same functionals on the seeded permutation of z (seed 20261462),
+  preserving the marginal and destroying volatility-clustering/excursion
+  geometry. Single-leg dollar-neutral perp PnL with costs on turnover
+  (taker=fee+slip; maker_blend=0.5*fee+slip). Full literal 2592-config grid:
+  8 signals x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12}
+  x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost
+  variants {taker,maker_blend} = 2592 trials; 5 cost slices
+  {0,5,10,20,40} bps; 5 standard reports (oos_sweep/tradable_edge_registry/
+  summary/verdict/binding_constraint) + metrics.npz + consolidated artifact.
+  Runner scripts/run_c62_voldown_xsec_oos.py + preflight
+  scripts/preflight_c62.py + selftest scripts/selftest_c62.py, then FULL
+  literal 2592-config costed OOS sweep (python3
+  scripts/run_c62_voldown_xsec_oos.py, NO --max-bars, NO smoke configs, NO
+  single-config substitution). No in-sample tuning, no threshold weakening, no
+  fabricated/proxy data. Fail-closed rule: oos_edge_proven=true IFF exposure>0
+  AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows;
+  else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true
+  (Holm+BH both survivors > 0 AND stability AND MDE AND attribution);
+  otherwise RETRACTED formal negative. A smoke/single-config/--max-bars result
+  is NOT progress and never substitutes for the full literal sweep.
+c62_next_action: C62 is PRE-SPECIFIED but NOT built/run (c62_status=NOT_STARTED_PRE_SPECIFIED). The next session MUST build the real 10x315648 5m panel data/cache/campaign62_voldown_5m/ and features data/cache/campaign62_voldown_features.npz (real_data_only=true, fabricated_data=false), run preflight_c62.py (ready:true, blocked_reasons=[]) and selftest_c62.py (OK), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO single-config, confirm n_trials=2592 and apply the fail-closed rule (RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution AND exposure>0 AND ALL cost slices OOS net>0 AND beats B&H; else COMPLETE_FORMAL_NEGATIVE/RETRACTED), compute SHA256 of metrics.npz + artifact + every report, record c62_status + all SHAs + c62_reports_sha256 in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C63 next_campaign:C63 latest_campaign_done:C62 fresh UTC, refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC, verify yaml parses, commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter completed campaigns C17-C61. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C62 cannot be completed, record c62_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+latest_campaign_done: C61
+next_campaign: C62
+active_campaign: C62
+updated_at_utc: '2026-12-24T13:05:37Z'
+handoff_refreshed_at_utc: '2026-12-24T13:05:37Z'

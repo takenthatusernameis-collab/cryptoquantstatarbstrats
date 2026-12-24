@@ -1,0 +1,117 @@
+{
+  "generated_at_utc": "20261224T125911Z",
+  "campaign": 61,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign61_runlength_5m.meta.json",
+  "source_panel_meta_sha256": "bc1ad6be827f4e7b28d30705064de984571bf866985e15e7e649d509421babe1",
+  "source_panel_provenance_sha256": "dd8b2fdecf448ba0993919e2f8e7ccacd8424342f2595c2630b02411be1f802b",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "rl_u1_asym",
+    "rl_u15_asym",
+    "rl_u2_asym",
+    "rl_u15_persist"
+  ],
+  "features": {
+    "rl_u1_asym": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rl_u15_asym": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rl_u2_asym": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rl_u15_persist": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "rl_u1_asym": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rl_u15_asym": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rl_u2_asym": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rl_u15_persist": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "runlength_params": {
+    "measure": "multi_threshold_run_length_excursion_persistence",
+    "window_W_q": 256,
+    "window_W_rl": 512,
+    "fallback_W_q": 128,
+    "thresholds_sigma": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "measure_keys": [
+      "rl_u1_asym",
+      "rl_u15_asym",
+      "rl_u2_asym",
+      "rl_u15_persist"
+    ],
+    "signals_dev": [
+      "rl_u1_asym_dev",
+      "rl_u15_asym_dev",
+      "rl_u2_asym_dev",
+      "rl_u15_persist_dev"
+    ],
+    "signals_placebo": [
+      "rl_u1_asym_placebo",
+      "rl_u15_asym_placebo",
+      "rl_u2_asym_placebo",
+      "rl_u15_persist_placebo"
+    ],
+    "placebo_seed": 20261461,
+    "placebo": "seeded_iid_permutation_of_standardized_returns",
+    "standardization": "z[t]=(r[t]-mu[t])/sigma[t], r=log(c[t]/c[t-1]), r[0]=0, W_q=256 (fallback 128)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "8abba1e9019b461ebc1fa127617ac57c5a36c387e7294b64a06d37973229b824",
+  "feature_meta_sha256": "bd2388cb7ad0f816ee12aff3dfdddaf5203a931c5524e8ed4ee0966d60d18509"
+}
