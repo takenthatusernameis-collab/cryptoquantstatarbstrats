@@ -1,4 +1,4 @@
-**Handoff refreshed:** 2026-12-24T09:12:07Z. **State verified** 2026-12-24T09:12:07Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
+**Handoff refreshed:** 2026-12-24T09:24:34Z. **State verified** 2026-12-24T09:24:34Z against research_state/state.yaml (source of truth). AGENTS.md is the single durable handoff; HANDOFF.md is forbidden and must not be created.
 
 ## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-24T09:12:07Z)
 
