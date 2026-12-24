@@ -1,0 +1,609 @@
+{
+  "campaign": 41,
+  "n_trials": 2592,
+  "generated_at_utc": "2026-12-24T04:19:17.344661+00:00",
+  "hypothesis": "Cross-Sectional Intraday Typical-Price-to-VWAP Deviation Shock Mean Reversion (TPV-DEV)",
+  "family": "tpv_deviation_shock_mr",
+  "tool": "scripts/run_c41_typical_price_to_vwap_deviation_shock_mr_costed_oos.py",
+  "fail_closed": true,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "no_proxies_labeled_real": true,
+  "edge_rule_pre_stated": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else false.",
+  "config": {
+    "ZLB_BARS": 2016,
+    "ENTRY_Z": 1.0,
+    "FRAC": 0.3333333333333333,
+    "WF_TRAIN": 720,
+    "WF_TEST": 168,
+    "WF_STEP": 168,
+    "MEASURES": [
+      {
+        "name": "tpv_level",
+        "desc": "trailing mean(tpv_raw over L) (typical-price-to-VWAP deviation level)"
+      },
+      {
+        "name": "tpv_dev",
+        "desc": "tpv_raw - trailing mean(tpv_raw over L) (typical-price-to-VWAP deviation)"
+      },
+      {
+        "name": "tpv_volnorm",
+        "desc": "tpv_raw/(trailing std(tpv_raw over L)+eps) (typical-price-to-VWAP vol-normalized)"
+      },
+      {
+        "name": "tpv_rel",
+        "desc": "tpv_raw/(trailing mean(|tpv_raw| over L)+eps) (typical-price-to-VWAP relative)"
+      }
+    ],
+    "PLACEBO_SEED": 20261562,
+    "EXPECTED_FULL_BARS": 26208,
+    "LOOKBACKS": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "REBALANCES": [
+      1,
+      4,
+      12
+    ],
+    "FEES": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "SLIPS": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "COST_VARIANTS": [
+      "taker",
+      "maker_blend"
+    ],
+    "COST_SLICES_BPS": [
+      0,
+      5,
+      10,
+      20,
+      40
+    ],
+    "N_TRIALS": 2592,
+    "TPV_MECHANIC": "per asset i and bar t, causal base-volume VWAP over trailing L: tpv_i[t]=sum(close*volume)[t-L+1:t+1]/sum(volume)[t-L+1:t+1]; typical price tp_i[t]=(high_i[t]+low_i[t]+close_i[t])/3; causal signed deviation tpv_raw_i[t]=tp_i[t]/tpv_i[t]-1 (positive=typical price above base-volume VWAP). Four causal trailing-L measures: tpv_level=trailing mean(tpv_raw over L), tpv_dev=tpv_raw-trailing mean(tpv_raw over L), tpv_volnorm=tpv_raw/(trailing std(tpv_raw over L)+eps), tpv_rel=tpv_raw/(trailing mean(|tpv_raw| over L)+eps); cross-sectional rank_z of trailing-L mean tpv_raw; D_m(t)=top-tercile minus bottom-tercile mean of measure m; tpv_m_z(t)=causal trailing z of D_m over ZLB=168h=2016 bars; on +gate (>=1.0) SHORT top FRAC=1/3 by trailing-L mean tpv_raw / LONG bottom 1/3, on -gate flip, else flat, dollar-neutral gross<=1, exec t->t+1, rebalance every H bars; per-asset score=(|tpv_m_z|-1)*sign*rank_z when active else 0 (sign=-1 on +gate/+1 on -gate); placebo iid-permutes each asset's typical-price series within sample (seed 20261562), preserves per-asset tp marginal, destroys serial structure of tp, recomputes base-volume TPV/tpv_raw and four measures/downstream z; P&L and B&H use close-to-close log returns",
+    "EPS": 1e-12
+  },
+  "data": {
+    "assets": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "BNBUSDT",
+      "DOGEUSDT",
+      "ADAUSDT",
+      "LINKUSDT",
+      "AVAXUSDT",
+      "LTCUSDT"
+    ],
+    "n_assets": 10,
+    "n_bars": 26208,
+    "panel_shape": [
+      10,
+      26208
+    ],
+    "spot_cache": {
+      "bars": 26208,
+      "path": "data/cache/campaign290_ohlcv.pkl"
+    },
+    "panel": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+base_volume+quote_volume, 10 assets, 2026-08-01..2026-10-30)",
+    "interval": "5m",
+    "real_data_only": true,
+    "fabricated_data": false
+  },
+  "full_literal_sweep": true,
+  "smoke_only": false,
+  "per_asset": {
+    "BTCUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": -0.3146366281592414,
+          "mean_oos_net": -0.0021849765844391767,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -39.275169961492566,
+          "mean_oos_net": -0.2727442358436984,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -78.2357032948259,
+          "mean_oos_net": -0.5433034951029576,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -156.15676996149256,
+          "mean_oos_net": -1.0844220136214762,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -311.9989032948258,
+          "mean_oos_net": -2.1666590506585126,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "ETHUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": -1.0414764168330493,
+          "mean_oos_net": -0.007232475116896175,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -40.00200975016638,
+          "mean_oos_net": -0.2777917343761554,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -78.9625430834997,
+          "mean_oos_net": -0.5483509936354145,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -156.88360975016633,
+          "mean_oos_net": -1.0894695121539328,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -312.72574308349965,
+          "mean_oos_net": -2.17170654919097,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "SOLUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": -0.6369204365967898,
+          "mean_oos_net": -0.004423058587477707,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -39.59745376993011,
+          "mean_oos_net": -0.2749823178467369,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -78.55798710326346,
+          "mean_oos_net": -0.5455415771059963,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -156.4790537699301,
+          "mean_oos_net": -1.0866600956245145,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -312.32118710326336,
+          "mean_oos_net": -2.168897132661551,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "XRPUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": 0.8924063351632383,
+          "mean_oos_net": 0.006197266216411377,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -38.06812699817009,
+          "mean_oos_net": -0.2643619930428478,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -77.02866033150342,
+          "mean_oos_net": -0.5349212523021071,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -154.9497269981701,
+          "mean_oos_net": -1.0760397708206257,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -310.79186033150336,
+          "mean_oos_net": -2.1582768078576624,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "BNBUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": -0.7064216168964936,
+          "mean_oos_net": -0.004905705672892317,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -39.66695495022982,
+          "mean_oos_net": -0.27546496493215156,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -78.62748828356314,
+          "mean_oos_net": -0.5460242241914107,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -156.5485549502298,
+          "mean_oos_net": -1.0871427427099292,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -312.3906882835631,
+          "mean_oos_net": -2.1693797797469663,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "DOGEUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": -1.6394500346279388,
+          "mean_oos_net": -0.011385069684916241,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -40.599983367961265,
+          "mean_oos_net": -0.2819443289441754,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -79.56051670129459,
+          "mean_oos_net": -0.5525035882034346,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -157.48158336796126,
+          "mean_oos_net": -1.0936221067219531,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -313.32371670129453,
+          "mean_oos_net": -2.1758591437589896,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "ADAUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": -0.6784538383003684,
+          "mean_oos_net": -0.004711484988197003,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -39.638987171633694,
+          "mean_oos_net": -0.27527074424745623,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -78.59952050496702,
+          "mean_oos_net": -0.5458300035067154,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -156.52058717163368,
+          "mean_oos_net": -1.086948522025234,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -312.362720504967,
+          "mean_oos_net": -2.169185559062271,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "LINKUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": 1.1324218259944923,
+          "mean_oos_net": 0.007864040458295085,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -37.82811150733883,
+          "mean_oos_net": -0.26269521880096414,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -76.78864484067216,
+          "mean_oos_net": -0.5332544780602233,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -154.70971150733882,
+          "mean_oos_net": -1.0743729965787419,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -310.55184484067206,
+          "mean_oos_net": -2.1566100336157783,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "AVAXUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": 1.7074829588045846,
+          "mean_oos_net": 0.01185752054725406,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -37.25305037452874,
+          "mean_oos_net": -0.25870173871200514,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -76.21358370786207,
+          "mean_oos_net": -0.5292609979712644,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -154.13465037452875,
+          "mean_oos_net": -1.070379516489783,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -309.976783707862,
+          "mean_oos_net": -2.1526165535268196,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    },
+    "LTCUSDT": {
+      "n_bars": 26208,
+      "cost_slices": {
+        "fee0_slip0": {
+          "oos_net_sum": -0.13353135894112333,
+          "mean_oos_net": -0.0009273011037578009,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.0
+        },
+        "fee5_slip5": {
+          "oos_net_sum": -39.09406469227444,
+          "mean_oos_net": -0.271486560363017,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.001
+        },
+        "fee10_slip10": {
+          "oos_net_sum": -78.05459802560777,
+          "mean_oos_net": -0.5420458196222762,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.002
+        },
+        "fee20_slip20": {
+          "oos_net_sum": -155.97566469227442,
+          "mean_oos_net": -1.0831643381407945,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.004
+        },
+        "fee40_slip40": {
+          "oos_net_sum": -311.8177980256078,
+          "mean_oos_net": -2.1654013751778316,
+          "mean_frac_beats_bh": 0.0,
+          "any_exposure": true,
+          "n_configs": 144,
+          "cost_rate": 0.008
+        }
+      },
+      "oos_edge_proven": false
+    }
+  },
+  "aggregate": {
+    "fee0_slip0": {
+      "mean_oos_net_across_assets": -0.0009851244516615898,
+      "mean_frac_beats_bh": 0.0,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee5_slip5": {
+      "mean_oos_net_across_assets": -0.2715443837109208,
+      "mean_frac_beats_bh": 0.0,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee10_slip10": {
+      "mean_oos_net_across_assets": -0.54210364297018,
+      "mean_frac_beats_bh": 0.0,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee20_slip20": {
+      "mean_oos_net_across_assets": -1.0832221614886985,
+      "mean_frac_beats_bh": 0.0,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee40_slip40": {
+      "mean_oos_net_across_assets": -2.165459198525735,
+      "mean_frac_beats_bh": 0.0,
+      "any_exposure": true,
+      "n_configs": 144
+    }
+  },
+  "oos_edge_proven": false,
+  "any_exposure": true,
+  "all_costs_positive": false,
+  "beats_bh_rule": false,
+  "binding_constraint": "all_cost_slices_nonpositive_and_not_beating_bh",
+  "verdict": "RETRACTED",
+  "metrics_sha256": "25147fa7a9ee7587074cb0b3c6a9cf7dc65b2f01fe79b5d034e2e7247769ffed"
+}

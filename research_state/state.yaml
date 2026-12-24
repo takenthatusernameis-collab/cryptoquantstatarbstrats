@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T03:34:54Z'
-handoff_refreshed_at_utc: '2026-12-24T03:34:54Z'
+updated_at_utc: '2026-12-24T04:21:54Z'
+handoff_refreshed_at_utc: '2026-12-24T04:21:54Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C40
-next_campaign: C41
+latest_campaign_done: C41
+next_campaign: C42
 oos_edge_proven: false
-active_campaign: C41
+active_campaign: C42
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -9552,6 +9552,35 @@ c41_grid_arithmetic: 4 TPV measures {tpv_level, tpv_dev, tpv_volnorm, tpv_rel} x
 c41_full_sweep_mandatory: true
 c41_no_smoke_evidence: true
 c41_gate: C41 AUTHORIZED. C40 is COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C40 SHAs recorded in research_state/state.yaml (artifact 680b69f586f9b90857c5743393d6e68d1559fa31332617d33a59da0a43266986, metrics a3373f6f9538960da0b4ae5bee928f3e5734368d73171ca9a90e104394d05de5, runner 6816b07fb6babe2824783bd5c0a125c7614c5545bc81a7db515ad5a58044488b). C41 must be the full literal 2592-config sweep, not a smoke/single-config/--max-bars run.
-c41_status: NOT_STARTED
-c41_status_utc: '2026-12-24T03:46:00Z'
-c41_next_action: C41 AUTHORIZED and NOT_STARTED. No C41 runner/metrics/reports/artifact/SHAs exist yet. Execute the FULL literal 2592-config costed OOS sweep on real 10x26208 5m panel, NO smoke/NO --max-bars/single-config. Then record c41_status + all SHAs, verify yaml parses, refresh AGENTS.md header/INITIAL TASK MESSAGE/campaigns list with fresh UTC, commit ONLY if explicitly requested, EXIT SESSION. active_campaign:C41 next_campaign:C41 latest_campaign_done:C40.
+c41_status: COMPLETE_FORMAL_NEGATIVE
+c41_status_utc: '2026-12-24T04:21:54Z'
+c41_verdict: RETRACTED
+c41_edge_proven: false
+c41_any_exposure: true
+c41_all_costs_positive: false
+c41_beats_bh_rule: false
+c41_n_trials: 2592
+c41_n_survive_holm: 0
+c41_n_survive_bh: 0
+c41_n_survive_both: 0
+c41_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c41_stability_pass: false
+c41_mde_pass: false
+c41_attribution_ok: false
+c41_dominant_signal: tpv_level_dev
+c41_dominant_share: -0.6215321895381238
+c41_metrics_sha256: 25147fa7a9ee7587074cb0b3c6a9cf7dc65b2f01fe79b5d034e2e7247769ffed
+c41_artifact: reports/real_price_typical_price_to_vwap_deviation_shock_mr_costed_oos_20261224T041917Z.json
+c41_artifact_sha256: 1aa767460d40af19dc78ce7522b9e2e778d8ce03b04b1317b0e27e73a12b33a9
+c41_sweep_runner: scripts/run_c41_typical_price_to_vwap_deviation_shock_mr_costed_oos.py
+c41_sweep_script_sha256: 66a337bc576d993249e5900896fb2c69767ff8c6ac1fd505ceb6d2cc44de1fc6
+c41_sweep_finished_at_utc: '2026-12-24T04:19:17Z'
+c41_metrics_path: data/cache/campaign41_typical_price_to_vwap_deviation_shock_mr_metrics.npz
+c41_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c41_reports_sha256:
+  binding_constraint: 144c918660eca284b8221e7bb301413799d2313d4f7ffe24e8baee7fd39bdb2d
+  oos_sweep: ccfc2dc919934689994b9eadb791e51881c3363ef24bfce2eb28a3e8b1d24375
+  summary: ce76a5dcc67846fa0a144347389d4e93c504242ac2de04fa1b630094dcb19b24
+  tradable_edge_registry: 82e3087066f06b192d0e7a25f59515220bb277d9e647f49da79fe328d38a8790
+  verdict: 947954b1254c93a2acf3228074d27e1abbace55d9eaf8dc164567a72f5327d38
+c41_next_action: C41 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C41 SHAs recorded; full literal 2592-config costed OOS sweep executed on real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, verdict RETRACTED. ACTIVE_CAMPAIGN:C42 NEXT_CAMPAIGN:C42 LATEST_CAMPAIGN_DONE:C41.
