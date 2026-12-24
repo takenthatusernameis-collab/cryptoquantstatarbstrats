@@ -1,0 +1,118 @@
+{
+  "generated_at_utc": "20261224T180735Z",
+  "campaign": 68,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign68_cointegration_5m.meta.json",
+  "source_panel_meta_sha256": "f6089ee57fdb115acf18d57b879dffa5ad832d020bd8f3998c3915471dc66e47",
+  "source_panel_provenance_sha256": "693cec63e32c58caf00dc514e33d3a455d433e25dd3bd93261696899d132c69e",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "rv_short_mean",
+    "rv_short_best",
+    "rv_long_mean",
+    "rv_long_median"
+  ],
+  "features": {
+    "rv_short_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rv_short_best": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rv_long_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rv_long_median": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "rv_short_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rv_short_best": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rv_long_mean": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rv_long_median": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "cointegration_params": {
+    "measure": "rolling_dynamic_hedge_ratio_residual_reversion",
+    "window_W_short": 64,
+    "window_W_long": 256,
+    "fallback_W": 32,
+    "windows": {
+      "rv_short_mean": 64,
+      "rv_short_best": 64,
+      "rv_long_mean": 256,
+      "rv_long_median": 256
+    },
+    "measure_keys": [
+      "rv_short_mean",
+      "rv_short_best",
+      "rv_long_mean",
+      "rv_long_median"
+    ],
+    "signals_dev": [
+      "rv_short_mean_dev",
+      "rv_short_best_dev",
+      "rv_long_mean_dev",
+      "rv_long_median_dev"
+    ],
+    "signals_placebo": [
+      "rv_short_mean_placebo",
+      "rv_short_best_placebo",
+      "rv_long_mean_placebo",
+      "rv_long_median_placebo"
+    ],
+    "placebo_seed": 20261464,
+    "placebo": "per_asset_circular_shift_of_log_price",
+    "standardization": "causal log-price level; trailing OLS with intercept, rolling dynamic hedge ratio; residual z / rolling sd; W_short=64, W_long=256, fallback_W=32 (expanding early); seasonal same-(weekday,tod) expanding z-score; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "e9aa879a5296192c22312555f27963e46752d9221ef25a8ca8ae7d0408381473",
+  "feature_meta_sha256": "bdea9f1044e5b23cdb5efdc04168c23079a326457ea969e23fc843b9af42a943"
+}
