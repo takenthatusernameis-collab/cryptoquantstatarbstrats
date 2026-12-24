@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T09:06:26Z'
-handoff_refreshed_at_utc: '2026-12-24T09:06:26Z'
+updated_at_utc: '2026-12-24T10:11:04Z'
+handoff_refreshed_at_utc: '2026-12-24T10:11:04Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C54
-next_campaign: C55
+latest_campaign_done: C58
+next_campaign: C59
 oos_edge_proven: false
-active_campaign: C55
+active_campaign: C59
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -10644,13 +10644,14 @@ c55_reports_sha256:
 c55_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV+base_volume+quote_volume, 26 symbols x 26208 bars; 10-asset subset BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars); WF 720/168/168; volume-weighted twenty-sixth moment raw=volume*r^26; placebo seed 20261576
 c55_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
 c55_next_action: C55 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 87d775f98f5a45758bd9b7e94214c793663c394548e7987b490a76030db3c25f; full literal 2592-config costed OOS sweep executed 2026-12-24T09:12:07Z on the real 10x26208 5m panel, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant vwtwentysix_level_dev share -0.02458318033638837, verdict RETRACTED. ACTIVE_CAMPAIGN:C56 NEXT_CAMPAIGN:C56 LATEST_CAMPAIGN_DONE:C55. C56 follows only after C55 is recorded. Do NOT re-run or alter completed campaigns C17-C55.
-latest_campaign_done: C57
-next_campaign: C58
-active_campaign: C58
+latest_campaign_done: C58
+next_campaign: C59
+active_campaign: C59
 c55_completion_recorded_utc: '2026-12-24T09:12:07Z'
 c54_completion_recorded_utc: '2026-12-24T09:06:26Z'
 c56_completion_recorded_utc: '2026-12-24T09:30:00Z'
 c57_completion_recorded_utc: '2026-12-24T09:33:00Z'
+c58_completion_recorded_utc: '2026-12-24T10:11:04Z'
 c56_pre_specified: |
   C56 -- rigorous costed out-of-sample test of the price-only Haar Wavelet-Packet
   Entropy (WPE) stat-arb family on 10 USDT-M linear perps at native 5m (2592
@@ -10828,19 +10829,44 @@ c58_pre_specified: |
   attribution); otherwise RETRACTED formal negative. A smoke/single-config/
   --max-bars result is NOT progress and never substitutes for the full literal
   sweep.
-c58_status: PENDING_FULL_SWEEP
-c58_status_utc: '2026-12-24T09:12:07Z'
-c58_verdict: NOT_YET_RUN
+c58_status: COMPLETE_FORMAL_NEGATIVE
+c58_status_utc: '2026-12-24T10:11:04Z'
+c58_verdict: RETRACTED
 c58_edge_proven: false
+c58_n_trials: 2592
 c58_n_trials_expected: 2592
+c58_n_survive_holm: 0
+c58_n_survive_bh: 0
+c58_n_survive_both: 0
 c58_full_literal_sweep: true
+c58_sweep_status: COMPLETE_FULL_SWEEP
 c58_full_sweep_mandatory: true
 c58_smoke_only: false
 c58_no_max_bars: true
 c58_no_single_config: true
 c58_no_smoke_evidence: true
+c58_stability_pass: false
+c58_mde_pass: false
+c58_attribution_ok: false
+c58_dominant_signal: fe_b3_dev
+c58_dominant_share: -63.11707714055936
+c58_binding_constraint: multiple_testing
 c58_preflight_runner: scripts/preflight_c58.py
 c58_preflight_sha256: da9af76b6c4768aa2d45ef96e809713b53316734b2030ef6b51364a01b7dba81
 c58_sweep_runner: scripts/run_c58_fractal_efficiency_xsec_oos.py
 c58_sweep_script_sha256: a762b28d91e10105876a432c365200fe9a7cfe9f11bcd6854277419de544839f
+c58_metrics_sha256: b85f80c81524ac3f964aa3e69a5dee3ae1f24cacccd797eeffe523de2e08d702
+c58_metrics_path: data/cache/campaign58_fractal_efficiency_metrics.npz
+c58_features_sha256: c80d8c379a6bdbf8a4770191a143c6a76110815956753e7bcbe6f5a8b557318e
+c58_features_path: data/cache/campaign58_fractal_efficiency_features.npz
+c58_artifact: data/cache/campaign58_fractal_efficiency_metrics.npz
+c58_artifact_sha256: b85f80c81524ac3f964aa3e69a5dee3ae1f24cacccd797eeffe523de2e08d702
+c58_sweep_finished_at_utc: '2026-12-24T10:11:04Z'
+c58_reports_sha256:
+  oos_sweep: 2890f7110069d7db99fffc480682e2eeb9fa65505998922dbeab7a104c3a7be8
+  tradable_edge_registry: b870d5b5f561d36c6d176e55f7982ed43872c897a4e9cf9072d9f29364895e8c
+  summary: be40517776bdb2f5a4d110a9c444266c5426e726b1f76a42a4ae215bf539c26a
+  verdict: c232e0c0feea9c99cf8434f5cb3cbe2f31a63e98b7202e36df28063dadc12499
+  binding_constraint: a48e0a2ee9902a289a406408afaf54be8525490b566749e685458587d1403443
 c58_data_panel: data/cache/campaign58_fractal_efficiency_5m/ (real Binance 5m USDT-M perp closes from C312, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, n_grid_bars=315648, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false); preflight ready:true, blocked_reasons=[]
+c58_next_action: C58 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, full_sweep_status=COMPLETE_FULL_SWEEP, smoke_only=false, runner SHA a762b28d91e10105876a432c365200fe9a7cfe9f11bcd6854277419de544839f; full literal 2592-config costed OOS sweep executed 2026-12-24T10:11:04Z on the real 10x315648 5m panel data/cache/campaign58_fractal_efficiency_5m/, NO smoke/NO --max-bars/NO single-config. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant fe_b3_dev share -63.11707714055936, binding multiple_testing, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C59 NEXT_CAMPAIGN:C59 LATEST_CAMPAIGN_DONE:C58. C58 pre-registered spec retained in c58_pre_specified. No further C58 work; next session may begin C59 only after C59 runner/preflight/panel are built and preflight-ready. Do NOT re-run or alter completed campaigns C17-C58.
