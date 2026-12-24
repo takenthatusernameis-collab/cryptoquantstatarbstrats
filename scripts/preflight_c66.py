@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""C65 preflight: fail-closed verification of the real C65 USDT-M price-only
-univariate linear autocorrelation / Ljung-Box Q feature cache before the C65
-runner sweeps the pre-registered costed OOS grid.
+"""C66 preflight: fail-closed verification of the real C66 USDT-M price-only
+multi-horizon volatility-scaled time-series momentum/reversal feature cache
+before the C66 runner sweeps the pre-registered costed OOS grid.
 
 Verifies:
 - the per-asset float32 ``.npz`` shards exist under
-  ``data/cache/campaign65_autocorr_5m/`` and every shard SHA256 + byte size
+  ``data/cache/campaign66_tsmom_5m/`` and every shard SHA256 + byte size
   matches the meta manifest;
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source campaign=312, source
@@ -19,18 +19,18 @@ Verifies:
   funding is unreachable in this environment);
 - PRE-REGISTERED raw NaN policy fail-closed gate: perp_close, log_return,
   abs_ret, sign carry ZERO NaN (real, gap-free derived inputs); funding all-NaN;
-- autocorrelation parameters recorded (lags {1,2,4,8}, W_a=256, fallback 128,
-  measure keys {ac_1,ac_2,ac_4,ac_8}, dev+placebo signal names, estimator =
-  causal trailing Pearson Corr(r_i[s], r_i[s-k]) over [t-W_a+1,t] expanding
-  early; placebo per-asset i.i.d. permutation, seed 20261462-derived);
+- TSMOM parameters recorded (H_short={1,2,4,8}, H_mid={4,8,16,32},
+  H_long={16,32,64}, W_v=256, fallback 128, measure keys
+  {mom_short,mom_mid,mom_long,rev}, dev+placebo signal names, estimator =
+  equal-weight causal multi-horizon weighted return m_i[t] scaled by trailing
+  realized-vol vol_i[t] over [t-W_v+1,t] expanding early; placebo per-asset
+  i.i.d. permutation, seed 20261463-derived);
 - the features npz + feature meta exist and are faithful: features SHA256
   matches the feature meta, 8 arrays (4 real + 4 placebo) each shaped
-  (n_assets, n_grid_bars), and the recorded autocorrelation params match the
-  panel meta;
+  (n_assets, n_grid_bars), and the recorded TSMOM params match the panel meta;
 - feature NaN policy: finite fractions per measure key are reported and must be
-  positive (runner rho_k finite when the W_a window has n>=2 and both variances
-  >0; seasonal z-score NaN where baseline min_periods/std degenerate;
-  NaN-score bars weight 0).
+  positive (mom_v=m/vol finite when vol>0 and finite; seasonal z-score NaN where
+  baseline min_periods/std degenerate; NaN-score bars weight 0).
 
 Never fetches, imputes, resamples, or fabricates data. Exit 0 iff ready:true.
 """
@@ -45,11 +45,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CACHE_DIR = ROOT / "data" / "cache" / "campaign65_autocorr_5m"
-CACHE_META = ROOT / "data" / "cache" / "campaign65_autocorr_5m.meta.json"
-CACHE_PROV = ROOT / "data" / "cache" / "campaign65_autocorr_5m.provenance.json"
-FEATURES_CACHE = ROOT / "data" / "cache" / "campaign65_autocorr_features.npz"
-FEATURE_META = ROOT / "data" / "cache" / "campaign65_autocorr_features.meta.json"
+CACHE_DIR = ROOT / "data" / "cache" / "campaign66_tsmom_5m"
+CACHE_META = ROOT / "data" / "cache" / "campaign66_tsmom_5m.meta.json"
+CACHE_PROV = ROOT / "data" / "cache" / "campaign66_tsmom_5m.provenance.json"
+FEATURES_CACHE = ROOT / "data" / "cache" / "campaign66_tsmom_features.npz"
+FEATURE_META = ROOT / "data" / "cache" / "campaign66_tsmom_features.meta.json"
 PUSH_LIMIT_BYTES = 100_000_000
 CACHE_BUDGET_BYTES = 100_000_000
 
@@ -59,13 +59,15 @@ EXPECTED_SOURCE_CAMPAIGN = 312
 N_SYMBOLS = 10
 
 FIELDS = ["index_ms", "perp_close", "log_return", "abs_ret", "funding_rate", "sign"]
-LAGS = [1, 2, 4, 8]
-MEASURE_KEYS = [f"ac_{k}" for k in LAGS]
+H_SHORT = [1, 2, 4, 8]
+H_MID = [4, 8, 16, 32]
+H_LONG = [16, 32, 64]
+MEASURE_KEYS = ["mom_short", "mom_mid", "mom_long", "rev"]
 EXPECTED_FEATURE_KEYS = MEASURE_KEYS + [k + "_placebo" for k in MEASURE_KEYS]
-EXPECTED_LAGS = [1, 2, 4, 8]
-EXPECTED_W_A = 256
-EXPECTED_FALLBACK_W_A = 128
-EXPECTED_PLACEBO_SEED = 20261462
+EXPECTED_HORIZON_SETS = {"mom_short": H_SHORT, "mom_mid": H_MID, "mom_long": H_LONG}
+EXPECTED_W_V = 256
+EXPECTED_FALLBACK_W_V = 128
+EXPECTED_PLACEBO_SEED = 20261463
 
 
 def sha256_file(path: Path) -> str:
@@ -102,18 +104,18 @@ def _feature_integrity_report(pc: np.ndarray, lr: np.ndarray, ar: np.ndarray,
     }
 
 
-def _ac_params_ok(hp: dict) -> bool:
+def _tsmom_params_ok(hp: dict) -> bool:
     return (
-        hp.get("measure") == "univariate_linear_autocorrelation_ljung_box"
-        and list(hp.get("lags_bars") or []) == EXPECTED_LAGS
-        and int(hp.get("window_W_a") or 0) == EXPECTED_W_A
-        and int(hp.get("fallback_W_a") or 0) == EXPECTED_FALLBACK_W_A
+        hp.get("measure") == "multi_horizon_volatility_scaled_time_series_momentum_reversal"
+        and dict(hp.get("horizon_sets") or {}) == EXPECTED_HORIZON_SETS
         and list(hp.get("measure_keys") or []) == MEASURE_KEYS
-        and list(hp.get("signals_dev") or []) == [f"ac_{k}_dev" for k in LAGS]
-        and list(hp.get("signals_placebo") or []) == [f"ac_{k}_placebo" for k in LAGS]
+        and list(hp.get("signals_dev") or []) == [f"{k}_dev" for k in MEASURE_KEYS]
+        and list(hp.get("signals_placebo") or []) == [f"{k}_placebo" for k in MEASURE_KEYS]
+        and int(hp.get("window_W_v") or 0) == EXPECTED_W_V
+        and int(hp.get("fallback_W_v") or 0) == EXPECTED_FALLBACK_W_V
         and int(hp.get("placebo_seed") or 0) == EXPECTED_PLACEBO_SEED
         and hp.get("placebo") == "per_asset_temporally_iid_permutation_of_return_series"
-        and "W_a=256" in str(hp.get("standardization") or "")
+        and "W_v=256" in str(hp.get("standardization") or "")
     )
 
 
@@ -126,12 +128,12 @@ def main() -> int:
     blocked: list[str] = []
 
     if not CACHE_META.exists():
-        print(json.dumps({"ready": False, "blocked_reasons": ["C65 panel meta missing"]}, indent=2))
+        print(json.dumps({"ready": False, "blocked_reasons": ["C66 panel meta missing"]}, indent=2))
         return 1
     try:
         meta = json.loads(CACHE_META.read_text())
     except Exception as exc:  # noqa: BLE001
-        print(json.dumps({"ready": False, "blocked_reasons": [f"C65 panel meta unreadable: {exc}"]}, indent=2))
+        print(json.dumps({"ready": False, "blocked_reasons": [f"C66 panel meta unreadable: {exc}"]}, indent=2))
         return 1
 
     shard_sha_meta = meta.get("shard_sha256") or {}
@@ -158,7 +160,7 @@ def main() -> int:
         shard_ok &= ok
 
     total_shard_bytes = sum(int(v) for v in shard_bytes_meta.values())
-    hp = meta.get("autocorr_params", {}) or {}
+    hp = meta.get("tsmom_params", {}) or {}
     flags_ok = (
         meta.get("interval") == EXPECTED_INTERVAL
         and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
@@ -176,7 +178,7 @@ def main() -> int:
         and int(meta.get("max_shard_bytes") or 0) < PUSH_LIMIT_BYTES
         and int(meta.get("total_shard_bytes") or 0) < CACHE_BUDGET_BYTES
         and meta.get("fields") == FIELDS
-        and _ac_params_ok(hp)
+        and _tsmom_params_ok(hp)
     )
     checks["meta"] = {
         "interval": meta.get("interval"),
@@ -192,7 +194,7 @@ def main() -> int:
         "executed_fills": meta.get("executed_fills"),
         "storage": meta.get("storage"),
         "fields": meta.get("fields"),
-        "autocorr_params": hp,
+        "tsmom_params": hp,
         "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
         "total_shard_mb": round(int(meta.get("total_shard_bytes") or 0) / 1e6, 2),
         "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
@@ -205,10 +207,10 @@ def main() -> int:
         "ok": bool(flags_ok),
     }
     if not flags_ok:
-        blocked.append("C65 meta flags/interval/source/no-network/no-resample/size/fields/autocorr params mismatch")
+        blocked.append("C66 meta flags/interval/source/no-network/no-resample/size/fields/tsmom params mismatch")
     checks["shards"] = {"n_shards": len(shard_sha_meta), "ok": bool(shard_ok), "detail": shard_detail}
     if not shard_ok:
-        blocked.append("one or more C65 shards missing / sha or size mismatch / over push limit")
+        blocked.append("one or more C66 shards missing / sha or size mismatch / over push limit")
 
     # ---- manifest sha integrity ----
     manifest = {s: shard_sha_meta[s] for s in sorted(shard_sha_meta)}
@@ -216,7 +218,7 @@ def main() -> int:
     checks["manifest"] = {"expected": meta.get("manifest_sha256"), "actual": manifest_sha,
                           "ok": bool(manifest_sha == meta.get("manifest_sha256"))}
     if manifest_sha != meta.get("manifest_sha256"):
-        blocked.append("C65 shard manifest sha mismatch")
+        blocked.append("C66 shard manifest sha mismatch")
 
     # ---- grid + per-symbol ----
     symbols = list(meta.get("symbols") or [])
@@ -225,9 +227,9 @@ def main() -> int:
     grid_start = meta.get("grid_start_utc")
     grid_end = meta.get("grid_end_utc")
     if n_grid == 0 or not symbols:
-        blocked.append("C65 common grid is empty")
+        blocked.append("C66 common grid is empty")
     if n_symbols < N_SYMBOLS:
-        blocked.append(f"C65 has {n_symbols} symbols (< {N_SYMBOLS} required)")
+        blocked.append(f"C66 has {n_symbols} symbols (< {N_SYMBOLS} required)")
     in_window = bool(str(grid_start).startswith("2023-01") and str(grid_end).startswith("2025-12"))
     checks["grid"] = {
         "n_symbols": n_symbols, "symbols": symbols, "n_grid_bars": n_grid,
@@ -235,7 +237,7 @@ def main() -> int:
         "in_window": in_window,
     }
     if not in_window:
-        blocked.append("C65 grid not in 2023-01..2025-12 window")
+        blocked.append("C66 grid not in 2023-01..2025-12 window")
 
     detail = {}
     all_ok = True
@@ -274,34 +276,34 @@ def main() -> int:
 
     checks["per_symbol"] = {"n_symbols": n_symbols, "detail": detail, "ok": bool(all_ok)}
     if not all_ok:
-        blocked.append("one or more C65 symbols failed perp_close/log_return/abs_ret/sign/funding/grid checks")
+        blocked.append("one or more C66 symbols failed perp_close/log_return/abs_ret/sign/funding/grid checks")
     fi_ok = bool(feature_integrity and all(v.get("ok") is True for v in feature_integrity.values()))
     raw_nan_total = int(sum(v.get("raw_nan_total", 0) for v in feature_integrity.values()))
     checks["feature_integrity"] = {
         "ok": fi_ok,
         "raw_nan_total": raw_nan_total,
         "policy": "perp_close/log_return/abs_ret/sign carry ZERO NaN; funding_rate all-NaN control; "
-                  "runner rho_k finite when the W_a window has n>=2 and both variances >0 "
-                  "(expanding early); seasonal z-score NaN where baseline min_periods/std degenerate; "
+                  "mom_v=m/vol finite when vol>0 and finite (W_v=256 expanding early, fallback 128); "
+                  "seasonal z-score NaN where baseline min_periods/std degenerate; "
                   "NaN-score bars weight 0.",
         "per_shard": feature_integrity,
     }
     if not fi_ok:
-        blocked.append("C65 feature integrity check failed (raw NaN gap) on one or more shards")
+        blocked.append("C66 feature integrity check failed (raw NaN gap) on one or more shards")
 
     # ---- features npz + feature meta ----
     feature_checks = {}
     if not FEATURE_META.exists():
-        blocked.append("C65 feature meta missing")
+        blocked.append("C66 feature meta missing")
         feature_checks["ok"] = False
     else:
         try:
             fmeta = json.loads(FEATURE_META.read_text())
         except Exception as exc:  # noqa: BLE001
             fmeta = {}
-            blocked.append(f"C65 feature meta unreadable: {exc}")
+            blocked.append(f"C66 feature meta unreadable: {exc}")
         f_ok = True
-        if int(fmeta.get("campaign") or 0) != 65:
+        if int(fmeta.get("campaign") or 0) != 66:
             f_ok = False
         if int(fmeta.get("n_assets") or 0) != n_symbols:
             f_ok = False
@@ -322,8 +324,8 @@ def main() -> int:
                         f_ok = False
         except Exception:  # noqa: BLE001
             f_ok = False
-        fhp = fmeta.get("autocorr_params", {}) or {}
-        if not _ac_params_ok(fhp):
+        fhp = fmeta.get("tsmom_params", {}) or {}
+        if not _tsmom_params_ok(fhp):
             f_ok = False
         if fmeta.get("real_data_only") is not True or fmeta.get("fabricated_data") is not False:
             f_ok = False
@@ -347,13 +349,13 @@ def main() -> int:
             "n_assets": n_symbols,
             "n_bars": n_grid,
             "keys": EXPECTED_FEATURE_KEYS,
-            "autocorr_params": fhp,
+            "tsmom_params": fhp,
             "finite_report": finite_report,
         }
         if not f_ok:
-            blocked.append("C65 feature meta/npz SHA, keys, shapes, params, or flags mismatch")
+            blocked.append("C66 feature meta/npz SHA, keys, shapes, params, or flags mismatch")
         if finite_report and not all(v.get("ok") for v in finite_report.values()):
-            blocked.append("C65 feature array has no finite values for one or more keys")
+            blocked.append("C66 feature array has no finite values for one or more keys")
 
     checks["features"] = feature_checks
 
@@ -363,7 +365,7 @@ def main() -> int:
         "ok": bool(CACHE_PROV.exists()),
     }
     if not CACHE_PROV.exists():
-        blocked.append("C65 panel provenance json missing")
+        blocked.append("C66 panel provenance json missing")
 
     ready = not blocked
     result = {
@@ -371,7 +373,7 @@ def main() -> int:
         "real_data_only": True,
         "fabricated_data": False,
         "executed_fills": False,
-        "campaign": 65,
+        "campaign": 66,
         "part": "preflight",
         "checks": checks,
         "blocked_reasons": blocked,

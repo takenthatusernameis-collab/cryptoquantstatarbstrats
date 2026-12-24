@@ -553,7 +553,7 @@ def _asset_task(args: tuple):
 
 
 def _ckpt_dir(n_assets: int, n_bars: int) -> Path:
-    return ROOT / "data" / "cache" / f"_ckpt_tsmom_{n_assets}x{n_bars}"
+    return ROOT / "data" / "cache" / f"_ckpt_c66_{n_assets}x{n_bars}"
 
 
 def build_features(log_return: np.ndarray, n_workers: int = 4, force: bool = False) -> dict:

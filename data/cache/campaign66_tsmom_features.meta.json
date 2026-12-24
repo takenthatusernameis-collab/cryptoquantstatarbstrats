@@ -1,0 +1,130 @@
+{
+  "generated_at_utc": "20261224T162116Z",
+  "campaign": 66,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign66_tsmom_5m.meta.json",
+  "source_panel_meta_sha256": "6f93b41d01a7c9fd4ea098f6adf668fba93db437fd29bcd1f78c4f80751b9a39",
+  "source_panel_provenance_sha256": "b454b3990e1de6f65110e1559c1c9dbacfe41f61c71ff44e0f4250e41b106da3",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "measure_keys": [
+    "mom_short",
+    "mom_mid",
+    "mom_long",
+    "rev"
+  ],
+  "features": {
+    "mom_short": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "mom_mid": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "mom_long": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rev": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "features_placebo": {
+    "mom_short": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "mom_mid": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "mom_long": {
+      "shape": [
+        10,
+        315648
+      ]
+    },
+    "rev": {
+      "shape": [
+        10,
+        315648
+      ]
+    }
+  },
+  "tsmom_params": {
+    "measure": "multi_horizon_volatility_scaled_time_series_momentum_reversal",
+    "horizon_sets": {
+      "mom_short": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "mom_mid": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "mom_long": [
+        16,
+        32,
+        64
+      ]
+    },
+    "window_W_v": 256,
+    "fallback_W_v": 128,
+    "measure_keys": [
+      "mom_short",
+      "mom_mid",
+      "mom_long",
+      "rev"
+    ],
+    "signals_dev": [
+      "mom_short_dev",
+      "mom_mid_dev",
+      "mom_long_dev",
+      "rev_dev"
+    ],
+    "signals_placebo": [
+      "mom_short_placebo",
+      "mom_mid_placebo",
+      "mom_long_placebo",
+      "rev_placebo"
+    ],
+    "placebo_seed": 20261463,
+    "placebo": "per_asset_temporally_iid_permutation_of_return_series",
+    "standardization": "r[0]=0; equal-weight multi-horizon weighted return m_i[t]; trailing realized-vol scaling W_v=256 (expanding early, fallback 128); mom_v=m/vol; rev=-mom_short; seasonal same-(weekday,tod) expanding z-score"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "e07509be21ec0cd361c4dc6672473440684e94a19f3d31ac5ddec38eb6c27fd9",
+  "feature_meta_sha256": "c7de0112b5c946c1eaa3dd190ed652763d7789258ea3eb57153eda94c8ef192c"
+}

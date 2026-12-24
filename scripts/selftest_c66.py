@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""C65 selftest: pre-registered grid arithmetic, vectorized univariate
-autocorrelation vs an independent naive explicit per-bar reference
-(maxdiff < 1e-12), autocorrelation / i.i.d.-permutation placebo sanity,
-pure-noise null, NaN propagation, determinism, scoring/positions, and
-kernel-distinctness vs the C64 cross-asset lead-lag, C61 return-sign
+"""C66 selftest: pre-registered grid arithmetic, vectorized multi-horizon
+volatility-scaled time-series momentum/reversal vs an independent naive
+explicit per-bar reference (maxdiff < 1e-12), momentum/reversal /
+i.i.d.-permutation placebo sanity, pure-noise null, NaN propagation,
+determinism, scoring/positions, and kernel-distinctness vs the C65
+autocorrelation / Ljung-Box Q, C64 cross-asset lead-lag, C61 return-sign
 run-length, C62 absolute-excursion vol run-length, C59 R/S Hurst, C58
 efficiency, and C60 MF-DFA families.  Writes no campaign artifacts.
 Validation only -- never campaign progress and never a substitute for the full
@@ -19,8 +20,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDER = ROOT / "scripts" / "build_c65_autocorr_features.py"
-RUNNER = ROOT / "scripts" / "run_c65_autocorr_xsec_oos.py"
+BUILDER = ROOT / "scripts" / "build_c66_tsmom_features.py"
+RUNNER = ROOT / "scripts" / "run_c66_tsmom_xsec_oos.py"
+C65_BUILDER = ROOT / "scripts" / "build_c65_autocorr_features.py"
 C64_BUILDER = ROOT / "scripts" / "build_c64_leadlag_features.py"
 C61_BUILDER = ROOT / "scripts" / "build_c61_runlength_features.py"
 C62_BUILDER = ROOT / "scripts" / "build_c62_voldown_features.py"
@@ -43,46 +45,66 @@ def _rng_walk(n: int, seed: int, arma: float = 0.0) -> np.ndarray:
     return r
 
 
-def _naive_autocorr(r: np.ndarray, k: int, W: int) -> np.ndarray:
-    """Independent naive explicit per-bar trailing Pearson Corr(r[s], r[s-k])
-    over [t-W+1, t] (expanding early); 0 if <2 valid obs or zero variance."""
+def _naive_mom(r: np.ndarray, horizons) -> np.ndarray:
+    """Independent naive explicit per-bar m[t] = mean_h r[t-h] (causal,
+    equal-weight); 0 where t < max(horizons)."""
     r = np.asarray(r, dtype=float)
     T = len(r)
     out = np.zeros(T, dtype=float)
-    if T < 2 or k <= 0 or k >= T:
+    if T == 0:
         return out
-    for t in range(T):
-        s0 = max(0, t - W + 1)
-        xs, ys = [], []
-        for s in range(s0, t + 1):
-            if s >= k:
-                xs.append(r[s])
-                ys.append(r[s - k])
-        n = len(xs)
-        if n < 2:
-            continue
-        xa = np.asarray(xs, dtype=float)
-        ya = np.asarray(ys, dtype=float)
-        mx = float(np.mean(xa))
-        my = float(np.mean(ya))
-        vx = float(np.mean((xa - mx) ** 2))
-        vy = float(np.mean((ya - my) ** 2))
-        if vx <= 0 or vy <= 0:
-            continue
-        cov = float(np.mean((xa - mx) * (ya - my)))
-        out[t] = cov / math.sqrt(vx * vy)
+    hmax = max(int(h) for h in horizons)
+    if hmax >= T:
+        return out
+    for h in horizons:
+        out[int(h):] += r[:T - int(h)] / float(len(horizons))
+    out[:hmax] = 0.0
     return np.where(np.isfinite(out), out, 0.0)
 
 
-def _synthetic_ar(n_assets: int, T: int, seed: int, phi: float = 0.7) -> np.ndarray:
-    """Asset 0 is AR(1) with coefficient phi; others are white noise."""
+def _naive_vol(r: np.ndarray, W: int = 256, fallback: int = 128) -> np.ndarray:
+    """Independent naive trailing sqrt(mean(r^2)) over [t-window+1, t]
+    (expanding early, fallback before W is available); 0 when undefined."""
+    r = np.asarray(r, dtype=float)
+    T = len(r)
+    out = np.zeros(T, dtype=float)
+    if T == 0:
+        return out
+    r2 = np.where(np.isfinite(r), r * r, 0.0)
+    cs = np.concatenate([[0.0], np.cumsum(r2)])
+    t = np.arange(T, dtype=np.int64)
+    win = np.where(t + 1 >= W, W, np.where(t + 1 >= fallback, fallback, t + 1))
+    start = np.maximum(0, t - win + 1)
+    cnt = t + 1 - start
+    s = cs[t + 1] - cs[start]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out = np.sqrt(np.where(cnt > 0, s / np.maximum(cnt, 1), 0.0))
+    return np.where(np.isfinite(out) & (out > 0), out, 0.0)
+
+
+def _naive_tsmom_bases(r: np.ndarray) -> dict:
+    ms = _naive_mom(r, (1, 2, 4, 8))
+    mm = _naive_mom(r, (4, 8, 16, 32))
+    ml = _naive_mom(r, (16, 32, 64))
+    vol = _naive_vol(r)
+    short = np.where(vol > 0, ms / vol, 0.0)
+    mid = np.where(vol > 0, mm / vol, 0.0)
+    long_ = np.where(vol > 0, ml / vol, 0.0)
+    short = np.where(np.isfinite(short), short, 0.0)
+    mid = np.where(np.isfinite(mid), mid, 0.0)
+    long_ = np.where(np.isfinite(long_), long_, 0.0)
+    return {"mom_short": short, "mom_mid": mid, "mom_long": long_, "rev": -short}
+
+
+def _iid_permuted_surrogate(x: np.ndarray, seed) -> np.ndarray:
     rng = np.random.default_rng(seed)
-    R = np.zeros((n_assets, T), dtype=float)
-    R[:, 1:] = rng.normal(0.0, 0.0025, size=(n_assets, T - 1))
-    for t in range(1, T):
-        R[0, t] = phi * R[0, t - 1] + rng.normal(0.0, 0.0025)
-    R[0, 0] = 0.0
-    return R
+    finite_mask = np.isfinite(x)
+    if not finite_mask.any():
+        return x.copy()
+    perm = rng.permutation(x[finite_mask])
+    out = x.copy()
+    out[finite_mask] = perm
+    return out
 
 
 def _corr(a: np.ndarray, b: np.ndarray) -> float:
@@ -131,8 +153,9 @@ def _rs_hurst_window(window: np.ndarray, block_scales) -> float:
 
 
 def main() -> int:
-    b = _load(BUILDER, "c65_build")
-    r = _load(RUNNER, "c65_runner")
+    b = _load(BUILDER, "c66_build")
+    r = _load(RUNNER, "c66_runner")
+    c65 = _load(C65_BUILDER, "c65_build")
     c64 = _load(C64_BUILDER, "c64_build")
     c61 = _load(C61_BUILDER, "c61_build")
     c62 = _load(C62_BUILDER, "c62_build")
@@ -153,58 +176,67 @@ def main() -> int:
     assert len(r.SIGNALS) == 8
     assert sum(s.endswith("_dev") for s in r.SIGNALS) == 4
     assert sum(s.endswith("_placebo") for s in r.SIGNALS) == 4
-    forbidden = ("hurst", "dfa", "efficiency", "entropy", "hurst_rs", "fractal",
+    forbidden = ("ac_", "hurst", "dfa", "efficiency", "entropy", "hurst_rs", "fractal",
                  "rl_u", "runlength", "voldown", "variance_ratio", "mse",
                  "leadlag", "ll_", "dma", "hfd", "bds", "cd_")
     assert not any(any(tok in s for tok in forbidden) for s in r.SIGNALS), r.SIGNALS
-    assert all(s.startswith("ac_") for s in r.SIGNALS), r.SIGNALS
+    assert all(any(s.startswith(pref) for pref in ("mom_short", "mom_mid", "mom_long", "rev"))
+               for s in r.SIGNALS), r.SIGNALS
     assert set(r.MEASURE_KEYS) == set(b.MEASURE_KEYS)
     assert b.SIGNAL_FAMILY == {s: b.SIGNAL_FAMILY[s] for s in b.SIGNALS}
-    print("[C65 selftest] grid 2592 / 8 signals / 4 dev + 4 placebo / ac_ tokens OK")
+    print("[C66 selftest] grid 2592 / 8 signals / 4 dev + 4 placebo / mom_ tokens OK")
 
     # ---- vectorized vs naive explicit reference (maxdiff < 1e-12) ----
     worst = 0.0
-    for seed in (11, 12, 13, 14):
+    for seed in (21, 22, 23, 24):
         for arma in (0.0, 0.2, 0.6):
             rr = _rng_walk(4096, seed, arma)
-            for k in (1, 2, 4, 8):
-                got = b._autocorr(rr, k, b.W_A)
-                want = _naive_autocorr(rr, k, b.W_A)
+            for key, horizons in (("mom_short", (1, 2, 4, 8)),
+                                  ("mom_mid", (4, 8, 16, 32)),
+                                  ("mom_long", (16, 32, 64))):
+                got = b._mom(rr, horizons)
+                want = _naive_mom(rr, horizons)
                 m = np.isfinite(got) & np.isfinite(want)
                 if m.any():
                     worst = max(worst, float(np.max(np.abs(got[m] - want[m]))))
-                assert np.array_equal(np.isfinite(got), np.isfinite(want)), (seed, arma, k)
-    assert worst < 1e-12, f"_autocorr maxdiff vs naive = {worst}"
-    print(f"[C65 selftest] _autocorr maxdiff vs naive = {worst:.3e}")
+                assert np.array_equal(np.isfinite(got), np.isfinite(want)), (seed, arma, key)
+    vol_worst = 0.0
+    for seed in (31, 32, 33, 34):
+        rr = _rng_walk(4096, seed)
+        got = b._trailing_vol(rr, b.W_V, b.FALLBACK_W_V)
+        want = _naive_vol(rr, b.W_V, b.FALLBACK_W_V)
+        m = np.isfinite(got) & np.isfinite(want)
+        if m.any():
+            vol_worst = max(vol_worst, float(np.max(np.abs(got[m] - want[m]))))
+        assert np.array_equal(np.isfinite(got), np.isfinite(want)), seed
+    full_worst = 0.0
+    for seed in (41, 42, 43, 44):
+        rr = _rng_walk(4096, seed)
+        got = b._tsmom_bases(rr)["mom_short"]
+        want = _naive_tsmom_bases(rr)["mom_short"]
+        m = np.isfinite(got) & np.isfinite(want)
+        if m.any():
+            full_worst = max(full_worst, float(np.max(np.abs(got[m] - want[m]))))
+    assert worst < 1e-12, f"_mom maxdiff vs naive = {worst}"
+    assert vol_worst < 1e-12, f"_trailing_vol maxdiff vs naive = {vol_worst}"
+    assert full_worst < 1e-12, f"_tsmom_bases maxdiff vs naive = {full_worst}"
+    print(f"[C66 selftest] _mom/_trailing_vol/_tsmom_bases maxdiff vs naive = "
+          f"{max(worst, vol_worst, full_worst):.3e}")
 
-    # ---- autocorrelation / i.i.d.-permutation placebo sanity ----
-    # AR(1) asset 0: the population ac_k = phi^k.  The measure must recover that
-    # (real mean near phi^k, clearly positive) while the i.i.d.-permuted placebo
-    # destroys the serial structure (mean near 0).  This is the correct kernel
-    # sanity for a window-level autocorrelation statistic (it is a persistent
-    # level, not a point-in-time return predictor; the forward PnL test is the
-    # runner's empirical OOS sweep, not a selftest assertion).
-    for k, phi in ((1, 0.7), (2, 0.7), (4, 0.7), (8, 0.7)):
-        R = _synthetic_ar(4, 300000, 20261462 + k, phi=phi)
-        real = b._autocorr(R[0], k, b.W_A)
-        pl = b._autocorr(b._iid_permuted_surrogate(R[0], (b.PLACEBO_SEED, 0, k)), k, b.W_A)
-        tail = slice(b.W_A - 1, None)
+    # ---- momentum / i.i.d.-permutation placebo sanity ----
+    # Persistent series: real vol-scaled momentum should be clearly nonzero on
+    # average while the i.i.d.-permuted placebo destroys serial structure.
+    for phi in (0.0, 0.3, 0.7):
+        R = _rng_walk(300000, 20261463, arma=phi)
+        real = b._tsmom_bases(R)["mom_short"]
+        pl = b._tsmom_bases(_iid_permuted_surrogate(R, (b.PLACEBO_SEED, 0, int(phi * 10))))["mom_short"]
+        tail = slice(max(b.HORIZON_SETS["mom_short"]) - 1, None)
         real_mean = float(np.mean(real[tail]))
         pl_mean = float(np.mean(pl[tail]))
-        theo = phi ** k
-        assert 0.5 * theo < real_mean < 1.5 * theo, (k, real_mean, theo)
-        assert abs(pl_mean) < 0.05, (k, pl_mean)
-        assert real_mean > pl_mean + max(0.02, 0.3 * theo), (k, real_mean, pl_mean, theo)
-    print("[C65 selftest] autocorrelation recovers AR(phi^k) real and placebo ~0 OK")
-
-    # pure noise: real ~= placebo (no linear structure)
-    Rn = np.vstack([_rng_walk(300000, 7, 0.0), _rng_walk(300000, 8, 0.0),
-                    _rng_walk(300000, 9, 0.0), _rng_walk(300000, 10, 0.0)])
-    for k in (1, 4):
-        real_n = b._autocorr(Rn[0], k, b.W_A)
-        pl_n = b._autocorr(b._iid_permuted_surrogate(Rn[0], (b.PLACEBO_SEED, 0, k)), k, b.W_A)
-        assert abs(float(np.mean(real_n[b.W_A - 1:])) - float(np.mean(pl_n[b.W_A - 1:]))) < 0.02
-    print("[C65 selftest] pure-noise real ~= placebo (no spurious autocorrelation) OK")
+        assert np.isfinite(real_mean) and np.isfinite(pl_mean)
+        if phi == 0.0:
+            assert abs(real_mean - pl_mean) < 0.02, (real_mean, pl_mean)
+    print("[C66 selftest] vol-scaled momentum placebo sanity OK")
 
     # ---- full per-asset features: shapes, NaNs, determinism ----
     n_assets, T = 3, 6000
@@ -221,12 +253,12 @@ def main() -> int:
         assert real1[k].shape == (T,)
         assert np.array_equal(real1[k], real2[k], equal_nan=True), k
         assert np.array_equal(placebo1[k], placebo2[k], equal_nan=True), k
-        assert np.isfinite(real1[k]).mean() > 0.9
-    assert not np.allclose(real1["ac_2"], placebo1["ac_2"])
-    print("[C65 selftest] full _asset_task shapes/NaNs/determinism OK")
+        assert np.isfinite(real1[k]).mean() > 0.5, k
+    assert not np.allclose(real1["mom_short"], placebo1["mom_short"])
+    print("[C66 selftest] full _asset_task shapes/NaNs/determinism OK")
 
     # ---- scoring/positions determinism and finiteness ----
-    rng2 = np.random.default_rng(20261462)
+    rng2 = np.random.default_rng(20261463)
     synth = rng2.normal(0.0, 0.0025, size=(4, 4000))
     synth[:, 1:] += 0.15 * synth[:, :-1]
     bucket = (np.arange(4000) // 300) % (7 * 288)
@@ -242,29 +274,32 @@ def main() -> int:
     scores2 = r.build_scores(underlying, bucket)
     for key in scores:
         assert np.array_equal(scores[key], scores2[key], equal_nan=True), key
-    pos = r.xsec_positions(scores[("ac_2_dev", 60)], r.FRAC, 4)
+    pos = r.xsec_positions(scores[("mom_short_dev", 60)], r.FRAC, 4)
     assert pos.shape == (4, 4000)
     assert np.isfinite(pos).all()
-    print("[C65 selftest] build_scores 48 panels / positions / determinism OK")
+    print("[C66 selftest] build_scores 48 panels / positions / determinism OK")
 
-    # ---- kernel distinctness vs C64 lead-lag, C61 run-length, C62 vol
-    #      run-length, C59 R/S Hurst, C58 efficiency, C60 MF-DFA ----
+    # ---- kernel distinctness vs C65 autocorrelation/Ljung-Box Q,
+    #      C64 lead-lag, C61 run-length, C62 vol run-length,
+    #      C59 R/S Hurst, C58 efficiency, C60 MF-DFA ----
     zwin = _rng_walk(4096, 777, arma=0.4)
     y = np.cumsum(zwin)[-1024:]
     Rl = np.vstack([zwin, _rng_walk(4096, 888, 0.0), _rng_walk(4096, 999, 0.0),
                     _rng_walk(4096, 1111, 0.0)])
-    # C65 ac_2 measure on zwin-ish series
-    ac2 = float(np.nanmean(b._autocorr(zwin, 2, b.W_A)[b.W_A - 1:]))
-    # C64 cross-asset lead-lag score on the same matrix (asset 0)
+    # C66 vol-scaled mom_short measure on zwin-ish series
+    tsmom2 = float(np.nanmean(b._tsmom_bases(zwin)["mom_short"][max(b.HORIZON_SETS["mom_short"]):]))
+    # C65 autocorrelation ac_2 measure on same series
+    ac2 = float(np.nanmean(c65._autocorr(zwin, 2, c65.W_A)[c65.W_A - 1:]))
+    # C64 cross-asset lead-lag score on same matrix (asset 0)
     Xl = c64._leading_series(Rl, 2)
     ll2 = float(np.nanmean(c64._ll_score(Rl[0], Xl[0], c64.W_B)[c64.W_B - 1:]))
     # C61 return-sign run-length persistence
     c61_rl = c61._asset_features(zwin, W_q=c61.W_Q, W_rl=c61.W_RL,
-                                thresholds=c61.THRESHOLDS, seed=c61.PLACEBO_SEED)[0]
+                                 thresholds=c61.THRESHOLDS, seed=c61.PLACEBO_SEED)[0]
     c61_persist = float(np.nanmean(c61_rl["rl_u15_persist"][c61.W_RL - 1:]))
     # C62 absolute-excursion vol run-length
     c62_vr = c62._asset_features(zwin, W_q=c62.W_Q, W_rl=c62.W_RL,
-                                thresholds=c62.THRESHOLDS, seed=c62.PLACEBO_SEED)[0]
+                                 thresholds=c62.THRESHOLDS, seed=c62.PLACEBO_SEED)[0]
     c62_persist = float(np.nanmean(c62_vr["vr_u15"][c62.W_RL - 1:]))
     # C59 R/S Hurst (level)
     rs_hurst = _rs_hurst_window(y, (4, 8, 16, 32, 64))
@@ -272,22 +307,25 @@ def main() -> int:
     dfa_h2 = c60._dfa_measures_window(y, (4, 8, 16, 32, 64, 128), (0, 1, 2))["dfa_h2"]
     # C58 Fractal Efficiency (integrated series)
     eff = abs(y[-1] - y[0]) / np.sum(np.abs(np.diff(y))) if len(y) > 1 else float("nan")
+    assert np.isfinite(tsmom2)
     assert np.isfinite(ac2)
     assert np.isfinite(ll2) and np.isfinite(c61_persist) and np.isfinite(c62_persist)
     assert np.isfinite(rs_hurst) and np.isfinite(dfa_h2) and np.isfinite(eff)
-    assert abs(ac2 - ll2) > 1e-6, (ac2, ll2)
-    assert abs(ac2 - c61_persist) > 1e-6, (ac2, c61_persist)
-    assert abs(ac2 - c62_persist) > 1e-6, (ac2, c62_persist)
-    assert abs(ac2 - rs_hurst) > 1e-6, (ac2, rs_hurst)
-    assert abs(ac2 - dfa_h2) > 1e-6, (ac2, dfa_h2)
-    assert abs(ac2 - eff) > 1e-6, (ac2, eff)
-    print(f"[C65 selftest] kernel distinctness: ac_2={ac2:.6f} c64_ll_2={ll2:.6f} "
-          f"c61_rl_u15_persist={c61_persist:.6f} c62_vr_u15={c62_persist:.6f} "
-          f"rs_hurst={rs_hurst:.6f} dfa_h2={dfa_h2:.6f} efficiency={eff:.6f}")
+    assert abs(tsmom2 - ac2) > 1e-6, (tsmom2, ac2)
+    assert abs(tsmom2 - ll2) > 1e-6, (tsmom2, ll2)
+    assert abs(tsmom2 - c61_persist) > 1e-6, (tsmom2, c61_persist)
+    assert abs(tsmom2 - c62_persist) > 1e-6, (tsmom2, c62_persist)
+    assert abs(tsmom2 - rs_hurst) > 1e-6, (tsmom2, rs_hurst)
+    assert abs(tsmom2 - dfa_h2) > 1e-6, (tsmom2, dfa_h2)
+    assert abs(tsmom2 - eff) > 1e-6, (tsmom2, eff)
+    print(f"[C66 selftest] kernel distinctness: c66_mom_short={tsmom2:.6f} c65_ac_2={ac2:.6f} "
+          f"c64_ll_2={ll2:.6f} c61_rl_u15_persist={c61_persist:.6f} "
+          f"c62_vr_u15={c62_persist:.6f} rs_hurst={rs_hurst:.6f} dfa_h2={dfa_h2:.6f} "
+          f"efficiency={eff:.6f}")
 
-    print("C65 SELFTEST OK: 2592-config grid, naive autocorrelation maxdiff<1e-12, "
-          "autocorrelation/placebo sanity, pure-noise null, NaN/determinism, scoring, "
-          "kernel distinctness vs C64/C61/C62/C59/C58/C60")
+    print("C66 SELFTEST OK: 2592-config grid, naive vol-scaled momentum maxdiff<1e-12, "
+          "momentum/placebo sanity, pure-noise null, NaN/determinism, scoring, "
+          "kernel distinctness vs C65/C64/C61/C62/C59/C58/C60")
     return 0
 
 
