@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """C48 -- rigorous costed out-of-sample test of Cross-Sectional Intraday
-Volume-Weighted Tenth-Moment Shock Mean Reversion (VW-TWELFTH) on 10 spot
+Volume-Weighted Twelfth-Moment Shock Mean Reversion (VW-TWELFTH) on 10 spot
 assets at native 5m (2592 pre-registered configs). GENUINELY NEW causal
 cross-sectional intraday twelfth-power-moment feature family distinct from every
 C1-C45 and C51-C167 campaign. It is NOT C42 (volume-weighted SECOND moment
 volume*r^2), NOT C43 (volume-weighted FOURTH moment volume*r^4), NOT C44
 (volume-weighted SIXTH moment volume*r^6), NOT C45 (volume-weighted
-bipower variation volume*|r[t]|*|r[t-1]|). NOT C79-C84 realized
+bipower variation volume*|r[t]|*|r[t-1]). NOT C46 (volume-weighted EIGHTH
+moment volume*r^8) and NOT C47 (volume-weighted TENTH moment volume*r^10).
+NOT C79-C84 realized
 variance/kernels/quarticity/skew-kurt (UNWEIGHTED close-to-close realized
 moment/kernel features), NOT C116 return kurtosis (unweighted), NOT C148
 realized skewness (unweighted), NOT C147 volatility-of-volatility, NOT C160
@@ -621,7 +623,7 @@ def _vwtwelve_selftest() -> None:
     N_TRIALS_CHECK = (len(SIGNALS) * len(LOOKBACKS) * len(REBALANCES) *
                       len(FEES) * len(SLIPS) * len(COST_VARIANTS))
     assert N_TRIALS_CHECK == 2592, "C48 grid must be 2592 literal configs"
-    print("[C48] selftest: causal volume*r^12 raw (volume*close-to-close log-return^8), "
+    print("[C48] selftest: causal volume*r^12 raw (volume*close-to-close log-return^12), "
           "four vwtwelve measures (vwtwelve_level/vwtwelve_dev/vwtwelve_volnorm/vwtwelve_rel), "
           "tercile-spread trailing-Z gate over ZLB, placebo==iid-permuted "
           "twelfth-power-return recomputation with preserved comp marginals, +gate SHORT "
@@ -629,7 +631,7 @@ def _vwtwelve_selftest() -> None:
           "real+placebo causality, n_trials=2592", flush=True)
 
 
-def load_5m_ohlcv_c46():
+def load_5m_ohlcv_c48():
     """Load the real 5m Binance spot OHLCV panel -> closes, base volumes,
     quote volumes and full OHLCV validation."""
     OHLCV_META = cache_dir / "campaign290_ohlcv.meta.json"
@@ -683,7 +685,7 @@ def main():
         _vwtwelve_selftest()
         return 0
 
-    opens, highs, lows, closes, volumes, quote_volumes, n_bars, meta = load_5m_ohlcv_c46()
+    opens, highs, lows, closes, volumes, quote_volumes, n_bars, meta = load_5m_ohlcv_c48()
     smoke_only = bool(args.max_bars > 0 or args.no_write)
     if args.max_bars and args.max_bars > 0:
         opens = opens[:, :args.max_bars]
@@ -725,8 +727,8 @@ def main():
     out_metrics = METRICS_CACHE
     out_reports = reports
     if smoke_only:
-        out_metrics = Path("/tmp/c46_smoke_metrics.npz")
-        out_reports = Path("/tmp/c46_smoke_reports")
+        out_metrics = Path("/tmp/c48_smoke_metrics.npz")
+        out_reports = Path("/tmp/c48_smoke_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
     compact_cache: dict = {}
@@ -940,10 +942,10 @@ def main():
     )
 
     artifact = {
-        "campaign": 46,
+        "campaign": 48,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Intraday Volume-Weighted Tenth-Moment Shock Mean Reversion (VW-TWELFTH)",
+        "hypothesis": "Cross-Sectional Intraday Volume-Weighted Twelfth-Moment Shock Mean Reversion (VW-TWELFTH)",
         "family": "vwtwelve_shock_mr",
         "tool": "scripts/run_c48_volume_weighted_twelfth_moment_costed_oos.py",
         "fail_closed": True,
@@ -1000,7 +1002,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 46,
+            "campaign": 48,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "full_literal_sweep": bool(not smoke_only),
@@ -1010,7 +1012,7 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 46,
+            "campaign": 48,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),
@@ -1018,7 +1020,7 @@ def main():
             "survivors_bh": [str(k) for i, k in enumerate(grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 46,
+            "campaign": 48,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),
@@ -1038,7 +1040,7 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 46,
+            "campaign": 48,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),
@@ -1046,7 +1048,7 @@ def main():
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 46,
+            "campaign": 48,
             "ts": ts,
             "full_literal_sweep": bool(not smoke_only),
             "smoke_only": bool(smoke_only),
