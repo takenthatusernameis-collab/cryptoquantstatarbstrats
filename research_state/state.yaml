@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C45
-next_campaign: C46
+latest_campaign_done: C46
+next_campaign: C47
 oos_edge_proven: false
-active_campaign: C46
+active_campaign: C47
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -9900,3 +9900,30 @@ c45_reports_sha256:
   verdict: d11544570c2b1473bf0b222f8ba2603712c6d6a69e769834eab12dd44788b499
 c45_next_action: C45 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 4212f4d7b8b918e8d8a6c9366345c165637acf5454f5a0481f032720298aa14c; full literal 2592-config costed OOS sweep executed on the real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant bpv_level_dev share -0.4458015439768659, verdict RETRACTED. ACTIVE_CAMPAIGN:C46 NEXT_CAMPAIGN:C46 LATEST_CAMPAIGN_DONE:C45. C46-C58 follow only after C45 closure.
 c45_completion_recorded_utc: '2026-12-24T05:24:45Z'
+
+c46_status: COMPLETE_FORMAL_NEGATIVE
+c46_status_utc: '2026-12-24T06:18:53Z'
+c46_verdict: RETRACTED
+c46_edge_proven: false
+c46_any_exposure: true
+c46_all_costs_positive: false
+c46_beats_bh_rule: false
+c46_n_trials: 2592
+c46_n_survive_holm: 0
+c46_n_survive_bh: 0
+c46_n_survive_both: 0
+c46_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c46_stability_pass: false
+c46_mde_pass: false
+c46_attribution_ok: false
+c46_dominant_signal: vwe8_level_dev
+c46_dominant_share: -0.26782174581984647
+c46_metrics_sha256: ee6cd562cf85e206b3d69373a1166bb98946a82bef4e51e5c9e7148f552145bf
+c46_artifact: reports/real_price_volume_weighted_eighth_moment_costed_oos_20261224T061853Z.json
+c46_artifact_sha256: a0c501368b9fb87cf1629b597e12d90daa3214f7a8be9f774a08c938fbbeafca
+c46_sweep_runner: scripts/run_c46_volume_weighted_eighth_moment_costed_oos.py
+c46_sweep_script_sha256: fb915df1fa1f5421d1806c7d943d899cbac011ba5d10f06c607c568079549da7
+c46_sweep_status: COMPLETE_FULL_SWEEP
+c46_metrics_path: data/cache/campaign46_volume_weighted_eighth_moment_metrics.npz
+c46_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV+quote_volume, 26 symbols x 26208 bars; 10-asset subset, 26208 bars, 2026-08-01..2026-10-30); raw=volume*r^8
+c46_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
