@@ -9596,17 +9596,29 @@ c42_grid_arithmetic: 4 VW-RV measures {vwrv_level, vwrv_dev, vwrv_volnorm, vwrv_
 c42_full_sweep_mandatory: true
 c42_no_smoke_evidence: true
 c42_gate: C42 AUTHORIZED. C41 is COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C41 SHAs recorded in research_state/state.yaml (artifact 1aa767460d40af19dc78ce7522b9e2e778d8ce03b04b1317b0e27e73a12b33a9, metrics 25147fa7a9ee7587074cb0b3c6a9cf7dc65b2f01fe79b5d034e2e7247769ffed, runner 66a337bc576d993249e5900896fb2c69767ff8c6ac1fd505ceb6d2cc44de1fc6). C42 must be the full literal 2592-config sweep, not a smoke/single-config/--max-bars run. C42-C58 are the remaining unrecorded campaign gap; C42 is the next focus and C43-C58 follow only after C42 is formally closed.
-c42_status: PENDING_FULL_SWEEP
-c42_status_utc: '2026-12-24T04:31:32Z'
-c42_verdict: PENDING_FULL_SWEEP
+c42_status: COMPLETE_FORMAL_NEGATIVE
+c42_status_utc: '2026-12-24T05:03:13Z'
+c42_verdict: RETRACTED
 c42_edge_proven: false
+c42_any_exposure: true
+c42_all_costs_positive: false
+c42_beats_bh_rule: false
 c42_n_trials: 2592
-c42_runner: scripts/run_c42_volume_weighted_realized_variance_costed_oos.py
-c42_runner_py_compile: OK
-c42_selftest: OK (volume*r^2 formula, four vwrv measure identities, tercile-spread trailing-Z gate, placebo==iid-permuted squared-return recomputation with preserved sq marginals, +gate SHORT high mean_raw/LONG low mean_raw, -gate flip, gross<=1/net=0, real+placebo causality, n_trials=2592)
+c42_n_survive_holm: 0
+c42_n_survive_bh: 0
+c42_n_survive_both: 0
+c42_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c42_stability_pass: false
+c42_mde_pass: false
+c42_attribution_ok: false
+c42_dominant_signal: vwrv_level_dev
+c42_dominant_share: -0.4620571845874038
+c42_metrics_sha256: 13aaec05aa36998e1eb93a0763dd4246d654cccac1ecf7b10d23992d892c118f
+c42_artifact: reports/real_price_volume_weighted_realized_variance_costed_oos_20261224T050313Z.json
+c42_artifact_sha256: 99746624225d69919c7ed7e47091400d632ba4e7f6d0549efb1feb0191f0baf1
 c42_sweep_runner: scripts/run_c42_volume_weighted_realized_variance_costed_oos.py
 c42_sweep_script_sha256: 3f9b42a420efa97a873226489c8cee726598c6f0e713b2fa9be9635eb305d1af
-c42_sweep_status: NOT_STARTED_PENDING_FULL_SWEEP
+c42_sweep_status: COMPLETE_FULL_SWEEP
 c42_metrics_path: data/cache/campaign42_volume_weighted_realized_variance_metrics.npz
 c42_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars); WF 720/168/168
 c42_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
