@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-24T06:01:28Z'
-handoff_refreshed_at_utc: '2026-12-24T06:01:28Z'
+updated_at_utc: '2026-12-24T08:08:19Z'
+handoff_refreshed_at_utc: '2026-12-24T08:08:19Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C50
-next_campaign: C51
+latest_campaign_done: C51
+next_campaign: C52
 oos_edge_proven: false
-active_campaign: C51
+active_campaign: C52
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
   Pairs Mean Reversion
 
@@ -10205,9 +10205,6 @@ c50_reports_sha256:
   verdict: 9936c417d771be1a9165c1351fa73b28c79b3c1b258f87f31e2c290d708f4634
 c50_next_action: C50 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 8b68132e05e7a4273f1ff64b3253be2a42dfa12cb40dccc6d21deedfd58bd74c; full literal 2592-config costed OOS sweep executed 2026-12-24T07:13:45Z on the real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant vwsixteen_level_dev share -0.1701259129054656, verdict RETRACTED. ACTIVE_CAMPAIGN:C51 NEXT_CAMPAIGN:C51 LATEST_CAMPAIGN_DONE:C50. C51-C58 follow only after C50 closure. C51 runner/pre-spec built (VW-EIGHTEENTH, raw=volume*r^18) but full literal 2592-config sweep NOT YET RUN; the next agent MUST run it with NO smoke/NO --max-bars/NO single-config and record all SHAs.
 c50_completion_recorded_utc: '2026-12-24T07:16:23Z'
-active_campaign: C51
-next_campaign: C51
-latest_campaign_done: C50
 
 
 c51_pre_specified: |
@@ -10266,10 +10263,37 @@ c51_grid_arithmetic: 4 VW-EIGHTEENTH measures {vweighteen_level, vweighteen_dev,
 c51_full_sweep_mandatory: true
 c51_no_smoke_evidence: true
 c51_gate: C51 AUTHORIZED. C50 is COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all its SHAs recorded in research_state/state.yaml. C51 must be the full literal 2592-config sweep, not a smoke/single-config/--max-bars run. C52-C58 follow only after C51 is formally closed.
-c51_status: PENDING_FULL_SWEEP
-c51_pre_spec_written: true
-c51_runner_built: true
-c51_full_sweep_run: false
+c51_status: COMPLETE_FORMAL_NEGATIVE
+c51_status_utc: '2026-12-24T08:04:28Z'
+c51_verdict: RETRACTED
+c51_edge_proven: false
+c51_any_exposure: true
+c51_all_costs_positive: false
+c51_beats_bh_rule: false
+c51_n_trials: 2592
+c51_n_survive_holm: 0
+c51_n_survive_bh: 0
+c51_n_survive_both: 0
+c51_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+c51_stability_pass: false
+c51_mde_pass: false
+c51_attribution_ok: false
+c51_dominant_signal: vweighteen_level_dev
+c51_dominant_share: -0.13700296243863755
+c51_metrics_sha256: 24ee94594d45b715bd539e8d85bfb6c1a8ed24100bc474f933d394933dde9504
+c51_artifact: reports/real_price_volume_weighted_eighteenth_moment_costed_oos_20261224T080428Z.json
+c51_artifact_sha256: 6786c4f23a7e8b76116628317c9c3b3048bab1144f54e39e4702cfbd5c13d6a3
 c51_sweep_runner: scripts/run_c51_volume_weighted_eighteenth_moment_costed_oos.py
 c51_sweep_script_sha256: 5f5f792331f9639d5f715abf386b805c20a219d1de19257152421a7a34b0970b
-c51_next_action: C51 runner/pre-spec BUILT (VW-EIGHTEENTH, raw=volume*r^18) but full literal 2592-config sweep NOT YET RUN; c51_status=PENDING_FULL_SWEEP. The next agent MUST run `python3 scripts/run_c51_volume_weighted_eighteenth_moment_costed_oos.py` with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution, confirm n_trials=2592, compute SHA256 of metrics.npz + artifact + every report, record c51_status + all SHAs in research_state/state.yaml, refresh this handoff, and only then advance to C52. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. Do NOT re-run or alter completed campaigns C17-C50.
+c51_sweep_status: COMPLETE_FULL_SWEEP
+c51_metrics_path: data/cache/campaign51_volume_weighted_eighteenth_moment_metrics.npz
+c51_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m OHLCV+quote_volume, 26 symbols x 26208 bars; 10-asset subset BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars); WF 720/168/168; volume-weighted eighteenth moment raw=volume*r^18
+c51_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Verdict RETAINED only if edge_proven=true (Holm+BH both survivors > 0 AND stability AND MDE AND attribution); otherwise RETRACTED formal negative.
+c51_reports_sha256:
+  binding_constraint: 6786c4f23a7e8b76116628317c9c3b3048bab1144f54e39e4702cfbd5c13d6a3
+  oos_sweep: 6786c4f23a7e8b76116628317c9c3b3048bab1144f54e39e4702cfbd5c13d6a3
+  summary: 6786c4f23a7e8b76116628317c9c3b3048bab1144f54e39e4702cfbd5c13d6a3
+  tradable_edge_registry: 6786c4f23a7e8b76116628317c9c3b3048bab1144f54e39e4702cfbd5c13d6a3
+  verdict: 6786c4f23a7e8b76116628317c9c3b3048bab1144f54e39e4702cfbd5c13d6a3
+c51_next_action: C51 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner py_compile OK + selftest OK and runner SHA 5f5f792331f9639d5f715abf386b805c20a219d1de19257152421a7a34b0970b; full literal 2592-config costed OOS sweep executed 2026-12-24T08:04:28Z on the real 10x26208 5m panel, NO smoke/NO --max-bars. oos_edge_proven=false (all_costs_positive=false, beats_bh_rule=false), n_survive holm/bh/both=0/0/0, binding all_cost_slices_nonpositive_and_not_beating_bh, dominant vweighteen_level_dev share -0.13700296243863755, verdict RETRACTED. ACTIVE_CAMPAIGN:C52 NEXT_CAMPAIGN:C52 LATEST_CAMPAIGN_DONE:C51. C51 recorded; advance to C52 per pre-spec only after C51 status/SHAs recorded. Do NOT re-run or alter completed campaigns C17-C51.
+c51_completion_recorded_utc: '2026-12-24T08:08:19Z'
