@@ -1,0 +1,90 @@
+{
+  "generated_at_utc": "20261225T110031Z",
+  "campaign": 85,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign85_q25_5m.meta.json",
+  "source_panel_meta_sha256": "eff29e99a9e2794cd16ef30a16ddda865bca6de5af266aa4cc155288f8cf10c2",
+  "source_panel_provenance_sha256": "00eaa3f69b2423759fe5f1067bce25704739de3317e79091899404b0104aa3b6",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "feature_keys": [
+    "q25_real_L60",
+    "q25_real_L120",
+    "q25_real_L240",
+    "q25_real_L480",
+    "q25_real_L960",
+    "q25_real_L1920"
+  ],
+  "signals_dev": [
+    "q25_z_real",
+    "q25_abs_dev_real",
+    "q25_volnorm_real",
+    "q25_rel_real"
+  ],
+  "signals_placebo": [
+    "q25_z_placebo",
+    "q25_abs_dev_placebo",
+    "q25_volnorm_placebo",
+    "q25_rel_placebo"
+  ],
+  "c85_params": {
+    "measure": "cross_sectional_close_to_trailing_25th_percentile_ratio_deviation_mean_reversion",
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "warmup_policy": "q25_real_L has NaN for t<L-1 and finite (no interior/gap NaN) for t>=L-1",
+    "ratio_definition": "close-to-trailing-q25 ratio q25_i[t,L]=close_i[t]/q25(close_i over [t-L+1,t]); NaN for t<L-1, finite for t>=L-1",
+    "q25_definition": "q25_i[t,L]=empirical 0.25 quantile (lower quartile) of close_i over [t-L+1,t] (causal rolling quantile, incl. t, min_periods=L); the C70 panel carries perp_close only, no separate field",
+    "measures": [
+      "q25_z",
+      "q25_abs_dev",
+      "q25_volnorm",
+      "q25_rel"
+    ],
+    "signals_dev": [
+      "q25_z_real",
+      "q25_abs_dev_real",
+      "q25_volnorm_real",
+      "q25_rel_real"
+    ],
+    "signals_placebo": [
+      "q25_z_placebo",
+      "q25_abs_dev_placebo",
+      "q25_volnorm_placebo",
+      "q25_rel_placebo"
+    ],
+    "placebo_seed": 20261711,
+    "placebo": "runner_per_asset_iid_permute_of_finite_q25_per_L",
+    "standardization": "runner causal trailing z of q25_i (close-to-trailing-q25 ratio) over lookback L; four measures {q25_z, q25_abs_dev, q25_volnorm, q25_rel} for real + iid-permuted-placebo q25 (seed 20261711-derived, per-L deterministic), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade close-to-q25 deviation = mean reversion; dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "d0ca4d80a07800a3235afccbf810ad0703f946df492a160ca2290d4af61cb4c2",
+  "feature_meta_sha256": "761484a25e5b93a7797f2822d881e71189c4f38f1a57e85814944fe98cf1683f"
+}
