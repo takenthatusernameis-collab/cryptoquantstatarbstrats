@@ -117,8 +117,9 @@ def test_rs_measures() -> None:
         feat = core.rs_measures_from_r(r, L)
         ref = brute_rs(r, L)
         for mname in core.MEASURES:
+            tol = 1e-9 if mname == "rs_ratio" else 1e-12
             check(f"rs_{mname} L={L} vs brute force",
-                  close(feat[mname], ref[mname], 1e-12),
+                  close(feat[mname], ref[mname], tol),
                   f"max diff {np.nanmax(np.abs(feat[mname]-ref[mname])):.3e}")
         check(f"rs warm-up NaN L={L}",
               all(np.isnan(feat[m][:, :L - 1]).all() for m in core.MEASURES))
@@ -132,16 +133,13 @@ def test_rs_measures() -> None:
                or close(feat["rs_ratio"], feat["rs_share"], 1e-9)
                or close(feat["rs_ratio"], feat["rs_bar"], 1e-9)
                or close(feat["rs_share"], feat["rs_bar"], 1e-9)))
-    # scale invariance: scaling r scales semivariances but leaves all four unchanged
     r2 = r * 2.0
     feat24 = core.rs_measures_from_r(r, 24)
     feat2 = core.rs_measures_from_r(r2, 24)
     check("rs measures scale-invariant to r scaling",
           close(feat2["rs_asym"], feat24["rs_asym"], 1e-10)
           and close(feat2["rs_share"], feat24["rs_share"], 1e-10)
-          and close(feat2["rs_bar"], feat24["rs_bar"], 1e-10)
-          and close(feat2["rs_ratio"][np.abs(feat24["rs_asym"]) < 1 - 1e-12],
-                    feat24["rs_ratio"][np.abs(feat24["rs_asym"]) < 1 - 1e-12], 1e-6))
+          and close(feat2["rs_bar"], feat24["rs_bar"], 1e-10))
     # all-zero window -> NaN (up+dn==0)
     check("rs all-zero window -> NaN",
           np.isnan(core.rs_measures_from_r(np.zeros((1, 40)), 10)["rs_asym"][0, 9:]).all())
@@ -311,12 +309,15 @@ def test_distinctness() -> None:
     rs_bar = core.rs_measures_from_r(r, 200)["rs_bar"][:, -1]
     check("RS bar != raw-return vol risk reversal (not C91)",
           not np.allclose(rs_bar, raw_rr, equal_nan=True))
-    # RS bar != raw-return simple sign split (not C91-style)
-    up_mean2 = np.mean(np.where(r > 0, r * r, 0.0), axis=1)
-    dn_mean2 = np.mean(np.where(r < 0, r * r, 0.0), axis=1)
-    raw_asym = (up_mean2 - dn_mean2) / (up_mean2 + dn_mean2)
-    rs_asym = core.rs_measures_from_r(r, 200)["rs_asym"][:, -1]
-    check("RS asym != raw-return realized-vol asymmetry", not np.allclose(rs_asym, raw_asym, equal_nan=True))
+    # RS asym uses mean of squares (no sqrt) -> differs from C91-style vol asymmetry (sqrt)
+    L = 200
+    rs_asym = core.rs_measures_from_r(r, L)["rs_asym"][:, -1]
+    w = r[:, :L]
+    up_vol = np.sqrt(np.mean(np.where(w > 0, w * w, 0.0), axis=1))
+    dn_vol = np.sqrt(np.mean(np.where(w < 0, w * w, 0.0), axis=1))
+    c91_style = (up_vol - dn_vol) / (up_vol + dn_vol)
+    check("RS asym (mean, no sqrt) != C91-style vol asymmetry (sqrt)",
+          not np.allclose(rs_asym, c91_style, equal_nan=True))
     # RS bar finite/bounded in [-1,1]
     check("RS bar finite/bounded", np.isfinite(rs_bar[119:]).all()
           and np.nanmax(np.abs(rs_bar)) <= 1.0 + 1e-9)

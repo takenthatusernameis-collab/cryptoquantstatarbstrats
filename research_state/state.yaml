@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-25T22:07:32Z'
-handoff_refreshed_at_utc: '2026-12-25T22:07:32Z'
+updated_at_utc: '20261225T230728Z'
+handoff_refreshed_at_utc: '20261225T230728Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,17 +40,87 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C92
-next_campaign: C93
+latest_campaign_done: C94
+next_campaign: C95
 oos_edge_proven: false
-active_campaign: C93
+active_campaign: C95
 c92_status: COMPLETE_FORMAL_NEGATIVE
 c92_verdict: RETRACTED
 c92_edge_proven: false
 c92_panel: data/cache/campaign92_residual_tail_jump_convexity_5m/
 c92_preflight: ready
 c92_selftest: 94/94 PASSED
-c93_status: PRE_SPECIFIED
+c93_status: COMPLETE_FORMAL_NEGATIVE
+c93_verdict: RETRACTED
+c93_edge_proven: false
+c93_panel: data/cache/campaign93_cross_sectional_realized_semivariance_asymmetry_5m/
+c93_preflight: ready
+c93_selftest: 86/86 PASSED
+c93_n_trials: 2592
+c93_any_exposure: true
+c93_all_costs_positive: false
+c93_beats_bh_rule: false
+c93_binding_constraint: cost_slices
+c93_multiple_testing_binding: multiple_testing
+c93_n_survive_holm: 0
+c93_n_survive_bh: 0
+c93_n_survive_both: 0
+c93_stability_pass: false
+c93_mde_pass: false
+c93_attribution_ok: false
+c93_dominant_signal: rs_bar_dev
+c93_dominant_share: -7.648775855098114
+c93_dominant_config: 'rs_bar_dev L1920 H12 fee0.0004 slip0.0 maker_blend sharpe -0.9096286412631598 pnl_total -1.0717738872052214 n_windows_beating_bh 3/8'
+c93_grid_arithmetic: 4 measures {rs_asym, rs_ratio, rs_share, rs_bar} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; placebo seed 20261721; eps 1e-12; raw returns (no beta/residual).
+c93_metrics_sha256: d2290fc1a238a8cc3c9b24b3c588135dc3b98f90ed451281b067d04de6a6c85f
+c93_metrics_path: data/cache/campaign93_realized_semivariance_asymmetry_metrics.npz
+c93_artifact: reports/real_price_only_cross_sectional_realized_semivariance_asymmetry_mr_costed_oos_20261225T225149Z.json
+c93_artifact_sha256: fb4f3cedd4b877a2de1ca281b4f16725488ed328efeaad88d1e65fa8bdb72355
+c93_sweep_runner: scripts/run_c93_realized_semivariance_asymmetry_xsec_oos.py
+c93_sweep_script_sha256: 8655b0fc1f33a72d074e9d1094413dd479a4101a6fcaa6c47f0155982b81e04f
+c93_sweep_finished_at_utc: '2026-12-25T22:51:49Z'
+c93_build_script: scripts/build_c93_realized_semivariance_asymmetry_features.py
+c93_build_script_sha256: 0b74544055e485fdde47e2fbacdb81bdfdbf05047a991df417aca4201a345b10
+c93_core_script: scripts/c93_realized_semivariance_asymmetry_core.py
+c93_core_script_sha256: ff49978a0eb6b1460ad3fb8825435c91430392ab6b8f1a00585db51edb394dcb
+c93_selftest_script: scripts/selftest_c93.py
+c93_selftest_script_sha256: fee805620acf0031b52a1c9ca2b6cc8ab219c607524b5584e24abc437a46de1a
+c93_preflight_script: scripts/preflight_c93.py
+c93_preflight_script_sha256: 6f9c79870be889700cd1b2b7339ddfb39d1b6d59df750a7e689dab59bccd736a
+c93_reports_sha256:
+  oos_sweep: c449c59b5137c19d183951f5203f85c7cd6ad52ebed5c697717efaa7ff694694
+  tradable_edge_registry: 3cf1088b39c4d0baf28157e47329437495dace2e4edee8ff619f6a44b6641975
+  summary: ae3b0c580829eabdd064c8ccd8da44b37bec0a01a65f839ae21fd09ecda78012
+  verdict: ce3fb7402264ab3987606e79263780e3589453ebaf201ebb100233ca2d657424
+  binding_constraint: 1b88d0eb75f9a70d6855a76b012e0d8e53ef3cc90fa05379c2432df4054503ae
+c93_shard_bytes:
+  ADAUSDT: 30602114
+  AVAXUSDT: 31618606
+  BNBUSDT: 31617805
+  BTCUSDT: 32228807
+  DOGEUSDT: 31272188
+  DOTUSDT: 30588312
+  ETHUSDT: 32247067
+  LINKUSDT: 31258521
+  SOLUSDT: 31786076
+  XRPUSDT: 30836672
+c93_shard_sha256:
+  ADAUSDT: 5764545d555059f97b78933ffb7bce8bf4a84f87f6cfe78eaf38cd362260f134
+  AVAXUSDT: b9692809ee5afb785e7d269ca46b7d2ecd6a0cc1d75390ef55513eb18064676d
+  BNBUSDT: b6611387e7a2f448643131fd5ce312610d6b2fcaf158a057a2485e61c4d5d0da
+  BTCUSDT: 16a1bf1f1a160a26368d12490dca8669c915996879bc7434bb232c076a19d9e7
+  DOGEUSDT: ef3bc8792f3f07f91824f5eefeed4ad207fd55d7cd7a00cd2d5ef64cfe435dad
+  DOTUSDT: bf7a918084a3e6d572c939e591c68578c0e81e450c39da8378fd6aafdea4e604
+  ETHUSDT: 7464ea315f5a4e3eec236bfbbeb9e5f4506fd524bbf582f3ca98250a89426de0
+  LINKUSDT: 7f08d3d1e80b3fec5f619dad247a9fabf2471a17221c73aa0e30dd8f9df53ab4
+  SOLUSDT: bb6dcdae72b8003c16c6fec77da3a962aa4e2e714396c7979d771bbcfec140fd
+  XRPUSDT: c7336e249ffbee7425bb2f26a6499d07b7a19349339b05222be3de53f97ad714
+c93_meta_sha256: 177e50784e87286ec29b204f1beaef53fe41b718bc9c87ef7c40aea6aa874cbd
+c93_provenance_sha256: d88d4c8f1afb2609c2dd090ca71b95a32185059698d00ab91129f2151793af95
+c93_manifest_sha256: 7d66b983d980b24a142352d519f29269fc8e6066356904ee0b4e51bf4af1b7eb
+c93_total_shard_bytes: 314056168
+c93_max_shard_bytes: 32247067
+c93_verified_at_utc: '2026-12-25T22:52:00Z'
 c93_pre_specified: 'C93 FAMILY PRE-SPEC — price_only_cross_sectional_realized_semivariance_asymmetry_mean_reversion (GENUINELY NEW, DISTINCT FROM C1-C92). Mechanic: r_i[t]=log(close_i[t])-log(close_i[t-1]); r[0]=0; NO beta/no market hedge/no residual (distinct from C90/C91/C92 beta-neutral residual families). Per lookback L in {60,120,240,480,960,1920}, trailing window [t-L+1,t]: up_rsv=mean(r^2*1{r>0}), dn_rsv=mean(r^2*1{r<0}); if up_rsv+dn_rsv==0 -> NaN else finite; rs_asym=(up_rsv-dn_rsv)/(up_rsv+dn_rsv) in [-1,1]; rs_ratio=log((up_rsv+eps)/(dn_rsv+eps)); rs_share=up_rsv^2/(up_rsv^2+dn_rsv^2) in (0,1); rs_bar=(up_rsv-dn_rsv)/sqrt(up_rsv^2+dn_rsv^2) in [-1,1]. NaN for t<L-1, finite for t>=L-1; no interior/gap NaN. Higher rs_asym => SHORT top / LONG bottom (fade). Per bar: cross-sectional z across 10 assets, then causal trailing z over ZLB=2016 bars (168h at 5m). Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i (seed 20261721, per-asset offsets), preserving marginal, destroying serial structure. Grid: 4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials. Beta:none (raw returns). FRAC=1/3. WF 12/3/3 by calendar month. Cost slices {0,5,10,20,40}bps (fee=slip, taker). Single-leg dollar-neutral perp PnL, costs on turnover, positions shifted t->t+1, rebalanced every H bars. Placebo seed 20261721. eps 1e-12. Panel: data/cache/campaign93_cross_sectional_realized_semivariance_asymmetry_5m/ derived from campaign70_tailrisk_5m perp_close; 10 shards, 315648 bars each, under 400 MB total/<100 MB per shard; fields index_ms, perp_close, log_price, log_return, rs_asym_L*, rs_ratio_L*, rs_share_L*, rs_bar_L* (24 measure panels, float32, NaN for t<L-1). Preflight scripts/preflight_c93.py --json -> ready:true; selftest scripts/selftest_c93.py -> 94-94-equivalent PASS; runner scripts/run_c93_*_xsec_oos.py --workers 4 -> full literal 2592-config costed OOS sweep (NO --max-bars/smoke/--no-write/single-config). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on WF 12/3/3 windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED. Distinctness: C90 beta-neutral residual drawdown (level S, not vol); C91 beta-neutral residual full up/down vol RR (sqrt of mean squared residual); C92 beta-neutral residual thresholded (2.5-sigma) tail/jump convexity — C93 uses RAW returns (no beta), realized semivariance sign-split (no 2.5-sigma threshold, no square root), not drawdown/residual/tail-mass.'
 c75_pre_specified: true
 c75_grid: 2592
@@ -13577,3 +13647,75 @@ active_campaign: C93
 # C92 preflight runtime shim note
 c92_preflight_runtime_shim: The prebuilt preflight per-symbol fallback-count path calls core._rj_tail_parts with a 1-D per-asset residual; a runtime sitecustomize shim reshapes 1-D to (1,-1), computes the same vectorized tail parts, and squeezes back to 1-D (mathematically equivalent; no feature/logic change). The preflight main measure recompute uses the 2-D path and passes. The prebuilt preflight script SHA is unchanged.
 c92_verified_at_utc: '2026-12-25T22:06:41Z'
+
+c94_status: COMPLETE_FORMAL_NEGATIVE
+c94_verdict: RETRACTED
+c94_edge_proven: false
+c94_panel: data/cache/campaign94_cross_sectional_signed_third_moment_asymmetry_5m/
+c94_preflight: ready
+c94_selftest: 87/87 PASSED
+c94_n_trials: 2592
+c94_any_exposure: true
+c94_all_costs_positive: false
+c94_beats_bh_rule: false
+c94_binding_constraint: cost_slices
+c94_multiple_testing_binding: multiple_testing
+c94_n_survive_holm: 0
+c94_n_survive_bh: 0
+c94_n_survive_both: 0
+c94_stability_pass: false
+c94_mde_pass: false
+c94_attribution_ok: false
+c94_dominant_signal: tm_share_dev
+c94_dominant_share: -5.323605594728479
+c94_dominant_config: 'tm_share_dev L1920 H4 fee0.0004 slip0.0 maker_blend sharpe -0.3630509449473367 pnl_total -0.464230585526109 n_windows_beating_bh 5/8'
+c94_grid_arithmetic: 4 measures {tm_asym, tm_ratio, tm_share, tm_bar} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; placebo seed 20261722; eps 1e-12; raw returns (no beta/residual).
+c94_metrics_sha256: 8dfe474aae45c96cdd319159b0296e53ac4618c7d968018f13681548dbaec787
+c94_metrics_path: data/cache/campaign94_signed_third_moment_asymmetry_metrics.npz
+c94_artifact: reports/real_price_only_cross_sectional_raw_return_signed_third_moment_asymmetry_mr_costed_oos_20261225T230606Z.json
+c94_artifact_sha256: 2cb28f5cbc0246486680534a9e923f01b7aa9ce5c17854604d43b990159b229d
+c94_sweep_runner: scripts/run_c94_signed_third_moment_asymmetry_xsec_oos.py
+c94_sweep_script_sha256: eb5ac93ba85a26d4d5406bdef225c424b76ace1aa0c794f07735129dd5a282e2
+c94_sweep_finished_at_utc: '2026-12-25T23:06:06Z'
+c94_build_script: scripts/build_c94_signed_third_moment_asymmetry_features.py
+c94_build_script_sha256: 12806d9f635c00efd736e6e860654f71cb3a96837a947621b944d76d8defd15c
+c94_core_script: scripts/c94_signed_third_moment_asymmetry_core.py
+c94_core_script_sha256: ff32f6c2d95be227c9235de44f7bff17e584fbdf74feab28f1f67c8ec94e8747
+c94_selftest_script: scripts/selftest_c94.py
+c94_selftest_script_sha256: 841e4a97300eb703a62a6547df3c5c0a8c1aa4952696a485264efba26bf4b1c2
+c94_preflight_script: scripts/preflight_c94.py
+c94_preflight_script_sha256: cf9f025fca8b1c35173d909357cd371c07facf17a734d0db2364bc89aef25aee
+c94_reports_sha256:
+  oos_sweep: 892fe9d81288dd0f5e414fd4d50ae28b6359449d5c16fdeee89320173e60e044
+  tradable_edge_registry: 3143a9e4a4010b948cc59912fae067c3aed055be333c820f28271a43f3da94d2
+  summary: 0401dd8e9598eecc8e2a47aaa7fcfebb23f61ecda2f76dc287db6096dce299cc
+  verdict: 58b6d13fffcb200bb74f71f33c1f71426b905df3dc0b637a62242b4a19a69b4a
+  binding_constraint: 61f398697603ed6c796c263bcf77e890053c7f4da61aee6519f2b1441e4adf5f
+c94_shard_bytes:
+  ADAUSDT: 30007931
+  AVAXUSDT: 31054791
+  BNBUSDT: 30913543
+  BTCUSDT: 31452685
+  DOGEUSDT: 30439828
+  DOTUSDT: 29996130
+  ETHUSDT: 31408374
+  LINKUSDT: 30732704
+  SOLUSDT: 31195106
+  XRPUSDT: 29985112
+c94_shard_sha256:
+  ADAUSDT: 3a985ac74b969f44b9fb3ea83abec120df6a8fb58dd01a89d57a94f2bb342a4d
+  AVAXUSDT: f7280e5212bcd779ca3c99d5eb113e2eb29c3e920ff865155bcea8f4a7ea2b9a
+  BNBUSDT: 7e3d6e1a4e8c0ecfad5cbe14840fef6c2f7d6c7fd3c6c2b24df7c45d8890c4af
+  BTCUSDT: b79db58d72f4f35020220a27682b897482e13285c66477cc87e0e2866c65f637
+  DOGEUSDT: 513b8213ccda4578b43d25494fb4cdacdef6946b6b5cca5b18f91baa2669699c
+  DOTUSDT: fd78ac14db0fafd5853d0697fea587b242cfcdb896af8df819d18f33c55561a9
+  ETHUSDT: 802e67007edcc20df38b883715126e00402bfc2ff5debc5e81283c59d44d3041
+  LINKUSDT: 324b2105ab016215c719d2e7a5e0bcb598f08f7623e7817cb422f41a882bea2e
+  SOLUSDT: 4b9f4add056b812fc9fc1a9655ed2ead9968446aa16bd9f29c40b23ed281b86e
+  XRPUSDT: d56e28bc2df2a537b60e23b8a4d0eb5c89af822db0b14cd8a9bba9f55541912d
+c94_meta_sha256: 0ca4a9680c741df1ab6b202f15d60214b3573cffc75caa8a97d71f3615eece73
+c94_provenance_sha256: ae7a52912c5d3b043a6de863eb73bd10b392921b0e0c82218f561c7287991018
+c94_manifest_sha256: e7d4d288c3805e98e45a9b40b4ad5ae5681cd85a1073003d09d6afdd3a27f3d1
+c94_total_shard_bytes: 307186204
+c94_max_shard_bytes: 31452685
+c94_verified_at_utc: '20261225T230728Z'

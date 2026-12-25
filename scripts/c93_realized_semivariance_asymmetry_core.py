@@ -248,7 +248,9 @@ def rs_measures_from_r(r: np.ndarray, L: int,
             "rs_bar": (up_rsv - dn_rsv) / np.sqrt(den_sq),
         }
     for name, arr in vals.items():
-        out[name] = np.where(ok, arr, np.nan)
+        full = np.full((n_assets, n_bars), np.nan, dtype=np.float64)
+        full[:, t] = np.where(ok, arr, np.nan)
+        out[name] = full
     return out
 
 
