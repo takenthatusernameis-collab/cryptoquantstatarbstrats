@@ -1,0 +1,78 @@
+{
+  "generated_at_utc": "20261225T031642Z",
+  "campaign": 76,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign76_marketmodel_5m.meta.json",
+  "source_panel_meta_sha256": "3269d7da5e53bfb63b16fd20531e68ad96606111c0e11eb2de59c46c08660439",
+  "source_panel_provenance_sha256": "9babad75a802f5feb97afb4f9bd29ae896d2ea4fdc5c2dd11e6a0f4212fb8c75",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "real_key": "e_real",
+  "placebo_key": "e_placebo",
+  "signals_dev": [
+    "mz_z_real",
+    "mz_abs_dev_real",
+    "mz_volnorm_real",
+    "mz_rel_real"
+  ],
+  "signals_placebo": [
+    "mz_z_placebo",
+    "mz_abs_dev_placebo",
+    "mz_volnorm_placebo",
+    "mz_rel_placebo"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "c76_params": {
+    "measure": "cross_sectional_market_model_beta_neutral_residual_return_mean_reversion",
+    "window": 240,
+    "min_window": 32,
+    "r_definition": "r_i[t]=log_p_i[t]-log_p_i[t-1] (NaN at t=0); m[t]=mean_i(r_i[t]) equal-weighted market return",
+    "beta_definition": "causal trailing OLS of r_i on m over WINDOW=240 (expanding min_window=32 before a full window); at least MIN_WINDOW finite (r_i,m) pairs and positive market-return variance",
+    "e_definition": "e_i[t]=r_i[t]-beta_i[t]*m[t] (market-model beta-neutral residual return)",
+    "measures": [
+      "mz_z",
+      "mz_abs_dev",
+      "mz_volnorm",
+      "mz_rel"
+    ],
+    "signals_dev": [
+      "mz_z_real",
+      "mz_abs_dev_real",
+      "mz_volnorm_real",
+      "mz_rel_real"
+    ],
+    "signals_placebo": [
+      "mz_z_placebo",
+      "mz_abs_dev_placebo",
+      "mz_volnorm_placebo",
+      "mz_rel_placebo"
+    ],
+    "placebo_seed": 20261709,
+    "placebo": "per_asset_iid_permute_of_e",
+    "standardization": "causal trailing z of e_i (market-model residual return) over lookback L; four measures {mz_z, mz_abs_dev, mz_volnorm, mz_rel} for real + iid-permuted-placebo e (seed 20261709-derived), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade residual return = mean reversion"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "e3b91d26248f2c562049b2589ca32f3c62b40640101d46536349f55b6b398efb",
+  "feature_meta_sha256": "3c84cc16d2241d6414941f94be151ab0d45c7f592dbf94cb610b0fb31b80041f"
+}

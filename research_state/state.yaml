@@ -12241,3 +12241,92 @@ next_campaign: C76
 latest_campaign_done: C75
 updated_at_utc: '2026-12-25T03:06:30Z'
 handoff_refreshed_at_utc: '2026-12-25T03:06:30Z'
+
+# ---- C76 FINAL / canonical (appended 2026-12-25T03:23:07Z) ----
+# This block supersedes ALL earlier c76_* keys, including the 2026-12-19
+# quote-volume C76 block (Theil-L / MLD shock MR on data/cache/volume_1h_full.pkl),
+# which is STALE_LEGACY_NON_EVIDENCE and must not be cited. C76 is the price-only
+# cross-sectional market-model beta-neutral residual-RETURN mean-reversion family
+# on the real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/
+# (perp_close/log_price; price-only, volume-free; real_data_only=true,
+# fabricated_data=false).
+c76_status: COMPLETE_FORMAL_NEGATIVE
+c76_verdict: RETRACTED
+c76_edge_proven: false
+c76_oos_edge_proven: false
+c76_n_trials: 2592
+c76_grid: 2592
+c76_full_literal_sweep: true
+c76_valid_real_edge_test: true
+c76_pre_specified: true
+c76_panel: data/cache/campaign70_tailrisk_5m/
+c76_derived_panel: data/cache/campaign76_marketmodel_5m/
+c76_data_panel: data/cache/campaign70_tailrisk_5m/ (real 10x315648 5m USDT-M perp_close/log_price; price-only, volume-free; real_data_only=true, fabricated_data=false)
+c76_family: Cross-Sectional Market-Model Beta-Neutral Residual-Return Mean Reversion
+c76_family_note: e_i[t] = r_i[t] - beta_i[t]*m[t] where r_i[t]=log_p_i[t]-log_p_i[t-1] and m[t]=mean_i(r_i[t]); causal trailing OLS beta_i[t] over WINDOW=240 with expanding min_window=32; 4 measures mz_z/mz_abs_dev/mz_volnorm/mz_rel x real/iid-permuted-placebo seed 20261709 = 8 DEV signals; causal trailing z of e over lookback L; seasonal same-(weekday,tod) expanding z; cross-sectional tercile fade (short high-residual / long low), dollar-neutral; rebalance every H bars; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip); WF 12/3/3; grid 8 x 6 lookbacks{60,120,240,480,960,1920} x 3 rebalances{1,4,12} x 3 fees{0.0004,0.0007,0.0010} x 3 slips{0.0,0.0001,0.0002} x 2 cost variants{taker,maker_blend} = 2592; panel data/cache/campaign70_tailrisk_5m/ (real 10x315648 USDT-M perp_close/log_price); price-only, volume-free; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep. Distinct from C71 cross-sectional median log-price level deviation, C72 cross-sectional decile-rank deviation, C73 rolling realized-volatility deviation, C74 within-asset rolling min/max range position, C75 within-asset rolling linear-detrend residual, C68 rolling dynamic hedge-ratio (cointegration) residual across assets, C66 vol-scaled tsmom/reversal, and C1-C63. NOT the stale legacy quote-volume c76 block (non-evidence).
+c76_pre_specified_at_utc: '2026-12-25T03:13:59Z'
+c76_signals: 8
+c76_lookbacks: [60, 120, 240, 480, 960, 1920]
+c76_rebalances: [1, 4, 12]
+c76_fees: [0.0004, 0.0007, 0.0010]
+c76_slips: [0.0, 0.0001, 0.0002]
+c76_cost_variants: [taker, maker_blend]
+c76_window: 240
+c76_min_window: 32
+c76_placebo_seed: 20261709
+c76_real_data_only: true
+c76_fabricated_data: false
+c76_scripts_built: true
+c76_selftest_ok: true
+c76_preflight_ok: true
+c76_preflight_blocked_reasons: []
+c76_build_scripts_sha256:
+  build_c76_marketmodel_features.py: 6d0d67b0a5b46c871cca2286fc8fa8dcab426a6cea15cee19d2a66cb09e2e011
+  preflight_c76.py: 852dc9fe0bcd40789bfde01b8822e303f88516345a5f157d78d529d3550cc6b1
+  selftest_c76.py: f211dac322649bbab97ab76758f90643a3e5655be988f2883ab358db371ad0f1
+  run_c76_marketmodel_xsec_oos.py: f57fe5a1497fa9591b6f921308c0dcf6ea24e20112891f1dafe209f7b9700aff
+c76_metrics_sha256: c28e433f139353bce2173da46b30ca22ce2d13395e348f832e79af92b2967e91
+c76_features_sha256: e3b91d26248f2c562049b2589ca32f3c62b40640101d46536349f55b6b398efb
+c76_feature_meta_sha256: d293cdf89a1e6ebd78896599bcdb45fadb5a0fde044830945d5d5739b5f51f59
+c76_panel_meta_sha256: 3269d7da5e53bfb63b16fd20531e68ad96606111c0e11eb2de59c46c08660439
+c76_panel_provenance_sha256: 9babad75a802f5feb97afb4f9bd29ae896d2ea4fdc5c2dd11e6a0f4212fb8c75
+c76_reports_sha256:
+  oos_sweep: 719e07a714cb60c236755c5b526f53e0622273611e26db22f3d648d562121f66
+  tradable_edge_registry: 05000aec1ec53d5226333aeaaa05178db3435c4604a919e5454361b06f7c7f79
+  summary: 011ee04c077abdd8ea0f3a6c7b2595cd24abb20c60c8fa37b46f92035109f0d2
+  verdict: 559679049926ecdc7d8657f7f894bd80b4dbbe3a39c8de281026e6caf0ceff96
+  binding_constraint: 8123ebb2ce21272fbd9d9ebea0c0cd5b3027542fafdf4cd4e457d0cfd1b94cf0
+c76_reports_sha256_all:
+  oos_sweep_20261225T032256Z: 719e07a714cb60c236755c5b526f53e0622273611e26db22f3d648d562121f66
+  tradable_edge_registry_20261225T032256Z: 05000aec1ec53d5226333aeaaa05178db3435c4604a919e5454361b06f7c7f79
+  summary_20261225T032256Z: 011ee04c077abdd8ea0f3a6c7b2595cd24abb20c60c8fa37b46f92035109f0d2
+  verdict_20261225T032256Z: 559679049926ecdc7d8657f7f894bd80b4dbbe3a39c8de281026e6caf0ceff96
+  binding_constraint_20261225T032256Z: 8123ebb2ce21272fbd9d9ebea0c0cd5b3027542fafdf4cd4e457d0cfd1b94cf0
+c76_artifact: reports/campaign76_marketmodel_verdict_20261225T032256Z.json
+c76_artifact_sha256: 559679049926ecdc7d8657f7f894bd80b4dbbe3a39c8de281026e6caf0ceff96
+c76_sweep_runner: scripts/run_c76_marketmodel_xsec_oos.py
+c76_sweep_script_sha256: f57fe5a1497fa9591b6f921308c0dcf6ea24e20112891f1dafe209f7b9700aff
+c76_sweep_finished_at_utc: '2026-12-25T03:22:56Z'
+c76_n_survive_holm: 0
+c76_n_survive_bh: 0
+c76_n_survive_both: 0
+c76_dominant_signal: mz_rel_real
+c76_dominant_share: -71.3135648832658
+c76_binding_constraint: multiple_testing
+c76_stability_pass: false
+c76_mde_pass: false
+c76_attribution_ok: false
+c76_any_exposure: true
+c76_all_cost_slices_positive: false
+c76_beats_bh: false
+c76_beats_bh_rule: false
+c76_session_update: 'C76 DONE 20261225T032256Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; derived campaign76_marketmodel_5m panel + features + preflight ready:true/blocked_reasons=[]; selftest OK; py_compile OK). Metrics SHA c28e433f139353bce2173da46b30ca22ce2d13395e348f832e79af92b2967e91; features SHA e3b91d26248f2c562049b2589ca32f3c62b40640101d46536349f55b6b398efb; canonical 5 report SHAs (032256) recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant mz_rel_real share -71.3135648832658, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. c76_valid_real_edge_test=true (non-degenerate continuous real market-model residual-return panel; full sweep valid, formal negative). ACTIVE_CAMPAIGN:C77 NEXT_CAMPAIGN:C77 LATEST_CAMPAIGN_DONE:C76.'
+c76_build_script: scripts/build_c76_marketmodel_features.py
+c76_registry: 'STALE_LEGACY_NON_EVIDENCE (2026-12-19 quote-volume registry; not current C76)'
+c76_registry_emitter: 'STALE_LEGACY_NON_EVIDENCE (2026-12-19 quote-volume emitter; not current C76)'
+c76_registry_sha256: 'STALE_LEGACY_NON_EVIDENCE (2026-12-19 quote-volume registry; not current C76)'
+active_campaign: C77
+next_campaign: C77
+latest_campaign_done: C76
+updated_at_utc: '2026-12-25T03:23:07Z'
+handoff_refreshed_at_utc: '2026-12-25T03:23:07Z'
