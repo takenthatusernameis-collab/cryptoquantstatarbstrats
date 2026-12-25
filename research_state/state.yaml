@@ -11902,19 +11902,24 @@ c72_panel: data/cache/campaign70_tailrisk_5m/
 c72_panel_detail: real 10x315648 USDT-M 5m perp_close; price-only, volume-free; real_data_only=true, fabricated_data=false
 c72_family: Cross-Sectional Price-Level Decile-Rank Deviation Mean Reversion
 c72_family_note: 4 measures rank_dev/rank_abs_dev/rank_volnorm/rank_rel x real/iid-permuted-placebo = 8 signals; per bar t d_i[t] = cross-sectional percentile rank of log_price_i[t] minus 0.5; causal trailing z over lookback L; cross-sectional top/bottom tercile fade short-rich long-cheap; dollar-neutral; rebalance every H bars; costs on turnover; WF 720/168/168; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
-c72_status: PRE_SPECIFIED
-c72_verdict: pre_specified_build_verified_sweep_pending
+c72_status: COMPLETE_FORMAL_NEGATIVE
+c72_verdict: RETRACTED
 c72_edge_proven: false
 c72_any_exposure: false
 c72_all_costs_positive: false
 c72_beats_bh_rule: false
-c72_binding_constraint: none
-c72_n_trials: 0
+c72_binding_constraint: multiple_testing
+c72_n_trials: 2592
 c72_scripts_built: true
 c72_selftest_ok: true
 c72_preflight_ok: true
 c72_preflight_blocked_reasons: []
-c72_full_literal_sweep: false
+c72_full_literal_sweep: true
+c72_metrics_sha256: 13133ba93c47e872eed977838af323768b0d0386c46b66a97eabdc4047b98e28
+c72_dominant: rank_dev_real
+c72_dominant_share: NaN
+c72_reports_sha256: c86375fc9c56c93d0c736ea6f8df4917846f37dc4a59bd914407568e68585895
+c72_full_sweep_ts: 2026-12-25T00:01:21Z
 c72_smoke_only: false
 c72_no_max_bars: true
 c72_no_single_config: true
