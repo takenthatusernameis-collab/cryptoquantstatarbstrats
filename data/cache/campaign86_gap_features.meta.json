@@ -1,0 +1,90 @@
+{
+  "generated_at_utc": "20261225T130226Z",
+  "campaign": 86,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign86_gap_5m.meta.json",
+  "source_panel_meta_sha256": "a5889dd1db7919c622143f6768e53a52f9cbd387f1ee482473dbbf6967961263",
+  "source_panel_provenance_sha256": "56820b0e544529951389ec855638b05a592b9430192e9e7cdcc6ad8b5cc8c0c2",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "feature_keys": [
+    "gap_real_L60",
+    "gap_real_L120",
+    "gap_real_L240",
+    "gap_real_L480",
+    "gap_real_L960",
+    "gap_real_L1920"
+  ],
+  "signals_dev": [
+    "gap_z_real",
+    "gap_abs_dev_real",
+    "gap_volnorm_real",
+    "gap_rel_real"
+  ],
+  "signals_placebo": [
+    "gap_z_placebo",
+    "gap_abs_dev_placebo",
+    "gap_volnorm_placebo",
+    "gap_rel_placebo"
+  ],
+  "c86_params": {
+    "measure": "cross_sectional_intraday_open_to_close_gap_deviation_mean_reversion",
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "warmup_policy": "gap_real_L has NaN for t<L-1 and finite (no interior/gap NaN) for t>=L-1",
+    "gap_definition": "gap_i[t]=log(close_i[t])-log(daily_open_i[t]) where daily_open_i[t]=close_i[first 5m bar of the UTC day containing t]",
+    "daily_open_definition": "daily_open_i[t]=close_i[first 5m bar of the UTC day containing t] (causal price-only proxy for the daily open)",
+    "measures": [
+      "gap_z",
+      "gap_abs_dev",
+      "gap_volnorm",
+      "gap_rel"
+    ],
+    "signals_dev": [
+      "gap_z_real",
+      "gap_abs_dev_real",
+      "gap_volnorm_real",
+      "gap_rel_real"
+    ],
+    "signals_placebo": [
+      "gap_z_placebo",
+      "gap_abs_dev_placebo",
+      "gap_volnorm_placebo",
+      "gap_rel_placebo"
+    ],
+    "placebo_seed": 20261712,
+    "placebo": "runner_per_asset_iid_permute_of_finite_gap_per_L",
+    "standardization": "runner causal trailing z of gap_i (open-to-close log gap) over lookback L; four measures {gap_z, gap_abs_dev, gap_volnorm, gap_rel} for real + iid-permuted-placebo gap (seed 20261712-derived, per-L deterministic), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade open-to-close gap deviation = mean reversion; dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "28304b42b48e7d035c028668ab9bce58e12800ae55ae6d6eccbb79374b12918f",
+  "feature_meta_sha256": "514efc1d5b3c211364fffffe1eafefcf8a156a7e81fc70ef212f493129c8228e"
+}

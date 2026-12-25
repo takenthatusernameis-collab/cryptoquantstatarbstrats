@@ -12982,3 +12982,67 @@ c80_c84_helper_locations: scripts/run_c80_mdd_xsec_oos.py:214-238; scripts/run_c
   scripts/run_c82_l2c_xsec_oos.py:220-241; scripts/run_c83_ctm_xsec_oos.py:219-238;
   scripts/run_c84_midrange_xsec_oos.py:222-241; scripts/run_c85_q25_xsec_oos.py:225-241
   (C85 corrected to short top/long bottom before the 121309Z re-run)
+
+# --- C86 complete: full literal 2592-config costed OOS sweep (RETRACTED) ---
+c86_status: COMPLETE_FORMAL_NEGATIVE
+c86_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c86_edge_proven: false
+c86_oos_edge_proven: false
+c86_family: cross_sectional_intraday_open_to_close_gap_deviation_mean_reversion
+c86_n_trials: 2592
+c86_grid: 2592
+c86_full_literal_sweep: true
+c86_full_sweep_mandatory: true
+c86_no_smoke_evidence: true
+c86_preflight_ok: true
+c86_selftest_ok: true
+c86_valid_real_edge_test: true
+c86_binding_constraint: multiple_testing
+c86_n_survive_holm: 0
+c86_n_survive_bh: 0
+c86_n_survive_both: 0
+c86_dominant_signal: gap_z_real
+c86_dominant_share: -13.911657117021695
+c86_stability_pass: false
+c86_mde_pass: false
+c86_attribution_ok: false
+c86_any_exposure: true
+c86_all_cost_slices_positive: false
+c86_all_costs_positive: false
+c86_beats_bh: false
+c86_beats_bh_rule: false
+c86_metrics_sha256: ec600cd49077aa102c741064e983bdfb311b0a000cd17a0b7f103110f1e29512
+c86_metrics_path: data/cache/campaign86_gap_metrics.npz
+c86_features_path: data/cache/campaign86_gap_features.npz
+c86_features_sha256: 28304b42b48e7d035c028668ab9bce58e12800ae55ae6d6eccbb79374b12918f
+c86_feature_meta_sha256: 514efc1d5b3c211364fffffe1eafefcf8a156a7e81fc70ef212f493129c8228e
+c86_panel_meta_sha256: a5889dd1db7919c622143f6768e53a52f9cbd387f1ee482473dbbf6967961263
+c86_panel_provenance_sha256: 56820b0e544529951389ec855638b05a592b9430192e9e7cdcc6ad8b5cc8c0c2
+c86_panel_manifest_sha256: f79f0ceeec9f07c11e02514cbee5a4f70a925f89e1b4804aefc764c89c0d651d
+c86_data_panel: data/cache/campaign86_gap_5m/ (real Binance 5m USDT-M perp panel, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT; 315648 bars, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false; price-only perp_close, volume-free)
+c86_sweep_runner: scripts/run_c86_gap_xsec_oos.py
+c86_sweep_script_sha256: 821ac2a15dcd4d1b1687db97afeab89165846e34d3d078afa61f4052c2b21c5b
+c86_selftest_script_sha256: 67b6080600be1f2959ed0431cedbe8136d97602d3be73cf3a24fc94d15fd758d
+c86_preflight_script_sha256: b59da859f3d09b308e25356c3a95a2569e4545055c8aa7c6c8fb72ab33eb076d
+c86_build_script_sha256: 08ddb8cc2177e9646608d6f497cb7b86f75fb94585945e453be5ca5b4fd53bcc
+c86_artifact: reports/campaign86_gap_summary_20261225T130805Z.json
+c86_artifact_sha256: 09ab547b6461a6e3e4f24f7b8530b62bdec004d3d84e4e1f3e413799b1a49d94
+c86_registry: reports/campaign86_gap_tradable_edge_registry_20261225T130805Z.json
+c86_registry_sha256: 35d51a994683fe761e75d6a9203c9df6fff00d465f7b2546d1db3110dfc46ec5
+c86_reports_sha256:
+  binding_constraint: 47ffa167006d7b284d50d191df1640189dff477158d0b7f4c0ea0ca83518bbfb
+  oos_sweep: 42699e361ecb222d2efcc7275887e1e0831427f85bd835c94b5a133c3f0f7f5e
+  summary: 09ab547b6461a6e3e4f24f7b8530b62bdec004d3d84e4e1f3e413799b1a49d94
+  tradable_edge_registry: 35d51a994683fe761e75d6a9203c9df6fff00d465f7b2546d1db3110dfc46ec5
+  verdict: 6cda3c47cb46a83d014212a0fc320736cd249f5ddfe2d08b98881e2980104599
+c86_sweep_finished_at_utc: '2026-12-25T13:08:05Z'
+c86_verified_at_utc: '2026-12-25T13:08:05Z'
+c86_session_update: C86 gap full literal 2592-config costed OOS sweep DONE 20261225T130805Z; n_trials=2592, 0/0/0 Holm/BH/both survivors, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, oos_edge_proven=false, verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE. Dominant gap_z_real share -13.911657117021695. Metrics SHA ec600cd49077aa102c741064e983bdfb311b0a000cd17a0b7f103110f1e29512.
+c86_next_action: C86 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C86 SHAs recorded in research_state/state.yaml; C87 not authorized until C86 status/SHAs recorded. EXIT SESSION.
+# --- updated control keys (last duplicate top-level key wins) ---
+active_campaign: C86
+next_campaign: C86
+latest_campaign_done: C86
+updated_at_utc: '2026-12-25T13:08:05Z'
+handoff_refreshed_at_utc: '2026-12-25T13:08:05Z'
+oos_edge_proven: false
