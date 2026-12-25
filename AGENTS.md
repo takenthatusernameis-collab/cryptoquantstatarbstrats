@@ -1,10 +1,10 @@
-**Handoff refreshed:** 2026-12-25T13:46:38Z. **State verified** 2026-12-25T13:46:38Z against research_state/state.yaml (source of truth; PyYAML last duplicate top-level key wins). C1-C86 ALL COMPLETE (RETRACTED/COMPLETE_FORMAL_NEGATIVE, n_trials=2592 each, 0 survivors, binding multiple_testing, oos_edge_proven=false). DO NOT re-run any completed campaign C1-C86 or stale legacy blocks. C86 is COMPLETE (RETRACTED, edge_proven=false, n_trials=2592, metrics SHA ec600cd49077aa102c741064e983bdfb311b0a000cd17a0b7f103110f1e29512, finished 2026-12-25T13:08:05Z). state.yaml top keys synced: latest_campaign_done:C86, next_campaign:C87, active_campaign:C87.
+**Handoff refreshed:** 2026-12-25T13:50:59Z. **State verified** 2026-12-25T13:50:59Z against research_state/state.yaml (source of truth; PyYAML last duplicate top-level key wins). C1-C86 ALL COMPLETE (RETRACTED/COMPLETE_FORMAL_NEGATIVE, n_trials=2592 each, 0 survivors, binding multiple_testing, oos_edge_proven=false). DO NOT re-run any completed campaign C1-C86 or stale legacy blocks. C86 is COMPLETE (RETRACTED, edge_proven=false, n_trials=2592, metrics SHA ec600cd49077aa102c741064e983bdfb311b0a000cd17a0b7f103110f1e29512, finished 2026-12-25T13:08:05Z). state.yaml top keys synced: latest_campaign_done:C86, next_campaign:C87, active_campaign:C87. C80-C84 sign audit CLOSED (fade-correct helper short top/long bottom; C80-C84 are NOT to be re-run; only C85 was re-run sign-fixed at 121309Z). No open bottlenecks; no multiple active sessions.
 
 ## PRIORITY (inferred from repository name: cryptoquantstatarbstrats)
 
 Repo: **cryptoquantstatarbstrats** (crypto quant stat-arb strategies). Priority: crypto-market statistical arbitrage research on **real Binance data**; do NOT substitute generic ML, proxy data, or non-crypto work. Fail-closed, real-data-only, costed OOS edge validation. `oos_edge_proven=false` in every completed campaign so far. Real 5m perp panel: data/cache/campaign70_tailrisk_5m/ (10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT; 2023-01-01..2025-12-31; n_grid_bars=315648; real_data_only=true, fabricated_data=false; price-only perp_close, volume-free). Deps: numpy 2.5.5 + pandas 3.1.2 + scipy 1.18.1 + pytest 9.2.0 + pytest-xdist (system python3; no .venv). If a fresh container resets them: `python3 -m pip install --break-system-packages numpy pandas scipy pytest pytest-xdist`.
 
-## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-25T13:46:38Z)
+## INITIAL TASK MESSAGE (next agentic session — crypto quant stat-arb, 2026-12-25T13:50:59Z)
 
 **C1-C86 ALL COMPLETE — do NOT re-run any completed campaign.** Bottleneck resolved: C80-C84 sign audit RESOLVED (corrected fade helper short top/long bottom, full 5x2592 literal sweeps recorded as c80f..c84f). C85 and C86 COMPLETE (do not re-run); C86's full 2592-config sweep DONE (RETRACTED, edge_proven=false).
 
@@ -20,7 +20,7 @@ C86 full 2592-config costed OOS sweep DONE (2026-12-25T13:08:05Z; RETRACTED, edg
 
 ## SESSION EXIT PROTOCOL
 
-C87 status/SHAs recorded in research_state/state.yaml (c87_status, c87_n_trials=2592, c87_full_literal_sweep=true, all c87_reports_sha256), active_campaign:C87 next_campaign:C87 latest_campaign_done:C86 fresh UTC 2026-12-25T13:46:38Z, yaml verified parsing (PyYAML last duplicate top-level key wins), no c85_/c86_/c87_ key duplicated by stale blocks. commit ONLY if explicitly requested -> EXIT SESSION. HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.
+C87 status/SHAs recorded in research_state/state.yaml (c87_status, c87_n_trials=2592, c87_full_literal_sweep=true, all c87_reports_sha256), active_campaign:C87 next_campaign:C87 latest_campaign_done:C86 fresh UTC 2026-12-25T13:50:59Z, yaml verified parsing (PyYAML last duplicate top-level key wins), no c85_/c86_/c87_ key duplicated by stale blocks. commit ONLY if explicitly requested -> EXIT SESSION. HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.
 
 ## STALE-ARTIFACT WARNING
 
