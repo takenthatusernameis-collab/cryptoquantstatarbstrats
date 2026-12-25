@@ -12425,3 +12425,69 @@ c78_oos_edge_proven: false
 c78_valid_real_edge_test: false
 updated_at_utc: '2026-12-25T04:55:10Z'
 handoff_refreshed_at_utc: '2026-12-25T04:55:10Z'
+c78_status: COMPLETE_FORMAL_NEGATIVE
+c78_verdict: RETRACTED
+c78_edge_proven: false
+c78_oos_edge_proven: false
+c78_n_trials: 2592
+c78_grid: 2592
+c78_full_literal_sweep: true
+c78_valid_real_edge_test: true
+c78_pre_specified: true
+c78_panel: data/cache/campaign70_tailrisk_5m/
+c78_derived_panel: data/cache/campaign78_srl_5m/
+c78_family: cross_sectional_sign_run_length_deviation_mean_reversion
+c78_dominant_signal: srl_rel_real
+c78_dominant_share: -98.42265911968555
+c78_binding_constraint: multiple_testing
+c78_stability_pass: false
+c78_mde_pass: false
+c78_attribution_ok: false
+c78_any_exposure: true
+c78_all_cost_slices_positive: false
+c78_beats_bh: false
+c78_beats_bh_rule: false
+c78_n_survive_holm: 0
+c78_n_survive_bh: 0
+c78_n_survive_both: 0
+c78_metrics_sha256: 39da8d5042c9b95f6ef75e6557b22946fb019b306b1aa3cc03aa5b88cf1b1eda
+c78_features_sha256: 513dd92438a456ed507e5d6b311f4ed06d3d066e803edca183bae2f8de93f8f8
+c78_feature_meta_sha256: 3b2abe11631c81ce19cb66211ddfd21105c1ff39c1d9c405c0ee075cf7f92901
+c78_panel_meta_sha256: 585704cdc0ffdacc28e4f58f1b68f7b82fabffb70078b6e2cd127c528a9bd9b9
+c78_panel_provenance_sha256: ccbc202a874def755b6a4d23f055ea5b5fbec418817614adac26cd080f491fab
+c78_reports_sha256:
+  oos_sweep: 8b98f25b598938ed4e0eb115307dce268ce382cb8a0fef1ccf59fd349a348773
+  tradable_edge_registry: 0abd28ed657dca999b5bfa63a495b6396c934677c6b4ba6d5f62d682ef4cf4fe
+  summary: fda7da3479da3d9c185c0cefb852b067974317455d1505e92582b0986e6b0c96
+  verdict: c59697189edfc5677e903e17c36bc8cc9298c6f475e9d61875d23bb610c8841e
+  binding_constraint: f298e604a9c5787d635d742abb625296d59081109cbe769eadef486f44e47d65
+c78_reports_sha256_all:
+  oos_sweep_20261225T055742Z: 8b98f25b598938ed4e0eb115307dce268ce382cb8a0fef1ccf59fd349a348773
+  tradable_edge_registry_20261225T055742Z: 0abd28ed657dca999b5bfa63a495b6396c934677c6b4ba6d5f62d682ef4cf4fe
+  summary_20261225T055742Z: fda7da3479da3d9c185c0cefb852b067974317455d1505e92582b0986e6b0c96
+  verdict_20261225T055742Z: c59697189edfc5677e903e17c36bc8cc9298c6f475e9d61875d23bb610c8841e
+  binding_constraint_20261225T055742Z: f298e604a9c5787d635d742abb625296d59081109cbe769eadef486f44e47d65
+c78_artifact: reports/campaign78_srl_verdict_20261225T055742Z.json
+c78_artifact_sha256: c59697189edfc5677e903e17c36bc8cc9298c6f475e9d61875d23bb610c8841e
+c78_sweep_runner: scripts/run_c78_srl_xsec_oos.py
+c78_sweep_script_sha256: 0766928c1699d76e4973f2d8055a3ca357d4f6a36d999a064800c08b6ad3a013
+c78_build_script: scripts/build_c78_srl_features.py
+c78_build_script_sha256: 72944b25f014214988df03457150ec031343804ae53e136db27120e49cbf2216
+c78_sweep_finished_at_utc: '2026-12-25T05:57:42Z'
+c78_scripts_built: true
+c78_selftest_ok: true
+c78_preflight_ok: true
+c78_preflight_blocked_reasons: []
+c78_build_scripts_sha256:
+  build_c78_srl_features.py: 72944b25f014214988df03457150ec031343804ae53e136db27120e49cbf2216
+  preflight_c78.py: 33256499099340d285908ee8077fa7710fd9aa92a4bcd34e5b49030e693267a3
+  selftest_c78.py: d1a400f4d139e951a9453844703ec37d671a1f6932154357093ba1ece9890457
+  run_c78_srl_xsec_oos.py: 0766928c1699d76e4973f2d8055a3ca357d4f6a36d999a064800c08b6ad3a013
+c78_real_data_only: true
+c78_fabricated_data: false
+c78_session_update: 'C78 DONE 2026-12-25T05:57:42Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; derived campaign78_srl_5m panel + features + preflight ready:true/blocked_reasons=[]; selftest OK; py_compile OK). Metrics SHA 39da8d5042c9b95f6ef75e6557b22946fb019b306b1aa3cc03aa5b88cf1b1eda; features SHA 513dd92438a456ed507e5d6b311f4ed06d3d066e803edca183bae2f8de93f8f8; canonical 5 report SHAs (20261225T055742Z) recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant srl_rel_real share -98.42265911968555, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. c78_valid_real_edge_test=true (non-degenerate continuous real sign-run-length panel; full sweep valid, formal negative). ACTIVE_CAMPAIGN:C79 NEXT_CAMPAIGN:C79 LATEST_CAMPAIGN_DONE:C78.'
+active_campaign: C79
+next_campaign: C79
+latest_campaign_done: C78
+updated_at_utc: '2026-12-25T05:57:42Z'
+handoff_refreshed_at_utc: '2026-12-25T05:57:42Z'

@@ -521,11 +521,12 @@ def _ckpt_dir(n_assets: int, n_bars: int) -> Path:
     return ROOT / "data" / "cache" / f"_ckpt_c78_{n_assets}x{n_bars}"
 
 
-def build_features(l_mat: np.ndarray, n_workers: int = 4,
+def build_features(l_mat: np.ndarray, s_mat: np.ndarray, n_workers: int = 4,
                    force: bool = False) -> dict:
     """Compute (or resume) the real + iid-permuted-placebo sign-run-length
     panels as a combined features npz cache (two arrays: l_real, l_placebo)."""
     L = np.asarray(l_mat, dtype=np.float64)
+    S = np.asarray(s_mat, dtype=np.float64)
     n_assets, T = L.shape
     cd = _ckpt_dir(n_assets, T)
     if force and cd.exists():
@@ -541,11 +542,7 @@ def build_features(l_mat: np.ndarray, n_workers: int = 4,
         placebo = np.load(placebo_cf)
     else:
         # permute the sign series s, then recompute l from permuted s
-        lp_mat = np.log(np.asarray(l_mat, dtype=float))
-        r_mat = np.full_like(lp_mat, np.nan)
-        r_mat[:, 1:] = np.diff(lp_mat, axis=1)
-        s_real = np.sign(r_mat)  # NaN at t=0, finite in {-1,0,+1} for t>=1
-        s_plc = _iid_permute_s(s_real, PLACEBO_SEED)  # preserves NaN at t=0, destroys streak structure
+        s_plc = _iid_permute_s(S, PLACEBO_SEED)  # preserves NaN at t=0, destroys streak structure
         l_plc = sign_run_length(s_plc)  # l >= 1 everywhere, finite, no NaN
         np.save(real_cf, np.asarray(L, dtype=np.float32))
         np.save(placebo_cf, np.asarray(l_plc, dtype=np.float32))
@@ -600,9 +597,14 @@ def main(argv: list[str] | None = None) -> int:
 
     symbols = list(json.loads(DST_META.read_text()).get("symbols") or [])
     l_mat = np.empty((n_assets, n_bars), dtype=np.float32)
+    s_mat = np.empty((n_assets, n_bars), dtype=np.float32)
     for i, s in enumerate(symbols):
         with np.load(DST_DIR / f"{s}.npz") as z:
             l_mat[i] = np.asarray(z["l"], dtype=np.float32)
+            lp = np.asarray(z["log_price"], dtype=np.float64)
+            r = np.full_like(lp, np.nan)
+            r[1:] = np.diff(lp)
+            s_mat[i] = np.sign(r).astype(np.float32)
 
     if args.force:
         FEATURES_CACHE.unlink(missing_ok=True)
@@ -627,7 +629,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, indent=2))
         return 0
 
-    build_features(l_mat, n_workers=max(1, args.workers), force=args.force)
+    build_features(l_mat, s_mat, n_workers=max(1, args.workers), force=args.force)
     feat = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
         "campaign": 78,
