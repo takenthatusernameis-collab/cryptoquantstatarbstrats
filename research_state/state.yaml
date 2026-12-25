@@ -11937,3 +11937,72 @@ c72_selftest_at_utc: '2026-12-24T23:52:17Z'
 c72_preflight_at_utc: '2026-12-24T23:52:17Z'
 c72_preflight_ready: true
 c72_preflight_blocked_reasons: []
+
+# ---- C72 data-validity correction (appended 2026-12-25T00:12:00Z) ----
+# The 2026-12-25T00:01:21Z run executed all 2592 configs, but the pre-specified
+# real rank-deviation feature is DEGENERATE on the real N=10 panel: per-asset
+# cross-sectional decile rank is ~99.9% constant (2-3 unique values over
+# 315648 bars; constant_frac 0.998-1.000), so real score arrays are ~99.99% NaN
+# and all real configs are NaN; only the 4 iid-permuted-placebo signals are
+# finite (1296/1296) and negative. Verdict remains RETRACTED /
+# COMPLETE_FORMAL_NEGATIVE by the fail-closed rule, but
+# c72_valid_real_edge_test=false: this is NOT a valid real-edge test and must
+# not be cited as evidence of a real negative result. Do NOT re-run C72.
+c72_data_validity: degenerate_real_rank_feature
+c72_real_score_finite_bars: 1741
+c72_real_configs_finite: 0
+c72_placebo_configs_finite: 1296
+c72_valid_real_edge_test: false
+c72_do_not_rerun: true
+c72_next_action: C72 is terminal/degenerate; do NOT re-run or alter it. Proceed to C73 (continuous volatility-deviation mean reversion, pre-specified below). The next session MUST build/verify C73 scripts (py_compile OK + selftest OK + preflight ready:true/blocked_reasons=[]), then run the FULL literal 2592-config costed OOS sweep with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution; confirm n_trials=2592; apply the fail-closed rule; record c73_status + all SHAs + c73_reports_sha256; set active_campaign:C74 next_campaign:C74 latest_campaign_done:C73 fresh UTC; verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. If C73 cannot be completed, record c73_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
+
+# ---- C73 pre-specified (appended 2026-12-25T00:12:00Z) ----
+# C73 family: voldev = Cross-Sectional Realized-Volatility-Deviation Mean
+# Reversion (vol risk premium / vol-deviation MR). Price-only, volume-free,
+# real Binance USDT-M perp 5m panel data/cache/campaign70_tailrisk_5m/
+# (10 symbols ADA/AVAX/BNB/BTC/DOGE/DOT/ETH/LINK/SOL/XRP, 2023-01-01..2025-12-31,
+# n_grid_bars=315648; fields index_ms, perp_close, log_price; real_data_only=true,
+# fabricated_data=false; funding_rate all-NaN control NOT used). Base r_i[t] =
+# causal rolling std of 5m log returns over VOL_WINDOW=240 bars (10h), continuous
+# (NOT rank, NOT level deviation, NOT constant); r_real = r; r_placebo =
+# per-asset iid permutation of r_real (seed 20261707). 8 DEV signals = 4 measures
+# {vol_z, vol_abs_dev, vol_volnorm, vol_rel} x {real, placebo} =
+# vol_z_real, vol_abs_dev_real, vol_volnorm_real, vol_rel_real,
+# vol_z_placebo, vol_abs_dev_placebo, vol_volnorm_placebo, vol_rel_placebo.
+# Runner standardizes r causally over lookback L, derives the 4 measures, applies
+# same-(weekday,tod) seasonal z, cross-sectional top/bottom tercile fade
+# (short high-vol / long low-vol), dollar-neutral, rebalance every H bars, costs
+# on turnover (taker=fee+slip; maker_blend=0.5*fee+slip), WF 720/168/168.
+# Grid 8 x 6 lookbacks{60,120,240,480,960,1920} x 3 rebalances{1,4,12} x
+# 3 fees{0.0004,0.0007,0.0010} x 3 slips{0.0,0.0001,0.0002} x
+# 2 cost variants{taker,maker_blend} = 2592. Distinct from C71 (cardinal
+# price-level median-deviation MR), C72 (price decile-rank deviation MR),
+# C66 (vol-scaled time-series momentum/reversal), C67 (skew/kurt reversal),
+# C65 (autocorrelation), C68 (cointegration), C69 (copula), C70 (tail-risk/ES).
+# Fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices
+# OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if
+# Holm+BH both survivors>0 AND stability AND MDE AND attribution; else
+# COMPLETE_FORMAL_NEGATIVE/RETRACTED. A smoke/single-config/--max-bars/--no-write
+# result is NOT progress and never substitutes for the full literal sweep.
+c73_status: BUILD_PENDING
+c73_verdict: pre_specified_build_pending_sweep
+c73_edge_proven: false
+c73_n_trials: 0
+c73_grid: 2592
+c73_grid_detail: 8 signals x 6 lookbacks 60/120/240/480/960/1920 x 3 rebalances 1/4/12 x 3 fees 0.0004/0.0007/0.0010 x 3 slips 0.0/0.0001/0.0002 x 2 cost variants taker/maker_blend
+c73_panel: data/cache/campaign70_tailrisk_5m/
+c73_panel_detail: real 10x315648 USDT-M 5m perp_close/log_price; price-only, volume-free; real_data_only=true, fabricated_data=false
+c73_family: Cross-Sectional Realized-Volatility-Deviation Mean Reversion (vol risk premium / vol-deviation MR)
+c73_family_note: r_i[t] = causal rolling 240-bar std of 5m log returns (continuous, non-degenerate); 4 measures vol_z/vol_abs_dev/vol_volnorm/vol_rel x real/iid-permuted-placebo seed 20261707 = 8 signals; causal trailing z over L; seasonal same-(weekday,tod) z; cross-sectional tercile fade short-high-vol long-low-vol; dollar-neutral; rebalance every H bars; costs on turnover; WF 720/168/168; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
+c73_scripts_built: false
+c73_selftest_ok: false
+c73_preflight_ok: false
+c73_preflight_blocked_reasons: ["build pending"]
+c73_full_literal_sweep: false
+c73_build_scripts_sha256: {}
+c73_next_action: Build/verify C73 scripts build_c73_vol_features.py, preflight_c73.py, selftest_c73.py, run_c73_vol_xsec_oos.py (py_compile OK + selftest OK + preflight ready:true/blocked_reasons=[]; continuous non-degenerate r, 2592 grid, 8 signals, seed 20261707, panel data/cache/campaign70_tailrisk_5m/). Then run the FULL literal 2592-config costed OOS sweep via scripts/run_c73_vol_xsec_oos.py with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution; confirm n_trials=2592; apply the fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c73_status + all SHAs + c73_reports_sha256 + c73_n_trials=2592 + c73_full_literal_sweep=true; set active_campaign:C74 next_campaign:C74 latest_campaign_done:C73 fresh UTC; verify yaml parses (PyYAML last duplicate top-level key wins); refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. If C73 cannot be completed, record c73_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker. A smoke/single-config/--max-bars/--no-write result is NOT progress and never substitutes for the full literal sweep. Do NOT re-run or alter C72 or any completed campaign C1-C72 or the stale legacy_c64_*–legacy_c72_* blocks.
+active_campaign: C73
+next_campaign: C73
+latest_campaign_done: C72
+updated_at_utc: '2026-12-25T00:12:00Z'
+handoff_refreshed_at_utc: '2026-12-25T00:12:00Z'

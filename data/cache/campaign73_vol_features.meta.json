@@ -1,0 +1,73 @@
+{
+  "generated_at_utc": "20261225T001303Z",
+  "campaign": 72,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign73_vol_5m.meta.json",
+  "source_panel_meta_sha256": "57e8be0f59b53dbda0ae0f9495e21fa0da73a55192e67891e5cb8c6a5bf49fd1",
+  "source_panel_provenance_sha256": "63308d0bda3a87d49ceceefc963ce9fba88317201838dddfab96f01d9a486e36",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "real_key": "r_real",
+  "placebo_key": "r_placebo",
+  "signals_dev": [
+    "vol_z_real",
+    "vol_abs_dev_real",
+    "vol_volnorm_real",
+    "vol_rel_real"
+  ],
+  "signals_placebo": [
+    "vol_z_placebo",
+    "vol_abs_dev_placebo",
+    "vol_volnorm_placebo",
+    "vol_rel_placebo"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "c73_params": {
+    "measure": "cross_sectional_price_level_decile_vol_ziation_mean_reversion",
+    "measures": [
+      "vol_z",
+      "vol_abs_dev",
+      "vol_volnorm",
+      "vol_rel"
+    ],
+    "signals_dev": [
+      "vol_z_real",
+      "vol_abs_dev_real",
+      "vol_volnorm_real",
+      "vol_rel_real"
+    ],
+    "signals_placebo": [
+      "vol_z_placebo",
+      "vol_abs_dev_placebo",
+      "vol_volnorm_placebo",
+      "vol_rel_placebo"
+    ],
+    "placebo_seed": 20261707,
+    "placebo": "per_asset_iid_permute_of_r",
+    "standardization": "causal trailing z of cross-sectional decile-rank deviation r over lookback L; four measures {vol_z, vol_abs_dev, vol_volnorm, vol_rel} for real + iid-permuted-placebo = eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "85e20748be1decf5a2e759305a825b2952cc3b8e94cdd779d5217fb00644fe4c",
+  "feature_meta_sha256": "795636bc3f010d2ae533594032c5ff86606acd091e23fea449ae1775b4453fa8"
+}
