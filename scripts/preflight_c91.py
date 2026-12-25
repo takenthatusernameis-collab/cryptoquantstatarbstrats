@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""C90 preflight: fail-closed verification of the real C90 USDT-M price-only
+beta-neutral residual drawdown feature cache before the C90 runner sweeps the
+pre-registered 2592-config costed OOS grid.
+
+Verifies:
+- the 10 per-asset float32 .npz shards exist under
+  data/cache/campaign90_residual_drawdown_5m/ and every shard SHA256 + byte size
+  matches the meta manifest; each shard is under the 100 MB GitHub push limit
+  and the total cache is under the 400 MB budget;
+- meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
+  no network ingest, no resampling), interval=5m, source_campaign=70,
+  source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
+  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C90 params
+  record the beta-neutral residual drawdown family (beta window 240 / min 32,
+  ZLB 2016 bars, measures rdd_depth/rdd_dur/rdd_trough/rdd_asym, 24 feature
+  keys, 8 DEV signals, placebo seed 20261711, runner-side iid permutation of
+  finite resid_e);
+- explicit REJECTION of stale/legacy C90 lineage (legacy_c90_*, campaign290
+  spot panel, campaign89_correlation/campaign88_autocorr/campaign87_dispersion
+  caches, C89 correlation keys, C88 serial-correlation keys, C87 dispersion
+  keys, raw MDD / running-peak drawdown / TWAP / detrend / kernel / bipower /
+  sign-run / quote-volume markers): C90 must be beta-neutral residual drawdown,
+  not any prior family or stale lineage;
+- every shard carries index_ms, strictly positive finite perp_close,
+  log_price == log(perp_close) (float32 tolerance), finite log_return equal to
+  log(close[t]/close[t-1]) with 0 at t=0, beta/resid_e/resid_e_placebo of the
+  right length, and exactly the 24 expected rdd keys shaped (n,) with NaN ONLY
+  for t<L-1 and finite for t>=L-1 (no interior/gap NaN);
+- beta, resid_e and resid_e_placebo equal a fresh recomputation from the shard
+  log_return (beta 240/32 trailing OLS, e = r - beta*m with undefined beta ->
+  0, per-asset iid placebo permutation seed 20261711), max abs diff <= 1e-5;
+- the 24 rdd measure arrays equal a fresh recomputation from the recomputed
+  residual returns (max abs diff <= 2e-5), and the warm-up NaN count per key
+  equals L-1;
+- provenance json exists, its meta_sha256 matches the meta file, its
+  provenance_sha256 matches the written provenance bytes, and it records the
+  C90 source campaign/derivation and the rdd_asym==rdd_depth identity.
+
+Never fetches, imputes, resamples, or fabricates data.  Exit 0 iff ready:true.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+
+import c90_residual_drawdown_core as core
+
+ROOT = core.ROOT
+CACHE_DIR = ROOT / "data" / "cache" / "campaign90_residual_drawdown_5m"
+CACHE_META = ROOT / "data" / "cache" / "campaign90_residual_drawdown_5m.meta.json"
+CACHE_PROV = ROOT / "data" / "cache" / "campaign90_residual_drawdown_5m.provenance.json"
+
+PUSH_LIMIT_BYTES = 100_000_000
+CACHE_BUDGET_BYTES = 400_000_000
+
+EXPECTED_INTERVAL = "5m"
+EXPECTED_SOURCE_INTERVAL = "usdt_m_5m_klines_taker_delta_ms"
+EXPECTED_SOURCE_CAMPAIGN = 70
+EXPECTED_SOURCE_CACHE = "data/cache/campaign70_tailrisk_5m"
+N_SYMBOLS = 10
+N_BARS_EXPECTED = 315648
+WINDOW_START = "2023-01"
+WINDOW_END = "2025-12"
+
+MEASURES = core.MEASURES
+LOOKBACKS = core.LOOKBACKS
+FEATURE_KEYS = tuple(f"{m}_L{L}" for m in MEASURES for L in LOOKBACKS)  # 24
+SIGNALS_DEV = core.REAL_SIGNALS
+SIGNALS_PLACEBO = core.PLACEBO_SIGNALS
+PLACEBO_SEED = core.PLACEBO_SEED
+BETA_WINDOW = core.BETA_WINDOW
+BETA_MIN_WINDOW = core.BETA_MIN_WINDOW
+ZLB_BARS = core.ZLB_BARS
+SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return", "beta",
+              "resid_e", "resid_e_placebo"]
+EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
+EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
+FORBIDDEN_MARKERS = (
+    "legacy_c90", "campaign290", "campaign89_correlation", "campaign88_autocorr",
+    "campaign87_dispersion", "corr_avg", "corr_min", "corr_max", "corr_std",
+    "ret_ac1", "rsq_ac1", "dispersion_entropy", "price_dispersion_entropy",
+    "mdd", "close_to_running_peak", "range_position", "twap", "detrend_residual",
+    "kernel_vol", "bipower", "sign_run", "quote_volume", "volume_skewness",
+    "volume_dispersion",
+)
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def _params_ok(hp: dict) -> bool:
+    measures = list(hp.get("measures") or [])
+    keys = list(hp.get("feature_keys") or [])
+    blob = json.dumps(hp, default=str).lower()
+    return (
+        hp.get("measure") == "price_only_beta_neutral_residual_drawdown_depth_duration_shock_mean_reversion"
+        and int(hp.get("beta_window") or 0) == BETA_WINDOW
+        and int(hp.get("beta_min_window") or 0) == BETA_MIN_WINDOW
+        and int(hp.get("zlb_bars") or 0) == ZLB_BARS
+        and int(hp.get("placebo_seed") or 0) == PLACEBO_SEED
+        and list(hp.get("lookbacks") or []) == list(LOOKBACKS)
+        and set(MEASURES).issubset(set(measures))
+        and list(hp.get("feature_keys") or []) == list(FEATURE_KEYS)
+        and list(hp.get("signals_dev") or []) == list(SIGNALS_DEV)
+        and list(hp.get("signals_placebo") or []) == list(SIGNALS_PLACEBO)
+        and hp.get("placebo") == "runner_per_asset_iid_permute_of_finite_resid_e"
+        and "rdd_asym" in blob and "rdd_depth" in blob
+        and not any(f in blob for f in FORBIDDEN_MARKERS)
+    )
+
+
+def _shard_check(args: tuple) -> dict:
+    sym, path, expected_sha, expected_bytes, ref = args
+    out = {"symbol": sym, "path": str(path), "ok": False}
+    print(f"[C90 preflight] checking {sym} ...", file=sys.stderr, flush=True)
+    try:
+        p = Path(path)
+        if not p.exists():
+            out["error"] = "missing"
+            return out
+        actual_sha = sha256_file(p)
+        nbytes = p.stat().st_size
+        out["sha_ok"] = actual_sha == expected_sha
+        out["bytes"] = int(nbytes)
+        out["size_ok"] = nbytes == int(expected_bytes)
+        out["under_push_limit"] = bool(nbytes < PUSH_LIMIT_BYTES)
+        if not (out["sha_ok"] and out["size_ok"] and out["under_push_limit"]):
+            out["error"] = "sha/size/push-limit mismatch"
+            return out
+        with np.load(p) as z:
+            keys = set(z.files)
+            if keys != EXPECTED_KEYS:
+                out["error"] = (f"key set mismatch: missing={sorted(EXPECTED_KEYS-keys)} "
+                                f"extra={sorted(keys-EXPECTED_KEYS)}")
+                return out
+            idx = np.asarray(z["index_ms"], dtype="int64")
+            pc = np.asarray(z["perp_close"], dtype="float64")
+            lp = np.asarray(z["log_price"], dtype="float64")
+            lr = np.asarray(z["log_return"], dtype="float64")
+            beta = np.asarray(z["beta"], dtype="float64")
+            e = np.asarray(z["resid_e"], dtype="float64")
+            ep = np.asarray(z["resid_e_placebo"], dtype="float64")
+            n = len(idx)
+            if not (n > 0 and all(len(a) == n for a in (pc, lp, lr, beta, e, ep))):
+                out["error"] = "length mismatch"
+                return out
+            if not (np.isfinite(pc).all() and (pc > 0).all()):
+                out["error"] = "perp_close non-finite/non-positive"
+                return out
+            if not np.isfinite(lp).all():
+                out["error"] = "log_price non-finite"
+                return out
+            if not np.allclose(lp, np.log(pc), rtol=0.0, atol=1e-5):
+                out["error"] = "log_price != log(perp_close)"
+                return out
+            if not np.isfinite(lr).all():
+                out["error"] = "log_return non-finite"
+                return out
+            ref_lr = np.empty_like(lr)
+            ref_lr[0] = 0.0
+            ref_lr[1:] = np.log(pc[1:]) - np.log(pc[:-1])
+            max_lr_diff = float(np.max(np.abs(lr - ref_lr))) if n else 0.0
+            out["log_return_max_abs_diff"] = max_lr_diff
+            if max_lr_diff > 1e-6:
+                out["error"] = "log_return != diff(log(perp_close))"
+                return out
+            if not np.isfinite(e).all() or not np.isfinite(ep).all():
+                out["error"] = "resid_e/resid_e_placebo non-finite"
+                return out
+
+            max_feat_diff = 0.0
+            bad_keys = []
+            warmup_report = {}
+            for k in FEATURE_KEYS:
+                arr = np.asarray(z[k], dtype="float64")
+                measure, L = k.rsplit("_L", 1)
+                L = int(L)
+                if arr.shape != (n,):
+                    bad_keys.append(f"{k}:shape")
+                    continue
+                expected_nan = L - 1
+                observed_nan = int((~np.isfinite(arr)).sum())
+                if observed_nan != expected_nan:
+                    bad_keys.append(f"{k}:nan_count {observed_nan}!={expected_nan}")
+                if not np.isnan(arr[:expected_nan]).all():
+                    bad_keys.append(f"{k}:warmup_not_nan")
+                if np.isnan(arr[expected_nan:]).any():
+                    bad_keys.append(f"{k}:interior_nan")
+                ref_arr = ref[k]
+                finite = np.isfinite(arr)
+                if finite.any():
+                    diff = float(np.max(np.abs(arr[finite] - ref_arr[finite])))
+                    max_feat_diff = max(max_feat_diff, diff)
+                warmup_report[k] = {
+                    "measure": measure, "lookback": L, "lag": 0,
+                    "expected_nan": expected_nan, "observed_nan": observed_nan,
+                    "nan_fraction": round(observed_nan / n, 9),
+                    "finite_fraction": round(float(np.isfinite(arr).mean()), 9),
+                    "ok": bool(observed_nan == expected_nan),
+                }
+            out["log_price_ok"] = True
+            out["log_return_max_abs_diff"] = max_lr_diff
+            out["residual_drawdown_max_abs_diff"] = max_feat_diff
+            out["bad_keys"] = bad_keys
+            out["warmup"] = warmup_report
+            out["ok"] = bool(not bad_keys and max_feat_diff <= 2e-5
+                             and all(v["ok"] for v in warmup_report.values()))
+            if out["ok"]:
+                out.pop("error", None)
+            else:
+                out["error"] = "feature/warmup/recompute mismatch"
+        return out
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = f"exception: {exc}"
+        return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true")
+    parser.parse_args()
+
+    checks: dict = {}
+    blocked: list[str] = []
+
+    if not CACHE_META.exists():
+        print(json.dumps({"ready": False,
+                          "blocked_reasons": ["C90 panel meta missing"]}, indent=2))
+        return 1
+    try:
+        meta = json.loads(CACHE_META.read_text())
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"ready": False,
+                          "blocked_reasons": [f"C90 panel meta unreadable: {exc}"]},
+                         indent=2))
+        return 1
+
+    shard_sha_meta = meta.get("shard_sha256") or {}
+    shard_bytes_meta = meta.get("shard_bytes") or {}
+
+    # ---- shard integrity / manifest ----
+    manifest = {s: shard_sha_meta[s] for s in sorted(shard_sha_meta)}
+    manifest_sha = sha256_bytes(json.dumps(manifest, sort_keys=True).encode())
+    checks["manifest"] = {"expected": meta.get("manifest_sha256"), "actual": manifest_sha,
+                          "ok": bool(manifest_sha == meta.get("manifest_sha256"))}
+    if manifest_sha != meta.get("manifest_sha256"):
+        blocked.append("C90 shard manifest sha mismatch")
+
+    shard_ok = True
+    shard_detail = {}
+    max_shard = 0
+    for s, expected_sha in shard_sha_meta.items():
+        sp = CACHE_DIR / f"{s}.npz"
+        if not sp.exists():
+            shard_detail[s] = {"exists": False, "ok": False}
+            shard_ok = False
+            continue
+        actual = sha256_file(sp)
+        nbytes = sp.stat().st_size
+        max_shard = max(max_shard, nbytes)
+        ok = bool(actual == expected_sha
+                  and nbytes == int(shard_bytes_meta.get(s, -1))
+                  and nbytes < PUSH_LIMIT_BYTES)
+        shard_detail[s] = {"exists": True, "sha_ok": actual == expected_sha,
+                           "bytes": int(nbytes),
+                           "under_push_limit": bool(nbytes < PUSH_LIMIT_BYTES),
+                           "ok": ok}
+        shard_ok &= ok
+    total_shard_bytes = sum(int(v) for v in shard_bytes_meta.values())
+    checks["shards"] = {"n_shards": len(shard_sha_meta), "ok": bool(shard_ok),
+                       "total_shard_bytes": int(total_shard_bytes),
+                       "max_shard_bytes": int(max_shard),
+                       "detail": shard_detail}
+    if not shard_ok:
+        blocked.append("one or more C90 shards missing / sha or size mismatch / over push limit")
+
+    # ---- meta flags / params / grid ----
+    hp = meta.get("c90_params", {}) or {}
+    flags_ok = (
+        meta.get("interval") == EXPECTED_INTERVAL
+        and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
+        and int(meta.get("source_campaign") or 0) == EXPECTED_SOURCE_CAMPAIGN
+        and meta.get("source_cache") == EXPECTED_SOURCE_CACHE
+        and meta.get("network_ingest") is False
+        and meta.get("resample") is False
+        and int(meta.get("n_symbols") or 0) >= N_SYMBOLS
+        and meta.get("real_data_only") is True
+        and meta.get("fabricated_data") is False
+        and meta.get("fetch_real_data_only") is True
+        and meta.get("fetch_fabricated_data") is False
+        and meta.get("executed_fills") is False
+        and meta.get("under_push_limit") is True
+        and meta.get("under_cache_budget") is True
+        and int(meta.get("max_shard_bytes") or 0) < PUSH_LIMIT_BYTES
+        and int(meta.get("total_shard_bytes") or 0) < CACHE_BUDGET_BYTES
+        and int(meta.get("n_grid_bars") or 0) == N_BARS_EXPECTED
+        and meta.get("fields") == EXPECTED_KEYS_LIST
+        and _params_ok(hp)
+    )
+    checks["meta"] = {
+        "interval": meta.get("interval"),
+        "source_interval": meta.get("source_interval"),
+        "source_campaign": meta.get("source_campaign"),
+        "source_cache": meta.get("source_cache"),
+        "network_ingest": meta.get("network_ingest"),
+        "resample": meta.get("resample"),
+        "n_symbols": meta.get("n_symbols"),
+        "n_grid_bars": meta.get("n_grid_bars"),
+        "real_data_only": meta.get("real_data_only"),
+        "fabricated_data": meta.get("fabricated_data"),
+        "executed_fills": meta.get("executed_fills"),
+        "storage": meta.get("storage"),
+        "fields": meta.get("fields"),
+        "c90_params": hp,
+        "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
+        "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
+        "under_push_limit": meta.get("under_push_limit"),
+        "under_cache_budget": meta.get("under_cache_budget"),
+        "manifest_sha256": meta.get("manifest_sha256"),
+        "ok": bool(flags_ok),
+    }
+    if not flags_ok:
+        blocked.append("C90 meta flags/interval/source/no-network/no-resample/"
+                       "size/fields/params mismatch")
+
+    # ---- grid + per-symbol shards (recompute beta/e/placebo/measures) ----
+    symbols = list(meta.get("symbols") or [])
+    n_grid = int(meta.get("n_grid_bars") or 0)
+    grid_start = meta.get("grid_start_utc")
+    grid_end = meta.get("grid_end_utc")
+    in_window = bool(str(grid_start).startswith(WINDOW_START)
+                    and str(grid_end).startswith(WINDOW_END))
+    checks["grid"] = {
+        "n_symbols": len(symbols),
+        "symbols": symbols,
+        "n_grid_bars": n_grid,
+        "grid_start_utc": grid_start,
+        "grid_end_utc": grid_end,
+        "in_window": in_window,
+    }
+    if n_grid != N_BARS_EXPECTED:
+        blocked.append(f"C90 n_grid_bars {n_grid} != {N_BARS_EXPECTED}")
+    if len(symbols) != N_SYMBOLS:
+        blocked.append(f"C90 has {len(symbols)} symbols (< {N_SYMBOLS} required)")
+    if not in_window:
+        blocked.append("C90 grid not in 2023-01..2025-12 window")
+
+    # load aligned matrices and fresh-reference everything
+    ref_lr = np.empty((len(symbols), n_grid), dtype=np.float64)
+    ref_beta = np.empty_like(ref_lr)
+    ref_e = np.empty_like(ref_lr)
+    ref_ep = np.empty_like(ref_lr)
+    ref_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
+    grid_ref = None
+    for i, s in enumerate(symbols):
+        with np.load(CACHE_DIR / f"{s}.npz") as z:
+            idx = np.asarray(z["index_ms"], dtype="int64")
+            if grid_ref is None:
+                grid_ref = idx
+            elif not np.array_equal(idx, grid_ref):
+                blocked.append(f"C90 grid mismatch for {s}")
+            ref_lr[i] = np.asarray(z["log_return"], dtype=np.float64)
+            ref_beta[i] = np.asarray(z["beta"], dtype=np.float64)
+            ref_e[i] = np.asarray(z["resid_e"], dtype=np.float64)
+            ref_ep[i] = np.asarray(z["resid_e_placebo"], dtype=np.float64)
+            for k in FEATURE_KEYS:
+                ref_features[s][k] = np.asarray(z[k], dtype=np.float64)
+    market = np.mean(ref_lr, axis=0)
+    beta_fresh = core.rolling_beta(ref_lr, market, window=BETA_WINDOW,
+                                  min_window=BETA_MIN_WINDOW)
+    e_fresh = core.resid_returns(ref_lr, market, beta_fresh)
+    ep_fresh = core._iid_permuted_matrix(e_fresh, PLACEBO_SEED)
+    b_diff = float(np.nanmax(np.abs(beta_fresh - ref_beta))) if np.isfinite(beta_fresh).any() else 0.0
+    e_diff = float(np.max(np.abs(e_fresh - ref_e)))
+    ep_diff = float(np.max(np.abs(ep_fresh - ref_ep)))
+    checks["recompute"] = {
+        "beta_max_abs_diff": b_diff,
+        "resid_e_max_abs_diff": e_diff,
+        "resid_e_placebo_max_abs_diff": ep_diff,
+        "ok": bool(b_diff <= 1e-5 and e_diff <= 1e-5 and ep_diff <= 1e-5),
+    }
+    if not checks["recompute"]["ok"]:
+        blocked.append("C90 beta/resid_e/resid_e_placebo do not match fresh recomputation")
+
+    # fresh real measure panels from the recomputed residual returns
+    fresh_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
+    for L in LOOKBACKS:
+        feats = core.rdd_measures_from_e(e_fresh, int(L))
+        for i, s in enumerate(symbols):
+            for m in MEASURES:
+                fresh_features[s][f"{m}_L{L}"] = feats[m][i]
+    max_feat_diff = 0.0
+    bad_feat_keys = []
+    for s in symbols:
+        for k in FEATURE_KEYS:
+            arr = ref_features[s][k]
+            ref_arr = fresh_features[s][k]
+            finite = np.isfinite(arr)
+            if finite.any():
+                max_feat_diff = max(max_feat_diff,
+                                   float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
+            if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
+                bad_feat_keys.append(f"{s}:{k}:nan_pattern")
+    checks["measure_recompute"] = {
+        "max_abs_diff": max_feat_diff,
+        "nan_pattern_mismatches": bad_feat_keys[:10],
+        "n_nan_pattern_mismatches": len(bad_feat_keys),
+        "ok": bool(max_feat_diff <= 2e-5 and not bad_feat_keys),
+    }
+    if not checks["measure_recompute"]["ok"]:
+        blocked.append("C90 rdd measure panels do not match fresh recomputation")
+
+    # ---- per-symbol shards (integrity/warmup/recompute) ----
+    jobs = [(s, str(CACHE_DIR / f"{s}.npz"), shard_sha_meta.get(s),
+             int(shard_bytes_meta.get(s, -1)), fresh_features[s]) for s in symbols]
+    per_symbol = {}
+    for j in jobs:
+        r = _shard_check(j)
+        per_symbol[r["symbol"]] = r
+    all_ok = all(v.get("ok") is True for v in per_symbol.values())
+    checks["per_symbol"] = {"n_symbols": len(per_symbol), "ok": bool(all_ok),
+                           "detail": per_symbol}
+    if not all_ok:
+        blocked.append("one or more C90 shards failed grid/integrity/warmup/recompute checks")
+
+    # ---- provenance ----
+    prov_ok = CACHE_PROV.exists()
+    prov_detail = {"path": str(CACHE_PROV), "exists": bool(prov_ok), "ok": False}
+    if prov_ok:
+        try:
+            prov = json.loads(CACHE_PROV.read_text())
+            meta_sha_ok = prov.get("meta_sha256") == sha256_file(CACHE_META)
+            prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}
+            prov_sha_ok = (sha256_bytes(json.dumps(prov_wo_hash, indent=2).encode())
+                           == prov.get("provenance_sha256"))
+            prov_text = json.dumps(prov, default=str).lower()
+            prov_detail.update({
+                "meta_sha256": prov.get("meta_sha256"),
+                "meta_sha_ok": bool(meta_sha_ok),
+                "provenance_sha256": prov.get("provenance_sha256"),
+                "provenance_sha_ok": bool(prov_sha_ok),
+                "source_campaign": prov.get("campaign"),
+                "asym_identity_recorded": ("rdd_asym" in prov_text and "rdd_depth" in prov_text),
+                "ok": bool(meta_sha_ok and prov_sha_ok),
+            })
+        except Exception as exc:  # noqa: BLE001
+            prov_detail["error"] = f"exception: {exc}"
+    checks["provenance"] = prov_detail
+    if not prov_detail.get("ok"):
+        blocked.append("C90 panel provenance json missing / sha mismatch")
+    if not prov_detail.get("asym_identity_recorded"):
+        blocked.append("C90 provenance does not record the rdd_asym/rdd_depth identity")
+
+    # ---- required scripts present ----
+    required = [
+        "scripts/build_c90_residual_drawdown_features.py",
+        "scripts/c90_residual_drawdown_core.py",
+        "scripts/run_c90_residual_drawdown_xsec_oos.py",
+        "scripts/selftest_c90.py",
+        "scripts/preflight_c90.py",
+    ]
+    script_checks = {rel: (ROOT / rel).exists() for rel in required}
+    checks["scripts"] = {"required": required, "ok": all(script_checks.values()),
+                        "present": script_checks}
+    if not all(script_checks.values()):
+        blocked.append("one or more C90 required scripts missing")
+
+    ready = not blocked
+    result = {
+        "ready": ready,
+        "real_data_only": True,
+        "fabricated_data": False,
+        "executed_fills": False,
+        "campaign": 90,
+        "part": "preflight",
+        "checks": checks,
+        "blocked_reasons": blocked,
+    }
+    print(json.dumps(result, indent=2, default=core.jdefault))
+    return 0 if ready else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
