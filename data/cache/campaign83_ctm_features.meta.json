@@ -1,0 +1,89 @@
+{
+  "generated_at_utc": "20261225T095233Z",
+  "campaign": 83,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign83_ctm_5m.meta.json",
+  "source_panel_meta_sha256": "97667fe52b11e86cdada58b30b81c848b286bffc4539482b314c3ba2e36e353c",
+  "source_panel_provenance_sha256": "d482355cd64ba6a75db2501c33c06470b1f64ebb5474b3c8ec495c48627c51d5",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "feature_keys": [
+    "ctm_real_L60",
+    "ctm_real_L120",
+    "ctm_real_L240",
+    "ctm_real_L480",
+    "ctm_real_L960",
+    "ctm_real_L1920"
+  ],
+  "signals_dev": [
+    "ctm_z_real",
+    "ctm_abs_dev_real",
+    "ctm_volnorm_real",
+    "ctm_rel_real"
+  ],
+  "signals_placebo": [
+    "ctm_z_placebo",
+    "ctm_abs_dev_placebo",
+    "ctm_volnorm_placebo",
+    "ctm_rel_placebo"
+  ],
+  "c83_params": {
+    "measure": "cross_sectional_close_to_trailing_median_ratio_deviation_mean_reversion",
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "warmup_policy": "ctm_real_L has NaN for t<L-1 and finite (no interior/gap NaN) for t>=L-1",
+    "ctm_definition": "close-to-trailing-median ratio ctm_i[t,L]=close_i[t]/median(close_i over [t-L+1,t]); NaN for t<L-1, finite for t>=L-1",
+    "measures": [
+      "ctm_z",
+      "ctm_abs_dev",
+      "ctm_volnorm",
+      "ctm_rel"
+    ],
+    "signals_dev": [
+      "ctm_z_real",
+      "ctm_abs_dev_real",
+      "ctm_volnorm_real",
+      "ctm_rel_real"
+    ],
+    "signals_placebo": [
+      "ctm_z_placebo",
+      "ctm_abs_dev_placebo",
+      "ctm_volnorm_placebo",
+      "ctm_rel_placebo"
+    ],
+    "placebo_seed": 20261710,
+    "placebo": "runner_per_asset_iid_permute_of_finite_ctm_per_L",
+    "standardization": "runner causal trailing z of ctm_i (close-to-trailing-median ratio) over lookback L; four measures {ctm_z, ctm_abs_dev, ctm_volnorm, ctm_rel} for real + iid-permuted-placebo ctm (seed 20261710-derived, per-L deterministic), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade close-to-median deviation = mean reversion; dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "63f809acc2ef065431a39c4507860e80b37aff4e3784ab3db955eee99592b3bb",
+  "feature_meta_sha256": "3593bccf19722ceae683e2d8e2ba196167709209c7b1bbaf88b7d0ae791eae4d"
+}
