@@ -1,0 +1,90 @@
+{
+  "generated_at_utc": "20261225T101744Z",
+  "campaign": 84,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign84_midrange_5m.meta.json",
+  "source_panel_meta_sha256": "e7c6cf0ad90eae951f381ce1912a859e9a35eda5608691682baa00254f722c2b",
+  "source_panel_provenance_sha256": "63362b79faa5620f93ac6122767b30b3f17378d32d7c5b0e1377dc84b8a1105e",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "feature_keys": [
+    "mr_real_L60",
+    "mr_real_L120",
+    "mr_real_L240",
+    "mr_real_L480",
+    "mr_real_L960",
+    "mr_real_L1920"
+  ],
+  "signals_dev": [
+    "mr_z_real",
+    "mr_abs_dev_real",
+    "mr_volnorm_real",
+    "mr_rel_real"
+  ],
+  "signals_placebo": [
+    "mr_z_placebo",
+    "mr_abs_dev_placebo",
+    "mr_volnorm_placebo",
+    "mr_rel_placebo"
+  ],
+  "c84_params": {
+    "measure": "cross_sectional_close_to_trailing_midrange_ratio_deviation_mean_reversion",
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "warmup_policy": "mr_real_L has NaN for t<L-1 and finite (no interior/gap NaN) for t>=L-1",
+    "mr_definition": "close-to-trailing-midrange ratio mr_i[t,L]=close_i[t]/midrange(close_i over [t-L+1,t]); NaN for t<L-1, finite for t>=L-1",
+    "midrange_definition": "mid_i[t,L]=(max_i[t,L]+min_i[t,L])/2 is the causal trailing midrange where max_i[t,L]=max(close_i[u] for u in [t-L+1,t]) and min_i[t,L]=min(close_i[u] for u in [t-L+1,t]) (causal trailing running max/min close; C70 panel carries perp_close only, no separate field), incl. t",
+    "measures": [
+      "mr_z",
+      "mr_abs_dev",
+      "mr_volnorm",
+      "mr_rel"
+    ],
+    "signals_dev": [
+      "mr_z_real",
+      "mr_abs_dev_real",
+      "mr_volnorm_real",
+      "mr_rel_real"
+    ],
+    "signals_placebo": [
+      "mr_z_placebo",
+      "mr_abs_dev_placebo",
+      "mr_volnorm_placebo",
+      "mr_rel_placebo"
+    ],
+    "placebo_seed": 20261710,
+    "placebo": "runner_per_asset_iid_permute_of_finite_mr_per_L",
+    "standardization": "runner causal trailing z of mr_i (close-to-trailing-midrange ratio) over lookback L; four measures {mr_z, mr_abs_dev, mr_volnorm, mr_rel} for real + iid-permuted-placebo mr (seed 20261710-derived, per-L deterministic), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade close-to-midrange deviation = mean reversion; dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "fe07a65c219007c552bdd3de0cfaa6064bc7e57be2716298322618fcb4fbdff3",
+  "feature_meta_sha256": "c30695f6bb4ae9ebd2ac08acb5494537179926b9f6f7ba0d14d00e1f29052f9a"
+}

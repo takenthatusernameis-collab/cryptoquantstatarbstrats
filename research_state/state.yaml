@@ -12776,6 +12776,62 @@ c83_metrics_sha256: 808323af72582710c6a9348db59580d4715377028f09462694cb311e3a8c
 c83_artifact: reports/campaign83_ctm_summary_20261225T100102Z.json
 c83_artifact_sha256: d8b3587ba2efbc6941af8a5603ba2a6875a588ae683a78a0788e35f954dc36ee
 c83_sweep_finished_at_utc: 2026-12-25T10:01:02Z
+
+# --- C83 completion (full literal 2592-config costed OOS sweep DONE 20261225T100102Z) ---
+# This appended block is authoritative for C83 (last duplicate top-level key wins); the earlier
+# c83_status block above is superseded by the complete SHAs/verification below.
+c83_status: COMPLETE_FORMAL_NEGATIVE
+c83_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c83_edge_proven: false
+c83_oos_edge_proven: false
+c83_n_trials: 2592
+c83_grid: 2592
+c83_panel: data/cache/campaign70_tailrisk_5m/
+c83_derived_panel: data/cache/campaign83_ctm_5m/
+c83_family: cross_sectional_close_to_trailing_median_ratio_deviation_mean_reversion
+c83_pre_specified: true
+c83_scripts_built: true
+c83_selftest_ok: true
+c83_preflight_ok: true
+c83_preflight_blocked_reasons: []
+c83_full_literal_sweep: true
+c83_full_sweep_mandatory: true
+c83_no_smoke_evidence: true
+c83_valid_real_edge_test: true
+c83_dominant_signal: ctm_z_real
+c83_dominant_share: -16.05380066321339
+c83_binding_constraint: multiple_testing
+c83_stability_pass: false
+c83_mde_pass: false
+c83_attribution_ok: false
+c83_any_exposure: true
+c83_all_cost_slices_positive: false
+c83_beats_bh: false
+c83_n_survive_holm: 0
+c83_n_survive_bh: 0
+c83_n_survive_both: 0
+c83_metrics_path: data/cache/campaign83_ctm_metrics.npz
+c83_metrics_sha256: 808323af72582710c6a9348db59580d4715377028f09462694cb311e3a8c7149
+c83_features_path: data/cache/campaign83_ctm_features.npz
+c83_features_sha256: 63f809acc2ef065431a39c4507860e80b37aff4e3784ab3db955eee99592b3bb
+c83_artifact: reports/campaign83_ctm_summary_20261225T100102Z.json
+c83_artifact_sha256: d8b3587ba2efbc6941af8a5603ba2a6875a588ae683a78a0788e35f954dc36ee
+c83_sweep_runner: scripts/run_c83_ctm_xsec_oos.py
+c83_sweep_script_sha256: e3a348a71702d2115260883b7c556e541ee11f6b54c20be5f6d4d7b4a5efc32a
+c83_build_script_sha256: 17d97f571c95d7e3606147711bd07e38a3b3730a4d0ee9bb8bbdc06b63427bc0
+c83_preflight_script_sha256: a52cb41fe8f40bfdbbb20b903048f6301424a84c507db55c96c57de1f8ded3c9
+c83_selftest_script_sha256: 1270dec8941d07d7beef0a8a7f245925008c552283cd1a5700dfbf90c992fc26
+c83_sweep_finished_at_utc: '2026-12-25T10:01:02Z'
+c83_reports_sha256:
+  binding_constraint: 0fd9594e7a71921417e55258e45f61a1c74e3a4052b02561ab3f9b1ccbc7064e
+  oos_sweep: 70351a7549c87cf24e83b6d32f330bf89b0ef272776d3f490b282db46eda5f1d
+  summary: d8b3587ba2efbc6941af8a5603ba2a6875a588ae683a78a0788e35f954dc36ee
+  tradable_edge_registry: c8c3997838329844774922c3245468f6f64e01e33947b519654a44905a3fd9b8
+  verdict: f8afdfaf0bf28672afcc0c1822d9ccf2ee18cb5114c8ae79b35423d292451aea
+c83_verified_at_utc: '2026-12-25T10:05:09Z'
+c83_session_update: 'C83 DONE 20261225T100102Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; dominant ctm_z_real share -16.05380066321339, binding multiple_testing, oos_edge_proven=false, verdict RETRACTED; n_survive holm/bh/both=0/0/0; exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false).'
 active_campaign: C84
 next_campaign: C84
 latest_campaign_done: C83
+updated_at_utc: '2026-12-25T10:05:09Z'
+handoff_refreshed_at_utc: '2026-12-25T10:05:09Z'
