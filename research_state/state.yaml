@@ -12685,3 +12685,62 @@ next_campaign: C82
 latest_campaign_done: C81
 updated_at_utc: '2026-12-25T08:35:00Z'
 handoff_refreshed_at_utc: '2026-12-25T08:35:00Z'
+
+
+# --- C82 status block (appended 2026-12-25T09:07:30Z) ---
+c82_pre_specified: true
+c82_pre_specified_updated: 'C82 -- Cross-Sectional Intraday Rolling Close-to-Low Ratio Deviation Mean Reversion (l2c_z/l2c_abs_dev/l2c_volnorm/l2c_rel), a GENUINELY NEW price-only stat-arb family distinct from every C1-C81 campaign on the same real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/. NOT C81 close-to-high ratio, NOT C80 drawdown-depth-from-running-peak, NOT C79 trailing-TWAP, NOT C78 sign-run-length, NOT C77 lag-1 sign-continuation, NOT C76 market-model residual-RETURN, NOT C75 linear-detrend residual, NOT C74 range-position, NOT C73 realized-vol-deviation, NOT C72 price-level rank-dev (degenerate), NOT C71 price-level median-dev, NOT C70 tail-risk/ES-spread, NOT any quote-volume/legacy block. PRE-STATED HYPOTHESIS fixed before seeing any OOS results: persistent cross-sectional deviation of each asset close from its causal trailing low (close/low ratio, >=1) is followed by short-term cross-sectional reversion; fading assets with the strongest close-to-low deviation yields positive net OOS after costs. Mechanic: per bar t/asset i causal log return r_i[t]=log_p_i[t]-log_p_i[t-1]; causal trailing running min low_i[t,L]=min(close over [t-L+1,t]); close-to-low ratio l2c_i[t,L]=close_i[t]/low_i[t,L] (>=1); four causal trailing measures over lookback L: l2c_z=z(l2c over L), l2c_abs_dev=|l2c_z|, l2c_volnorm=l2c_z/trailing_std(l2c_z over L), l2c_rel=l2c_z/trailing_mean(|l2c_z| over L); cross-sectional rank_z across N=10 assets per bar; iid-permuted placebo seed 20261710 per signal (iid-permute l2c_i within asset preserving marginal while destroying serial/low structure; recompute all measures). 8 DEV signals = 4 measures x {real, iid-permuted-placebo}. WF 12/3/3; cost grid {0.0004,0.0007,0.0010} x slips {0.0,0.0001,0.0002} x cost variants {taker,maker_blend}. FULL literal 2592-config grid: 4 close-to-low measures {l2c_z, l2c_abs_dev, l2c_volnorm, l2c_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign70_tailrisk_5m/ (real Binance 5m USDT-M perp closes, real_data_only=true, fabricated_data=false). NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c82_l2c_xsec_oos.py; build scripts/build_c82_l2c_features.py; preflight scripts/preflight_c82.py; selftest scripts/selftest_c82.py. FULL literal 2592-config costed OOS sweep executed 2026-12-25T09:06:46Z; confirm reports with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c82_status + all SHAs in research_state/state.yaml (active_campaign:C83 next_campaign:C83 latest_campaign_done:C82 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep.'
+c82_grid: 2592
+c82_panel: data/cache/campaign70_tailrisk_5m/
+c82_derived_panel: data/cache/campaign82_l2c_5m/
+c82_status: COMPLETE_FORMAL_NEGATIVE
+c82_verdict: RETRACTED
+c82_edge_proven: false
+c82_oos_edge_proven: false
+c82_n_trials: 2592
+c82_full_literal_sweep: true
+c82_valid_real_edge_test: true
+c82_full_sweep_mandatory: true
+c82_no_smoke_evidence: true
+c82_scripts_built: true
+c82_selftest_ok: true
+c82_preflight_ok: true
+c82_preflight_blocked_reasons: []
+c82_family: cross_sectional_close_to_low_ratio_deviation_mean_reversion
+c82_dominant_signal: l2c_rel_real
+c82_dominant_share: -18.846054460810745
+c82_binding_constraint: multiple_testing
+c82_stability_pass: false
+c82_mde_pass: false
+c82_attribution_ok: false
+c82_any_exposure: true
+c82_all_cost_slices_positive: false
+c82_beats_bh: false
+c82_n_survive_holm: 0
+c82_n_survive_bh: 0
+c82_n_survive_both: 0
+c82_metrics_sha256: 85016738793c655c26b17d26747b13c8f2182235e3cb6c49a235891519a13d64
+c82_metrics_path: data/cache/campaign82_l2c_metrics.npz
+c82_features_path: data/cache/campaign82_l2c_features.npz
+c82_features_sha256: 8d3a09ebd4d89831586884726a153c01d9e912dabc9be3adad359e7fff26646a
+c82_artifact: reports/campaign82_l2c_summary_20261225T090646Z.json
+c82_artifact_sha256: 1b8b3400501252f471057525a4c10c32ba174325a21b8ccd279dff9165cf4195
+c82_sweep_runner: scripts/run_c82_l2c_xsec_oos.py
+c82_sweep_script_sha256: a557b8b3339c7ecbf4715956bba40299e80cfbea672abcdbf6649bc15fc4c72e
+c82_build_script_sha256: f4565492a8932b53be337e617e043e0de8b8f2dcdda3c80aeb12a550c13c27dd
+c82_preflight_script_sha256: fc00aec1063f65272758565e3faf09d24fa07f053882b083597f23fa6bcef892
+c82_selftest_script_sha256: 2941395ef7d14c00e159abddc052bae3955ede8fc54103b52403aae5c46fcf42
+c82_sweep_finished_at_utc: '2026-12-25T09:06:46Z'
+c82_reports_sha256:
+  binding_constraint: 70013b90d02971a630ff5a0de5109508727356c0c8286d87a75bdb2127c1c11a
+  oos_sweep: 258fde9c8607d29b40143fb3758105996e13284ccb81cc65b2bf9b304011d706
+  summary: 1b8b3400501252f471057525a4c10c32ba174325a21b8ccd279dff9165cf4195
+  tradable_edge_registry: bb05f4554d6864dcb70ef0fd56974c29d69573e7fe2f987c62d55f4800b1c1e6
+  verdict: cbef0d1a9d2a21ec2d30aeb93c09a4a978fe4d1243f92a104f65ff0ef8251903
+c82_verified_at_utc: '2026-12-25T09:07:30Z'
+c82_session_update: 'C82 DONE 20261225T090646Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; dominant l2c_rel_real share -18.846054460810745, binding multiple_testing, oos_edge_proven=false, verdict RETRACTED; n_survive holm/bh/both=0/0/0; exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false).'
+active_campaign: C83
+next_campaign: C83
+latest_campaign_done: C82
+updated_at_utc: '2026-12-25T09:07:30Z'
+handoff_refreshed_at_utc: '2026-12-25T09:07:30Z'

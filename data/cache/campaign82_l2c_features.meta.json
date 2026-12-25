@@ -1,0 +1,89 @@
+{
+  "generated_at_utc": "20261225T090112Z",
+  "campaign": 82,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign82_l2c_5m.meta.json",
+  "source_panel_meta_sha256": "5a4269afc4b9f6e30ccb6cac3430b474b324766d1c0e7ff6e96669d85dfa7276",
+  "source_panel_provenance_sha256": "7a8858dd039e51b175ee002deff2cc3ea00cb4c7e417461ee8fedeefe21dc8bd",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "feature_keys": [
+    "l2c_real_L60",
+    "l2c_real_L120",
+    "l2c_real_L240",
+    "l2c_real_L480",
+    "l2c_real_L960",
+    "l2c_real_L1920"
+  ],
+  "signals_dev": [
+    "l2c_z_real",
+    "l2c_abs_dev_real",
+    "l2c_volnorm_real",
+    "l2c_rel_real"
+  ],
+  "signals_placebo": [
+    "l2c_z_placebo",
+    "l2c_abs_dev_placebo",
+    "l2c_volnorm_placebo",
+    "l2c_rel_placebo"
+  ],
+  "c82_params": {
+    "measure": "cross_sectional_close_to_low_ratio_deviation_mean_reversion",
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "warmup_policy": "l2c_real_L has NaN for t<L-1 and finite (no interior/gap NaN) for t>=L-1",
+    "l2c_definition": "close-to-low ratio l2c_i[t,L]=close_i[t]/min(close_i over [t-L+1,t]); NaN for t<L-1, finite for t>=L-1",
+    "measures": [
+      "l2c_z",
+      "l2c_abs_dev",
+      "l2c_volnorm",
+      "l2c_rel"
+    ],
+    "signals_dev": [
+      "l2c_z_real",
+      "l2c_abs_dev_real",
+      "l2c_volnorm_real",
+      "l2c_rel_real"
+    ],
+    "signals_placebo": [
+      "l2c_z_placebo",
+      "l2c_abs_dev_placebo",
+      "l2c_volnorm_placebo",
+      "l2c_rel_placebo"
+    ],
+    "placebo_seed": 20261710,
+    "placebo": "runner_per_asset_iid_permute_of_finite_l2c_per_L",
+    "standardization": "runner causal trailing z of l2c_i (close-to-low ratio) over lookback L; four measures {l2c_z, l2c_abs_dev, l2c_volnorm, l2c_rel} for real + iid-permuted-placebo l2c (seed 20261710-derived, per-L deterministic), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade close-to-low ratio = mean reversion; dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "8d3a09ebd4d89831586884726a153c01d9e912dabc9be3adad359e7fff26646a",
+  "feature_meta_sha256": "43320a25f22a2fa2c62361e7b742aaa51461995be0899f09f2e16aa8b5d8754d"
+}
