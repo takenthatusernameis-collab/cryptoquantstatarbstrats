@@ -1,0 +1,75 @@
+{
+  "generated_at_utc": "20261225T021827Z",
+  "campaign": 75,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign75_detrend_5m.meta.json",
+  "source_panel_meta_sha256": "22507b18702a33573e83feb3a30b98c0101430a27f1a133d128525e420770378",
+  "source_panel_provenance_sha256": "66662a1b9ab3a9d9b8fd33e093353d0ef13f63bc87e4c34b80ce41c76678b7a5",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "real_key": "r_real",
+  "placebo_key": "r_placebo",
+  "signals_dev": [
+    "dt_z_real",
+    "dt_abs_dev_real",
+    "dt_volnorm_real",
+    "dt_rel_real"
+  ],
+  "signals_placebo": [
+    "dt_z_placebo",
+    "dt_abs_dev_placebo",
+    "dt_volnorm_placebo",
+    "dt_rel_placebo"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "c75_params": {
+    "measure": "cross_sectional_rolling_linear_detrend_local_trend_removal_residual_mean_reversion",
+    "window": 240,
+    "min_window": 32,
+    "measures": [
+      "dt_z",
+      "dt_abs_dev",
+      "dt_volnorm",
+      "dt_rel"
+    ],
+    "signals_dev": [
+      "dt_z_real",
+      "dt_abs_dev_real",
+      "dt_volnorm_real",
+      "dt_rel_real"
+    ],
+    "signals_placebo": [
+      "dt_z_placebo",
+      "dt_abs_dev_placebo",
+      "dt_volnorm_placebo",
+      "dt_rel_placebo"
+    ],
+    "placebo_seed": 20261709,
+    "placebo": "per_asset_iid_permute_of_r",
+    "standardization": "causal trailing z of within-asset rolling linear-detrend residual r over lookback L; four measures {dt_z, dt_abs_dev, dt_volnorm, dt_rel} for real + iid-permuted-placebo = eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "46bea3c245751742965a1fb5771a703ab32601691659a41b264603525b028527",
+  "feature_meta_sha256": "0291efd803ae3aee5cbe2c0ed7d264a825c93fb1486ab1beeb42b237d7e3e813"
+}

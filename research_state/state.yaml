@@ -12144,7 +12144,8 @@ c74_session_update: 'C74 DONE 20261225T020324Z (COMPLETE_FORMAL_NEGATIVE/RETRACT
 
 # C75 price-only stat-arb family (NEW, distinct from C1-C74; real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/)
 c75_priceonly_pre_specified: true
-c75_priceonly_family: 'cross-sectional rolling-mean-deviation mean reversion (new price-only stat-arb family distinct from C1-C74)'
+c75_priceonly_family: 'cross-sectional rolling linear-detrend (local-trend-removal) residual mean reversion'
+c75_priceonly_family_note: 'per-asset causal trailing OLS residual of log_price_i on time over WINDOW=240 bars (expanding min_window=32 before W): r_i[t] = log_p_i[t] - (a_i + b_i*t); four measures {detrend_z, detrend_abs_dev, detrend_volnorm, detrend_rel} x {real, iid-permuted-placebo seed 20261709} = 8 DEV signals; causal trailing z of r over lookback L, seasonal same-(weekday,tod) z, cross-sectional tercile fade (short high-residual / long low), dollar-neutral, rebalance every H bars, costs on turnover, WF 12/3/3; grid 8 x 6 lookbacks{60,120,240,480,960,1920} x 3 rebalances{1,4,12} x 3 fees{0.0004,0.0007,0.0010} x 3 slips{0.0,0.0001,0.0002} x 2 cost variants{taker,maker_blend} = 2592; panel data/cache/campaign70_tailrisk_5m/ (real 10x315648 USDT-M 5m perp_close/log_price); price-only, volume-free; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep. Distinct from C71 cross-sectional median log-price level deviation, C72 cross-sectional decile-rank deviation, C73 rolling realized-volatility deviation, C74 within-asset rolling min/max range position, C68 rolling dynamic hedge-ratio (cointegration) residual across assets, C66 vol-scaled tsmom/reversal, and C1-C63. NOT the stale legacy_c74 quote-volume block (non-evidence).'
 c75_priceonly_grid: 2592
 c75_priceonly_panel: data/cache/campaign70_tailrisk_5m/
 c75_priceonly_signals: 8
@@ -12153,6 +12154,9 @@ c75_priceonly_rebalances: [1, 4, 12]
 c75_priceonly_fees: [0.0004, 0.0007, 0.0010]
 c75_priceonly_slips: [0.0, 0.0001, 0.0002]
 c75_priceonly_cost_variants: [taker, maker_blend]
+c75_priceonly_window: 240
+c75_priceonly_min_window: 32
+c75_priceonly_placebo_seed: 20261709
 c75_priceonly_real_data_only: true
 c75_priceonly_fabricated_data: false
 c75_priceonly_pre_specified_at_utc: '2026-12-25T02:11:20Z'
