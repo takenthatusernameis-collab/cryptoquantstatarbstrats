@@ -13118,3 +13118,105 @@ latest_campaign_done: C87
 updated_at_utc: '2026-12-25T14:59:06Z'
 handoff_refreshed_at_utc: '2026-12-25T14:59:06Z'
 oos_edge_proven: false
+
+c88_status: COMPLETE_FORMAL_NEGATIVE
+c88_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c88_edge_proven: false
+c88_oos_edge_proven: false
+c88_n_trials: 2592
+c88_grid: 2592
+c88_full_literal_sweep: true
+c88_full_sweep_mandatory: true
+c88_no_smoke_evidence: true
+c88_valid_real_edge_test: true
+c88_binding_constraint: cost_slices
+c88_multiple_testing_binding: multiple_testing
+c88_all_cost_slices_positive: false
+c88_beats_bh: false
+c88_beats_bh_rule: false
+c88_any_exposure: true
+c88_dominant_signal: rsq_ac1_dev
+c88_dominant_share: -4.077862640433196
+c88_n_survive_holm: 0
+c88_n_survive_bh: 0
+c88_n_survive_both: 0
+c88_stability_pass: false
+c88_mde_pass: false
+c88_attribution_ok: false
+c88_preflight_ok: true
+c88_selftest_ok: true
+c88_builder: scripts/build_c88_autocorr_features.py
+c88_core: scripts/c88_autocorr_core.py
+c88_runner: scripts/run_c88_autocorr_xsec_oos.py
+c88_selftest: scripts/selftest_c88.py
+c88_preflight: scripts/preflight_c88.py
+c88_sweep_runner: scripts/run_c88_autocorr_xsec_oos.py
+c88_sweep_script_sha256: f3957d713d1e97a12f401e75af8256162e898f58fba0eac61077e4727e82e916
+c88_selftest_script_sha256: be28462d571b72e8ab124eda0a50e372697ef587fb95867f64301103177efe5d
+c88_preflight_script_sha256: a7bc118020c9954b4e72db6181a213344370831dcc91a31966025e287fadaad7
+c88_build_script_sha256: a62eae09bbbcace28f7c3ffbc94fbc66beb51e2bbb36ac32970a6533beadcc7d
+c88_core_sha256: 4edd9075c5f32229ce7dfe16033920621816539702fed71cf2c678648296c08c
+c88_sweep_finished_at_utc: '2026-12-25T16:12:03Z'
+c88_verified_at_utc: '2026-12-25T16:12:03Z'
+c88_metrics_sha256: 013b93831d2530281229dbf2cb11f693ac951bcd2490c8d4e91bbc6136f87927
+c88_metrics_path: data/cache/campaign88_autocorr_metrics.npz
+c88_panel: data/cache/campaign88_autocorr_5m/
+c88_features_cache: data/cache/campaign88_autocorr_5m/ (per-asset compressed npz shards;
+  24 real keys each; derived from campaign70_tailrisk_5m)
+c88_panel_meta_sha256: c3027fe7944db60438187adae735336e768e92b4a184223b99947aa60428ca55
+c88_panel_provenance_sha256: 7f8fa9e81619d47073d879a3524193b205aaba717e8c436d67fd8842c04ded90
+c88_panel_manifest_sha256: 1cedb55efeb32915e8e8328ab29974bb39d978c18d9946fdc72a7e85251e597d
+c88_total_shard_bytes: 312049497
+c88_max_shard_bytes: 31969273
+c88_data_panel: data/cache/campaign70_tailrisk_5m (real Binance 5m USDT-M perp_close,
+  10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT;
+  315648 bars, 2023-01-01..2025-12-31; derived to campaign88_autocorr_5m; real_data_only=true,
+  fabricated_data=false; price-only perp_close, volume-free)
+c88_family: price_only_rolling_serial_correlation_shock_mean_reversion
+c88_artifact: reports/real_price_rolling_serial_correlation_shock_mr_costed_oos_20261225T161203Z.json
+c88_artifact_sha256: 9749740a0bffad5dd4b2336183d9e80ae600e3456deb058c84c3cf63805cd582
+c88_reports_sha256:
+  binding_constraint: d258a1cc95442b82a36ee650a864887150a3b132bff5f7d55f2b2b23d41c4515
+  oos_sweep: 58ef392ac969d967b155f8278af79ccca23136115169e7818e1bf4ea3ae7a853
+  summary: 4be1348afa19798310ea2efd0d68fce50bb63addac7d8dbcb378886b9e84527f
+  tradable_edge_registry: 22c47d59ef09c74fda78c41dff8039c422706b0f687b6bed2e17f9ba9f2d8251
+  verdict: c12cfe86f421593d6ea1306b3f2d7fdd1660c2080880e32f230390206c4ba218
+c88_n_assets: 10
+c88_n_bars: 315648
+c88_wf_splits: 8
+c88_cost_slices_bps:
+- 0
+- 5
+- 10
+- 20
+- 40
+c88_sweep_command: python3 scripts/run_c88_autocorr_xsec_oos.py --workers 4 (full
+  literal 2592; no --max-bars, no --no-write, no smoke/single-config substitution)
+c88_session_update: C88 real price-only rolling lag-k serial-correlation (ret_ac1/ret_ac2/rsq_ac1/rsq_ac2)
+  shock MR full literal 2592-config costed OOS sweep DONE 20261225T161203Z; n_trials=2592,
+  0/0/0 Holm/BH/both survivors, binding cost_slices, multiple_testing_binding multiple_testing,
+  exposure=true, all_cost_slices_positive=false (5/10/20/40bps negative), beats_bh=false
+  (3/8 WF windows), stability/mde/attribution false, oos_edge_proven=false, verdict
+  RETRACTED/COMPLETE_FORMAL_NEGATIVE. Dominant rsq_ac1_dev share -4.077862640433196
+  (dominant sharpe -0.483317261089319). Metrics SHA 013b93831d2530281229dbf2cb11f693ac951bcd2490c8d4e91bbc6136f87927;
+  artifact SHA 9749740a0bffad5dd4b2336183d9e80ae600e3456deb058c84c3cf63805cd582. Preflight
+  rewritten for C88 (was an unadapted C87 copy checking campaign87_dispersion_5m)
+  and READY true; builder LAGS NameError fixed; C88 cache budget raised to 400MB (total
+  312049497 bytes, max shard 31969273, per-shard 100MB push limit intact); selftest
+  banner fixed to C88, 76/76 PASSED. Builder derives from campaign70_tailrisk_5m;
+  legacy_c88_* (campaign290 spot panel) is NOT evidence.
+c88_next_action: 'C88 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all
+  C88 SHAs recorded in research_state/state.yaml. C89 is next: a genuinely new price-only
+  family distinct from C1-C88, pre-specified before coding (builder+panel/features+runner+selftest+preflight),
+  verified by py_compile/selftest/preflight, then the full literal 2592-config costed
+  OOS sweep (NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution),
+  WF 12/3/3, cost slices {0,5,10,20,40}bps, fade-correct xsec_positions (short top/long
+  bottom), fail-closed rule; use the campaign70_tailrisk_5m-derived panel, never legacy_c89_*
+  or the campaign290 spot panel. If C89 cannot be completed, record c89_status=COMPLETE_FORMAL_NEGATIVE,
+  do not claim completion, and exit with the blocker. commit ONLY if explicitly requested
+  -> EXIT SESSION.'
+
+latest_campaign_done: C88
+next_campaign: C89
+active_campaign: C89
+oos_edge_proven: false

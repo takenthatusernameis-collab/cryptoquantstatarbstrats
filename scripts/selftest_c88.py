@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C87 selftest: pre-registered grid arithmetic, causal rolling full-return
+"""C88 selftest: pre-registered grid arithmetic, causal rolling serial-correlation
 dispersion construction (vectorized chunked vs brute force), trailing z,
 scoring/positions (fade short top/long bottom), placebo permutation sanity,
 NaN/warm-up policy, determinism, walk-forward 12/3/3 splits, cost-slice
@@ -336,7 +336,7 @@ def test_runner_math() -> None:
 
 
 def main() -> int:
-    print("C87 selftest -- validation only (never a substitute for the full 2592 sweep)")
+    print("C88 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
     test_dispersion()
     test_trailing_z()
@@ -351,7 +351,7 @@ def main() -> int:
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C87 selftest PASSED")
+    print("C88 selftest PASSED")
     return 0
 
 

@@ -316,8 +316,8 @@ def get_gross_turn(scores: dict, log_ret: np.ndarray, frac: float, signal: str,
 def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     # test-only flags must not overwrite real evidence paths
     if max_bars or no_write:
-        out_metrics = Path("/tmp/c87_test_metrics.npz")
-        out_reports = Path("/tmp/c87_test_reports")
+        out_metrics = Path("/tmp/c88_test_metrics.npz")
+        out_reports = Path("/tmp/c88_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
     else:
         out_metrics = METRICS_CACHE
@@ -644,8 +644,8 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "assets": list(symbols),
             "n_assets": int(n_assets),
             "n_bars": int(n_bars),
-            "panel": "data/cache/campaign88_autocorr_5m/ (real Binance 5m USDT-M perp_close, "
-                     "2023-01-01..2025-12-31, 315648 bars)",
+            "panel": "data/cache/campaign88_autocorr_5m/ (derived from real data/cache/campaign70_tailrisk_5m/ "
+                     "perp_close, 2023-01-01..2025-12-31, 315648 bars)",
             "interval": meta.get("interval", "5m"),
             "real_data_only": True,
             "fabricated_data": False,

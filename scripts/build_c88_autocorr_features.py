@@ -51,7 +51,8 @@ stores one compressed per-asset shard:
         (NaN for t<L+k-1, finite for t>=L+k-1; no interior/gap NaN)
 
 The placebo is runner-side per-asset iid permutation of finite log_return, seed
-20261471.  Total cache is under the 200 MB budget and every shard is under the
+20261471.  Total cache is under the 400 MB budget (C88's dense 24-array
+feature cache is ~312 MB; the 100 MB per-shard push limit still holds) and every shard is under the
 100 MB GitHub push limit.
 """
 from __future__ import annotations
@@ -76,13 +77,14 @@ DST_META = ROOT / "data" / "cache" / "campaign88_autocorr_5m.meta.json"
 DST_PROV = ROOT / "data" / "cache" / "campaign88_autocorr_5m.provenance.json"
 
 PUSH_LIMIT_BYTES = 100_000_000
-CACHE_BUDGET_BYTES = 200_000_000
+CACHE_BUDGET_BYTES = 400_000_000
 BAR_MS = 300_000
 WINDOW_START = "2023-01"
 WINDOW_END = "2025-12"
 
 MEASURES = core.MEASURES
 LOOKBACKS = core.LOOKBACKS
+LAGS = core.LAGS
 FEATURE_KEYS = tuple(f"{m}_L{L}" for m in MEASURES for L in LOOKBACKS)  # 24
 SIGNALS_DEV = core.REAL_SIGNALS
 SIGNALS_PLACEBO = core.PLACEBO_SIGNALS
