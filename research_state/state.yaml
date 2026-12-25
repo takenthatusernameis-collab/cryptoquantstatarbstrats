@@ -12548,3 +12548,72 @@ c80_valid_real_edge_test: false
 c80_next_action: Implement scripts/build_c80_mdd_features.py, scripts/preflight_c80.py, scripts/selftest_c80.py, scripts/run_c80_mdd_xsec_oos.py (py_compile OK + selftest OK; smoke is validation, NOT progress), then run the FULL literal 2592-config costed OOS sweep on the real 10x315648 5m panel (NO --max-bars/NO smoke configs/NO --no-write/NO single-config substitution); confirm n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c80_status + all SHAs in research_state/state.yaml (active_campaign:C81 next_campaign:C81 latest_campaign_done:C80 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION.
 c80_full_sweep_mandatory: true
 c80_no_smoke_evidence: true
+
+# --- C80 completion (full literal 2592-config costed OOS sweep DONE 20261225T080803Z) ---
+c80_status: COMPLETE_FORMAL_NEGATIVE
+c80_verdict: RETRACTED
+c80_edge_proven: false
+c80_n_trials: 2592
+c80_grid: 2592
+c80_panel: data/cache/campaign70_tailrisk_5m/
+c80_pre_specified: drawdown_depth_from_running_peak_mean_reversion
+c80_family: cross_sectional_drawdown_depth_deviation_mean_reversion
+c80_scripts_built: true
+c80_selftest_ok: true
+c80_preflight_ok: true
+c80_preflight_blocked_reasons: []
+c80_full_literal_sweep: true
+c80_valid_real_edge_test: true
+c80_dominant_signal: mdd_z_real
+c80_dominant_share: -18.38548255956508
+c80_binding_constraint: multiple_testing
+c80_stability_pass: false
+c80_mde_pass: false
+c80_attribution_ok: false
+c80_any_exposure: true
+c80_all_cost_slices_positive: false
+c80_beats_bh: false
+c80_n_survive_holm: 0
+c80_n_survive_bh: 0
+c80_n_survive_both: 0
+c80_metrics_sha256: 2a460f82873b19e7c3c7ec8e9c293d0ffac1cccf31c50b3fdca60cd1148c843a
+c80_metrics_path: data/cache/campaign80_mdd_metrics.npz
+c80_features_path: data/cache/campaign80_mdd_features.npz
+c80_features_sha256: 744a23aaa7a486755cbf16d5baef518f7ec0de6347a153937c1f8a0bd01d4c2b
+c80_artifact: reports/campaign80_mdd_summary_20261225T080803Z.json
+c80_artifact_sha256: d4aff3e8797d5dabf1fbfb354c49dd199dc95df3426539fddaa784c75851a628
+c80_sweep_runner: scripts/run_c80_mdd_xsec_oos.py
+c80_sweep_script_sha256: 12299d0b9b802b27deb460363a32d99771fe59b9391616d9f2b4a0bf0742b8e5
+c80_sweep_finished_at_utc: '2026-12-25T08:08:03Z'
+c80_reports_sha256:
+  binding_constraint: ac8e4207ce4f58b0fedde12dd19d0622aaa110630a295fafd7d60c677d004da9
+  oos_sweep: 4f4fd34d9b560d3de8e8d99242e8c13013d6459b3a3eaad38f834998dbca797c
+  summary: d4aff3e8797d5dabf1fbfb354c49dd199dc95df3426539fddaa784c75851a628
+  tradable_edge_registry: 98f66df80d1ea7d1dae627f3b005fa93ab04d154382099da304c4c3280b451e9
+  verdict: f069ec3d77d56e3f0c6b91be357fe1d29ad8942eed9fa67a1e2a99d61bcedd8e
+c80_full_sweep_mandatory: true
+c80_no_smoke_evidence: true
+c80_next_action: C80 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C80 SHAs recorded; C81 not authorized until C80 status/SHAs recorded. EXIT SESSION.
+c80_session_update: C80 DONE 20261225T080803Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; dominant mdd_z_real share -18.38548255956508, binding multiple_testing, oos_edge_proven=false, verdict RETRACTED)
+c80_verified_at_utc: '2026-12-25T08:09:02Z'
+active_campaign: C81
+next_campaign: C81
+latest_campaign_done: C80
+updated_at_utc: '2026-12-25T08:09:02Z'
+handoff_refreshed_at_utc: '2026-12-25T08:09:02Z'
+
+# --- C81 pre-specification (next focus campaign; C80 complete above) ---
+c81_pre_specified: 'C81 -- Cross-Sectional Intraday Rolling Close-to-High Ratio Deviation Mean Reversion (h2c_z/h2c_abs_dev/h2c_volnorm/h2c_rel), a GENUINELY NEW price-only stat-arb family distinct from every C1-C80 campaign on the same real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/. NOT C80 drawdown-depth-from-running-peak, NOT C79 trailing-TWAP close deviation, NOT C78 sign-run-length deviation, NOT C77 lag-1 sign-continuation, NOT C76 market-model residual-RETURN, NOT C75 linear-detrend residual, NOT C74 range-position, NOT C73 realized-vol-deviation, NOT C72 price-level rank-dev (degenerate), NOT C71 price-level median-dev, NOT C70 tail-risk/ES-spread, NOT any quote-volume/legacy block. PRE-STATED HYPOTHESIS fixed before seeing any OOS results: persistent cross-sectional deviation of each asset close from its causal trailing high (close/high ratio) is followed by short-term cross-sectional reversion toward the high; fading assets with the strongest close-to-high deviation yields positive net OOS after costs. Mechanic: per bar t/asset i causal log return r_i[t]=log_p_i[t]-log_p_i[t-1]; causal trailing running high high_i[t,L]=max(high over [t-L+1,t]); close-to-high ratio h2c_i[t,L]=close_i[t]/high_i[t,L] (<=1); four causal trailing measures over lookback L: h2c_z=z(h2c over L), h2c_abs_dev=|h2c_z|, h2c_volnorm=h2c_z/trailing_std(h2c_z over L), h2c_rel=h2c_z/trailing_mean(|h2c_z| over L); cross-sectional rank_z across N=10 assets per bar; iid-permuted placebo seed 20261710 per signal (iid-permute h2c_i within asset preserving marginal while destroying serial/high structure; recompute all measures). 8 DEV signals = 4 measures x {real, iid-permuted-placebo}. WF 12/3/3; cost grid {0.0004,0.0007,0.0010} x slips {0.0,0.0001,0.0002} x cost variants {taker,maker_blend}. FULL literal 2592-config grid: 4 close-to-high measures {h2c_z, h2c_abs_dev, h2c_volnorm, h2c_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign70_tailrisk_5m/ (real Binance 5m USDT-M perp closes, real_data_only=true, fabricated_data=false). NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c81_h2c_xsec_oos.py to be written (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (NO --max-bars). Then: confirm reports with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c81_status + all SHAs in research_state/state.yaml (active_campaign:C82 next_campaign:C82 latest_campaign_done:C81 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE. Heavy work mandatory: a smoke or single-config result is NOT progress and never substitutes for the full literal sweep.'
+c81_grid: 2592
+c81_panel: data/cache/campaign70_tailrisk_5m/
+c81_status: NOT_STARTED_PRE_SPECIFIED
+c81_verdict: PENDING
+c81_edge_proven: false
+c81_scripts_built: false
+c81_selftest_ok: false
+c81_preflight_ok: false
+c81_preflight_blocked_reasons: []
+c81_full_literal_sweep: false
+c81_valid_real_edge_test: false
+c81_full_sweep_mandatory: true
+c81_no_smoke_evidence: true

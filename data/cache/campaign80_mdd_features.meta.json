@@ -1,0 +1,89 @@
+{
+  "generated_at_utc": "20261225T080226Z",
+  "campaign": 80,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign80_mdd_5m.meta.json",
+  "source_panel_meta_sha256": "7c05d7336049cc4367234c5adb6b11100c6f1f7ef5b129f8702dac87803af4ac",
+  "source_panel_provenance_sha256": "8ade9a93f44047045386ff983d39e1d7936e159c09ef32ab8adc14be21744868",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "feature_keys": [
+    "mdd_real_L60",
+    "mdd_real_L120",
+    "mdd_real_L240",
+    "mdd_real_L480",
+    "mdd_real_L960",
+    "mdd_real_L1920"
+  ],
+  "signals_dev": [
+    "mdd_z_real",
+    "mdd_abs_dev_real",
+    "mdd_volnorm_real",
+    "mdd_rel_real"
+  ],
+  "signals_placebo": [
+    "mdd_z_placebo",
+    "mdd_abs_dev_placebo",
+    "mdd_volnorm_placebo",
+    "mdd_rel_placebo"
+  ],
+  "c80_params": {
+    "measure": "cross_sectional_drawdown_depth_deviation_mean_reversion",
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "warmup_policy": "mdd_real_L has NaN for t<L-1 and finite (no interior/gap NaN) for t>=L-1",
+    "d_definition": "drawdown depth d_i[t,L]=close_i[t]/max(close_i over [t-L+1,t])-1; NaN for t<L-1, finite for t>=L-1",
+    "measures": [
+      "mdd_z",
+      "mdd_abs_dev",
+      "mdd_volnorm",
+      "mdd_rel"
+    ],
+    "signals_dev": [
+      "mdd_z_real",
+      "mdd_abs_dev_real",
+      "mdd_volnorm_real",
+      "mdd_rel_real"
+    ],
+    "signals_placebo": [
+      "mdd_z_placebo",
+      "mdd_abs_dev_placebo",
+      "mdd_volnorm_placebo",
+      "mdd_rel_placebo"
+    ],
+    "placebo_seed": 20261710,
+    "placebo": "runner_per_asset_iid_permute_of_finite_d_per_L",
+    "standardization": "runner causal trailing z of d_i (drawdown depth) over lookback L; four measures {mdd_z, mdd_abs_dev, mdd_volnorm, mdd_rel} for real + iid-permuted-placebo d (seed 20261710-derived, per-L deterministic), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade drawdown depth = mean reversion; dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "744a23aaa7a486755cbf16d5baef518f7ec0de6347a153937c1f8a0bd01d4c2b",
+  "feature_meta_sha256": "363902c6d1ed31c1dce41994884d1d952d87549745a943dc06d2387f49513bbb"
+}
