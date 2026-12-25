@@ -12039,3 +12039,52 @@ next_campaign: C74
 latest_campaign_done: C73
 updated_at_utc: '2026-12-25T01:10:43Z'
 handoff_refreshed_at_utc: '2026-12-25T01:10:43Z'
+
+# ---- C74 pre-specified (appended 2026-12-25T01:12:00Z) ----
+# C74 family: rangepos = Cross-Sectional Rolling-Range-Position (Stochastic)
+# Mean Reversion. Price-only, volume-free, real Binance USDT-M perp 5m panel
+# data/cache/campaign70_tailrisk_5m/ (10 symbols ADA/AVAX/BNB/BTC/DOGE/DOT/
+# ETH/LINK/SOL/XRP, 2023-01-01..2025-12-31, n_grid_bars=315648; fields
+# index_ms, perp_close, log_price; real_data_only=true, fabricated_data=false;
+# funding_rate all-NaN control NOT used).  Base r_i[t] = within-asset normalized
+# position of log_price_i[t] inside its causal trailing rolling min/max envelope
+# over WINDOW=240 bars (20h): r_i[t] = (log_p_i[t] - min_{t-W+1..t} log_p_i) /
+# (max_{t-W+1..t} log_p_i - min_{t-W+1..t} log_p_i), clipped to [0,1]; causal
+# (only bars <= t); finite everywhere (expanding/neutral warm-up 0.5 where the
+# envelope is degenerate or has <2 bars).  Continuous (not rank, not level
+# deviation, not constant).  8 DEV signals = 4 measures
+# {rp_z, rp_abs_dev, rp_volnorm, rp_rel} x {real, iid-permuted-placebo seed
+# 20261708}: rp_z_real, rp_abs_dev_real, rp_volnorm_real, rp_rel_real,
+# rp_z_placebo, rp_abs_dev_placebo, rp_volnorm_placebo, rp_rel_placebo.
+# Runner computes the causal trailing z of r over lookback L, derives the four
+# measures, applies the same-(weekday,tod) expanding seasonal z over L, and
+# runs the pre-registered costed OOS grid: 8 x 6 lookbacks {60,120,240,480,960,
+# 1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+# {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.  Positions
+# are cross-sectional top/bottom tercile (rank-based), single-leg dollar-neutral
+# perp PnL with costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip);
+# rebalance every H bars; WF 720/168/168.  Distinct from C71 (cross-sectional
+# median log-price level deviation), C72 (cross-sectional decile-rank deviation),
+# C73 (rolling realized-volatility deviation), C70 (rolling tail-risk/ES
+# asymmetry), C69 (copula tail-dependence), C68 (cointegration residual z),
+# C67 (skew/kurt reversal), C66 (vol-scaled tsmom/reversal), C65
+# (autocorrelation/Ljung-Box), C64 (lead-lag), and C1-C63.  C74 uses the
+# within-asset min/max range position (stochastic oscillator), not a
+# cross-sectional rank/median and not a volatility deviation.  Fail-closed
+# rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0
+# AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH
+# both survivors>0 AND stability AND MDE AND attribution; else
+# COMPLETE_FORMAL_NEGATIVE/RETRACTED.  A smoke/single-config/--max-bars/
+# --no-write result is NOT progress and never substitutes for the full literal
+# 2592-config sweep.  Stale 2026-12-19 quote-volume c74_* keys in this file
+# (Theil-t inequality shock MR on data/cache/volume_1h_full.pkl) are
+# STALE_LEGACY_NON_EVIDENCE and are superseded by this price-only C74 block;
+# they must not be cited as current results.
+c74_pre_specified: "rangepos: Cross-Sectional Rolling-Range-Position (Stochastic) Mean Reversion; per bar r_i[t] = causal normalized position of log_price_i[t] within its trailing 240-bar min/max envelope (within-asset, clipped [0,1], price-only, volume-free, continuous non-degenerate; distinct from C71 cross-sectional median log-price level deviation, C72 cross-sectional decile-rank deviation, C73 rolling realized-volatility deviation, C70 tail-risk/ES asymmetry, C69 copula tail-dep, C68 cointegration residual z, C67 skew/kurt reversal, C66 vol-scaled tsmom/reversal, C65 autocorrelation/Ljung-Box, C64 lead-lag, C1-C63); 4 measures rp_z/rp_abs_dev/rp_volnorm/rp_rel x real/iid-permuted-placebo seed 20261708 = 8 DEV signals; causal trailing z over lookback L, seasonal same-(weekday,tod) z, cross-sectional top/bottom tercile fade (short high-range-position / long low), dollar-neutral, rebalance every H bars, costs on turnover, WF 720/168/168; grid 8 x 6 lookbacks{60,120,240,480,960,1920} x 3 rebalances{1,4,12} x 3 fees{0.0004,0.0007,0.0010} x 3 slips{0.0,0.0001,0.0002} x 2 cost variants{taker,maker_blend} = 2592; panel data/cache/campaign70_tailrisk_5m/ (real 10x315648 USDT-M 5m perp_close/log_price); fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep."
+c74_pre_specified_note: pre-specify C74 as a genuinely new price-only stat-arb family distinct from C1-C73 before any OOS results; C74 uses within-asset trailing min/max range position (stochastic oscillator) vs C71 cross-sectional median log-price deviation, C72 cross-sectional decile-rank deviation, C73 rolling realized-volatility deviation, C70 tail-risk/ES; then build scripts build_c74_rangepos_features.py, preflight_c74.py, selftest_c74.py, run_c74_rangepos_xsec_oos.py (py_compile OK + selftest OK + preflight ready:true/blocked_reasons=[]) and run the FULL literal 2592-config costed OOS sweep with NO --max-bars/NO smoke/NO single-config/NO --no-write."
+c74_grid: 2592
+c74_grid_detail: 8 signals x 6 lookbacks 60/120/240/480/960/1920 x 3 rebalances 1/4/12 x 3 fees 0.0004/0.0007/0.0010 x 3 slips 0.0/0.0001/0.0002 x 2 cost variants taker/maker_blend
+c74_panel: data/cache/campaign70_tailrisk_5m/
+c74_panel_detail: real 10x315648 USDT-M 5m perp_close/log_price; price-only, volume-free; real_data_only=true, fabricated_data=false
+c74_family: Cross-Sectional Rolling-Range-Position (Stochastic) Mean Reversion
+c74_family_note: r_i[t] = causal within-asset normalized close position in the trailing 240-bar min/max envelope of log_price (clipped [0,1], neutral warm-up); 4 measures rp_z/rp_abs_dev/rp_volnorm/rp_rel x real/iid-permuted-placebo seed 20261708 = 8 signals; causal trailing z over L; seasonal same-(weekday,tod) z; cross-sectional tercile fade short-high-range-position long-low; dollar-neutral; rebalance every H bars; costs on turnover; WF 720/168/168; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
