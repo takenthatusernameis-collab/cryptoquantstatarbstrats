@@ -1,18 +1,18 @@
-**Handoff refreshed:** 2026-12-25T18:50:00Z. **State verified** 2026-12-25T18:50:00Z against research_state/state.yaml (source of truth; PyYAML last duplicate top-level key wins). C1-C91 ALL COMPLETE — C91 is COMPLETE_FORMAL_NEGATIVE / RETRACTED (n_trials=2592, full_literal_sweep=true, 0/0/0 Holm+BH/both, binding cost_slices, dominant rv_bar_dev share -3.637935740486368, metrics SHA f30924194ee498d9e4a60b9f4ccedeb99818e2dce37b7e9379c28f7f5931c4af, artifact SHA 361ba4811532898153150e2e6f78404f1ad329a31ea4aaf1be66641d25612219, all C91 SHAs in state.yaml). C90 is also COMPLETE_FORMAL_NEGATIVE / RETRACTED (n_trials=2592; all C90 SHAs in state.yaml). C1-C89 ALL COMPLETE (RETRACTED / COMPLETE_FORMAL_NEGATIVE, n_trials=2592 each, 0 Holm/BH/both survivors, binding multiple_testing/cost_slices, oos_edge_proven=false). C88 COMPLETE (RETRACTED, edge_proven=false, n_trials=2592, full_literal_sweep=true, metrics SHA 013b93831d2530281229dbf2cb11f693ac951bcd2490c8d4e91bbc6136f87927, artifact SHA 9749740a0bffad5dd4b2336183d9e80ae600e3456deb058c84c3cf63805cd582, runner SHA f3957d713d1e97a12f401e75af8256162e898f58fba0eac61077e4727e82e916, selftest SHA be28462d571b72e8ab124eda0a50e372697ef587fb95867f64301103177efe5d, preflight SHA a7bc118020c9954b4e72db6181a213344370831dcc91a31966025e287fadaad7, build SHA a62eae09bbbcace28f7c3ffbc94fbc66beb51e2bbb36ac32970a6533beadcc7d, core SHA 4edd9075c5f32229ce7dfe16033920621816539702fed71cf2c678648296c08c, finished 2026-12-25T16:12:03Z; all 5 c88_reports_sha256 in state.yaml; preflight READY true; selftest 76/76 PASSED). C89 COMPLETE (RETRACTED / COMPLETE_FORMAL_NEGATIVE, edge_proven=false, n_trials=2592, full_literal_sweep=true, family price_only_cross_sectional_correlation_regime_mean_reversion, metrics SHA ec8ff02c1a7525d3069f2f0b6e8ade56d4865ab60a8b408b037ad3f5f839475d, artifact SHA de44f7dc1cd428e56a3d28d2b4ddf0068ec8932f2f1b5bba1815746dd933be66, runner SHA 120dd55728bde7c979b53a57e40f25069138a52a612e3fa207966753f2b3a23c, selftest SHA 4750211fb27ce226c3945a4330897f5ece32aaa2451bf83b7ad3a99cf75041e3, preflight SHA 161b9457e8ee2259e6ab81b14a7441026677ed1560d5f33c15b02ab1f61efbda, build SHA 0b4e25a58ee086fa0c93e1683992465e0949591ba2f06afed9508907bda1ac80, core SHA fe8f031c927896431302a63cbdca59de9a6c1a9d3415fa803c9fca768b89eb4d, finished 2026-12-25T16:45:46Z; all 5 c89_reports_sha256 in state.yaml; preflight READY true; selftest OK; dominant corr_avg_dev share -3.9204904927033914; 0/0/0 Holm+BH/both survivors). state.yaml top keys synced to latest_campaign_done:C91, next_campaign:C92, active_campaign:C92, oos_edge_proven=false; C90 COMPLETE_FORMAL_NEGATIVE / RETRACTED (n_trials=2592, all C90 SHAs recorded); C91 pre-specified but NOT_STARTED (legacy_c91_* is NOT evidence). C80-C84 sign audit CLOSED (fade-correct helper short top/long bottom; C80-C84 NOT to be re-run per explicit direction; only C85 re-run sign-fixed at 121309Z). No open bottlenecks; no multiple active sessions; shared board clear.
+**Handoff refreshed:** 2026-12-25T19:40:31Z. C92 scripts are prebuilt (py_compile OK; selftest 94/94 PASSED); C92 feature panel, full 2592 sweep, metrics/artifact and report SHAs are NOT started; c92_status remains NOT_STARTED until the full literal sweep completes. Bottlenecks removed: the C92 script rebuild is no longer a bottleneck; the remaining mandatory heavy work is panel build + preflight + full literal sweep. **State verified** 2026-12-25T19:40:31Z against research_state/state.yaml (source of truth; PyYAML last duplicate top-level key wins). C1-C91 ALL COMPLETE — C91 is COMPLETE_FORMAL_NEGATIVE / RETRACTED (n_trials=2592, full_literal_sweep=true, 0/0/0 Holm+BH/both, binding cost_slices, dominant rv_bar_dev share -3.637935740486368, metrics SHA f30924194ee498d9e4a60b9f4ccedeb99818e2dce37b7e9379c28f7f5931c4af, artifact SHA 361ba4811532898153150e2e6f78404f1ad329a31ea4aaf1be66641d25612219, all C91 SHAs in state.yaml). C90 is also COMPLETE_FORMAL_NEGATIVE / RETRACTED (n_trials=2592; all C90 SHAs in state.yaml). C1-C89 ALL COMPLETE (RETRACTED / COMPLETE_FORMAL_NEGATIVE, n_trials=2592 each, 0 Holm/BH/both survivors, binding multiple_testing/cost_slices, oos_edge_proven=false). C88 COMPLETE (RETRACTED, edge_proven=false, n_trials=2592, full_literal_sweep=true, metrics SHA 013b93831d2530281229dbf2cb11f693ac951bcd2490c8d4e91bbc6136f87927, artifact SHA 9749740a0bffad5dd4b2336183d9e80ae600e3456deb058c84c3cf63805cd582, runner SHA f3957d713d1e97a12f401e75af8256162e898f58fba0eac61077e4727e82e916, selftest SHA be28462d571b72e8ab124eda0a50e372697ef587fb95867f64301103177efe5d, preflight SHA a7bc118020c9954b4e72db6181a213344370831dcc91a31966025e287fadaad7, build SHA a62eae09bbbcace28f7c3ffbc94fbc66beb51e2bbb36ac32970a6533beadcc7d, core SHA 4edd9075c5f32229ce7dfe16033920621816539702fed71cf2c678648296c08c, finished 2026-12-25T16:12:03Z; all 5 c88_reports_sha256 in state.yaml; preflight READY true; selftest 76/76 PASSED). C89 COMPLETE (RETRACTED / COMPLETE_FORMAL_NEGATIVE, edge_proven=false, n_trials=2592, full_literal_sweep=true, family price_only_cross_sectional_correlation_regime_mean_reversion, metrics SHA ec8ff02c1a7525d3069f2f0b6e8ade56d4865ab60a8b408b037ad3f5f839475d, artifact SHA de44f7dc1cd428e56a3d28d2b4ddf0068ec8932f2f1b5bba1815746dd933be66, runner SHA 120dd55728bde7c979b53a57e40f25069138a52a612e3fa207966753f2b3a23c, selftest SHA 4750211fb27ce226c3945a4330897f5ece32aaa2451bf83b7ad3a99cf75041e3, preflight SHA 161b9457e8ee2259e6ab81b14a7441026677ed1560d5f33c15b02ab1f61efbda, build SHA 0b4e25a58ee086fa0c93e1683992465e0949591ba2f06afed9508907bda1ac80, core SHA fe8f031c927896431302a63cbdca59de9a6c1a9d3415fa803c9fca768b89eb4d, finished 2026-12-25T16:45:46Z; all 5 c89_reports_sha256 in state.yaml; preflight READY true; selftest OK; dominant corr_avg_dev share -3.9204904927033914; 0/0/0 Holm+BH/both survivors). state.yaml top keys synced to latest_campaign_done:C91, next_campaign:C92, active_campaign:C92, oos_edge_proven=false; C90 COMPLETE_FORMAL_NEGATIVE / RETRACTED (n_trials=2592, all C90 SHAs recorded); C91 COMPLETE_FORMAL_NEGATIVE / RETRACTED (sweep DONE 2026-12-25T18:46:57Z; all C91 SHAs in state.yaml). C80-C84 sign audit CLOSED (fade-correct helper short top/long bottom; C80-C84 NOT to be re-run per explicit direction; only C85 re-run sign-fixed at 121309Z). No open bottlenecks; no multiple active sessions; shared board clear.
 
 ## PRIORITY (inferred from repository name: cryptoquantstatarbstrats)
 
 Repo: **cryptoquantstatarbstrats** (crypto quant stat-arb strategies). Priority: crypto-market statistical arbitrage research on **real Binance data**; do NOT substitute generic ML, proxy data, or non-crypto work. Fail-closed, real-data-only, costed OOS edge validation. `oos_edge_proven=false` in every completed campaign so far. Real 5m perp panel: data/cache/campaign70_tailrisk_5m/ (10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT; 2023-01-01..2025-12-31; n_grid_bars=315648; real_data_only=true, fabricated_data=false; price-only perp_close, volume-free). Deps: numpy 2.5.5 + pandas 3.1.2 + scipy 1.18.1 + pytest 9.2.0 + pytest-xdist (system python3; no .venv). If a fresh container resets them: `python3 -m pip install --break-system-packages numpy pandas scipy pytest pytest-xdist`.
 
-## INITIAL TASK MESSAGE (next agentic session — C90, 2026-12-25T16:55:00Z)
+## INITIAL TASK MESSAGE (next agentic session — C92, 2026-12-25T19:40:31Z; authoritative, supersedes the C90-titled block above)
 
-**C1-C90 ALL COMPLETE — do NOT re-run any completed campaign.** C88/C89/C90 are COMPLETE (RETRACTED, edge_proven=false, n_trials=2592, full_literal_sweep=true); all C88/C89/C90 SHAs recorded in research_state/state.yaml. C90 is COMPLETE_FORMAL_NEGATIVE / RETRACTED (finished 2026-12-25T17:44:59Z).
+**C1-C91 ALL COMPLETE — do NOT re-run any completed campaign.** C91 is COMPLETE_FORMAL_NEGATIVE / RETRACTED (full literal 2592-config costed OOS sweep DONE 2026-12-25T18:46:57Z; oos_edge_proven=false; binding cost_slices; 0/0/0 Holm+BH/both; dominant rv_bar_dev share -3.637935740486368; all C91 SHAs in research_state/state.yaml). C90 and C1-C89 are also COMPLETE_FORMAL_NEGATIVE / RETRACTED. **Next focus is C92**, the next mandatory heavy campaign, fully pre-specified in the C92 PRE-SPECIFICATION section below. **The C92 builder/core/runner/selftest/preflight are ALREADY PRESENT and match the pre-spec** (py_compile OK; selftest 94/94 PASSED); do NOT rebuild them. Verify their SHAs, build the C92 feature panel from data/cache/campaign70_tailrisk_5m/ (10 symbols; 315648 bars; 2023-01-01..2025-12-31; price-only perp_close, volume-free), run `python3 scripts/preflight_c92.py`, then run the **full literal 2592-config costed OOS sweep** with `python3 scripts/run_c92_residual_tail_jump_convexity_xsec_oos.py --workers 4` (NO `--max-bars`, NO smoke configs, NO `--no-write`, NO single-config substitution). A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C92 cannot be completed, record c92_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker. Do NOT re-run C88/C89/C90/C91 or any C1-C91 campaign. Do NOT use the stale campaign290 spot panel or `legacy_c89_*`/`legacy_c90_*`/`legacy_c92_*`; `scripts/run_c92_approximate_entropy_shock_mr_costed_oos.py` is legacy non-evidence.
 
-**C91 is COMPLETE** (full literal 2592-config costed OOS sweep DONE 2026-12-25T18:46:57Z; RETRACTED / COMPLETE_FORMAL_NEGATIVE, oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant rv_bar_dev share -3.637935740486368; all C91 SHAs in research_state/state.yaml). **Next focus is C92**, a genuinely new price-only stat-arb family distinct from C1-C91, fully pre-specified in the appended C91 RESULT + C92 PRE-SPECIFICATION section. The next session must build the C92 builder+panel/features+runner+selftest+preflight, verify py_compile/selftest/preflight, then run the **full literal 2592-config costed OOS sweep** with NO `--max-bars`, NO smoke configs, NO `--no-write`, NO single-config substitution. A smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. If C92 cannot be completed, record c92_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker. Do NOT re-run C88/C89/C90/C91 or any C1-C91 campaign. Do NOT use the stale campaign290 spot panel or `legacy_c89_*`/`legacy_c90_*`/`legacy_c92_*`.
+**C92 prebuild status (2026-12-25T19:40:31Z, not evidence):** C92 scripts exist and py_compile OK; selftest 94/94 PASSED. Script SHAs: build a1df5dddae4e1d130515e05ce0ce94e510632b4eb91acfba4c8ad4c86006009b, core 691193e9e790c5fc94e8d9eeb400006b67d743a88f8d3f9125730cbc8cee796e, runner 04d0c6433ebeb6c18ae7deff57d08cb0801dc81db319b633b471d65f24ace082, selftest a514e0cdff6c879a552d79e2ce22de0407ecea0df99ed977105273e4c817b655, preflight 33b9f02326dd99d7f8efa2fa7c1567af528b119a860dcb4fc1e84a0b42f1262b. C92 feature panel, preflight READY, full sweep, metrics/artifact and all report SHAs are NOT yet produced; c92_status remains NOT_STARTED until the full literal sweep completes. The next session must NOT rebuild the scripts; it should verify these SHAs, then build the panel, run preflight/selftest, and execute the full literal 2592 sweep. Record c92_status/SHAs (metrics, artifact, runner/build/selftest/preflight, all report SHAs, panel meta/prov/manifest, shard bytes) in research_state/state.yaml; set c92_status=COMPLETE_FORMAL_NEGATIVE and c92_verdict=RETRACTED if the fail-closed rule fails (expected), or RETAINED only if the full edge rule passes. commit ONLY if explicitly requested -> EXIT SESSION. If C92 cannot be completed, record c92_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
 
-**Fail-closed rule (pre-stated):** `oos_edge_proven=true` IFF executed exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on the same WF 12/3/3 test windows. Else COMPLETE_FORMAL_NEGATIVE / RETRACTED. Verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; otherwise formal negative. **Fade-correct xsec_positions:** short top / long bottom on positive=above-central-tendency scores; C90's high residual-drawdown-shock scores must map to SHORT top / LONG bottom.
+**Fail-closed rule (pre-stated):** `oos_edge_proven=true` IFF executed exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on the same WF 12/3/3 test windows. Else COMPLETE_FORMAL_NEGATIVE / RETRACTED. Verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; otherwise formal negative. **Fade-correct xsec_positions:** short top / long bottom on positive=above-central-tendency scores; C92's high residual tail/jump-convexity scores must map to SHORT top / LONG bottom.
 
-**Heavy work mandatory:** build builder+panel/features+runner+selftest+preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config costed OOS sweep. Use the real 10x315648 5m panel (data/cache/campaign70_tailrisk_5m/, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT; 2023-01-01..2025-12-31; price-only perp_close, volume-free) or a derived C90 feature cache built from it. Record c90_status/SHAs in research_state/state.yaml. commit ONLY if explicitly requested -> EXIT SESSION. If C90 cannot be completed, record c90_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker. Do NOT re-run C88/C89 or any C1-C88 campaign. Do NOT use the stale legacy campaign290 spot panel — current C90 must use data/cache/campaign70_tailrisk_5m/ (perp_close, price-only).
+**Heavy work mandatory:** verify the prebuilt C92 scripts, build the C92 panel/features, run py_compile/selftest/preflight, then run the full literal 2592-config costed OOS sweep on the full 10x315648 5m panel (data/cache/campaign70_tailrisk_5m/, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT; 2023-01-01..2025-12-31; price-only perp_close, volume-free) or a derived C92 feature cache built from it. Record c92_status/SHAs in research_state/state.yaml. commit ONLY if explicitly requested -> EXIT SESSION. If C92 cannot be completed, record c92_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker. Do NOT re-run C88/C89/C90 or any C1-C91 campaign. Do NOT use the stale legacy campaign290 spot panel — current C92 must use data/cache/campaign70_tailrisk_5m/ (perp_close, price-only).
 
 ## C90 PRE-SPECIFICATION (fixed before coding; not a re-skin)
 
@@ -51,11 +51,11 @@ c64-c71_status=COMPLETE_FORMAL_NEGATIVE; c72-c86_status=COMPLETE_FORMAL_NEGATIVE
 
 ## BOTTLENECK / PARALLEL-SESSION CHECK
 
-Resolved: C89 full 2592-config costed OOS sweep DONE 2026-12-25T16:45:46Z (RETRACTED, edge_proven=false, n_trials=2592) and C90 full 2592-config costed OOS sweep DONE 2026-12-25T17:44:59Z (RETRACTED, edge_proven=false, n_trials=2592, binding cost_slices, 0/0/0); C88/C89/C90 builder/core/runner/selftest/preflight built and verified (preflight READY true, selftest OK, py_compile OK); all C88/C89/C90 SHAs recorded in state.yaml; state.yaml top keys synced to latest_campaign_done:C91 / next_campaign:C92 / active_campaign:C92. C91 full 2592-config sweep DONE 2026-12-25T18:46:57Z (RETRACTED, edge_proven=false, n_trials=2592, binding cost_slices, 0/0/0) with all C91 SHAs recorded; C92 is pre-specified in the appended section and is the next mandatory heavy campaign. No open bottlenecks; no multiple active sessions; shared board clear. Dependencies installed and verified; real panel available. Do not start a C88/C89/C90 re-skin or a smoke test; the pre-registered C91 spec is mandatory.
+Resolved: C89 full 2592-config costed OOS sweep DONE 2026-12-25T16:45:46Z (RETRACTED, edge_proven=false, n_trials=2592) and C90 full 2592-config costed OOS sweep DONE 2026-12-25T17:44:59Z (RETRACTED, edge_proven=false, n_trials=2592, binding cost_slices, 0/0/0); C88/C89/C90 builder/core/runner/selftest/preflight built and verified (preflight READY true, selftest OK, py_compile OK); all C88/C89/C90 SHAs recorded in state.yaml; state.yaml top keys synced to latest_campaign_done:C91 / next_campaign:C92 / active_campaign:C92. C91 full 2592-config sweep DONE 2026-12-25T18:46:57Z (RETRACTED, edge_proven=false, n_trials=2592, binding cost_slices, 0/0/0) with all C91 SHAs recorded; C92 is pre-specified in the appended section and is the next mandatory heavy campaign. No open bottlenecks; no multiple active sessions; shared board clear. Dependencies installed and verified; real panel available. Do not start a C88/C89/C90 re-skin or a smoke test; the pre-registered C92 spec is mandatory. C92 scripts are prebuilt and selftested 94/94, so the next session must not rebuild them—only build the C92 panel, run preflight, and execute the full literal 2592 sweep.
 
 ## SESSION EXIT PROTOCOL
 
-C88/C89/C90 status/SHAs recorded in research_state/state.yaml (c88/c89/c90_*, n_trials=2592, full_literal_sweep=true, all reports_sha256). C90 is COMPLETE_FORMAL_NEGATIVE / RETRACTED; C91 is COMPLETE_FORMAL_NEGATIVE / RETRACTED (sweep DONE 2026-12-25T18:46:57Z) with all C91 SHAs recorded. After C91, C92 is next and is pre-specified; record c92_status/SHAs and set latest_campaign_done:C92, next_campaign:C93, active_campaign:C93 fresh UTC (or c91_status=COMPLETE_FORMAL_NEGATIVE with the blocker if C91 cannot be completed). yaml verified parsing (PyYAML last duplicate top-level key wins), no c87_/c88_/c89_/c90_/c91_ key duplicated by stale blocks in a way that overrides the current block. commit ONLY if explicitly requested -> EXIT SESSION. HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.
+C88/C89/C90 status/SHAs recorded in research_state/state.yaml (c88/c89/c90_*, n_trials=2592, full_literal_sweep=true, all reports_sha256). C90 is COMPLETE_FORMAL_NEGATIVE / RETRACTED; C91 is COMPLETE_FORMAL_NEGATIVE / RETRACTED (sweep DONE 2026-12-25T18:46:57Z) with all C91 SHAs recorded. After C91, C92 is next and is pre-specified (scripts prebuilt/selftested 94/94; verify SHAs, do not rebuild); build the C92 panel, run preflight, then execute the full literal 2592 sweep and record c92_status/SHAs; set latest_campaign_done:C92, next_campaign:C93, active_campaign:C93 fresh UTC (or c91_status=COMPLETE_FORMAL_NEGATIVE with the blocker if C91 cannot be completed). yaml verified parsing (PyYAML last duplicate top-level key wins), no c87_/c88_/c89_/c90_/c91_ key duplicated by stale blocks in a way that overrides the current block. commit ONLY if explicitly requested -> EXIT SESSION. HANDOFF.md is forbidden; AGENTS.md is the single authoritative handoff file.
 
 ## STALE-ARTIFACT WARNING
 
@@ -172,9 +172,7 @@ c91_verdict=RETRACTED if the fail-closed rule fails (expected), or RETAINED only
 if the full edge rule passes. commit ONLY if explicitly requested -> EXIT SESSION.
 
 **C91 status:** COMPLETE_FORMAL_NEGATIVE / RETRACTED (sweep DONE 2026-12-25T18:46:57Z; oos_edge_proven=false; binding cost_slices; 0/0/0; all C91 SHAs in state.yaml).
-**C92 status:** NOT_STARTED (pre-specified in the appended C92 PRE-SPECIFICATION; no current c92 result keys;
-legacy_c92_* is NOT evidence). Do not re-run C88/C89/C90/C91 or any C1-C91 campaign.
-Do NOT use the stale campaign290 spot panel or legacy_c89_*/legacy_c90_*/legacy_c92_*.
+**C92 status:** SCRIPTS_PRESENT / PANEL_AND_SWEEP_NOT_STARTED (pre-specified in the appended C92 PRE-SPECIFICATION; no current c92 result keys, panel, or sweep evidence; legacy_c92_* is NOT evidence). Do not re-run C88/C89/C90/C91 or any C1-C91 campaign. Do NOT use the stale campaign290 spot panel or legacy_c89_*/legacy_c90_*/legacy_c92_*; the approximate-entropy c92 runner is legacy non-evidence.
 
 ## C91 RESULT + C92 PRE-SPECIFICATION (2026-12-25T18:50:00Z; authoritative — supersedes the 17:46 refresh header and the C91 NOT_STARTED line above)
 
@@ -184,8 +182,11 @@ C1-C91 ALL COMPLETE. C91 is COMPLETE_FORMAL_NEGATIVE / RETRACTED
 cost_slices, dominant rv_bar_dev share -3.637935740486368, oos_edge_proven=
 false, any_exposure=true, all_cost_slices_positive=false, beats_bh=false,
 stability/mde/attribution false). C92 is the next mandatory heavy campaign and
-is fully pre-specified below; C92 is NOT_STARTED and must be built and run in
-full. No open bottlenecks; no multiple active sessions; shared board clear.
+is fully pre-specified below; its scripts are prebuilt and selftested 94/94, but
+the C92 feature panel and full 2592 sweep are NOT started and must be built/run
+in full. Bottlenecks removed: the C92 script rebuild is no longer a bottleneck.
+Board shows only the main session (busy) with no peer messages; no multiple
+active sessions; shared board clear.
 All C91 SHAs are recorded in research_state/state.yaml (appended C91 result
 block, 2026-12-25T18:50:00Z).
 
@@ -228,7 +229,7 @@ rv_asym/rv_ratio/rv_up_share/rv_bar are four distinct transforms of the same
 conditional up/down residual-vol split (selftest asserts non-duplication and
 the empty-side/all-zero NaN rules).
 
-### C92 PRE-SPECIFICATION (NOT_STARTED; next mandatory heavy campaign)
+### C92 PRE-SPECIFICATION (SCRIPTS PREBUILT / PANEL_AND_SWEEP NOT_STARTED; next mandatory heavy campaign)
 **Family:** `price_only_beta_neutral_residual_tail_jump_convexity_mean_reversion` —
 Cross-Sectional Beta-Neutral Residual Tail/Jump Convexity Mean Reversion.
 
@@ -313,27 +314,34 @@ c92_status=COMPLETE_FORMAL_NEGATIVE and c92_verdict=RETRACTED if the
 fail-closed rule fails (expected), or RETAINED only if the full edge rule
 passes. commit ONLY if explicitly requested -> EXIT SESSION.
 
-**C92 status:** NOT_STARTED (pre-specified; no current c92 result keys;
-legacy_c92_* is NOT evidence). Do not re-run C1-C91 or any completed campaign.
-Do NOT use the stale campaign290 spot panel or legacy_c89_*/legacy_c90_*.
+**C92 status:** SCRIPTS_PRESENT / PANEL_AND_SWEEP_NOT_STARTED (pre-specified;
+no current c92 result keys, panel, or sweep evidence; legacy_c92_* is NOT
+evidence). Do not re-run C1-C91 or any completed campaign. Do NOT use the stale
+campaign290 spot panel or legacy_c89_*/legacy_c90_*; the approximate-entropy
+c92 runner is legacy non-evidence.
 
-### INITIAL TASK MESSAGE (next agentic session — C92, 2026-12-25T18:50:00Z)
+### INITIAL TASK MESSAGE (next agentic session — C92, 2026-12-25T19:40:31Z; authoritative top block above)
 
 **C1-C91 ALL COMPLETE — do NOT re-run any completed campaign.** C91 is
 COMPLETE_FORMAL_NEGATIVE / RETRACTED (full literal 2592-config costed OOS sweep
 DONE 2026-12-25T18:46:57Z; oos_edge_proven=false; binding cost_slices;
 0/0/0 Holm+BH/both; dominant rv_bar_dev share -3.637935740486368; all C91
-SHAs in research_state/state.yaml). **Next focus is C92**, a genuinely new
-price-only stat-arb family distinct from C1-C91, fully pre-specified in the
-C92 PRE-SPECIFICATION section above. The next session must build the C92
-builder+panel/features+runner+selftest+preflight, verify
-py_compile/selftest/preflight, then run the **full literal 2592-config costed
-OOS sweep** with NO `--max-bars`, NO smoke configs, NO `--no-write`, NO
-single-config substitution. A smoke/single-config/--max-bars result is NOT
-progress and never substitutes for the full literal sweep. If C92 cannot be
-completed, record c92_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion,
-and exit with the blocker. Do NOT re-run C88/C89/C90 or any C1-C91 campaign.
-Do NOT use the stale campaign290 spot panel or `legacy_c89_*`/`legacy_c90_*`.
+SHAs in research_state/state.yaml). C90/C1-C89 are also COMPLETE_FORMAL_NEGATIVE
+/ RETRACTED. **Next focus is C92**, a genuinely new price-only stat-arb family
+distinct from C1-C91, fully pre-specified in the C92 PRE-SPECIFICATION section
+above. The C92 builder/core/runner/selftest/preflight are ALREADY PRESENT and
+match the pre-spec (py_compile OK; selftest 94/94 PASSED); do NOT rebuild them.
+Verify their SHAs, build the C92 feature panel from data/cache/campaign70_tailrisk_5m/,
+run `python3 scripts/preflight_c92.py`, then run the **full literal 2592-config
+costed OOS sweep** with
+`python3 scripts/run_c92_residual_tail_jump_convexity_xsec_oos.py --workers 4`
+(NO `--max-bars`, NO smoke configs, NO `--no-write`, NO single-config substitution).
+A smoke/single-config/--max-bars result is NOT progress and never substitutes for
+the full literal sweep. If C92 cannot be completed, record
+c92_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the
+blocker. Do NOT re-run C88/C89/C90/C91 or any C1-C91 campaign. Do NOT use the
+stale campaign290 spot panel or `legacy_c89_*`/`legacy_c90_*`/`legacy_c92_*`;
+`scripts/run_c92_approximate_entropy_shock_mr_costed_oos.py` is legacy non-evidence.
 
 **Fail-closed rule (pre-stated):** `oos_edge_proven=true` IFF executed
 exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on the
@@ -343,15 +351,19 @@ attribution; otherwise formal negative. **Fade-correct xsec_positions:** short
 top / long bottom on positive=above-central-tendency scores; C92's high residual
 tail/jump-convexity scores must map to SHORT top / LONG bottom.
 
-**Heavy work mandatory:** build builder+panel/features+runner+selftest+preflight,
-verify py_compile/selftest/preflight, then run the full literal 2592-config
-costed OOS sweep. Use the real 10x315648 5m panel
+**Heavy work mandatory:** verify the prebuilt C92 builder/panel/features/runner/
+selftest/preflight (SHAs in the top block), build the C92 panel/features, run
+py_compile/selftest/preflight, then run the full literal 2592-config costed OOS
+sweep. Use the real 10x315648 5m panel
 (data/cache/campaign70_tailrisk_5m/, 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/
 BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT; 2023-01-01..
 2025-12-31; price-only perp_close, volume-free) or a derived C92 feature cache
-built from it. Record c92_status/SHAs in research_state/state.yaml. commit
-ONLY if explicitly requested -> EXIT SESSION. If C92 cannot be completed,
-record c92_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit
-with the blocker. Do NOT re-run C88/C89/C90 or any C1-C91 campaign. Do NOT use
-the stale legacy campaign290 spot panel — current C92 must use
-data/cache/campaign70_tailrisk_5m/ (perp_close, price-only).
+built from it. Record c92_status/SHAs (metrics, artifact, runner/build/
+selftest/preflight, all report SHAs, panel meta/prov/manifest, shard bytes) in
+research_state/state.yaml; set c92_status=COMPLETE_FORMAL_NEGATIVE and
+c92_verdict=RETRACTED if the fail-closed rule fails (expected), or RETAINED
+only if the full edge rule passes. commit ONLY if explicitly requested -> EXIT
+SESSION. If C92 cannot be completed, record c92_status=COMPLETE_FORMAL_NEGATIVE,
+do not claim completion, and exit with the blocker. Do NOT re-run C88/C89/C90 or
+any C1-C91 campaign. Do NOT use the stale legacy campaign290 spot panel —
+current C92 must use data/cache/campaign70_tailrisk_5m/ (perp_close, price-only).

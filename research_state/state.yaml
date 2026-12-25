@@ -13438,3 +13438,20 @@ c92_edge_proven: false
 c92_pre_specified: true
 c92_family: price_only_beta_neutral_residual_tail_jump_convexity_mean_reversion
 c92_next_action: 'C92 pre-specified in AGENTS.md (beta-neutral residual 2.5-sigma tail/jump convexity; rj_asym/rj_ratio/rj_share/rj_bar; 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592; placebo seed 20261713; documented full-vol fallback when both 2.5-sigma tails are empty). NOT started. Build the C92 builder/core/runner/selftest/preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c92_status/SHAs; if incomplete record c92_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C91 or use stale campaign290/legacy_c92/C409/C151/C284.'
+
+# --- C92 prebuild sync: 2026-12-25T19:40:31Z (PyYAML last duplicate top-level key wins) ---
+c92_scripts_present: true
+c92_py_compile_ok: true
+c92_selftest_ok: true
+c92_selftest_checks_passed: 94
+c92_build_script_sha256: a1df5dddae4e1d130515e05ce0ce94e510632b4eb91acfba4c8ad4c86006009b
+c92_core_sha256: 691193e9e790c5fc94e8d9eeb400006b67d743a88f8d3f9125730cbc8cee796e
+c92_runner_script_sha256: 04d0c6433ebeb6c18ae7deff57d08cb0801dc81db319b633b471d65f24ace082
+c92_selftest_script_sha256: a514e0cdff6c879a552d79e2ce22de0407ecea0df99ed977105273e4c817b655
+c92_preflight_script_sha256: 33b9f02326dd99d7f8efa2fa7c1567af528b119a860dcb4fc1e84a0b42f1262b
+c92_panel_status: NOT_BUILT
+c92_sweep_status: NOT_RUN
+c92_preflight_ok: false
+c92_status: NOT_STARTED
+c92_verdict: NOT_RUN
+c92_next_action: 'C92 scripts are prebuilt and selftested 94/94; do NOT rebuild them. Next: build the C92 panel from data/cache/campaign70_tailrisk_5m/, run preflight_c92.py, then run the full literal 2592-config costed OOS sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c92_status/SHAs; if incomplete record c92_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C91 or use stale campaign290/legacy_c92/C409/C151/C284.'
