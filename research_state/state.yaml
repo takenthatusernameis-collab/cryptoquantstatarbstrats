@@ -13299,3 +13299,73 @@ c90_legacy_not_evidence: true
 c90_distinct_from: C80 raw drawdown depth; C136 raw drawdown duration on spot; C76 residual return; C68 cointegration; C75 detrend; C79 TWAP; C88 raw serial/vol clustering; C89 correlation regime; C151 non-beta idio vol (older spot); C409 beta-adjusted residual vol/skew (stale pre-current 1296-config lineage); C284 Kalman pairs (outside C1-C89, old spot)
 c90_data_panel: data/cache/campaign70_tailrisk_5m (real Binance 5m USDT-M perp_close, 10 symbols, 315648 bars, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false; price-only, volume-free)
 c90_next_action: 'C90 pre-specified in AGENTS.md (beta-neutral residual drawdown depth/duration/trough/asymmetry, 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592). NOT started. Build build_c90_residual_drawdown_features.py + c90_residual_drawdown_core.py + run_c90_residual_drawdown_xsec_oos.py + selftest_c90.py + preflight_c90.py, verify py_compile/selftest/preflight, then run the full literal 2592-config costed OOS sweep with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution. Record c90_status/SHAs; if incomplete record c90_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C89 or use stale campaign290/legacy_c90/C409/C151/C284.'
+# --- C90 result sync: 2026-12-25T17:46:00Z (PyYAML last duplicate top-level key wins) ---
+latest_campaign_done: C90
+next_campaign: C91
+active_campaign: C91
+oos_edge_proven: false
+updated_at_utc: '2026-12-25T17:46:00Z'
+handoff_refreshed_at_utc: '2026-12-25T17:46:00Z'
+c90_status: COMPLETE_FORMAL_NEGATIVE
+c90_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c90_edge_proven: false
+c90_oos_edge_proven: false
+c90_n_trials: 2592
+c90_grid: 2592
+c90_full_literal_sweep: true
+c90_binding_constraint: cost_slices
+c90_multiple_testing_binding: multiple_testing
+c90_all_cost_slices_positive: false
+c90_beats_bh: false
+c90_any_exposure: true
+c90_dominant_signal: rdd_dur_dev
+c90_dominant_share: -2.5389118721534767
+c90_n_survive_holm: 0
+c90_n_survive_bh: 0
+c90_n_survive_both: 0
+c90_stability_pass: false
+c90_mde_pass: false
+c90_attribution_ok: false
+c90_preflight_ok: true
+c90_selftest_ok: true
+c90_builder: scripts/build_c90_residual_drawdown_features.py
+c90_core: scripts/c90_residual_drawdown_core.py
+c90_runner: scripts/run_c90_residual_drawdown_xsec_oos.py
+c90_selftest: scripts/selftest_c90.py
+c90_preflight: scripts/preflight_c90.py
+c90_sweep_runner: scripts/run_c90_residual_drawdown_xsec_oos.py
+c90_sweep_script_sha256: ada09af0df9ec78892a3540539391482f37d27fe213b3f3047cdd2cc318ea8ad
+c90_selftest_script_sha256: e4d98a581afc2938a9b5a6678a73e75666c971f4007491b22400f2686df57fba
+c90_preflight_script_sha256: 053bae79572d4d03726ed170f58d3a3075b3a8bbd06287146b0c59a63313830c
+c90_build_script_sha256: 66cda96810a8056170c2ff1891ecfa89b3901a776db8e9c423413291f368a3f8
+c90_core_sha256: b4a3467944737df16c4e9d32f29b226bd081d63d7f3de7fb185ac448e3e4e2c6
+c90_sweep_finished_at_utc: '2026-12-25T17:44:59Z'
+c90_verified_at_utc: '2026-12-25T17:46:00Z'
+c90_metrics_sha256: bb7224e84aebf3343582f034ab56e0df0f97748ed2b26ed60019c763cb2a389c
+c90_metrics_path: data/cache/campaign90_residual_drawdown_metrics.npz
+c90_panel: data/cache/campaign90_residual_drawdown_5m/
+c90_features_cache: data/cache/campaign90_residual_drawdown_5m/ (per-asset compressed npz shards; beta/resid_e/resid_e_placebo + 24 real rdd keys each; derived from campaign70_tailrisk_5m)
+c90_panel_meta_sha256: fd3f7432b7517d65a0316a49ed0df5ef705eefc6bd3242f73777ce4935f4b787
+c90_panel_provenance_sha256: cadb6416519a32e4a9aede0b20cc9023f965b8e6836850eb93cde0427df0ee1f
+c90_panel_manifest_sha256: 3aa4fa2fa804aeeb514211e9254e71350eb35c80913b5cdc66e972e8fb0a9ca6
+c90_total_shard_bytes: 272865797
+c90_max_shard_bytes: 28114426
+c90_data_panel: data/cache/campaign70_tailrisk_5m (real Binance 5m USDT-M perp_close, 10 symbols, 315648 bars, 2023-01-01..2025-12-31; derived to campaign90_residual_drawdown_5m; real_data_only=true, fabricated_data=false; price-only perp_close, volume-free)
+c90_family: price_only_beta_neutral_residual_drawdown_depth_duration_shock_mean_reversion
+c90_artifact: reports/real_beta_neutral_residual_drawdown_mr_costed_oos_20261225T174459Z.json
+c90_artifact_sha256: ca47e0b81595adc16eb4a0ac9014881893f26452d1eee483a08f082c58fa496d
+c90_reports_sha256: {'binding_constraint': '25c351aa88f6e5541ada96fbb6019f0550c99b6c2f34d7363b62a5c771df1108', 'oos_sweep': '920851dfc70a746fd07daff4c39d84f605ad1c4546122c64dc08e3e41b5e0119', 'summary': 'b9429e5595f7da303e2dd09ecc9eb7bc2eef3098811e0d5f0b741cece5f4687e', 'tradable_edge_registry': 'b4c501b12fedb60e6a608960757a52c3ccb6ba1000ee35e7c48e281f7c33f092', 'verdict': '6081d99f4d296862327b692a4271dd501b0640f5af9cbd1551c4c2b2eea7e71c'}
+c90_n_assets: 10
+c90_n_bars: 315648
+c90_wf_splits: 8
+c90_cost_slices_bps: [0, 5, 10, 20, 40]
+c90_sweep_command: python3 scripts/run_c90_residual_drawdown_xsec_oos.py --workers 4 (full literal 2592; no --max-bars, no --no-write, no smoke/single-config substitution)
+c90_asym_identity: the pre-registered rdd_asym formula equals rdd_depth ((peak-trough)-(S_t-trough))/scale = (peak-S_t)/scale; implemented literally, documented exact duplicate
+c90_session_update: 'C90 beta-neutral residual drawdown depth/duration/trough/asym full literal 2592-config costed OOS sweep DONE 2026-12-25T17:44:59Z; n_trials=2592, 0/0/0 Holm/BH/both, binding cost_slices, multiple_testing_binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false (4/8 windows), stability/mde/attribution false, oos_edge_proven=false, verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE. Dominant rdd_dur_dev share -2.5389118721534767.'
+c90_next_action: 'C90 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C90 SHAs recorded. C91 is next: a genuinely new price-only family (beta-neutral residual vol risk-reversal) distinct from C1-C90, pre-specified in AGENTS.md. Build build_c91_residual_vol_risk_reversal_features.py + c91_residual_vol_risk_reversal_core.py + run_c91_residual_vol_risk_reversal_xsec_oos.py + selftest_c91.py + preflight_c91.py, verify py_compile/selftest/preflight, then run the full literal 2592-config costed OOS sweep with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution. Record c91_status/SHAs; if incomplete record c91_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C90 or use stale campaign290/legacy_c91/C409/C151/C284.'
+c91_status: NOT_STARTED
+c91_verdict: NOT_RUN
+c91_edge_proven: false
+c91_pre_specified: true
+c91_family: price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion
+c91_next_action: 'C91 pre-specified in AGENTS.md (beta-neutral residual vol risk-reversal, 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592). NOT started. Build the C91 builder/core/runner/selftest/preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c91_status/SHAs; if incomplete record c91_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C90 or use stale campaign290/legacy_c91/C409/C151/C284.'

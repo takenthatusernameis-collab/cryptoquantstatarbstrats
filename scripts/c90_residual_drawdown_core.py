@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+"""C90 shared statistical core -- BETA-NEUTRAL RESIDUAL DRAWDOWN
+DEPTH/DURATION/TROUGH/ASYMMETRY SHOCK MEAN REVERSION (RDD).
+
+GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C89)
+------------------------------------------------------------------------
+C90 is a price-only, causal, volume-free cross-sectional mean-reversion family
+built on the real 10-asset USDT-M linear perp 5m panel.  For each asset i and
+evaluation bar t:
+
+    r_i[t] = log(close_i[t]) - log(close_i[t-1])             (causal, real)
+    m[t]   = mean_j r_j[t]                                   (equal-weight market)
+    beta_i[t] = trailing OLS slope of r_i on m over WINDOW=240 bars
+                (expanding min_window=32 before a full window; beta is undefined
+                when the pair count is < 32 or var(m) <= 0)
+    e_i[t]    = r_i[t] - beta_i[t] * m[t]                    (beta-neutral residual)
+    S_i[t]    = sum_{s<=t} e_i[s]                            (residual level)
+
+where an undefined beta is treated as 0 (no hedge, e_i = r_i) so S stays
+causal and finite on the warm-up; this is deterministic and uses no future
+data.  For each lookback L in {60,120,240,480,960,1920} and trailing window
+[t-L+1, t]:
+
+    scale_i[t,L] = sqrt(mean_{s in window} e_i[s]^2)          (RMS, >0)
+    peak_S, trough_S = max/min of S in the window
+    peak_idx = absolute bar index of argmax S in the window
+    rdd_depth  = (peak_S - S_t)/scale
+    rdd_dur    = (t - peak_idx)/L
+    rdd_trough = (peak_S - trough_S)/scale
+    rdd_asym   = ((peak_S - trough_S) - (S_t - trough_S))/scale
+
+All four are NaN for t<L-1 and finite afterwards (no interior/gap NaN on the
+gap-free panel).  NOTE: the pre-registered rdd_asym formula algebraically
+reduces to (peak_S - S_t)/scale, i.e. it is identical to rdd_depth; the
+pre-registered four measure keys are therefore implemented literally, with
+rdd_asym a documented exact duplicate of rdd_depth.  Higher = stronger residual
+drawdown shock => SHORT top / LONG bottom (fade).
+
+Per bar, each measure is z-scored cross-sectionally across the 10 assets, then
+a causal trailing z over ZLB=2016 bars (168h at 5m) forms the signal.
+NaN-score bars are flat.  Eight DEV signals = 4 measures x {real,
+iid-permuted-placebo}; the placebo is a per-asset iid permutation of the finite
+e_i values (deterministic seed 20261711 with per-asset seed offsets), preserving
+each asset's marginal and the (empty, since e is finite) warm-up NaN pattern.
+Beta/m are unchanged by the placebo, which destroys residual serial/vol
+structure but not market beta.
+
+Pre-registered grid (exactly 2592 configs):
+    8 signals (4 measures x dev/placebo) x 6 lookbacks {60,120,240,480,960,1920}
+    x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+    {0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.
+WF 12/3/3 by calendar month.  Cost slices {0,5,10,20,40}bps (fee=slip, taker).
+Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
+slices OOS net>0 AND OOS net beats B&H on the same WF 12/3/3 test windows.
+Else COMPLETE_FORMAL_NEGATIVE / RETRACTED.
+
+Distinctness from frozen prior campaigns (required by the pre-registration):
+C80 = raw close-to-running-peak drawdown depth; C136 = raw drawdown duration on
+spot; C76 = market-model residual RETURN; C68 = cointegration/pairs residual;
+C75 = linear-detrend residual; C79 = TWAP deviation; C88 = raw
+serial-correlation/vol-clustering shock; C89 = cross-sectional return-
+correlation regime; C151 = non-beta idio vol on older spot data; C409 =
+beta-adjusted residual vol/skew (stale pre-current 1296-config lineage); C284 =
+Kalman dynamic-hedge-ratio pairs (outside C1-C89, old spot pairs).  C90 is a
+causal BETA-NEUTRAL residual (not raw return, not linear-detrend, not
+cointegration, not TWAP, not raw drawdown, not correlation regime) drawdown
+depth/duration/trough/asymmetry on the current 10x315648 perp_close panel,
+2592 configs, no seasonal dislocation.  None is a causal beta-neutral residual
+drawdown shock.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+# ---- pre-registered grid ------------------------------------------------
+MEASURES = ("rdd_depth", "rdd_dur", "rdd_trough", "rdd_asym")
+LOOKBACKS = (60, 120, 240, 480, 960, 1920)      # bars -> trailing RDD window L
+SIGNALS = tuple(f"{m}_{kind}" for m in MEASURES for kind in ("dev", "placebo"))
+REAL_SIGNALS = tuple(f"{m}_dev" for m in MEASURES)
+PLACEBO_SIGNALS = tuple(f"{m}_placebo" for m in MEASURES)
+SIGNAL_MEASURE = {}
+for _s in SIGNALS:
+    _suffix = "_dev" if _s.endswith("_dev") else "_placebo"
+    SIGNAL_MEASURE[_s] = _s[: -len(_suffix)]
+REBALANCES = (1, 4, 12)                          # bars
+FEES = (0.0004, 0.0007, 0.0010)
+SLIPS = (0.0, 0.0001, 0.0002)
+COST_VARIANTS = ("taker", "maker_blend")
+FRAC = 1.0 / 3.0
+ALPHA = 0.05
+MIN_PERIODS_BASELINE = 3
+ZLB_BARS = 168 * 12                              # 168h at 5m = 2016 bars
+PLACEBO_SEED = 20261711
+BETA_WINDOW = 240                                # 20h at 5m
+BETA_MIN_WINDOW = 32
+TRAIN_M, TEST_M, ROLL_M = 12, 3, 3               # walk-forward 12/3/3
+STABILITY_MIN_SHARPE_CORR = 0.50
+DOMINANT_SHARE_MIN = 0.50
+COST_SLICES_BPS = (0, 5, 10, 20, 40)
+BAR_MS = 300_000
+TOD_BARS = 288
+WEEKDAYS = 7
+N_BUCKETS = WEEKDAYS * TOD_BARS
+N_TRIALS = (len(MEASURES) * 2 * len(LOOKBACKS) * len(REBALANCES) *
+            len(FEES) * len(SLIPS) * len(COST_VARIANTS))  # 2592
+
+ASSETS_5M = ("ADAUSDT", "AVAXUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT",
+            "DOTUSDT", "ETHUSDT", "LINKUSDT", "SOLUSDT", "XRPUSDT")
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE_DIR = ROOT / "data" / "cache"
+
+
+# ---------------------------------------------------------------- hashing/io
+def sha256_file(p: Path) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def jdefault(o):
+    if isinstance(o, np.bool_):
+        return bool(o)
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o) if np.isfinite(o) else None
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, pd.Timestamp):
+        return str(o)
+    raise TypeError(str(type(o)))
+
+
+def pd_ts(ms: int) -> str:
+    return datetime.fromtimestamp(int(ms) / 1000, tz=timezone.utc).strftime(
+        "%Y-%m-%d %H:%M:%S+00:00")
+
+
+# ------------------------------------------------------- multiple testing
+def holm_adjust(pvals: np.ndarray):
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    order = np.argsort(p, kind="mergesort")
+    ranked = p[order]
+    factors = (m - np.arange(m)).astype(float)
+    adj = np.maximum.accumulate(ranked * factors)
+    adj = np.minimum(adj, 1.0)
+    out = np.empty(m, dtype=float)
+    out[order] = adj
+    return out, out <= ALPHA
+
+
+def bh_adjust(pvals: np.ndarray):
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    order = np.argsort(p, kind="mergesort")
+    ranked = p[order]
+    ranks = np.arange(1, m + 1).astype(float)
+    adj = ranked * m / ranks
+    adj = np.minimum.accumulate(adj[::-1])[::-1]
+    adj = np.minimum(adj, 1.0)
+    out = np.empty(m, dtype=float)
+    out[order] = adj
+    return out, out <= ALPHA
+
+
+def one_sided_p(diffs: np.ndarray) -> float:
+    d = np.asarray(diffs, dtype=float)
+    d = d[np.isfinite(d)]
+    if len(d) < 2:
+        return 1.0
+    mean = float(np.mean(d))
+    sd = float(np.std(d))
+    if sd <= 0:
+        return 1.0 if mean <= 0 else 0.0
+    t = mean / (sd / math.sqrt(len(d)))
+    return float(stats.t.sf(t, len(d) - 1))
+
+
+def _iid_permuted_surrogate(x: np.ndarray, seed: int) -> np.ndarray:
+    """Per-asset iid permutation of the finite values (marginal and NaN pattern
+    preserved, serial/joint structure destroyed).  Deterministic for a seed."""
+    rng = np.random.default_rng(seed)
+    finite_mask = np.isfinite(x)
+    if not finite_mask.any():
+        return x.copy()
+    perm = rng.permutation(x[finite_mask])
+    out = x.copy()
+    out[finite_mask] = perm
+    return out
+
+
+def _iid_permuted_matrix(x: np.ndarray, seed: int) -> np.ndarray:
+    """Per-asset iid permutation of finite residual returns (each asset uses
+    its own deterministic seed offset).  Preserves each row's marginal/NaN
+    pattern and destroys serial/cross-asset structure while keeping the panel
+    grid/finite pattern identical."""
+    x = np.asarray(x, dtype=np.float64)
+    out = x.copy()
+    n_assets = x.shape[0]
+    for i in range(n_assets):
+        out[i] = _iid_permuted_surrogate(x[i], seed + 100003 * i)
+    return out
+
+
+# ------------------------------------------------------ beta-neutral residual
+def rolling_beta(r: np.ndarray, m: np.ndarray, window: int = BETA_WINDOW,
+                 min_window: int = BETA_MIN_WINDOW) -> np.ndarray:
+    """Causal trailing OLS beta of each r_i on the common market return m.
+
+    r is (n_assets, T); m is (T,) or (n_assets, T) with identical rows.  For
+    t >= min_window-1 the window is [max(0, t+1-window), t] with expanding
+    count min(t+1, window); beta is NaN when the count < min_window,
+    var(m) <= 0, or any required sum is non-finite.  Undefined beta is not
+    filled here; callers substitute 0 (no hedge) when forming e.
+    """
+    r = np.asarray(r, dtype=np.float64)
+    if r.ndim != 2:
+        raise ValueError("rolling_beta expects a 2-D (n_assets, n_bars) matrix")
+    n_assets, n_bars = r.shape
+    m = np.asarray(m, dtype=np.float64)
+    if m.ndim == 2:
+        if m.shape != r.shape:
+            raise ValueError("rolling_beta: m shape must match r")
+        if not np.allclose(m, m[0:1], rtol=0, atol=0):
+            raise ValueError("rolling_beta: m rows must be identical (common market)")
+        m1 = m[0]
+    elif m.ndim == 1:
+        if len(m) != n_bars:
+            raise ValueError("rolling_beta: m length mismatch")
+        m1 = m
+    else:
+        raise ValueError("rolling_beta: m must be 1-D or 2-D")
+    beta = np.full((n_assets, n_bars), np.nan, dtype=np.float64)
+    if n_bars < min_window:
+        return beta
+    cs_m = np.concatenate([[0.0], np.cumsum(m1)])
+    cs_m2 = np.concatenate([[0.0], np.cumsum(m1 * m1)])
+    t = np.arange(min_window - 1, n_bars, dtype=np.int64)
+    end = t + 1
+    start = np.maximum(0, end - window)
+    cnt = (end - start).astype(np.float64)          # min(t+1, window)
+    m_sum = cs_m[end] - cs_m[start]
+    m2_sum = cs_m2[end] - cs_m2[start]
+    mean_m = m_sum / cnt
+    var_m = m2_sum / cnt - mean_m * mean_m
+    ok_m = (cnt >= min_window) & np.isfinite(var_m) & (var_m > 0)
+    for i in range(n_assets):
+        cs1 = np.concatenate([[0.0], np.cumsum(r[i])])
+        cs2 = np.concatenate([[0.0], np.cumsum(r[i] * r[i])])
+        csrm = np.concatenate([[0.0], np.cumsum(r[i] * m1)])
+        s1 = cs1[end] - cs1[start]
+        s2 = cs2[end] - cs2[start]
+        srm = csrm[end] - csrm[start]
+        mean_r = s1 / cnt
+        var_r = s2 / cnt - mean_r * mean_r
+        cov = srm / cnt - mean_r * mean_m
+        ok = ok_m & np.isfinite(var_r) & np.isfinite(cov)
+        b = np.full(len(t), np.nan, dtype=np.float64)
+        np.divide(cov, var_m, out=b, where=ok)
+        beta[i, t] = b
+    return beta
+
+
+def resid_returns(r: np.ndarray, m: np.ndarray, beta: np.ndarray) -> np.ndarray:
+    """e_i = r_i - beta_i*m, with undefined (NaN) beta treated as 0 (no hedge,
+    e_i = r_i) so the residual level S stays causal and finite on warm-up."""
+    r = np.asarray(r, dtype=np.float64)
+    beta = np.asarray(beta, dtype=np.float64)
+    if beta.shape != r.shape:
+        raise ValueError("resid_returns: beta shape must match r")
+    m = np.asarray(m, dtype=np.float64)
+    if m.ndim == 2:
+        m1 = m[0]
+    else:
+        m1 = m
+    b = np.where(np.isfinite(beta), beta, 0.0)
+    return r - b * m1[None, :]
+
+
+# --------------------------------------------------- rolling RDD measures
+def rdd_measures_from_e(e: np.ndarray, L: int, chunk: int = 2048) -> dict:
+    """Causal beta-neutral residual drawdown measures from a finite residual
+    return matrix e (n_assets, T), for one trailing lookback L.
+
+    Returns {rdd_depth, rdd_dur, rdd_trough, rdd_asym}, each (n_assets, T)
+    float64 with NaN for t<L-1 and finite afterwards.  rdd_asym is computed by
+    the pre-registered literal formula, which algebraically equals rdd_depth.
+    """
+    e = np.asarray(e, dtype=np.float64)
+    if e.ndim != 2:
+        raise ValueError("rdd_measures_from_e expects a 2-D (n_assets, n_bars) matrix")
+    n_assets, n_bars = e.shape
+    out = {m: np.full((n_assets, n_bars), np.nan, dtype=np.float64)
+           for m in MEASURES}
+    if n_bars < L:
+        return out
+    if not np.isfinite(e).all():
+        raise ValueError("rdd_measures_from_e requires a finite, gap-free e matrix")
+    S = np.cumsum(e, axis=1)
+    cs_e2 = np.concatenate([np.zeros((n_assets, 1), dtype=np.float64),
+                            np.cumsum(e * e, axis=1)], axis=1)
+    t = np.arange(L - 1, n_bars, dtype=np.int64)
+    se2 = cs_e2[:, t + 1] - cs_e2[:, t + 1 - L]
+    scale = np.sqrt(np.maximum(se2 / float(L), 0.0))
+    for i in range(n_assets):
+        row = S[i]
+        sw = np.lib.stride_tricks.sliding_window_view(row, L)  # (T-L+1, L)
+        nwin = n_bars - L + 1
+        mx = np.empty(nwin, dtype=np.float64)
+        mn = np.empty(nwin, dtype=np.float64)
+        peak_off = np.empty(nwin, dtype=np.int64)
+        for s in range(0, nwin, chunk):
+            w = sw[s:s + chunk]
+            mx[s:s + chunk] = w.max(axis=1)
+            mn[s:s + chunk] = w.min(axis=1)
+            peak_off[s:s + chunk] = w.argmax(axis=1)
+        pidx = (t - (L - 1)) + peak_off          # absolute peak bar index
+        depth = (mx - S[i, t]) / scale[i]
+        trough = (mx - mn) / scale[i]
+        asym = ((mx - mn) - (S[i, t] - mn)) / scale[i]
+        dur = (t - pidx) / float(L)
+        out["rdd_depth"][i, t] = depth
+        out["rdd_dur"][i, t] = dur
+        out["rdd_trough"][i, t] = trough
+        out["rdd_asym"][i, t] = asym
+    return out
+
+
+# ------------------------------------------------------- rolling z / positions
+def trailing_z(x: np.ndarray, window: int,
+               min_periods: int = MIN_PERIODS_BASELINE):
+    """Causal trailing mean/std z-score of x over `window` bars (NaN-aware)."""
+    x = np.asarray(x, dtype=np.float64)
+    n = len(x)
+    mean = np.full(n, np.nan, dtype=np.float64)
+    sd = np.full(n, np.nan, dtype=np.float64)
+    if n == 0:
+        return mean, sd
+    finite = np.isfinite(x)
+    xf = np.where(finite, x, 0.0)
+    cs = np.concatenate([[0.0], np.cumsum(xf)])
+    cs2 = np.concatenate([[0.0], np.cumsum(xf * xf)])
+    cnt = np.concatenate([[0], np.cumsum(finite.astype(float))])
+    idx = np.arange(1, n + 1)
+    lo = np.maximum(0, idx - window)
+    s1 = cs[idx] - cs[lo]
+    s2 = cs2[idx] - cs2[lo]
+    c = cnt[idx] - cnt[lo]
+    m = np.where(c >= min_periods, s1 / np.maximum(c, 1.0), np.nan)
+    var = s2 / np.maximum(c, 1.0) - m * m
+    sd_ = np.sqrt(np.maximum(var, 0.0))
+    sd_ = np.where((c >= min_periods) & (sd_ > 0), sd_, np.nan)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = (x - m) / np.where(sd_ > 0, sd_, np.nan)
+    z = np.where(np.isfinite(x) & np.isfinite(m) & np.isfinite(sd_) & (sd_ > 0),
+                 z, np.nan)
+    return m, z
+
+
+def xsec_positions(score: np.ndarray, frac: float, H: int) -> np.ndarray:
+    """Fade cross-sectional top/bottom tercile positions (short top, long bottom),
+    equal weight within each side, held H bars via a t -> t+1 shift.  NaN-score
+    bars are flat; a bar with fewer than 2*n_side finite names is flat."""
+    score = np.asarray(score, dtype=np.float64)
+    n_assets, n_bars = score.shape
+    n_side = max(1, int(round(frac * n_assets)))
+    finite = np.isfinite(score)
+    s = np.where(finite, score, 0.0)
+    order = np.argsort(-s, axis=0, kind="mergesort")
+    rank = np.argsort(order, axis=0).astype(np.float64)
+    rank[~finite] = np.inf
+    enough = finite.sum(axis=0) >= (2 * n_side)
+    short_mask = (rank < n_side) & finite & enough[None, :]
+    long_mask = (rank >= (n_assets - n_side)) & finite & enough[None, :]
+    desired = np.zeros((n_assets, n_bars), dtype=np.float64)
+    n_long = long_mask.sum(axis=0).astype(np.float64)
+    n_short = short_mask.sum(axis=0).astype(np.float64)
+    wl = np.where(n_long > 0, 0.5 / np.maximum(n_long, 1.0), 0.0)
+    ws = np.where(n_short > 0, 0.5 / np.maximum(n_short, 1.0), 0.0)
+    desired[long_mask] = np.broadcast_to(wl[None, :], desired.shape)[long_mask]
+    desired[short_mask] = -np.broadcast_to(ws[None, :], desired.shape)[short_mask]
+    flat = (n_long == 0) | (n_short == 0)
+    desired[:, flat] = 0.0
+    seg_start = (np.arange(n_bars) // H) * H
+    seg_desired = desired[:, seg_start]
+    pos = np.zeros((n_assets, n_bars), dtype=np.float64)
+    if n_bars > 1:
+        pos[:, 1:] = seg_desired[:, :-1]
+    return np.where(np.isfinite(pos), pos, 0.0)
+
+
+def cost_rate(fee: float, slip: float, variant: str) -> float:
+    if variant == "taker":
+        return fee + slip
+    if variant == "maker_blend":
+        return 0.5 * fee + slip
+    raise ValueError(f"unknown cost variant: {variant}")
+
+
+def wf_splits_by_month(index: pd.DatetimeIndex, train_m: int, test_m: int,
+                      roll_m: int):
+    """Walk-forward splits by calendar month: train train_m months, test test_m
+    months, roll roll_m months.  Returns (tr_start_i, tr_end_i, te_s, te_e) bar
+    indices into the common 5m grid."""
+    stamps = index.to_series()
+    first = stamps.iloc[0].to_period("M")
+    last = stamps.iloc[-1].to_period("M")
+    months = pd.period_range(first, last, freq="M")
+    splits = []
+    i = 0
+    while i + train_m + test_m <= len(months):
+        tr_start = months[i].start_time
+        tr_end = months[i + train_m - 1].end_time
+        te_start = months[i + train_m].start_time
+        te_end = months[i + train_m + test_m - 1].end_time
+        te_s = int(stamps.searchsorted(pd.Timestamp(te_start, tz="UTC")))
+        te_e = int(stamps.searchsorted(pd.Timestamp(te_end, tz="UTC"), side="right"))
+        if 0 <= te_s < te_e <= len(stamps):
+            splits.append((i, i + train_m - 1, te_s, te_e))
+        i += roll_m
+    return splits
+
+
+def bh_bar(log_ret: np.ndarray) -> np.ndarray:
+    """Equal-weight buy-and-hold per-bar log-return (mean across assets)."""
+    return np.nanmean(log_ret, axis=0)
+
+
+def cumulative_beats_bh(net_bar: np.ndarray, bh: np.ndarray,
+                       splits) -> bool:
+    """True iff the strategy cumulative net beats cumulative B&H on EVERY WF
+    test window (same windows, causal t -> t+1 positions already in net_bar)."""
+    cn = np.concatenate([[0.0], np.cumsum(np.nan_to_num(net_bar, nan=0.0))])
+    cb = np.concatenate([[0.0], np.cumsum(np.nan_to_num(bh, nan=0.0))])
+    if len(splits) == 0:
+        return False
+    return all((cn[te_e] - cn[te_s]) > (cb[te_e] - cb[te_s])
+               for (_tr_s, _tr_e, te_s, te_e) in splits)
