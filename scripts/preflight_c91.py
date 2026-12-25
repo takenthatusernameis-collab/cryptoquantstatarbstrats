@@ -1,41 +1,41 @@
 #!/usr/bin/env python3
-"""C90 preflight: fail-closed verification of the real C90 USDT-M price-only
-beta-neutral residual drawdown feature cache before the C90 runner sweeps the
+"""C91 preflight: fail-closed verification of the real C91 USDT-M price-only
+beta-neutral residual vol risk reversal feature cache before the C91 runner sweeps the
 pre-registered 2592-config costed OOS grid.
 
 Verifies:
 - the 10 per-asset float32 .npz shards exist under
-  data/cache/campaign90_residual_drawdown_5m/ and every shard SHA256 + byte size
+  data/cache/campaign91_residual_vol_risk_reversal_5m/ and every shard SHA256 + byte size
   matches the meta manifest; each shard is under the 100 MB GitHub push limit
   and the total cache is under the 400 MB budget;
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
-  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C90 params
-  record the beta-neutral residual drawdown family (beta window 240 / min 32,
-  ZLB 2016 bars, measures rdd_depth/rdd_dur/rdd_trough/rdd_asym, 24 feature
-  keys, 8 DEV signals, placebo seed 20261711, runner-side iid permutation of
+  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C91 params
+  record the beta-neutral residual vol risk reversal family (beta window 240 / min 32,
+  ZLB 2016 bars, measures rv_asym/rv_ratio/rv_up_share/rv_bar, 24 feature
+  keys, 8 DEV signals, placebo seed 20261712, runner-side iid permutation of
   finite resid_e);
-- explicit REJECTION of stale/legacy C90 lineage (legacy_c90_*, campaign290
+- explicit REJECTION of stale/legacy C91 lineage (legacy_c91/*, _ckpt_c91_spectral_entropy_10x26208, campaign290
   spot panel, campaign89_correlation/campaign88_autocorr/campaign87_dispersion
   caches, C89 correlation keys, C88 serial-correlation keys, C87 dispersion
-  keys, raw MDD / running-peak drawdown / TWAP / detrend / kernel / bipower /
-  sign-run / quote-volume markers): C90 must be beta-neutral residual drawdown,
+  keys, raw MDD / running-peak vol risk-reversal / TWAP / detrend / kernel / bipower /
+  sign-run / quote-volume markers): C91 must be beta-neutral residual vol risk reversal,
   not any prior family or stale lineage;
 - every shard carries index_ms, strictly positive finite perp_close,
   log_price == log(perp_close) (float32 tolerance), finite log_return equal to
   log(close[t]/close[t-1]) with 0 at t=0, beta/resid_e/resid_e_placebo of the
-  right length, and exactly the 24 expected rdd keys shaped (n,) with NaN ONLY
+  right length, and exactly the 24 expected rv keys shaped (n,) with NaN ONLY
   for t<L-1 and finite for t>=L-1 (no interior/gap NaN);
 - beta, resid_e and resid_e_placebo equal a fresh recomputation from the shard
   log_return (beta 240/32 trailing OLS, e = r - beta*m with undefined beta ->
-  0, per-asset iid placebo permutation seed 20261711), max abs diff <= 1e-5;
-- the 24 rdd measure arrays equal a fresh recomputation from the recomputed
+  0, per-asset iid placebo permutation seed 20261712), max abs diff <= 1e-5;
+- the 24 rv measure arrays equal a fresh recomputation from the recomputed
   residual returns (max abs diff <= 2e-5), and the warm-up NaN count per key
   equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
-  C90 source campaign/derivation and the rdd_asym==rdd_depth identity.
+  C91 source campaign/derivation and the rv_asym/rv_ratio risk-reversal family.
 
 Never fetches, imputes, resamples, or fabricates data.  Exit 0 iff ready:true.
 """
@@ -50,12 +50,12 @@ from pathlib import Path
 
 import numpy as np
 
-import c90_residual_drawdown_core as core
+import c91_residual_vol_risk_reversal_core as core
 
 ROOT = core.ROOT
-CACHE_DIR = ROOT / "data" / "cache" / "campaign90_residual_drawdown_5m"
-CACHE_META = ROOT / "data" / "cache" / "campaign90_residual_drawdown_5m.meta.json"
-CACHE_PROV = ROOT / "data" / "cache" / "campaign90_residual_drawdown_5m.provenance.json"
+CACHE_DIR = ROOT / "data" / "cache" / "campaign91_residual_vol_risk_reversal_5m"
+CACHE_META = ROOT / "data" / "cache" / "campaign91_residual_vol_risk_reversal_5m.meta.json"
+CACHE_PROV = ROOT / "data" / "cache" / "campaign91_residual_vol_risk_reversal_5m.provenance.json"
 
 PUSH_LIMIT_BYTES = 100_000_000
 CACHE_BUDGET_BYTES = 400_000_000
@@ -83,12 +83,13 @@ SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return", "beta",
 EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
 EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
 FORBIDDEN_MARKERS = (
-    "legacy_c90", "campaign290", "campaign89_correlation", "campaign88_autocorr",
+    "legacy_c91", "campaign290", "campaign89_correlation", "campaign88_autocorr",
     "campaign87_dispersion", "corr_avg", "corr_min", "corr_max", "corr_std",
     "ret_ac1", "rsq_ac1", "dispersion_entropy", "price_dispersion_entropy",
     "mdd", "close_to_running_peak", "range_position", "twap", "detrend_residual",
     "kernel_vol", "bipower", "sign_run", "quote_volume", "volume_skewness",
     "volume_dispersion",
+    "_ckpt_c91_spectral_entropy_10x26208",
 )
 
 
@@ -105,7 +106,7 @@ def _params_ok(hp: dict) -> bool:
     keys = list(hp.get("feature_keys") or [])
     blob = json.dumps(hp, default=str).lower()
     return (
-        hp.get("measure") == "price_only_beta_neutral_residual_drawdown_depth_duration_shock_mean_reversion"
+        hp.get("measure") == "price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion"
         and int(hp.get("beta_window") or 0) == BETA_WINDOW
         and int(hp.get("beta_min_window") or 0) == BETA_MIN_WINDOW
         and int(hp.get("zlb_bars") or 0) == ZLB_BARS
@@ -116,7 +117,7 @@ def _params_ok(hp: dict) -> bool:
         and list(hp.get("signals_dev") or []) == list(SIGNALS_DEV)
         and list(hp.get("signals_placebo") or []) == list(SIGNALS_PLACEBO)
         and hp.get("placebo") == "runner_per_asset_iid_permute_of_finite_resid_e"
-        and "rdd_asym" in blob and "rdd_depth" in blob
+        and "rv_asym" in blob and "rv_ratio" in blob
         and not any(f in blob for f in FORBIDDEN_MARKERS)
     )
 
@@ -124,7 +125,7 @@ def _params_ok(hp: dict) -> bool:
 def _shard_check(args: tuple) -> dict:
     sym, path, expected_sha, expected_bytes, ref = args
     out = {"symbol": sym, "path": str(path), "ok": False}
-    print(f"[C90 preflight] checking {sym} ...", file=sys.stderr, flush=True)
+    print(f"[C91 preflight] checking {sym} ...", file=sys.stderr, flush=True)
     try:
         p = Path(path)
         if not p.exists():
@@ -212,7 +213,7 @@ def _shard_check(args: tuple) -> dict:
                 }
             out["log_price_ok"] = True
             out["log_return_max_abs_diff"] = max_lr_diff
-            out["residual_drawdown_max_abs_diff"] = max_feat_diff
+            out["residual_vol_risk_reversal_max_abs_diff"] = max_feat_diff
             out["bad_keys"] = bad_keys
             out["warmup"] = warmup_report
             out["ok"] = bool(not bad_keys and max_feat_diff <= 2e-5
@@ -237,13 +238,13 @@ def main() -> int:
 
     if not CACHE_META.exists():
         print(json.dumps({"ready": False,
-                          "blocked_reasons": ["C90 panel meta missing"]}, indent=2))
+                          "blocked_reasons": ["C91 panel meta missing"]}, indent=2))
         return 1
     try:
         meta = json.loads(CACHE_META.read_text())
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"ready": False,
-                          "blocked_reasons": [f"C90 panel meta unreadable: {exc}"]},
+                          "blocked_reasons": [f"C91 panel meta unreadable: {exc}"]},
                          indent=2))
         return 1
 
@@ -256,7 +257,7 @@ def main() -> int:
     checks["manifest"] = {"expected": meta.get("manifest_sha256"), "actual": manifest_sha,
                           "ok": bool(manifest_sha == meta.get("manifest_sha256"))}
     if manifest_sha != meta.get("manifest_sha256"):
-        blocked.append("C90 shard manifest sha mismatch")
+        blocked.append("C91 shard manifest sha mismatch")
 
     shard_ok = True
     shard_detail = {}
@@ -284,10 +285,10 @@ def main() -> int:
                        "max_shard_bytes": int(max_shard),
                        "detail": shard_detail}
     if not shard_ok:
-        blocked.append("one or more C90 shards missing / sha or size mismatch / over push limit")
+        blocked.append("one or more C91 shards missing / sha or size mismatch / over push limit")
 
     # ---- meta flags / params / grid ----
-    hp = meta.get("c90_params", {}) or {}
+    hp = meta.get("c91_params", {}) or {}
     flags_ok = (
         meta.get("interval") == EXPECTED_INTERVAL
         and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
@@ -323,7 +324,7 @@ def main() -> int:
         "executed_fills": meta.get("executed_fills"),
         "storage": meta.get("storage"),
         "fields": meta.get("fields"),
-        "c90_params": hp,
+        "c91_params": hp,
         "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
         "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
         "under_push_limit": meta.get("under_push_limit"),
@@ -332,7 +333,7 @@ def main() -> int:
         "ok": bool(flags_ok),
     }
     if not flags_ok:
-        blocked.append("C90 meta flags/interval/source/no-network/no-resample/"
+        blocked.append("C91 meta flags/interval/source/no-network/no-resample/"
                        "size/fields/params mismatch")
 
     # ---- grid + per-symbol shards (recompute beta/e/placebo/measures) ----
@@ -351,11 +352,11 @@ def main() -> int:
         "in_window": in_window,
     }
     if n_grid != N_BARS_EXPECTED:
-        blocked.append(f"C90 n_grid_bars {n_grid} != {N_BARS_EXPECTED}")
+        blocked.append(f"C91 n_grid_bars {n_grid} != {N_BARS_EXPECTED}")
     if len(symbols) != N_SYMBOLS:
-        blocked.append(f"C90 has {len(symbols)} symbols (< {N_SYMBOLS} required)")
+        blocked.append(f"C91 has {len(symbols)} symbols (< {N_SYMBOLS} required)")
     if not in_window:
-        blocked.append("C90 grid not in 2023-01..2025-12 window")
+        blocked.append("C91 grid not in 2023-01..2025-12 window")
 
     # load aligned matrices and fresh-reference everything
     ref_lr = np.empty((len(symbols), n_grid), dtype=np.float64)
@@ -370,7 +371,7 @@ def main() -> int:
             if grid_ref is None:
                 grid_ref = idx
             elif not np.array_equal(idx, grid_ref):
-                blocked.append(f"C90 grid mismatch for {s}")
+                blocked.append(f"C91 grid mismatch for {s}")
             ref_lr[i] = np.asarray(z["log_return"], dtype=np.float64)
             ref_beta[i] = np.asarray(z["beta"], dtype=np.float64)
             ref_e[i] = np.asarray(z["resid_e"], dtype=np.float64)
@@ -392,12 +393,12 @@ def main() -> int:
         "ok": bool(b_diff <= 1e-5 and e_diff <= 1e-5 and ep_diff <= 1e-5),
     }
     if not checks["recompute"]["ok"]:
-        blocked.append("C90 beta/resid_e/resid_e_placebo do not match fresh recomputation")
+        blocked.append("C91 beta/resid_e/resid_e_placebo do not match fresh recomputation")
 
     # fresh real measure panels from the recomputed residual returns
     fresh_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
-        feats = core.rdd_measures_from_e(e_fresh, int(L))
+        feats = core.rv_measures_from_e(e_fresh, int(L))
         for i, s in enumerate(symbols):
             for m in MEASURES:
                 fresh_features[s][f"{m}_L{L}"] = feats[m][i]
@@ -420,7 +421,7 @@ def main() -> int:
         "ok": bool(max_feat_diff <= 2e-5 and not bad_feat_keys),
     }
     if not checks["measure_recompute"]["ok"]:
-        blocked.append("C90 rdd measure panels do not match fresh recomputation")
+        blocked.append("C91 rv measure panels do not match fresh recomputation")
 
     # ---- per-symbol shards (integrity/warmup/recompute) ----
     jobs = [(s, str(CACHE_DIR / f"{s}.npz"), shard_sha_meta.get(s),
@@ -433,7 +434,7 @@ def main() -> int:
     checks["per_symbol"] = {"n_symbols": len(per_symbol), "ok": bool(all_ok),
                            "detail": per_symbol}
     if not all_ok:
-        blocked.append("one or more C90 shards failed grid/integrity/warmup/recompute checks")
+        blocked.append("one or more C91 shards failed grid/integrity/warmup/recompute checks")
 
     # ---- provenance ----
     prov_ok = CACHE_PROV.exists()
@@ -452,30 +453,30 @@ def main() -> int:
                 "provenance_sha256": prov.get("provenance_sha256"),
                 "provenance_sha_ok": bool(prov_sha_ok),
                 "source_campaign": prov.get("campaign"),
-                "asym_identity_recorded": ("rdd_asym" in prov_text and "rdd_depth" in prov_text),
+                "asym_identity_recorded": ("rv_asym" in prov_text and "rv_ratio" in prov_text),
                 "ok": bool(meta_sha_ok and prov_sha_ok),
             })
         except Exception as exc:  # noqa: BLE001
             prov_detail["error"] = f"exception: {exc}"
     checks["provenance"] = prov_detail
     if not prov_detail.get("ok"):
-        blocked.append("C90 panel provenance json missing / sha mismatch")
+        blocked.append("C91 panel provenance json missing / sha mismatch")
     if not prov_detail.get("asym_identity_recorded"):
-        blocked.append("C90 provenance does not record the rdd_asym/rdd_depth identity")
+        blocked.append("C91 provenance does not record the rv_asym/rv_ratio risk-reversal family")
 
     # ---- required scripts present ----
     required = [
-        "scripts/build_c90_residual_drawdown_features.py",
-        "scripts/c90_residual_drawdown_core.py",
-        "scripts/run_c90_residual_drawdown_xsec_oos.py",
-        "scripts/selftest_c90.py",
-        "scripts/preflight_c90.py",
+        "scripts/build_c91_residual_vol_risk_reversal_features.py",
+        "scripts/c91_residual_vol_risk_reversal_core.py",
+        "scripts/run_c91_residual_vol_risk_reversal_xsec_oos.py",
+        "scripts/selftest_c91.py",
+        "scripts/preflight_c91.py",
     ]
     script_checks = {rel: (ROOT / rel).exists() for rel in required}
     checks["scripts"] = {"required": required, "ok": all(script_checks.values()),
                         "present": script_checks}
     if not all(script_checks.values()):
-        blocked.append("one or more C90 required scripts missing")
+        blocked.append("one or more C91 required scripts missing")
 
     ready = not blocked
     result = {
@@ -483,7 +484,7 @@ def main() -> int:
         "real_data_only": True,
         "fabricated_data": False,
         "executed_fills": False,
-        "campaign": 90,
+        "campaign": 91,
         "part": "preflight",
         "checks": checks,
         "blocked_reasons": blocked,

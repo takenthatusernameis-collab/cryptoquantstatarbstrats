@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""C90 selftest: pre-registered grid arithmetic, causal trailing beta and
-beta-neutral residual returns (vs brute force), beta-neutral residual drawdown
-measures (vectorized vs brute force, warm-up NaN, asym==depth identity),
+"""C91 selftest: pre-registered grid arithmetic, causal trailing beta and
+beta-neutral residual returns (vs brute force), beta-neutral residual vol risk reversal
+measures (vectorized vs brute force, warm-up NaN, four distinct transforms,
 iid-permuted placebo (deterministic, marginal/NaN-preserving, serial-structure
 destroying), trailing z, scoring/positions (fade short top/long bottom),
 runner gross/turnover, walk-forward 12/3/3 splits, cost arithmetic, and
-transform distinctness (beta-neutral residual != raw return / raw drawdown).
+transform distinctness (beta-neutral residual != raw return / raw vol risk-reversal).
 
 Writes no campaign artifacts.  Validation only -- never campaign progress and
 never a substitute for the full literal 2592-config costed OOS sweep.
@@ -21,7 +21,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c90_residual_drawdown_core as core  # noqa: E402
+import c91_residual_vol_risk_reversal_core as core  # noqa: E402
 
 FAILURES: list[str] = []
 CHECKS = 0
@@ -63,28 +63,26 @@ def brute_beta(r: np.ndarray, m: np.ndarray, window: int, min_window: int) -> np
     return beta
 
 
-def brute_rdd(e: np.ndarray, L: int) -> dict:
+def brute_rv(e: np.ndarray, L: int) -> dict:
     n_assets, T = e.shape
     out = {m: np.full((n_assets, T), np.nan) for m in core.MEASURES}
     for i in range(n_assets):
-        S = np.cumsum(e[i])
         for t in range(L - 1, T):
             w = e[i, t - L + 1:t + 1]
-            scale = float(np.sqrt(np.mean(w * w)))
-            Sw = S[t - L + 1:t + 1]
-            peak = float(np.max(Sw))
-            trough = float(np.min(Sw))
-            pidx = t - L + 1 + int(np.argmax(Sw))
-            out["rdd_depth"][i, t] = (peak - S[t]) / scale
-            out["rdd_dur"][i, t] = (t - pidx) / float(L)
-            out["rdd_trough"][i, t] = (peak - trough) / scale
-            out["rdd_asym"][i, t] = ((peak - trough) - (S[t] - trough)) / scale
+            up = float(np.sqrt(np.mean(np.where(w > 0, w * w, 0.0))))
+            dn = float(np.sqrt(np.mean(np.where(w < 0, w * w, 0.0))))
+            if not (np.isfinite(up) and np.isfinite(dn) and up + dn > 0):
+                continue
+            out["rv_asym"][i, t] = (up - dn) / (up + dn)
+            out["rv_ratio"][i, t] = np.log((up + 1e-12) / (dn + 1e-12))
+            out["rv_up_share"][i, t] = up * up / (up * up + dn * dn)
+            out["rv_bar"][i, t] = (up - dn) / np.sqrt(up * up + dn * dn)
     return out
 
 
 def load_runner():
-    path = ROOT / "scripts" / "run_c90_residual_drawdown_xsec_oos.py"
-    spec = importlib.util.spec_from_file_location("c90_runner", path)
+    path = ROOT / "scripts" / "run_c91_residual_vol_risk_reversal_xsec_oos.py"
+    spec = importlib.util.spec_from_file_location("c91_runner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -100,7 +98,7 @@ def test_grid() -> None:
           len(core.SIGNALS) == 8 and len(core.REAL_SIGNALS) == 4
           and len(core.PLACEBO_SIGNALS) == 4)
     check("4 measures exact", tuple(core.MEASURES) ==
-          ("rdd_depth", "rdd_dur", "rdd_trough", "rdd_asym"))
+          ("rv_asym", "rv_ratio", "rv_up_share", "rv_bar"))
     check("6 lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("3 rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("3 fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -112,7 +110,7 @@ def test_grid() -> None:
     check("ZLB 2016 bars (168h at 5m)", core.ZLB_BARS == 2016)
     check("beta window 240 / min 32",
           core.BETA_WINDOW == 240 and core.BETA_MIN_WINDOW == 32)
-    check("placebo seed 20261711", core.PLACEBO_SEED == 20261711)
+    check("placebo seed 20261712", core.PLACEBO_SEED == 20261712)
     check("10-asset universe", len(core.ASSETS_5M) == 10)
     check("signal->measure mapping", all(
         core.SIGNAL_MEASURE[s] == (s[:-4] if s.endswith("_dev") else s[:-8])
@@ -158,38 +156,57 @@ def test_beta_residuals() -> None:
           not np.allclose(e, r, equal_nan=True))
 
 
-# ---------------------------------------------------------- RDD measures
-def test_rdd_measures() -> None:
+# ---------------------------------------------------------- RV RR measures
+def test_rv_measures() -> None:
     rng = np.random.default_rng(41)
     n_assets, T = 4, 80
     e = rng.normal(0, 0.004, (n_assets, T))
     e[0] = np.cumsum(rng.normal(0, 0.001, T))  # persistent level component
     for L in (5, 12, 24, 40):
-        feat = core.rdd_measures_from_e(e, L)
-        ref = brute_rdd(e, L)
+        feat = core.rv_measures_from_e(e, L)
+        ref = brute_rv(e, L)
         for mname in core.MEASURES:
-            check(f"rdd_{mname} L={L} vs brute force",
+            check(f"rv_{mname} L={L} vs brute force",
                   close(feat[mname], ref[mname], 1e-12),
                   f"max diff {np.nanmax(np.abs(feat[mname]-ref[mname])):.3e}")
-        check(f"rdd warm-up NaN L={L}",
+        check(f"rv warm-up NaN L={L}",
               all(np.isnan(feat[m][:, :L - 1]).all() for m in core.MEASURES))
-        check(f"rdd finite after warm-up L={L}",
+        check(f"rv finite after warm-up L={L}",
               all(np.isfinite(feat[m][:, L - 1:]).all() for m in core.MEASURES))
-    check("rdd_asym == rdd_depth (pre-registered identity)",
-          close(feat["rdd_asym"], feat["rdd_depth"], 1e-12))
-    # scale normalization: doubling e doubles S but not the normalized measures
+    # four distinct transforms; none is an algebraic duplicate of another
+    check("rv measures distinct (no exact duplicate)",
+          not (close(feat["rv_asym"], feat["rv_ratio"], 1e-9)
+               or close(feat["rv_asym"], feat["rv_up_share"], 1e-9)
+               or close(feat["rv_asym"], feat["rv_bar"], 1e-9)
+               or close(feat["rv_ratio"], feat["rv_up_share"], 1e-9)
+               or close(feat["rv_ratio"], feat["rv_bar"], 1e-9)
+               or close(feat["rv_up_share"], feat["rv_bar"], 1e-9)))
+    # scale invariance: doubling e scales up/dn vols but leaves all four unchanged
     e2 = e * 2.0
-    feat24 = core.rdd_measures_from_e(e, 24)
-    feat2 = core.rdd_measures_from_e(e2, 24)
-    check("rdd measures scale-invariant to e scaling",
-          close(feat2["rdd_depth"], feat24["rdd_depth"], 1e-10)
-          and close(feat2["rdd_dur"], feat24["rdd_dur"], 0)
-          and close(feat2["rdd_trough"], feat24["rdd_trough"], 1e-10)
-          and close(feat2["rdd_asym"], feat24["rdd_asym"], 1e-10))
+    feat24 = core.rv_measures_from_e(e, 24)
+    feat2 = core.rv_measures_from_e(e2, 24)
+    check("rv measures scale-invariant to e scaling",
+          close(feat2["rv_asym"], feat24["rv_asym"], 1e-10)
+          and close(feat2["rv_up_share"], feat24["rv_up_share"], 1e-10)
+          and close(feat2["rv_bar"], feat24["rv_bar"], 1e-10)
+          and close(feat2["rv_ratio"][np.abs(feat24["rv_asym"]) < 1 - 1e-12],
+                    feat24["rv_ratio"][np.abs(feat24["rv_asym"]) < 1 - 1e-12], 1e-6))
+    # empty-side rule: a window with only positive e has dn_vol=0 -> rv_asym=+1,
+    # rv_bar=+1, rv_up_share=1, rv_ratio=+inf (eps floor)
+    epos = np.zeros((1, 40))
+    epos[0, 5:] = 0.001
+    fpos = core.rv_measures_from_e(epos, 10)
+    check("rv empty downside side -> 0 (asym=+1/share=1/bar=+1)",
+          np.isfinite(fpos["rv_asym"][0, 9:]).all()
+          and np.allclose(fpos["rv_asym"][0, 9:], 1.0)
+          and np.allclose(fpos["rv_up_share"][0, 9:], 1.0)
+          and np.allclose(fpos["rv_bar"][0, 9:], 1.0))
+    check("rv all-zero window -> NaN (up+dn==0)",
+          np.isnan(core.rv_measures_from_e(np.zeros((1, 40)), 10)["rv_asym"][0, 9:]).all())
     # deterministic
-    a = core.rdd_measures_from_e(e, 30)
-    b = core.rdd_measures_from_e(e, 30)
-    check("rdd_measures deterministic",
+    a = core.rv_measures_from_e(e, 30)
+    b = core.rv_measures_from_e(e, 30)
+    check("rv_measures deterministic",
           all(close(a[m], b[m], 0) for m in core.MEASURES))
 
 
@@ -320,8 +337,8 @@ def test_runner_math() -> None:
             scores[(f"{mname}_placebo", int(L))] = s.astype(np.float32)
     cache = {}
     gross_bar, turn_bar, gross_total, turn_total = r.get_gross_turn(
-        scores, log_ret, core.FRAC, "rdd_depth_dev", 60, 4, cache)
-    pos = core.xsec_positions(scores[("rdd_depth_dev", 60)], core.FRAC, 4)
+        scores, log_ret, core.FRAC, "rv_asym_dev", 60, 4, cache)
+    pos = core.xsec_positions(scores[("rv_asym_dev", 60)], core.FRAC, 4)
     prev = np.empty_like(pos); prev[:, 0] = 0; prev[:, 1:] = pos[:, :-1]
     bg = np.nansum(prev * log_ret, axis=0)
     bt = np.nansum(np.abs(np.diff(pos, axis=1, prepend=pos[:, :1])), axis=0)
@@ -332,7 +349,7 @@ def test_runner_math() -> None:
     check("runner turn_total matches brute force",
           abs(turn_total - float(bt.sum())) < 1e-9)
     check("runner matched placebo mapping",
-      (f"{core.SIGNAL_MEASURE['rdd_depth_dev']}_placebo", 60) in scores)
+      (f"{core.SIGNAL_MEASURE['rv_asym_dev']}_placebo", 60) in scores)
     fee, slip = 0.0005, 0.0001
     check("cost_rate taker", abs(core.cost_rate(fee, slip, "taker") - (fee + slip)) < 1e-15)
     check("cost_rate maker_blend",
@@ -352,28 +369,35 @@ def test_distinctness() -> None:
     e = core.resid_returns(r, m, beta)
     check("beta-neutral residual != raw return (not C76 residual RETURN)",
           not np.allclose(e, r, equal_nan=True))
-    # raw close-to-running-peak drawdown depth (C80-style) on the RAW return
-    # cumulative vs the beta-neutral residual level must differ when beta != 1
-    S_raw = np.cumsum(r, axis=1)
+    # C80-style residual-level drawdown depth must differ from C91's vol RR asym
+    S = np.cumsum(e, axis=1)
     raw_depth = np.full((n_assets, T), np.nan)
     for i in range(n_assets):
         for t in range(23, T):
-            w = S_raw[i, t - 23:t + 1]
-            raw_depth[i, t] = ((np.max(w) - S_raw[i, t])
-                               / np.sqrt(np.mean(e[i, t - 23:t + 1] ** 2)))
-    rdd = core.rdd_measures_from_e(e, 24)["rdd_depth"]
-    check("RDD depth != raw drawdown depth (not C80)", not np.allclose(rdd, raw_depth, equal_nan=True))
-    # duration vs a raw-duration-like transform (C136-style) differs
-    dur = core.rdd_measures_from_e(e, 120)["rdd_dur"]
-    check("RDD duration finite/bounded", np.isfinite(dur[:, 119:]).all()
-          and np.nanmax(dur) <= 1.0)
+            w = S[i, t - 23:t + 1]
+            scale = float(np.sqrt(np.mean(e[i, t - 23:t + 1] ** 2)))
+            raw_depth[i, t] = (np.max(w) - S[i, t]) / scale
+    rv_asym = core.rv_measures_from_e(e, 24)["rv_asym"]
+    check("RV RR asym != C80-style residual drawdown depth (not C80)",
+          not np.allclose(rv_asym, raw_depth, equal_nan=True))
+    # C91 conditional-vol RR != raw (non-beta-neutral) idio-vol RR
+    up_r = np.sqrt(np.mean(np.where(r > 0, r * r, 0.0), axis=1))
+    dn_r = np.sqrt(np.mean(np.where(r < 0, r * r, 0.0), axis=1))
+    raw_rr = (up_r - dn_r) / (up_r + dn_r)
+    rv_rr = core.rv_measures_from_e(e, 200)["rv_asym"][:, -1]
+    check("C91 beta-neutral RR != raw idio-vol RR (not C151)",
+          not np.allclose(rv_rr, raw_rr, equal_nan=True))
+    # duration-style transform differs from the vol RR measure
+    dur = core.rv_measures_from_e(e, 120)["rv_bar"]
+    check("RV RR bar finite/bounded", np.isfinite(dur[:, 119:]).all()
+          and np.nanmax(np.abs(dur)) <= 1.0)
 
 
 def main() -> int:
-    print("C90 selftest -- validation only (never a substitute for the full 2592 sweep)")
+    print("C91 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
     test_beta_residuals()
-    test_rdd_measures()
+    test_rv_measures()
     test_placebo()
     test_trailing_z()
     test_positions()
@@ -386,7 +410,7 @@ def main() -> int:
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C90 selftest PASSED")
+    print("C91 selftest PASSED")
     return 0
 
 

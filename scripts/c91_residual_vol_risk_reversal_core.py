@@ -12,25 +12,25 @@ evaluation bar t:
     m[t]   = mean_j r_j[t]                                   (equal-weight market)
     beta_i[t] = trailing OLS slope of r_i on m over WINDOW=240 bars
                 (expanding min_window=32 before a full window; beta is undefined
-                when the pair count is < 32 or var(m) <= 0)
+                when the pair count is < 32 or var(m) <= 0; undefined beta is
+                treated as 0, so e_i = r_i with no hedge on warm-up)
     e_i[t]    = r_i[t] - beta_i[t] * m[t]                    (beta-neutral residual)
 
-where an undefined beta is treated as 0 (no hedge, e_i = r_i) so e stays causal
-and finite on the warm-up; this is deterministic and uses no future data.  For
-each lookback L in {60,120,240,480,960,1920} and trailing window [t-L+1, t]:
+For each lookback L in {60,120,240,480,960,1920} and trailing window
+[t-L+1, t]:
 
-    up_vol = sqrt(mean(e_i[s]^2 * 1{e_i[s] > 0}, s in window))
-    dn_vol = sqrt(mean(e_i[s]^2 * 1{e_i[s] < 0}, s in window))
-    require finite and up_vol + dn_vol > 0 (an empty side is 0)
-    rv_asym     = (up_vol - dn_vol) / (up_vol + dn_vol)          in [-1, 1]
-    rv_ratio    = log((up_vol + eps) / (dn_vol + eps))
-    rv_up_share = up_vol^2 / (up_vol^2 + dn_vol^2)               in (0, 1)
-    rv_bar      = (up_vol - dn_vol) / sqrt(up_vol^2 + dn_vol^2)  in [-1, 1]
+    up_vol = sqrt(mean(e^2 * 1{e>0}))                        (upside residual vol)
+    dn_vol = sqrt(mean(e^2 * 1{e<0}))                        (downside residual vol)
+    empty side -> 0; require finite and up_vol+dn_vol>0
 
-All four are NaN for t<L-1 and finite afterwards (a degenerate all-zero window
-falls back to 0); no interior/gap NaN on the gap-free panel.  Higher = stronger
-upside residual-vol dominance / risk-reversal shock => SHORT top / LONG bottom
-(fade).
+    rv_asym     = (up_vol - dn_vol)/(up_vol + dn_vol)        in [-1,1]
+    rv_ratio    = log((up_vol+eps)/(dn_vol+eps))
+    rv_up_share = up_vol^2/(up_vol^2 + dn_vol^2)              in (0,1)
+    rv_bar      = (up_vol - dn_vol)/sqrt(up_vol^2+dn_vol^2)   in [-1,1]
+
+All four are NaN for t<L-1 and finite afterwards (no interior/gap NaN on the
+gap-free panel).  Higher = stronger upside residual-vol dominance / risk-
+reversal shock => SHORT top / LONG bottom (fade).
 
 Per bar, each measure is z-scored cross-sectionally across the 10 assets, then
 a causal trailing z over ZLB=2016 bars (168h at 5m) forms the signal.
@@ -56,12 +56,13 @@ spot; C76 = market-model residual RETURN; C68 = cointegration/pairs residual;
 C75 = linear-detrend residual; C79 = TWAP deviation; C88 = raw
 serial-correlation/vol-clustering shock; C89 = cross-sectional return-
 correlation regime; C90 = beta-neutral residual DRAWDOWN depth/duration/trough/
-asym (level S, not vol); C151 = non-beta idio vol on older spot data; C409 =
-beta-adjusted residual vol/skew (stale pre-current 1296-config lineage); C284 =
-Kalman dynamic-hedge-ratio pairs (outside C1-C89, old spot pairs).  C91 is a
-causal BETA-NEUTRAL residual conditional-vol risk-reversal (up vs down residual
-vol) on the current 10x315648 perp_close panel, 2592 configs, no seasonal
-dislocation.  None is a causal beta-neutral residual vol risk-reversal shock.
+asym (residual level S, not conditional vol); C151 = non-beta idio vol on older
+spot data; C409 = beta-adjusted residual vol/skew (stale pre-current
+1296-config lineage); C284 = Kalman dynamic-hedge-ratio pairs (outside C1-C89,
+old spot pairs).  C91 is a causal BETA-NEUTRAL residual conditional-vol
+risk-reversal (upside vs downside residual vol) on the current 10x315648
+perp_close panel, 2592 configs, no seasonal dislocation.  None is a causal
+beta-neutral residual vol risk-reversal shock.
 """
 from __future__ import annotations
 
@@ -77,7 +78,7 @@ from scipy import stats
 
 # ---- pre-registered grid ------------------------------------------------
 MEASURES = ("rv_asym", "rv_ratio", "rv_up_share", "rv_bar")
-LOOKBACKS = (60, 120, 240, 480, 960, 1920)      # bars -> trailing risk-reversal window L
+LOOKBACKS = (60, 120, 240, 480, 960, 1920)      # bars -> trailing RV RR window L
 SIGNALS = tuple(f"{m}_{kind}" for m in MEASURES for kind in ("dev", "placebo"))
 REAL_SIGNALS = tuple(f"{m}_dev" for m in MEASURES)
 PLACEBO_SIGNALS = tuple(f"{m}_placebo" for m in MEASURES)
@@ -284,29 +285,21 @@ def resid_returns(r: np.ndarray, m: np.ndarray, beta: np.ndarray) -> np.ndarray:
     return r - b * m1[None, :]
 
 
-# --------------------------------------------------- rolling RV measures
+# --------------------------------------------------- rolling RV RR measures
+RV_EPS = 1e-12
+
+
 def rv_measures_from_e(e: np.ndarray, L: int, chunk: int = 2048,
-                       eps: float = 1e-12) -> dict:
-    """Causal beta-neutral residual conditional-vol risk-reversal measures from
-    a finite residual return matrix e (n_assets, T), for one trailing lookback L.
+                       eps: float = RV_EPS) -> dict:
+    """Causal beta-neutral residual vol risk-reversal measures from a finite
+    residual return matrix e (n_assets, T), for one trailing lookback L.
 
-    For each trailing window [t-L+1, t]:
-
-        up_vol = sqrt(mean(e^2 * 1{e > 0}))
-        dn_vol = sqrt(mean(e^2 * 1{e < 0}))
-        require finite and up_vol + dn_vol > 0 (an empty side is 0)
+    up_vol = sqrt(mean(e^2 * 1{e>0})), dn_vol = sqrt(mean(e^2 * 1{e<0})) over
+    [t-L+1, t]; an empty side is 0; require finite and up_vol+dn_vol>0.
 
     Returns {rv_asym, rv_ratio, rv_up_share, rv_bar}, each (n_assets, T)
-    float64 with NaN for t<L-1 and finite afterwards (degenerate all-zero
-    windows fall back to 0).  All four are scale-invariant in e.
-
-        rv_asym     = (up_vol - dn_vol) / (up_vol + dn_vol)          in [-1, 1]
-        rv_ratio    = log((up_vol + eps) / (dn_vol + eps))
-        rv_up_share = up_vol^2 / (up_vol^2 + dn_vol^2)               in (0, 1)
-        rv_bar      = (up_vol - dn_vol) / sqrt(up_vol^2 + dn_vol^2)  in [-1, 1]
-
-    Higher = stronger upside residual-vol dominance / risk-reversal shock =>
-    SHORT top / LONG bottom (fade).
+    float64 with NaN for t<L-1 and finite afterwards (empty-side zero is kept;
+    all-zero windows -> NaN).
     """
     e = np.asarray(e, dtype=np.float64)
     if e.ndim != 2:
@@ -318,38 +311,33 @@ def rv_measures_from_e(e: np.ndarray, L: int, chunk: int = 2048,
         return out
     if not np.isfinite(e).all():
         raise ValueError("rv_measures_from_e requires a finite, gap-free e matrix")
-
-    up = np.where(e > 0.0, e * e, 0.0)
-    dn = np.where(e < 0.0, e * e, 0.0)
+    e2 = e * e
+    up_mask = e > 0.0
+    dn_mask = e < 0.0
     cs_up = np.concatenate([np.zeros((n_assets, 1), dtype=np.float64),
-                            np.cumsum(up, axis=1)], axis=1)
+                            np.cumsum(np.where(up_mask, e2, 0.0), axis=1)], axis=1)
     cs_dn = np.concatenate([np.zeros((n_assets, 1), dtype=np.float64),
-                            np.cumsum(dn, axis=1)], axis=1)
-
+                            np.cumsum(np.where(dn_mask, e2, 0.0), axis=1)], axis=1)
     t = np.arange(L - 1, n_bars, dtype=np.int64)
-    se2_up = cs_up[:, t + 1] - cs_up[:, t + 1 - L]
-    se2_dn = cs_dn[:, t + 1] - cs_dn[:, t + 1 - L]
-    up_vol = np.sqrt(np.maximum(se2_up / float(L), 0.0))
-    dn_vol = np.sqrt(np.maximum(se2_dn / float(L), 0.0))
-    denom = up_vol + dn_vol
-    valid = np.isfinite(up_vol) & np.isfinite(dn_vol) & (denom > 0.0)
-    degenerate = ~valid
-
-    asym = np.zeros_like(up_vol)
-    ratio = np.zeros_like(up_vol)
-    up_share = np.zeros_like(up_vol)
-    bar = np.zeros_like(up_vol)
-    np.divide(up_vol - dn_vol, denom, out=asym, where=valid)
-    ratio[valid] = np.log((up_vol[valid] + eps) / (dn_vol[valid] + eps))
-    np.divide(up_vol * up_vol, up_vol * up_vol + dn_vol * dn_vol,
-              out=up_share, where=valid)
-    np.divide(up_vol - dn_vol,
-              np.sqrt(up_vol * up_vol + dn_vol * dn_vol),
-              out=bar, where=valid)
-    arrays = {"rv_asym": asym, "rv_ratio": ratio,
-              "rv_up_share": up_share, "rv_bar": bar}
-    for m in MEASURES:
-        out[m][:, t] = np.where(degenerate, 0.0, arrays[m])
+    sum_up = cs_up[:, t + 1] - cs_up[:, t + 1 - L]
+    sum_dn = cs_dn[:, t + 1] - cs_dn[:, t + 1 - L]
+    up = np.sqrt(np.maximum(sum_up / float(L), 0.0))
+    dn = np.sqrt(np.maximum(sum_dn / float(L), 0.0))
+    ok = np.isfinite(up) & np.isfinite(dn) & ((up + dn) > 0.0)
+    up_safe = np.where(ok, up, 0.0)
+    dn_safe = np.where(ok, dn, 0.0)
+    up2 = up_safe * up_safe
+    dn2 = dn_safe * dn_safe
+    den_sum = up_safe + dn_safe
+    den_sq = up2 + dn2
+    vals = {
+        "rv_asym": (up_safe - dn_safe) / den_sum,
+        "rv_ratio": np.log((up_safe + eps) / (dn_safe + eps)),
+        "rv_up_share": up2 / den_sq,
+        "rv_bar": (up_safe - dn_safe) / np.sqrt(den_sq),
+    }
+    for name, arr in vals.items():
+        out[name][:, t] = np.where(ok, arr, np.nan)
     return out
 
 

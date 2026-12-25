@@ -13369,3 +13369,72 @@ c91_edge_proven: false
 c91_pre_specified: true
 c91_family: price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion
 c91_next_action: 'C91 pre-specified in AGENTS.md (beta-neutral residual vol risk-reversal, 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592). NOT started. Build the C91 builder/core/runner/selftest/preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c91_status/SHAs; if incomplete record c91_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C90 or use stale campaign290/legacy_c91/C409/C151/C284.'
+# --- C91 result sync: 2026-12-25T18:50:00Z (PyYAML last duplicate top-level key wins) ---
+latest_campaign_done: C91
+next_campaign: C92
+active_campaign: C92
+oos_edge_proven: false
+updated_at_utc: '2026-12-25T18:50:00Z'
+handoff_refreshed_at_utc: '2026-12-25T18:50:00Z'
+c91_status: COMPLETE_FORMAL_NEGATIVE
+c91_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c91_edge_proven: false
+c91_oos_edge_proven: false
+c91_n_trials: 2592
+c91_grid: 2592
+c91_full_literal_sweep: true
+c91_binding_constraint: cost_slices
+c91_multiple_testing_binding: multiple_testing
+c91_all_cost_slices_positive: false
+c91_beats_bh: false
+c91_any_exposure: true
+c91_dominant_signal: rv_bar_dev
+c91_dominant_share: -3.637935740486368
+c91_n_survive_holm: 0
+c91_n_survive_bh: 0
+c91_n_survive_both: 0
+c91_stability_pass: false
+c91_mde_pass: false
+c91_attribution_ok: false
+c91_preflight_ok: true
+c91_selftest_ok: true
+c91_builder: scripts/build_c91_residual_vol_risk_reversal_features.py
+c91_core: scripts/c91_residual_vol_risk_reversal_core.py
+c91_runner: scripts/run_c91_residual_vol_risk_reversal_xsec_oos.py
+c91_selftest: scripts/selftest_c91.py
+c91_preflight: scripts/preflight_c91.py
+c91_sweep_runner: scripts/run_c91_residual_vol_risk_reversal_xsec_oos.py
+c91_sweep_script_sha256: e67e99ec0a13c2d37bef5a643d648b1c0a208c0ab2836dd9d05a5105bee704ac
+c91_selftest_script_sha256: 4e47e449b2a419742acf05b187245887649c2b3894a7880f56a68de7e46cfe68
+c91_preflight_script_sha256: 23859c19fe6ac041706354c2bf79e245bc06cdbedc9467a9f3d322e5203e8fe4
+c91_build_script_sha256: 80627f08e40676560d9a5d5b6a4fa678baf7954bd0d1fd127f93dda3ef446745
+c91_core_sha256: ff2c993968feb6dcc2234715ff13edf73e7363997bf5a93b94fc962683ce2400
+c91_sweep_finished_at_utc: '2026-12-25T18:46:57Z'
+c91_verified_at_utc: '2026-12-25T18:50:00Z'
+c91_metrics_sha256: f30924194ee498d9e4a60b9f4ccedeb99818e2dce37b7e9379c28f7f5931c4af
+c91_metrics_path: data/cache/campaign91_residual_vol_risk_reversal_metrics.npz
+c91_panel: data/cache/campaign91_residual_vol_risk_reversal_5m/
+c91_features_cache: data/cache/campaign91_residual_vol_risk_reversal_5m/ (per-asset compressed npz shards; beta/resid_e/resid_e_placebo + 24 real rv keys each; derived from campaign70_tailrisk_5m)
+c91_panel_meta_sha256: 8fc4ed47849963005cc80fd1ffdc8ab96a9e7ffb737bb02c4c3a9d9d802da34f
+c91_panel_provenance_sha256: 1845ce5fa9c249a45b29d760886a784a08ae54ff1e425231630dbfcf1294ce62
+c91_panel_manifest_sha256: e6d5c9f86d8a34ba03d3c82886b898bd21b8bdbabbe48ad312d80711c3156db1
+c91_total_shard_bytes: 346893354
+c91_max_shard_bytes: 35546744
+c91_data_panel: data/cache/campaign70_tailrisk_5m (real Binance 5m USDT-M perp_close, 10 symbols, 315648 bars, 2023-01-01..2025-12-31; derived to campaign91_residual_vol_risk_reversal_5m; real_data_only=true, fabricated_data=false; price-only perp_close, volume-free)
+c91_family: price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion
+c91_artifact: reports/real_beta_neutral_residual_vol_risk_reversal_mr_costed_oos_20261225T184657Z.json
+c91_artifact_sha256: 361ba4811532898153150e2e6f78404f1ad329a31ea4aaf1be66641d25612219
+c91_reports_sha256: {'binding_constraint': '9a0ece10bd79f5420710e7e39455881c811e463c49986fac3c170a6f2528e922', 'oos_sweep': '537b7012f669d34e9aae4eb60c745ce3f43d5ec78eaf6a520e835249a985cfbe', 'summary': 'befc01490c6bf842ccae960a49155a9c6995e7e0b347be6e9b82e8ec95258cf5', 'tradable_edge_registry': 'd5f31f5394fc9e88d2272acfba973a4bb94a81e5a71d243cd27452f727eb51a3', 'verdict': '7f057fff81b9d376abbecc14a4317b13d6c80e0e84ec492bfb9569c295ad6917'}
+c91_n_assets: 10
+c91_n_bars: 315648
+c91_wf_splits: 8
+c91_cost_slices_bps: [0, 5, 10, 20, 40]
+c91_sweep_command: python3 scripts/run_c91_residual_vol_risk_reversal_xsec_oos.py --workers 4 (full literal 2592; no --max-bars, no --no-write, no smoke/single-config substitution)
+c91_session_update: 'C91 beta-neutral residual FULL up/down vol risk-reversal mean-reversion full literal 2592-config costed OOS sweep DONE 2026-12-25T18:46:57Z; n_trials=2592, 0/0/0 Holm/BH/both, binding cost_slices, multiple_testing_binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false (5/8 windows), stability/mde/attribution false, oos_edge_proven=false, verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE. Dominant rv_bar_dev share -3.637935740486368.'
+c91_next_action: 'C91 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C91 SHAs recorded. C92 is next: a genuinely new price-only family (beta-neutral residual 2.5-sigma tail/jump convexity) distinct from C1-C91, pre-specified in AGENTS.md. Build build_c92_residual_tail_jump_convexity_features.py + c92_residual_tail_jump_convexity_core.py + run_c92_residual_tail_jump_convexity_xsec_oos.py + selftest_c92.py + preflight_c92.py, verify py_compile/selftest/preflight, then run the full literal 2592-config costed OOS sweep with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution. Record c92_status/SHAs; if incomplete record c92_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C91 or use stale campaign290/legacy_c92/C409/C151/C284.'
+c92_status: NOT_STARTED
+c92_verdict: NOT_RUN
+c92_edge_proven: false
+c92_pre_specified: true
+c92_family: price_only_beta_neutral_residual_tail_jump_convexity_mean_reversion
+c92_next_action: 'C92 pre-specified in AGENTS.md (beta-neutral residual 2.5-sigma tail/jump convexity; rj_asym/rj_ratio/rj_share/rj_bar; 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592; placebo seed 20261713; documented full-vol fallback when both 2.5-sigma tails are empty). NOT started. Build the C92 builder/core/runner/selftest/preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c92_status/SHAs; if incomplete record c92_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C91 or use stale campaign290/legacy_c92/C409/C151/C284.'

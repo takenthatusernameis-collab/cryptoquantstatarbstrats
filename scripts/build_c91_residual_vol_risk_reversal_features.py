@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """C91 feature build -- real USDT-M linear perp price-only BETA-NEUTRAL
-RESIDUAL VOL RISK-REVERSAL MEAN REVERSION (RV RR) inputs.
+RESIDUAL VOL RISK-REVERSAL mean-reversion inputs.
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C89)
 ------------------------------------------------------------------------
@@ -12,25 +12,26 @@ asset i and bar t:
     m[t]   = mean_j r_j[t]                                   (equal-weight market)
     beta_i[t] = trailing OLS beta of r_i on m over WINDOW=240 bars
                 (expanding min_window=32 before a full window; undefined when
-                the pair count < 32 or var(m) <= 0)
+                the pair count < 32 or var(m) <= 0; undefined beta -> 0, so
+                e_i = r_i with no hedge on warm-up)
     e_i[t]    = r_i[t] - beta_i[t] * m[t]                    (beta-neutral residual)
 
 Undefined beta is treated as 0 (no hedge, e_i = r_i) so e stays causal and
 finite on the warm-up; this uses no future data.  For each lookback L in
 {60,120,240,480,960,1920} and trailing window [t-L+1, t]:
 
-    up_vol = sqrt(mean(e_i[s]^2 * 1{e_i[s] > 0}, s in window))
-    dn_vol = sqrt(mean(e_i[s]^2 * 1{e_i[s] < 0}, s in window))
-    require finite and up_vol + dn_vol > 0 (an empty side is 0)
-    rv_asym     = (up_vol - dn_vol) / (up_vol + dn_vol)          in [-1, 1]
-    rv_ratio    = log((up_vol + eps) / (dn_vol + eps))
-    rv_up_share = up_vol^2 / (up_vol^2 + dn_vol^2)               in (0, 1)
-    rv_bar      = (up_vol - dn_vol) / sqrt(up_vol^2 + dn_vol^2)  in [-1, 1]
+    up_vol = sqrt(mean(e^2 * 1{e>0}))                        (upside residual vol)
+    dn_vol = sqrt(mean(e^2 * 1{e<0}))                        (downside residual vol)
+    empty side -> 0; require finite and up_vol+dn_vol>0
 
-All four are NaN for t<L-1 and finite afterwards (a degenerate all-zero window
-falls back to 0); no interior/gap NaN on the gap-free panel.  Higher = stronger
-upside residual-vol dominance / risk-reversal shock => SHORT top / LONG bottom
-(fade).
+    rv_asym     = (up_vol - dn_vol)/(up_vol + dn_vol)        in [-1,1]
+    rv_ratio    = log((up_vol+eps)/(dn_vol+eps))
+    rv_up_share = up_vol^2/(up_vol^2 + dn_vol^2)              in (0,1)
+    rv_bar      = (up_vol - dn_vol)/sqrt(up_vol^2+dn_vol^2)   in [-1,1]
+
+All four are NaN for t<L-1 and finite afterwards (no interior/gap NaN).  Higher
+= stronger upside residual-vol dominance / risk-reversal shock => SHORT top /
+LONG bottom (fade).
 
 The placebo is runner-side per-asset iid permutation of the finite e_i values
 (seed 20261712, per-asset deterministic offsets), preserving each asset's
@@ -44,13 +45,14 @@ C80 = raw close-to-running-peak drawdown depth; C136 = raw drawdown duration on
 spot; C76 = market-model residual RETURN; C68 = cointegration/pairs residual;
 C75 = linear-detrend residual; C79 = TWAP deviation; C88 = raw
 serial-correlation/vol-clustering shock; C89 = cross-sectional return-
-correlation regime; C91 = beta-neutral residual DRAWDOWN depth/duration/trough/
-asym (level S, not vol); C151 = non-beta idio vol on older spot data; C409 =
-beta-adjusted residual vol/skew (stale pre-current 1296-config lineage); C284 =
-Kalman dynamic-hedge-ratio pairs (outside C1-C89, old spot pairs).  C91 is a
-causal BETA-NEUTRAL residual conditional-vol risk-reversal (up vs down residual
-vol) on the current 10x315648 perp_close panel, 2592 configs, no seasonal
-dislocation.  None is a causal beta-neutral residual vol risk-reversal shock.
+correlation regime; C90 = beta-neutral residual DRAWDOWN depth/duration/trough/
+asym (residual level S, not conditional vol); C151 = non-beta idio vol on older
+spot data; C409 = beta-adjusted residual vol/skew (stale pre-current
+1296-config lineage); C284 = Kalman dynamic-hedge-ratio pairs (outside C1-C89,
+old spot pairs).  C91 is a causal BETA-NEUTRAL residual conditional-vol
+risk-reversal (upside vs downside residual vol) on the current 10x315648
+perp_close panel, 2592 configs, no seasonal dislocation.  None is a causal
+beta-neutral residual vol risk-reversal shock.
 
 Reads the REAL, SHA-verified 5m USDT-M kline close from the C70 panel
 (data/cache/campaign70_tailrisk_5m/<SYM>.npz), derives beta/residual returns,
@@ -66,9 +68,8 @@ volume-free), and writes one compressed per-asset shard:
         beta                float32 causal trailing beta (NaN warm-up)
         resid_e             float32 beta-neutral residual return e (finite)
         resid_e_placebo     float32 iid-permuted e (seed 20261712, per asset)
-        rv_{measure}_L{L}   float32 causal beta-neutral residual vol
-                           risk-reversal measure, NaN for t<L-1, finite for
-                           t>=L-1
+        rv_{measure}_L{L}   float32 causal residual vol risk-reversal measure,
+                            NaN for t<L-1, finite for t>=L-1
 
 Total cache is under the 400 MB budget and every shard is under the 100 MB
 GitHub push limit.
@@ -105,6 +106,7 @@ FEATURE_KEYS = tuple(f"{m}_L{L}" for m in MEASURES for L in LOOKBACKS)  # 24
 SIGNALS_DEV = core.REAL_SIGNALS
 SIGNALS_PLACEBO = core.PLACEBO_SIGNALS
 PLACEBO_SEED = core.PLACEBO_SEED
+RV_EPS = core.RV_EPS
 BETA_WINDOW = core.BETA_WINDOW
 BETA_MIN_WINDOW = core.BETA_MIN_WINDOW
 N_MEASURES = len(MEASURES)
@@ -291,8 +293,8 @@ def build_panel(force: bool = False) -> dict:
             "built": False,
             "verified": True,
             "note": "C91 panel already present and faithful (SHA/size/content OK); left untouched.",
-            "campaign": 91,
-            "part": "panel_build",
+"campaign": 91,
+        "part": "panel_build",
             "symbols": symbols,
             "n_symbols": len(symbols),
             "n_grid_bars": int(len(grid)),
@@ -400,10 +402,9 @@ def build_panel(force: bool = False) -> dict:
                             "beta is NaN on the warm-up/degenerate-variance bars and is "
                             "substituted by 0 when forming resid_e; resid_e and "
                             "resid_e_placebo are finite; no interior/gap NaN",
-            "vol_risk_reversal_note": "up_vol/dn_vol are trailing RMS residual-vol components "
-                            "(empty side -> 0, require up_vol+dn_vol>0, degenerate all-zero "
-                            "window -> 0); rv_asym/rv_ratio/rv_up_share/rv_bar are the "
-                            "up-vs-down risk-reversal measures",
+            "asym_identity": "rv_asym = (up_vol-dn_vol)/(up_vol+dn_vol); the four rv_ measures are "
+                            "distinct risk-reversal transforms of the same conditional "
+                            "up/down residual-vol split",
         }
         print(f"[C91] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
@@ -450,8 +451,8 @@ def build_panel(force: bool = False) -> dict:
         "c91_params": {
             "measure": "price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion",
             "universe": "per-asset causal beta-neutral residual conditional-vol risk-reversal "
-                        "(up vs down residual vol) over trailing windows L; fade strongest "
-                        "positive risk-reversal shocks SHORT top / LONG bottom",
+                        "(upside vs downside residual vol) over trailing windows L; fade the "
+                        "strongest positive risk-reversal shocks SHORT top / LONG bottom",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); "
                                     "0 at t=0; real, price-only, volume-free",
             "market_definition": "m[t]=mean_i r_i[t] equal-weight across the 10 assets",
@@ -459,19 +460,19 @@ def build_panel(force: bool = False) -> dict:
             "beta_min_window": BETA_MIN_WINDOW,
             "beta_definition": "causal trailing OLS beta of r_i on m over WINDOW=240 bars "
                               "(20h), expanding min_window=32 before a full window; NaN when "
-                              "pair count < 32 or var(m)<=0",
+                              "pair count < 32 or var(m)<=0, substituted by 0 in e (no hedge)",
             "resid_e_definition": "e_i=r_i-beta_i*m; undefined beta substituted by 0 "
                                  "(no hedge) so e stays causal/finite on warm-up",
-            "vol_definitions": "up_vol=sqrt(mean(e^2*1{e>0}, s in window)); "
-                              "dn_vol=sqrt(mean(e^2*1{e<0}, s in window)); empty side -> 0; "
-                              "require finite and up_vol+dn_vol>0 (degenerate all-zero "
-                              "window -> 0)",
-            "vol_risk_reversal_definitions": {
-                "rv_asym": "(up_vol - dn_vol) / (up_vol + dn_vol)",
-                "rv_ratio": "log((up_vol + eps) / (dn_vol + eps))",
-                "rv_up_share": "up_vol^2 / (up_vol^2 + dn_vol^2)",
-                "rv_bar": "(up_vol - dn_vol) / sqrt(up_vol^2 + dn_vol^2)",
+            "rv_definitions": {
+                "rv_asym": "(up_vol-dn_vol)/(up_vol+dn_vol) in [-1,1]",
+                "rv_ratio": "log((up_vol+eps)/(dn_vol+eps))",
+                "rv_up_share": "up_vol^2/(up_vol^2+dn_vol^2) in (0,1)",
+                "rv_bar": "(up_vol-dn_vol)/sqrt(up_vol^2+dn_vol^2) in [-1,1]",
             },
+            "rv_side_rule": "up_vol=sqrt(mean(e^2*1{e>0})), dn_vol=sqrt(mean(e^2*1{e<0})) "
+                            "over [t-L+1,t]; empty side -> 0; require finite and "
+                            "up_vol+dn_vol>0 (all-zero window -> NaN)",
+            "rv_eps": RV_EPS,
             "lookbacks": list(LOOKBACKS),
             "warmup_bars": 0,
             "warmup_policy": "rv_{measure}_L has NaN for t<L-1 and finite for t>=L-1; "
@@ -484,11 +485,11 @@ def build_panel(force: bool = False) -> dict:
             "signals_placebo": list(SIGNALS_PLACEBO),
             "placebo_seed": PLACEBO_SEED,
             "placebo": "runner_per_asset_iid_permute_of_finite_resid_e",
-            "standardization": "runner causal trailing z of each residual vol risk-reversal "
-                               "measure level over ZLB_BARS=2016 (168h at 5m); eight DEV "
-                               "signals (4 measures x dev/placebo); rank-based "
-                               "cross-sectional tercile positions; fade short top/long "
-                               "bottom; dollar-neutral; costs on turnover (taker=fee+slip; "
+            "standardization": "runner causal trailing z of each residual-vol risk-reversal measure "
+                               "level over ZLB_BARS=2016 (168h at 5m); eight DEV signals "
+                               "(4 measures x dev/placebo); rank-based cross-sectional "
+                               "tercile positions; fade short top/long bottom; "
+                               "dollar-neutral; costs on turnover (taker=fee+slip; "
                                "maker_blend=0.5*fee+slip)",
             "zlb_bars": core.ZLB_BARS,
         },
@@ -501,9 +502,9 @@ def build_panel(force: bool = False) -> dict:
             "resid_e_placebo=per-asset iid permutation of resid_e (seed 20261712, finite); "
             "24 causal trailing beta-neutral residual vol risk-reversal measure arrays "
             "(4 measures x 6 lookbacks) float32, NaN only for t<L-1; rv_asym/rv_ratio/"
-            "rv_up_share/rv_bar are the up-vs-down residual-vol risk-reversal measures. "
-            "Runner derives trailing z over ZLB_BARS and builds real + "
-            "iid-permuted-placebo signals (seed 20261712, per-asset deterministic "
+            "rv_up_share/rv_bar are four distinct transforms of the same conditional "
+            "up/down residual-vol split. Runner derives trailing z over ZLB_BARS and builds "
+            "real + iid-permuted-placebo signals (seed 20261712, per-asset deterministic "
             "offsets), eight DEV signals, and runs the 2592-config costed OOS grid. "
             "Single-leg dollar-neutral perp PnL with costs on turnover. "
             "Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF "
@@ -532,12 +533,11 @@ def build_panel(force: bool = False) -> dict:
                 "(log_price=log(perp_close); log_return=log(close[t]/close[t-1]), 0 at t=0). "
                 "Computes causal trailing 240-bar market betas, beta-neutral residual returns "
                 "e, a per-asset iid-permuted placebo e (seed 20261712), and 24 real causal "
-                "beta-neutral residual vol risk-reversal measure arrays per asset (4 measures x 6 "
-                "lookbacks) using only perp_close (price-only, volume-free), no network, no "
-                "fabrication, no resampling. up_vol/dn_vol are trailing RMS residual-vol "
-                "components (empty side -> 0, require up_vol+dn_vol>0, degenerate all-zero "
-                "window -> 0); rv_asym/rv_ratio/rv_up_share/rv_bar are the up-vs-down "
-                "risk-reversal measures. Placebo is runner-side recomputation from "
+                "residual vol risk reversal measure arrays per asset (4 measures x 6 lookbacks) using "
+                "only perp_close (price-only, volume-free), no network, no fabrication, no "
+                "resampling. rv_asym/rv_ratio/rv_up_share/rv_bar are four distinct transforms "
+                "of the same conditional up/down residual-vol split; implemented literally. "
+                "Placebo is runner-side recomputation from "
                 "resid_e_placebo with the same measures/z.",
         "interval": "5m",
         "bar_ms": BAR_MS,

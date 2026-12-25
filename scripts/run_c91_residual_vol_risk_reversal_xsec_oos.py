@@ -1,38 +1,36 @@
 #!/usr/bin/env python3
 """C91 -- rigorous costed out-of-sample test of the price-only BETA-NEUTRAL
-RESIDUAL DRAWDOWN DEPTH/DURATION/TROUGH/ASYMMETRY shock mean-reversion family
-on 10 USDT-M linear perp assets at native 5m (2592 pre-registered configs).
+RESIDUAL VOL RISK-REVERSAL mean-reversion family on 10 USDT-M linear perp
+assets at native 5m (2592 pre-registered configs).
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C89)
 ------------------------------------------------------------------------
-C91 trades causal BETA-NEUTRAL residual drawdown shocks on the real 10-asset
-5m perp panel.  For each asset i and evaluation bar t:
+C91 trades causal BETA-NEUTRAL residual vol risk-reversal shocks on the real
+10-asset 5m perp panel.  For each asset i and evaluation bar t:
 
     r_i[t] = log(close_i[t]) - log(close_i[t-1])             (causal, real)
     m[t]   = mean_j r_j[t]                                   (equal-weight market)
     beta_i[t] = trailing OLS beta of r_i on m over WINDOW=240 bars
-                (expanding min_window=32; undefined when count < 32 or var(m)<=0)
+                (expanding min_window=32; undefined when count < 32 or
+                var(m)<=0; undefined beta -> 0, so e_i = r_i with no hedge)
     e_i[t]    = r_i[t] - beta_i[t] * m[t]                    (beta-neutral residual)
-    S_i[t]    = sum_{s<=t} e_i[s]                            (residual level)
 
-Undefined beta is substituted by 0 (no hedge) when forming e, so S stays causal
-and finite on the warm-up.  For each lookback L in {60,120,240,480,960,1920} and
-trailing window [t-L+1, t]:
+For each lookback L in {60,120,240,480,960,1920} and trailing window [t-L+1,t]:
 
-    scale = sqrt(mean(e^2)) over the window
-    rdd_depth  = (peak_S - S_t)/scale
-    rdd_dur    = (t - peak_idx)/L
-    rdd_trough = (peak_S - trough_S)/scale
-    rdd_asym   = ((peak_S - trough_S) - (S_t - trough_S))/scale
+    up_vol = sqrt(mean(e^2 * 1{e>0})); dn_vol = sqrt(mean(e^2 * 1{e<0}))
+    empty side -> 0; require finite and up_vol+dn_vol>0
 
-(all NaN for t<L-1).  The pre-registered rdd_asym formula algebraically equals
-(peak_S - S_t)/scale, i.e. it is an exact duplicate of rdd_depth; the four
-pre-registered measure keys are implemented literally.  Higher = stronger
-residual drawdown shock => SHORT top / LONG bottom (fade).  Each measure is
-z-scored cross-sectionally and then with a causal trailing z over ZLB=2016 bars
+    rv_asym     = (up_vol - dn_vol)/(up_vol + dn_vol)        in [-1,1]
+    rv_ratio    = log((up_vol+eps)/(dn_vol+eps))
+    rv_up_share = up_vol^2/(up_vol^2 + dn_vol^2)              in (0,1)
+    rv_bar      = (up_vol - dn_vol)/sqrt(up_vol^2+dn_vol^2)   in [-1,1]
+
+(all NaN for t<L-1).  Higher = stronger upside residual-vol dominance / risk-
+reversal shock => SHORT top / LONG bottom (fade).  Each measure is z-scored
+cross-sectionally and then with a causal trailing z over ZLB=2016 bars
 (168h at 5m); NaN-score bars are flat.  Eight DEV signals = 4 measures x
 {real, iid-permuted-placebo}; the placebo is a per-asset iid permutation of the
-finite e_i (seed 20261711, per-asset offsets) with beta/m unchanged, and the
+finite e_i (seed 20261712, per-asset offsets) with beta/m unchanged, and the
 runner recomputes the placebo measure panels from resid_e_placebo.  Rebalanced
 every H bars, positions shifted t -> t+1 (causal), single-leg dollar-neutral
 perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).
@@ -53,16 +51,14 @@ C80 = raw close-to-running-peak drawdown depth; C136 = raw drawdown duration on
 spot; C76 = market-model residual RETURN; C68 = cointegration/pairs residual;
 C75 = linear-detrend residual; C79 = TWAP deviation; C88 = raw
 serial-correlation/vol-clustering shock; C89 = cross-sectional return-
-correlation regime; C151 = non-beta idio vol on older spot data; C409 =
-beta-adjusted residual vol/skew (stale pre-current 1296-config lineage); C284 =
-Kalman dynamic-hedge-ratio pairs (outside C1-C89, old spot pairs).  C91 is a
-causal BETA-NEUTRAL residual drawdown depth/duration/trough/asymmetry on the
-current 10x315648 perp_close panel, 2592 configs, no seasonal dislocation.
-None is a causal beta-neutral residual drawdown shock.
-
-NOTE: the pre-registered rdd_asym formula equals rdd_depth algebraically; the
-asym DEV/placebo signals are therefore exact duplicates of the depth signals.
-The 2592 grid and all gates are evaluated literally, including this redundancy.
+correlation regime; C90 = beta-neutral residual DRAWDOWN depth/duration/trough/
+asym (residual level S, not conditional vol); C151 = non-beta idio vol on older
+spot data; C409 = beta-adjusted residual vol/skew (stale pre-current
+1296-config lineage); C284 = Kalman dynamic-hedge-ratio pairs (outside C1-C89,
+old spot pairs).  C91 is a causal BETA-NEUTRAL residual conditional-vol
+risk-reversal (upside vs downside residual vol) on the current 10x315648
+perp_close panel, 2592 configs, no seasonal dislocation.  None is a causal
+beta-neutral residual vol risk-reversal shock.
 """
 from __future__ import annotations
 
@@ -283,7 +279,7 @@ def _trailing_z_matrix(arr: np.ndarray) -> np.ndarray:
 
 
 def build_real_scores(feats: dict) -> dict:
-    """{(signal, L): (n_assets,T) float32 trailing-z score} for the 4 real RDD
+    """{(signal, L): (n_assets,T) float32 trailing-z score} for the 4 real RV RR
     measures x 6 lookbacks, from the stored measure panels."""
     scores: dict = {}
     for m in MEASURES:
@@ -296,9 +292,9 @@ def build_real_scores(feats: dict) -> dict:
 
 
 def build_placebo_scores(resid_e_placebo: np.ndarray, n_workers: int = 4) -> dict:
-    """Per-asset iid-permuted-placebo RDD scores (24 panels), computed from the
+    """Per-asset iid-permuted-placebo RV RR scores (24 panels), computed from the
     stored placebo residual returns: same S/scale/peak/trough/asym formulas,
-    then causal trailing z per row.  Seed 20261711 (stored in the cache)."""
+    then causal trailing z per row.  Seed 20261712 (stored in the cache)."""
     del n_workers  # matrix-based; parallelism not applicable
     out: dict = {}
     for L in LOOKBACKS:
@@ -343,8 +339,8 @@ def get_gross_turn(scores: dict, log_ret: np.ndarray, frac: float, signal: str,
 def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     # test-only flags must not overwrite real evidence paths
     if max_bars or no_write:
-        out_metrics = Path("/tmp/c90_test_metrics.npz")
-        out_reports = Path("/tmp/c90_test_reports")
+        out_metrics = Path("/tmp/c91_test_metrics.npz")
+        out_reports = Path("/tmp/c91_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
     else:
         out_metrics = METRICS_CACHE
@@ -591,7 +587,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         cost_variants=np.array(COST_VARIANTS),
         placebo_seed=PLACEBO_SEED, zlb_bars=ZLB_BARS,
         beta_window=BETA_WINDOW, beta_min_window=BETA_MIN_WINDOW,
-        asym_identity=False, rv_vol_risk_reversal=True,
+        rv_identity=False, rdd_identity_documented=False,
         holm_p=ph, holm_rej=rh, bh_p=pb, bh_rej=rb,
         n_trials=N_TRIALS,
         dominant_signal=dominant_sig, dominant_share=float(dominant_share),
@@ -605,18 +601,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     family = "price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion"
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 90, "family": family, "ts": ts, "n_trials": N_TRIALS,
+            "campaign": 91, "family": family, "ts": ts, "n_trials": N_TRIALS,
             "n_dev_signals": len(REAL_SIGNALS), "n_placebo_signals": len(PLACEBO_SIGNALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None
                            for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 90, "family": family, "ts": ts,
+            "campaign": 91, "family": family, "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 90, "family": family, "ts": ts,
+            "campaign": 91, "family": family, "ts": ts,
             "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
             "n_survive_both": n_survive_both,
             "dominant_signal": dominant_sig, "dominant_share": float(dominant_share),
@@ -631,12 +627,12 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices": aggregate_slices,
         }),
         ("verdict", {
-            "campaign": 90, "family": family, "ts": ts, "verdict": verdict,
+            "campaign": 91, "family": family, "ts": ts, "verdict": verdict,
             "oos_edge_proven": bool(oos_edge_proven),
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 90, "family": family, "ts": ts,
+            "campaign": 91, "family": family, "ts": ts,
             "holm": n_survive_holm, "bh": n_survive_bh, "both": n_survive_both,
             "stability_pass": stability_pass, "mde_pass": mde_pass,
             "attribution_ok": attribution_ok, "exposure": bool(any_exposure),
@@ -654,9 +650,10 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     artifact = {
         "campaign": 91,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Beta-Neutral Residual Vol Risk-Reversal (rv_asym/rv_ratio/rv_up_share "
-                      "/rv_bar: up-vs-down residual vol over trailing windows) Shock Mean "
-                      "Reversion",
+        "hypothesis": "Beta-Neutral Residual Vol Risk-Reversal Mean Reversion "
+                      "(rv_asym/rv_ratio/rv_up_share/rv_bar: trailing-window up/down "
+                      "residual-vol split of the beta-neutral residual return e, normalized "
+                      "within the window) Mean Reversion",
         "family": family,
         "tool": "scripts/run_c91_residual_vol_risk_reversal_xsec_oos.py",
         "fail_closed": True,
@@ -684,21 +681,19 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C79": "TWAP deviation",
             "C88": "raw serial-correlation/vol-clustering shock",
             "C89": "cross-sectional return-correlation regime",
+            "C90": "beta-neutral residual drawdown depth/duration/trough/asym (level S, not vol)",
             "C151": "non-beta idio vol on older spot data",
             "C409": "beta-adjusted residual vol/skew (stale pre-current 1296-config lineage)",
             "C284": "Kalman dynamic-hedge-ratio pairs (outside C1-C89, old spot pairs)",
             "note": "C91 is a causal BETA-NEUTRAL residual conditional-vol risk-reversal "
-                    "(up vs down residual vol) on the current 10x315648 perp_close panel, "
-                    "2592 configs, no seasonal dislocation; none of the prior transforms "
-                    "is a causal beta-neutral residual vol risk-reversal shock.",
+                    "(upside vs downside residual vol) on the current 10x315648 "
+                    "perp_close panel, 2592 configs, no seasonal dislocation; none of "
+                    "the prior transforms is a causal beta-neutral residual vol "
+                    "risk-reversal shock.",
         },
-        "vol_risk_reversal": ("rv measures: up_vol=sqrt(mean(e^2*1{e>0})), "
-                         "dn_vol=sqrt(mean(e^2*1{e<0})), empty side -> 0, require "
-                         "up_vol+dn_vol>0 (degenerate all-zero window -> 0); "
-                         "rv_asym=(up_vol-dn_vol)/(up_vol+dn_vol), "
-                         "rv_ratio=log((up_vol+eps)/(dn_vol+eps)), "
-                         "rv_up_share=up_vol^2/(up_vol^2+dn_vol^2), "
-                         "rv_bar=(up_vol-dn_vol)/sqrt(up_vol^2+dn_vol^2)"),
+        "rv_identity": ("rv_asym/rv_ratio/rv_up_share/rv_bar are four distinct transforms "
+                       "of the same conditional up/down residual-vol split; none is an "
+                       "algebraic duplicate"),
         "data": {
             "assets": list(symbols),
             "n_assets": int(n_assets),
@@ -730,7 +725,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         artifact_rel = str(artifact_path)
 
     summary = {
-        "campaign": 90,
+        "campaign": 91,
         "family": family,
         "ts": ts,
         "verdict": verdict,
