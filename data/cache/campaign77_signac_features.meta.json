@@ -1,0 +1,76 @@
+{
+  "generated_at_utc": "20261225T040539Z",
+  "campaign": 77,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign77_signac_5m.meta.json",
+  "source_panel_meta_sha256": "9184b4eb612f3aa44209e3d37c48cae019d7edbe59b4f3340416987da1e9dc18",
+  "source_panel_provenance_sha256": "ae0875ed093755b12eabeacb7b00eb10619914138c2e8d25e64c3be27d0d2cc7",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "real_key": "q_real",
+  "placebo_key": "q_placebo",
+  "signals_dev": [
+    "sa_z_real",
+    "sa_abs_dev_real",
+    "sa_volnorm_real",
+    "sa_rel_real"
+  ],
+  "signals_placebo": [
+    "sa_z_placebo",
+    "sa_abs_dev_placebo",
+    "sa_volnorm_placebo",
+    "sa_rel_placebo"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "c77_params": {
+    "measure": "cross_sectional_sign_autocorrelation_deviation_mean_reversion",
+    "warmup_bars": 2,
+    "r_definition": "r_i[t]=log_p_i[t]-log_p_i[t-1] (NaN at t=0)",
+    "q_definition": "q_i[t]=sign(r_i[t])*sign(r_i[t-1]) (lag-1 sign-continuation)",
+    "measures": [
+      "sa_z",
+      "sa_abs_dev",
+      "sa_volnorm",
+      "sa_rel"
+    ],
+    "signals_dev": [
+      "sa_z_real",
+      "sa_abs_dev_real",
+      "sa_volnorm_real",
+      "sa_rel_real"
+    ],
+    "signals_placebo": [
+      "sa_z_placebo",
+      "sa_abs_dev_placebo",
+      "sa_volnorm_placebo",
+      "sa_rel_placebo"
+    ],
+    "placebo_seed": 20261710,
+    "placebo": "per_asset_iid_permute_of_q",
+    "standardization": "causal trailing z of q_i (lag-1 sign-continuation) over lookback L; four measures {sa_z, sa_abs_dev, sa_volnorm, sa_rel} for real + iid-permuted-placebo q (seed 20261710-derived), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade sign-continuation = mean reversion"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "18a3a4cf96e23b4039eac4f28ad3ef01f0ef6c0737a79fdfe1c29df490f62183",
+  "feature_meta_sha256": "5307548afb2e51e94b0dfe1ab33965229e403a51903dd5de815edb52384d9ef2"
+}

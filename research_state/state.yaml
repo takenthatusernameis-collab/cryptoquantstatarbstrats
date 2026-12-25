@@ -12330,3 +12330,87 @@ next_campaign: C77
 latest_campaign_done: C76
 updated_at_utc: '2026-12-25T03:23:07Z'
 handoff_refreshed_at_utc: '2026-12-25T03:23:07Z'
+c77_pre_specified_at_utc: '2026-12-25T03:54:48Z'
+c77_pre_specified: 'C77 -- Cross-Sectional Intraday Sign-Autocorrelation (lag-1 sign-continuation) Deviation Mean Reversion (sa_z/sa_abs_dev/sa_volnorm/sa_rel), a GENUINELY NEW PRICE-ONLY FEATURE FAMILY distinct from every C1-C76 campaign. NOT C76 market-model beta-neutral residual-RETURN mean reversion (C76 removes rolling beta exposure to equal-weighted market); NOT C75 rolling linear-detrend residual (local-trend removal of log price); NOT C74 within-asset rolling min/max range-position (stochastic oscillator); NOT C73 rolling realized-volatility-deviation mean reversion; NOT C72 price-level decile-rank-deviation mean reversion; NOT C71 cross-sectional price-level median-deviation mean reversion; NOT C68 rolling dynamic hedge-ratio residual (cointegration); NOT C67 rolling skew/kurtosis reversal; NOT C66 volatility-scaled time-series momentum/reversal; NOT C65 autocorrelation / Ljung-Box Q on RAW returns (C77 autocorrelates the SIGN of returns via q_i[t]=sign(r_i[t])*sign(r_i[t-1])); NOT C64 cross-asset lead-lag / information flow; NOT entropy/fractal/volume/tail-risk families C51-C70. Price-only (perp_close), volume-free, on data/cache/campaign70_tailrisk_5m/.
+
+PRE-STATED HYPOTHESIS fixed before seeing any OOS results: persistent cross-sectional lag-1 sign-continuation of 5m returns (q_i[t]=+1 same-sign streak / momentum in signs, q_i[t]=-1 sign flip / reversal) is followed by short-term cross-sectional reversal as sign streaks fade; fading assets with the strongest sign-continuation yields positive net OOS after costs.
+
+Mechanic: per bar t and lookback L, using only bars <=t: r_i[t]=log_p_i[t]-log_p_i[t-1] (NaN at t=0); s_i[t]=sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return); q_i[t]=s_i[t]*s_i[t-1] (lag-1 sign-continuation; NaN warm-up 2 bars at t=0,1; finite in {-1,0,+1} for t>=2). Four causal trailing measures over L from the trailing z of q: sa_z=z_q, sa_abs_dev=|z_q|, sa_volnorm=z_q/trailing_std(z_q over L), sa_rel=z_q/trailing_mean(|z_q| over L). Cross-sectional rank_z across N=10 assets per bar; D(t)=top-tercile minus bottom-tercile mean measure; sign-z(t)=causal trailing z of D over the same-(weekday,tod) expanding seasonal baseline over trailing lookback L. WF 12/3/3 months (12 train / 3 test / 3 roll); cost grid fee=slip 0/5/10/20/40bps; B&H on same WF windows. FULL literal 2592-config grid: 4 measures {sa_z, sa_abs_dev, sa_volnorm, sa_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign70_tailrisk_5m/ (real Binance 5m USDT-M perp closes, real_data_only=true, fabricated_data=false), 10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT, 315648 bars, 2023-01-01T00:00Z..2025-12-31T23:55Z. Derived panel data/cache/campaign77_signac_5m/; features data/cache/campaign77_signac_features.npz (+meta/provenance). Placebo = per-asset iid permutation of q, seed 20261710-derived. NO smoke configs ever as evidence; NO --max-bars ever; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c77_signac_xsec_oos.py (py_compile OK + selftest OK -- smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (NO --max-bars, NO smoke configs, NO single-config substitution, NO --no-write). Then: confirm reports/campaign77_signac_*_<ts>.json with n_trials=2592 and oos_edge_proven per the pre-stated fail-closed rule; compute SHA256 of metrics.npz + artifact + every report; record c77_status + all SHAs + c77_n_trials=2592 + c77_full_literal_sweep=true in research_state/state.yaml (active_campaign:C78 next_campaign:C78 latest_campaign_done:C77 fresh UTC); verify yaml parses; refresh AGENTS.md header + INITIAL TASK MESSAGE + campaigns list with fresh UTC; commit ONLY if explicitly requested -> EXIT SESSION. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors > 0 AND stability AND MDE AND attribution; otherwise COMPLETE_FORMAL_NEGATIVE / RETRACTED (VERDICT RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution). Heavy work mandatory: a smoke or single-config or --max-bars result is NOT progress and never substitutes for the full literal sweep. NEXT C78 only after C77 status/SHAs recorded in state.yaml.
+'
+c77_grid: 2592
+c77_panel: data/cache/campaign70_tailrisk_5m/
+c77_status: NOT_BUILT
+c77_scripts_built: true
+c77_selftest_ok: true
+c77_preflight_ok: true
+c77_preflight_blocked_reasons: []
+active_campaign: C77
+next_campaign: C77
+latest_campaign_done: C76
+updated_at_utc: '2026-12-25T03:54:48Z'
+handoff_refreshed_at_utc: '2026-12-25T03:54:48Z'
+c77_status: COMPLETE_FORMAL_NEGATIVE
+c77_verdict: RETRACTED
+c77_edge_proven: false
+c77_oos_edge_proven: false
+c77_n_trials: 2592
+c77_grid: 2592
+c77_full_literal_sweep: true
+c77_valid_real_edge_test: true
+c77_pre_specified: true
+c77_panel: data/cache/campaign70_tailrisk_5m/
+c77_derived_panel: data/cache/campaign77_signac_5m/
+c77_family: cross_sectional_sign_autocorrelation_deviation_mean_reversion
+c77_dominant_signal: sa_abs_dev_real
+c77_dominant_share: -113.92383031546733
+c77_binding_constraint: multiple_testing
+c77_stability_pass: false
+c77_mde_pass: false
+c77_attribution_ok: false
+c77_any_exposure: true
+c77_all_cost_slices_positive: false
+c77_beats_bh: false
+c77_beats_bh_rule: false
+c77_n_survive_holm: 0
+c77_n_survive_bh: 0
+c77_n_survive_both: 0
+c77_metrics_sha256: 979f5936178879fbcd8e237336679468b4a8d6674e936e3ef913a1d992ca7b0e
+c77_features_sha256: 18a3a4cf96e23b4039eac4f28ad3ef01f0ef6c0737a79fdfe1c29df490f62183
+c77_feature_meta_sha256: c0bacdad88f875c4ba9ce3ac6b58cf64c604de49743434cd8f0d6ad6bdd751bd
+c77_panel_meta_sha256: 9184b4eb612f3aa44209e3d37c48cae019d7edbe59b4f3340416987da1e9dc18
+c77_panel_provenance_sha256: ae0875ed093755b12eabeacb7b00eb10619914138c2e8d25e64c3be27d0d2cc7
+c77_reports_sha256:
+  oos_sweep: 011fe0854903ea4b83d7109df13d717b80947072d9c25bdf57f16be821e61402
+  tradable_edge_registry: a9d6a97fc86de2ecd22a426ab437890e8d94265d35e2e138ef8dad4156d01b8f
+  summary: 696c1801b1a5205d473828940525db95a69d04a27c26ad185d29e09d1f73e1aa
+  verdict: 0765781d9eaca8b54ccf53ad8eabdb076c5b9cbbc519f47f7c60befa2e9fe0d1
+  binding_constraint: 2893095d52369d4c1cc54e3db9772d98870f6dfd5c2a6b0af69949f076e18fac
+c77_reports_sha256_all:
+  oos_sweep_20261225T041322Z: 011fe0854903ea4b83d7109df13d717b80947072d9c25bdf57f16be821e61402
+  tradable_edge_registry_20261225T041322Z: a9d6a97fc86de2ecd22a426ab437890e8d94265d35e2e138ef8dad4156d01b8f
+  summary_20261225T041322Z: 696c1801b1a5205d473828940525db95a69d04a27c26ad185d29e09d1f73e1aa
+  verdict_20261225T041322Z: 0765781d9eaca8b54ccf53ad8eabdb076c5b9cbbc519f47f7c60befa2e9fe0d1
+  binding_constraint_20261225T041322Z: 2893095d52369d4c1cc54e3db9772d98870f6dfd5c2a6b0af69949f076e18fac
+c77_artifact: reports/campaign77_signac_verdict_20261225T041322Z.json
+c77_artifact_sha256: 0765781d9eaca8b54ccf53ad8eabdb076c5b9cbbc519f47f7c60befa2e9fe0d1
+c77_sweep_runner: scripts/run_c77_signac_xsec_oos.py
+c77_sweep_script_sha256: 99ab804614ea498f5f7c08906a0953fcd7f626e70b0af1d14a7aa2813ab40dff
+c77_build_script: scripts/build_c77_signac_features.py
+c77_sweep_finished_at_utc: '2026-12-25T04:13:22Z'
+c77_scripts_built: true
+c77_selftest_ok: true
+c77_preflight_ok: true
+c77_preflight_blocked_reasons: []
+c77_build_scripts_sha256:
+  build_c77_signac_features.py: 21c9ebc73ffb8369c31bca11b179c8af4925626745a1f2bcc1aee7b6cf0057f2
+  preflight_c77.py: ae56219897a723590fae33201e3e38995b3450c93f0b74a792bec5b84b08246a
+  selftest_c77.py: b573a406249093f63083ae327d9a63506cca16c1638cb07a2941c38e58f6cff7
+  run_c77_signac_xsec_oos.py: 99ab804614ea498f5f7c08906a0953fcd7f626e70b0af1d14a7aa2813ab40dff
+c77_real_data_only: true
+c77_fabricated_data: false
+c77_session_update: 'C77 DONE 20261225T041322Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; derived campaign77_signac_5m panel + features + preflight ready:true/blocked_reasons=[]; selftest OK; py_compile OK). Metrics SHA 979f5936178879fbcd8e237336679468b4a8d6674e936e3ef913a1d992ca7b0e; features SHA 18a3a4cf96e23b4039eac4f28ad3ef01f0ef6c0737a79fdfe1c29df490f62183; canonical 5 report SHAs (041322) recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant sa_abs_dev_real share -113.92383031546733, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. c77_valid_real_edge_test=true (non-degenerate continuous real sign-continuation panel; full sweep valid, formal negative). ACTIVE_CAMPAIGN:C78 NEXT_CAMPAIGN:C78 LATEST_CAMPAIGN_DONE:C77.'
+active_campaign: C78
+next_campaign: C78
+latest_campaign_done: C77
+updated_at_utc: '2026-12-25T04:14:00Z'
+handoff_refreshed_at_utc: '2026-12-25T04:14:00Z'
