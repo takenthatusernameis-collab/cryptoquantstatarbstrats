@@ -1,5 +1,5 @@
-updated_at_utc: '20261225T233611Z'
-handoff_refreshed_at_utc: '20261225T233611Z'
+updated_at_utc: '20261225T234513Z'
+handoff_refreshed_at_utc: '20261225T234513Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C94
-next_campaign: C95
+latest_campaign_done: C95
+next_campaign: C96
 oos_edge_proven: false
-active_campaign: C95
+active_campaign: C96
 c92_status: COMPLETE_FORMAL_NEGATIVE
 c92_verdict: RETRACTED
 c92_edge_proven: false
@@ -13635,3 +13635,79 @@ c94_manifest_sha256: e7d4d288c3805e98e45a9b40b4ad5ae5681cd85a1073003d09d6afdd3a2
 c94_total_shard_bytes: 307186204
 c94_max_shard_bytes: 31452685
 c94_verified_at_utc: '20261225T230728Z'
+
+
+# ---- C95 completion record (do NOT re-run C95) ----
+c95_status: COMPLETE_FORMAL_NEGATIVE
+c95_verdict: RETRACTED
+c95_edge_proven: false
+c95_panel: data/cache/campaign95_cross_sectional_signed_fourth_moment_kurtosis_asymmetry_5m/
+c95_preflight: ready
+c95_selftest: 87/87 PASSED
+c95_n_trials: 2592
+c95_any_exposure: true
+c95_all_costs_positive: false
+c95_beats_bh_rule: false
+c95_binding_constraint: cost_slices
+c95_multiple_testing_binding: multiple_testing
+c95_n_survive_holm: 0
+c95_n_survive_bh: 0
+c95_n_survive_both: 0
+c95_stability_pass: false
+c95_mde_pass: false
+c95_attribution_ok: false
+c95_dominant_signal: k4_ratio_dev
+c95_dominant_share: -4.563820750872435
+c95_dominant_config: 'k4_ratio_dev L1920 H4 fee0.0004 slip0.0 maker_blend sharpe -0.10011612311188609 pnl_total -0.13716575066054126 n_windows_beating_bh 5/8'
+c95_grid_arithmetic: 4 measures {k4_asym, k4_ratio, k4_share, k4_bar} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; placebo seed 20261723; eps 1e-12; raw returns (no beta/residual).
+c95_metrics_sha256: 32fb625e62acd4151bd1afaed41ef54a5d8128a75050c7838a3a7f176449fd97
+c95_metrics_path: data/cache/campaign95_signed_fourth_moment_kurtosis_asymmetry_metrics.npz
+c95_artifact: reports/real_price_only_cross_sectional_raw_return_signed_fourth_moment_kurtosis_asymmetry_mr_costed_oos_20261225T234451Z.json
+c95_artifact_sha256: 4ea10f1d222627b2f3584063cb119bc14125e4782adc512803070d1aba0385e4
+c95_sweep_runner: scripts/run_c95_signed_fourth_moment_kurtosis_asymmetry_xsec_oos.py
+c95_sweep_script_sha256: 9a42efb3b3290eaacc4cd637f825660cdc7c617bf273d30d55a8123ee121a693
+c95_sweep_finished_at_utc: '2026-12-25T23:44:51Z'
+c95_build_script: scripts/build_c95_signed_fourth_moment_kurtosis_asymmetry_features.py
+c95_build_script_sha256: b85c136e91e1e64b6b58f20cb7141ffc8d372d6d4ad8e92a9568fd5058b2e00b
+c95_core_script: scripts/c95_signed_fourth_moment_kurtosis_asymmetry_core.py
+c95_core_script_sha256: da7a71e902071d95f0356c8d8e26a6d219a138644f16e19e6a457eb7984824ef
+c95_selftest_script: scripts/selftest_c95.py
+c95_selftest_script_sha256: d32a542bf8ef61097e6a99c7634ad91e9194cf574333b75079e25048fce5e856
+c95_preflight_script: scripts/preflight_c95.py
+c95_preflight_script_sha256: 60e169d6d3e3f9ced47c218a64ed205cc82f23ab3d741ddd881bc55a75221c3a
+c95_reports_sha256:
+  main_artifact: 4ea10f1d222627b2f3584063cb119bc14125e4782adc512803070d1aba0385e4
+  oos_sweep: e103b20c7f15fb5a9aa3118a0f66459751cbad4cc71330148605a6f568dfe8bb
+  tradable_edge_registry: 255f965164ec9bf9841578d95a0b91a2f5e7805630a099c80db85d9fa08c6f71
+  summary: da1372d0380c8b59bd250eb9d15ff08795e49e5773bdff4ec9403d6413856d77
+  verdict: 3216b2d57a0da27d41ff4a29729d86163344fcee6f919338a737eda7975ad357
+  binding_constraint: 6bf26e46eec137e520e77beeb914f36b41729e709b3f01c71a83bb15b4e3d36a
+c95_shard_bytes:
+  ADAUSDT: 28291282
+  AVAXUSDT: 29362880
+  BNBUSDT: 28930982
+  BTCUSDT: 29310740
+  DOGEUSDT: 28293050
+  DOTUSDT: 28325176
+  ETHUSDT: 29081090
+  LINKUSDT: 29118127
+  SOLUSDT: 29451993
+  XRPUSDT: 27771104
+c95_shard_sha256:
+  ADAUSDT: 40ced7df9ee77e634f54cb5943ea4d4f00a4ca70a1cb4131e6f9214bf22c8fd5
+  AVAXUSDT: c876dc4a3c05561dd013aa56b48c1509b3aea0f0e9efedf0ed4f6ea286d0f5d8
+  BNBUSDT: e509edb7c51fc274ff792a0772cb0d4fac4503f4aa95bc893cdb04a4df26b60b
+  BTCUSDT: 4c28e85ba7e830df65f5bdb6964978bab60dbaf68995dd33068e6b5243cf64f5
+  DOGEUSDT: 311071f683c2e53d77675a09cd28ea34d2f8996c9161c59317acbfc8b8ba7700
+  DOTUSDT: 2cbe940f9154e3759f1bbf0eec956c9cdf9b030d2c93e120c529a2f9221bae15
+  ETHUSDT: 231bed415a1df1876e0811403aa5f99810eb4938050640a3166b2df27cba5e48
+  LINKUSDT: a5325f2d15d0f23a6967884f03a1099aa9c8ddb4d806b48eb4c5aae15f6b2fbd
+  SOLUSDT: b71b648bf68b44c3ac71ac8db04de5d505a23c15ac95dfe0fc80f7f4b4db7013
+  XRPUSDT: 93997bd653831ebdf643e7d88a0c9726919d95425673a655af0bd4c8752c6f33
+c95_meta_sha256: 9d03cbfd436b06cacf270af5ea296e6268692d237c4a2fb3fa29af3694833b72
+c95_provenance_sha256: e109afefd4c520b66d4de100ca952b6e634f9f2cbd2dd5fbdde1b9989ea3b16f
+c95_manifest_sha256: d867e5376f0b7c7ff5e766dea09b636b0108b38de86edd2ea159c9bbd1eece66
+c95_total_shard_bytes: 287936424
+c95_max_shard_bytes: 29451993
+c95_verified_at_utc: '20261225T234600Z'
+c95_session_update: C95 price-only raw-return signed FOURTH-moment kurtosis asymmetry mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-25T23:44:51Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant k4_ratio_dev share -4.563820750872435, dominant config k4_ratio_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.10011612311188609 pnl -0.13716575066054126, 5/8 windows beat B&H. Panel preflight ready:true; selftest 87/87 PASSED; all C95 SHAs in research_state/state.yaml. C96 next and pre-specified in AGENTS.md initial task message (fractional moment p=1.5, seed 20261724). Do NOT re-run C95.
