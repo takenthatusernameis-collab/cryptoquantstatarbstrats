@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C65
-next_campaign: C66
+latest_campaign_done: C74
+next_campaign: C75
 oos_edge_proven: false
-active_campaign: C66
+active_campaign: C75
 c66_status_stale_pre_execution: NOT_STARTED_PRE_SPECIFIED
 c66_pre_specified: 'multi-horizon volatility-scaled time-series momentum/reversal, 8 signals, 2592 grid, same 10x315648 USDT-M perp panel'
 c24_pre_specified: 'C24 -- Cross-Sectional Intraday Cointegration / Error-Correction
@@ -12034,11 +12034,11 @@ c73_all_costs_positive: false
 c73_beats_bh_rule: false
 c73_session_update: 'C73 DONE 20261225T010047Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write). Runner scripts/run_c73_vol_xsec_oos.py SHA 887c6fb02deb1e5430b655bfe35e0eb4baa4f6d5f0f6a7a34ce2e900c0ed7e27; selftest SHA a3abb6a3f7260ddf671f9a78db28dc415517c50919250e0f94e9a2d384e0d6e6; preflight SHA 8445ad254a8721eab6a1bfa1b8bfd197dee5e9727e598999c4389835bd3971e3; build SHA 15691c82da5bda712254c4a20060fa98eece5ad0af6338e81dc587b8b6561c28; metrics data/cache/campaign73_vol_metrics.npz SHA 978696d2d7a8d55bd46c64ac8bd9a245714bdd1036cfb93e75715ffd2d600485; features data/cache/campaign73_vol_features.npz SHA 85e20748be1decf5a2e759305a825b2952cc3b8e94cdd779d5217fb00644fe4c; 5 fresh report SHAs recorded above). oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant vol_volnorm_real share -9.7435, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. C64-C72 all COMPLETE_FORMAL_NEGATIVE/RETRACTED. C73 COMPLETE_FORMAL_NEGATIVE/RETRACTED. ACTIVE_CAMPAIGN:C74 NEXT_CAMPAIGN:C74 LATEST_CAMPAIGN_DONE:C73.'
 c73_next_action: C73 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, all C73 SHAs recorded in research_state/state.yaml; C74 not authorized until C73 status/SHAs recorded. EXIT SESSION.
-active_campaign: C74
-next_campaign: C74
-latest_campaign_done: C73
-updated_at_utc: '2026-12-25T01:10:43Z'
-handoff_refreshed_at_utc: '2026-12-25T01:10:43Z'
+active_campaign: C75
+next_campaign: C75
+latest_campaign_done: C74
+updated_at_utc: '2026-12-25T02:04:06Z'
+handoff_refreshed_at_utc: '2026-12-25T02:04:06Z'
 
 # ---- C74 pre-specified (appended 2026-12-25T01:12:00Z) ----
 # C74 family: rangepos = Cross-Sectional Rolling-Range-Position (Stochastic)
@@ -12088,3 +12088,52 @@ c74_panel: data/cache/campaign70_tailrisk_5m/
 c74_panel_detail: real 10x315648 USDT-M 5m perp_close/log_price; price-only, volume-free; real_data_only=true, fabricated_data=false
 c74_family: Cross-Sectional Rolling-Range-Position (Stochastic) Mean Reversion
 c74_family_note: r_i[t] = causal within-asset normalized close position in the trailing 240-bar min/max envelope of log_price (clipped [0,1], neutral warm-up); 4 measures rp_z/rp_abs_dev/rp_volnorm/rp_rel x real/iid-permuted-placebo seed 20261708 = 8 signals; causal trailing z over L; seasonal same-(weekday,tod) z; cross-sectional tercile fade short-high-range-position long-low; dollar-neutral; rebalance every H bars; costs on turnover; WF 720/168/168; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
+c74_status: COMPLETE_FORMAL_NEGATIVE
+c74_verdict: RETRACTED
+c74_edge_proven: false
+c74_n_trials: 2592
+c74_grid: 2592
+c74_grid_detail: 8 signals x 6 lookbacks 60/120/240/480/960/1920 x 3 rebalances 1/4/12 x 3 fees 0.0004/0.0007/0.0010 x 3 slips 0.0/0.0001/0.0002 x 2 cost variants taker/maker_blend
+c74_panel: data/cache/campaign70_tailrisk_5m/
+c74_panel_detail: real 10x315648 USDT-M 5m perp_close/log_price; price-only, volume-free; real_data_only=true, fabricated_data=false
+c74_family: Cross-Sectional Rolling-Range-Position (Stochastic) Mean Reversion
+c74_family_note: r_i[t] = causal within-asset normalized close position in the trailing 240-bar min/max envelope of log_price (clipped [0,1], neutral warm-up); 4 measures rp_z/rp_abs_dev/rp_volnorm/rp_rel x real/iid-permuted-placebo seed 20261708 = 8 signals; causal trailing z over L; seasonal same-(weekday,tod) z; cross-sectional tercile fade short-high-range-position long-low; dollar-neutral; rebalance every H bars; costs on turnover; WF 720/168/168; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
+c74_scripts_built: true
+c74_selftest_ok: true
+c74_preflight_ok: true
+c74_preflight_blocked_reasons: []
+c74_full_literal_sweep: true
+c74_build_scripts_sha256:
+  build_c74_rangepos_features.py: 024bf487f956376fce78943f6c13d204fc53d53f39cf54412f5b960f800c24cf
+  preflight_c74.py: 6ea026c148f080332924a0a0459a2ab1ce011b37d56ad5fae087df8eda386c22
+  selftest_c74.py: 29e1e637454eb08b64cd07b347563d38fb3005334df2d1c7e66c7c03a4a0fe07
+  run_c74_rangepos_xsec_oos.py: 993325ccc3ebe654dada1148490a2eb436cfa6d0f536f9b94f97e1d0c9f7ef56
+c74_metrics_sha256: 9261a9a899bcfec7bd1c912be7d17a2011d8fc5bef354ddc0e60d4ff9390e50c
+c74_features_sha256: 85e20748be1decf5a2e759305a825b2952cc3b8e94cdd779d5217fb00644fe4c
+c74_feature_meta_sha256: 0b76981699cba318fae7d6f34969806cbaf45b485ea17f0bcae0ca6007455bdb
+c74_panel_meta_sha256: 70b02e789f00f967ca226deab03b5931c12e7064ae690d34aefbb6f5d18263e5
+c74_panel_provenance_sha256: 6eb7a71079f61f237fbe6321c53890e0d9a74692b69d2e98da6dbad67060a743
+c74_reports_sha256:
+  oos_sweep: 963cb5475eb2f31ce038e9486dacb8ed8ac136943d0ca1af8c3b42836358510b
+  tradable_edge_registry: f079636feec5588afe62475b270c4b6baff24c777b85c476b6c1fca1e5679cb0
+  summary: 4f5b9bf0eb7464de682966dc3f6ced893d0e98ca809de090c2aa9eda9452ea85
+  verdict: dc2f9710db1e7a3f37308d3df3415e18e06828a2cb83d4c498c7a01781df4623
+  binding_constraint: 1d68ca1be34d76815c1911c899faef960c1b9163edc9469e9af033a88ef3fb6b
+c74_artifact: reports/campaign74_rangepos_verdict_20261225T020324Z.json
+c74_artifact_sha256: dc2f9710db1e7a3f37308d3df3415e18e06828a2cb83d4c498c7a01781df4623
+c74_sweep_runner: scripts/run_c74_rangepos_xsec_oos.py
+c74_sweep_script_sha256: 993325ccc3ebe654dada1148490a2eb436cfa6d0f536f9b94f97e1d0c9f7ef56
+c74_sweep_finished_at_utc: '2026-12-25T02:03:24Z'
+c74_n_survive_holm: 0
+c74_n_survive_bh: 0
+c74_n_survive_both: 0
+c74_dominant_signal: rp_volnorm_real
+c74_dominant_share: -9.743520831132196
+c74_binding_constraint: multiple_testing
+c74_stability_pass: false
+c74_mde_pass: false
+c74_attribution_ok: false
+c74_any_exposure: true
+c74_all_costs_positive: false
+c74_beats_bh_rule: false
+c74_session_update: 'C74 DONE 20261225T020324Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; panel+features+preflight all verified ready:true/blocked_reasons=[]). Scripts/build/preflight/selftest/runner all py_compile OK; selftest OK; preflight ready:true/blocked_reasons=[]. Metrics SHA 9261a9a899bcfec7bd1c912be7d17a2011d8fc5bef354ddc0e60d4ff9390e50c; features SHA 85e20748be1decf5a2e759305a825b2952cc3b8e94cdd779d5217fb00644fe4c; fresh 5 report SHAs recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant rp_volnorm_real share -9.743520831132196, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C75 NEXT_CAMPAIGN:C75 LATEST_CAMPAIGN_DONE:C74.'

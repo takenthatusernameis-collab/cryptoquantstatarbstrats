@@ -1,0 +1,73 @@
+{
+  "generated_at_utc": "20261225T015713Z",
+  "campaign": 74,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign74_rangepos_5m.meta.json",
+  "source_panel_meta_sha256": "70b02e789f00f967ca226deab03b5931c12e7064ae690d34aefbb6f5d18263e5",
+  "source_panel_provenance_sha256": "6eb7a71079f61f237fbe6321c53890e0d9a74692b69d2e98da6dbad67060a743",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "real_key": "r_real",
+  "placebo_key": "r_placebo",
+  "signals_dev": [
+    "rp_z_real",
+    "rp_abs_dev_real",
+    "rp_volnorm_real",
+    "rp_rel_real"
+  ],
+  "signals_placebo": [
+    "rp_z_placebo",
+    "rp_abs_dev_placebo",
+    "rp_volnorm_placebo",
+    "rp_rel_placebo"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "c74_params": {
+    "measure": "cross_sectional_rolling_range_position_stochastic_mean_reversion",
+    "measures": [
+      "rp_z",
+      "rp_abs_dev",
+      "rp_volnorm",
+      "rp_rel"
+    ],
+    "signals_dev": [
+      "rp_z_real",
+      "rp_abs_dev_real",
+      "rp_volnorm_real",
+      "rp_rel_real"
+    ],
+    "signals_placebo": [
+      "rp_z_placebo",
+      "rp_abs_dev_placebo",
+      "rp_volnorm_placebo",
+      "rp_rel_placebo"
+    ],
+    "placebo_seed": 20261708,
+    "placebo": "per_asset_iid_permute_of_r",
+    "standardization": "causal trailing z of within-asset rolling range-position r over lookback L; four measures {rp_z, rp_abs_dev, rp_volnorm, rp_rel} for real + iid-permuted-placebo = eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "85e20748be1decf5a2e759305a825b2952cc3b8e94cdd779d5217fb00644fe4c",
+  "feature_meta_sha256": "46bdcacad90b50fa1a448f509bd529b242658d3f20d15060169de190f2ae5be5"
+}
