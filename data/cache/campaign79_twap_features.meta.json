@@ -1,0 +1,89 @@
+{
+  "generated_at_utc": "20261225T070156Z",
+  "campaign": 79,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign79_twap_5m.meta.json",
+  "source_panel_meta_sha256": "30dff84104102c28327d0aebba2c9166db60c701118a5cbb41c95615d681cf9c",
+  "source_panel_provenance_sha256": "6344afd821fa8f11494ad2f5f085af60379bac843ef251aa8e08acf46b7c83d6",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "feature_keys": [
+    "d_real_L60",
+    "d_real_L120",
+    "d_real_L240",
+    "d_real_L480",
+    "d_real_L960",
+    "d_real_L1920"
+  ],
+  "signals_dev": [
+    "twap_z_real",
+    "twap_abs_dev_real",
+    "twap_volnorm_real",
+    "twap_rel_real"
+  ],
+  "signals_placebo": [
+    "twap_z_placebo",
+    "twap_abs_dev_placebo",
+    "twap_volnorm_placebo",
+    "twap_rel_placebo"
+  ],
+  "c79_params": {
+    "measure": "cross_sectional_twap_deviation_mean_reversion",
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "warmup_policy": "d_real_L has NaN for t<L-1 and finite (no interior/gap NaN) for t>=L-1",
+    "d_definition": "twap deviation d_i[t,L]=log_p_i[t]-mean(log_p_i over [t-L+1,t]); NaN for t<L-1, finite for t>=L-1",
+    "measures": [
+      "twap_z",
+      "twap_abs_dev",
+      "twap_volnorm",
+      "twap_rel"
+    ],
+    "signals_dev": [
+      "twap_z_real",
+      "twap_abs_dev_real",
+      "twap_volnorm_real",
+      "twap_rel_real"
+    ],
+    "signals_placebo": [
+      "twap_z_placebo",
+      "twap_abs_dev_placebo",
+      "twap_volnorm_placebo",
+      "twap_rel_placebo"
+    ],
+    "placebo_seed": 20261710,
+    "placebo": "runner_per_asset_iid_permute_of_finite_d_per_L",
+    "standardization": "runner causal trailing z of d_i (TWAP deviation) over lookback L; four measures {twap_z, twap_abs_dev, twap_volnorm, twap_rel} for real + iid-permuted-placebo d (seed 20261710-derived, per-L deterministic), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade TWAP deviation = mean reversion; dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "294c17ea9c38bdb724644d2f91d8323a3d55310058817030ca256e35b5ef8c62",
+  "feature_meta_sha256": "6ec671fd61da48faaf066080c66b7bf70a1986bf5749df93338a16cee6580a4a"
+}
