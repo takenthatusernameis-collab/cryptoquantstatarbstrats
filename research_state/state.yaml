@@ -13220,3 +13220,60 @@ latest_campaign_done: C88
 next_campaign: C89
 active_campaign: C89
 oos_edge_proven: false
+
+c89_status: COMPLETE_FORMAL_NEGATIVE
+c89_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c89_edge_proven: false
+c89_oos_edge_proven: false
+c89_n_trials: 2592
+c89_grid: 2592
+c89_full_literal_sweep: true
+c89_binding_constraint: cost_slices
+c89_multiple_testing_binding: multiple_testing
+c89_all_cost_slices_positive: false
+c89_beats_bh: false
+c89_any_exposure: true
+c89_dominant_signal: corr_avg_dev
+c89_dominant_share: -3.9204904927033914
+c89_n_survive_holm: 0
+c89_n_survive_bh: 0
+c89_n_survive_both: 0
+c89_stability_pass: false
+c89_mde_pass: false
+c89_attribution_ok: false
+c89_preflight_ok: true
+c89_selftest_ok: true
+c89_builder: scripts/build_c89_correlation_features.py
+c89_core: scripts/c89_correlation_core.py
+c89_runner: scripts/run_c89_correlation_xsec_oos.py
+c89_selftest: scripts/selftest_c89.py
+c89_preflight: scripts/preflight_c89.py
+c89_sweep_runner: scripts/run_c89_correlation_xsec_oos.py
+c89_sweep_script_sha256: 120dd55728bde7c979b53a57e40f25069138a52a612e3fa207966753f2b3a23c
+c89_selftest_script_sha256: 4750211fb27ce226c3945a4330897f5ece32aaa2451bf83b7ad3a99cf75041e3
+c89_preflight_script_sha256: 161b9457e8ee2259e6ab81b14a7441026677ed1560d5f33c15b02ab1f61efbda
+c89_build_script_sha256: 0b4e25a58ee086fa0c93e1683992465e0949591ba2f06afed9508907bda1ac80
+c89_core_sha256: fe8f031c927896431302a63cbdca59de9a6c1a9d3415fa803c9fca768b89eb4d
+c89_sweep_finished_at_utc: '2026-12-25T16:45:46Z'
+c89_verified_at_utc: '2026-12-25T16:45:46Z'
+c89_metrics_sha256: ec8ff02c1a7525d3069f2f0b6e8ade56d4865ab60a8b408b037ad3f5f839475d
+c89_metrics_path: data/cache/campaign89_correlation_metrics.npz
+c89_panel: data/cache/campaign89_correlation_5m/
+c89_features_cache: data/cache/campaign89_correlation_5m/ (per-asset compressed npz shards; 24 real keys each; derived from campaign70_tailrisk_5m)
+c89_panel_meta_sha256: 7e7c7f88f065bf01ec867707e4983055edbafe554522d31e805b227170e629cd
+c89_panel_provenance_sha256: 935da3e6ade578b0bd050672766bb30ab3e69a7d0db7555689ce4f26eb3e9f87
+c89_panel_manifest_sha256: 7279fc680dcecfff65e9c10ca644a2613082a990cced9d57eb933fa521e09c7a
+c89_total_shard_bytes: 291961341
+c89_max_shard_bytes: 29790409
+c89_data_panel: data/cache/campaign70_tailrisk_5m (real Binance 5m USDT-M perp_close, 10 symbols, 315648 bars, 2023-01-01..2025-12-31; derived to campaign89_correlation_5m; real_data_only=true, fabricated_data=false; price-only perp_close, volume-free)
+c89_family: price_only_cross_sectional_correlation_regime_mean_reversion
+c89_artifact: reports/real_price_cross_sectional_correlation_regime_mr_costed_oos_20261225T164546Z.json
+c89_artifact_sha256: de44f7dc1cd428e56a3d28d2b4ddf0068ec8932f2f1b5bba1815746dd933be66
+c89_reports_sha256: {'binding_constraint': '5ab05275688f2dd1ebc767d0f9031624867a4ef41ddad8c5b6379b733aec50e8', 'oos_sweep': 'a4488e00955f71b904d1913b82dc9b146f2efc6376b6fbcbea29244805e60c11', 'summary': '10aadb6b636246024f7d65371d7681525ac572074bf997e788decd70772c1812', 'tradable_edge_registry': '3bb4c39c7a0e7aca34c30ef5c9b6433728aef79d9e39959fc6aaa054a3a7e3a3', 'verdict': '3404d3fe67cfafd3ee6cc0740a366d7b6a14abdc2ad3dc82991716d157fd0380'}
+c89_n_assets: 10
+c89_n_bars: 315648
+c89_wf_splits: 8
+c89_cost_slices_bps: [0, 5, 10, 20, 40]
+c89_sweep_command: python3 scripts/run_c89_correlation_xsec_oos.py --workers 4 (full literal 2592; no --max-bars, no --no-write, no smoke/single-config substitution)
+c89_session_update: 'C89 real price-only cross-sectional correlation-regime MR full literal 2592-config costed OOS sweep DONE 20261225T164546Z; n_trials=2592, 0/0/0 Holm/BH/both survivors, binding cost_slices, multiple_testing_binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false (4/8 WF windows), stability/mde/attribution false, oos_edge_proven=false, verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE. Dominant corr_avg_dev share -3.9204904927033914.'
+c89_next_action: 'C89 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C89 SHAs recorded. C90 is next: a genuinely new price-only family distinct from C1-C89, pre-specified before coding.'
