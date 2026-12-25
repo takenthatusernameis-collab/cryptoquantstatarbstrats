@@ -223,8 +223,13 @@ def one_sided_p(diffs: np.ndarray) -> float:
 
 
 def xsec_positions(score: np.ndarray, frac: float, H: int) -> np.ndarray:
-    """Cross-sectional top/bottom tercile positions (long top, short bottom),
-    re-weighted by rank, zero where score is NaN; held H bars via lag."""
+    """Cross-sectional top/bottom tercile positions (short top, long bottom),
+    re-weighted by rank, zero where score is NaN; held H bars via lag.
+
+    Fades the close-to-trailing-q25 ratio deviation: the strongest positive
+    deviation (close above its trailing q25) is shorted and the strongest
+    negative deviation (close below its trailing q25) is bought.
+    """
     score = np.asarray(score, dtype=float)
     n_assets, T = score.shape
     pos = np.zeros_like(score)
@@ -239,8 +244,8 @@ def xsec_positions(score: np.ndarray, frac: float, H: int) -> np.ndarray:
         bottom = fin_idx[order[:k]]
         top = fin_idx[order[-k:]]
         w = 1.0 / k
-        pos[bottom, t] = -w
-        pos[top, t] = w
+        pos[bottom, t] = w
+        pos[top, t] = -w
     return pos
 
 

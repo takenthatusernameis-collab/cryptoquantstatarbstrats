@@ -2593,85 +2593,85 @@ legacy_c69_session_update: 2026-12-18T19:32Z -- sweep bgp_28a95c25500167DsBs5NS3
   while the process is alive; on completion verify 80/80 + campaign69_correlation_dimension_metrics.npz
   + 5 reports/campaign69_*_<ts>.json, record c69_status + SHAs, replace c69_pre_specified
   with c69_status, add c70_pre_specified, refresh header, ONE commit, EXIT.
-c85_status: COMPLETE_FORMAL_NEGATIVE
-c85_verdict: RETRACTED
-c85_edge_proven: false
-c85_any_exposure: true
-c85_all_costs_positive: false
-c85_beats_bh_rule: false
-c85_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
-c85_n_survive_holm: 0
-c85_n_survive_bh: 0
-c85_n_survive_both: 0
-c85_stability_pass: false
-c85_mde_pass: false
-c85_attribution_ok: false
-c85_dominant_signal: es_99_dev
-c85_dominant_share: -0.7806422985234889
-c85_metrics_sha256: e03703c8e257161abf07bede05d056f68523acb669533db2dbcc21bbdd50c59c
-c85_reports_sha256:
+legacy_c85_es_status: COMPLETE_FORMAL_NEGATIVE
+legacy_c85_es_verdict: RETRACTED
+legacy_c85_es_edge_proven: false
+legacy_c85_es_any_exposure: true
+legacy_c85_es_all_costs_positive: false
+legacy_c85_es_beats_bh_rule: false
+legacy_c85_es_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+legacy_c85_es_n_survive_holm: 0
+legacy_c85_es_n_survive_bh: 0
+legacy_c85_es_n_survive_both: 0
+legacy_c85_es_stability_pass: false
+legacy_c85_es_mde_pass: false
+legacy_c85_es_attribution_ok: false
+legacy_c85_es_dominant_signal: es_99_dev
+legacy_c85_es_dominant_share: -0.7806422985234889
+legacy_c85_es_metrics_sha256: e03703c8e257161abf07bede05d056f68523acb669533db2dbcc21bbdd50c59c
+legacy_c85_es_reports_sha256:
   binding_constraint: 91fc04daf3668553cd18280db772fadc1f77cee41b93483d14f0d604fa0e6750
   oos_sweep: 8141ed93cb1d7dbd4d43c0c1b4eaa222049e1852e842d43d677bd02254080d93
   summary: b57c29acaf2655d2088840aa90b2fd18d2a0e0530f679b7a506069bc75054237
   tradable_edge_registry: a86d97c6a02c673d0be71089bf90fef412e02b0344359f2e701c6d6095b9fed1
   verdict: bb70ecd5b7cf00e564498ba892ac32bb74e6cc3991dc30375e22cb5022e8e07a
-c85_sweep_runner: scripts/run_c85_expected_shortfall_shock_mr_costed_oos.py
-c85_metrics_path: data/cache/campaign85_expected_shortfall_metrics.npz
-c85_features_path: data/cache/campaign85_expected_shortfall_features.npz
-c85_artifact: reports/real_price_expected_shortfall_shock_mr_costed_oos_20261220T012301Z.json
-c85_artifact_sha256: 6598112a1288284ec41f688ca57500abd77f0103b995fcab5ed9dacda736b7dd
-c85_registry: reports/strategy_edge_registry_20261220T012353Z.json
-c85_registry_sha256: 25c597f11c5f80724e6df5425a990ac61326473365c56998f5b74fdc65ffa55e
-c85_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m price, 10 assets
+legacy_c85_es_sweep_runner: scripts/run_c85_expected_shortfall_shock_mr_costed_oos.py
+legacy_c85_es_metrics_path: data/cache/campaign85_expected_shortfall_metrics.npz
+legacy_c85_es_features_path: data/cache/campaign85_expected_shortfall_features.npz
+legacy_c85_es_artifact: reports/real_price_expected_shortfall_shock_mr_costed_oos_20261220T012301Z.json
+legacy_c85_es_artifact_sha256: 6598112a1288284ec41f688ca57500abd77f0103b995fcab5ed9dacda736b7dd
+legacy_c85_es_registry: reports/strategy_edge_registry_20261220T012353Z.json
+legacy_c85_es_registry_sha256: 25c597f11c5f80724e6df5425a990ac61326473365c56998f5b74fdc65ffa55e
+legacy_c85_es_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m price, 10 assets
   BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
   26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 MAX_HOLD=12 WF
   720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep,
   no smoke config
-c85_sweep_finished_at_utc: '2026-12-20T01:23:01Z'
-c85_runner: scripts/run_c85_expected_shortfall_shock_mr_costed_oos.py
-c85_registry_emitter: scripts/emit_campaign85_registry.py
-c85_pre_specified_updated: C85 -- COMPLETE ts20261220T012301Z RETRACTED formal negative
+legacy_c85_es_sweep_finished_at_utc: '2026-12-20T01:23:01Z'
+legacy_c85_es_runner: scripts/run_c85_expected_shortfall_shock_mr_costed_oos.py
+legacy_c85_es_registry_emitter: scripts/emit_campaign85_registry.py
+legacy_c85_es_pre_specified_updated: C85 -- COMPLETE ts20261220T012301Z RETRACTED formal negative
   (full literal 2592-config costed OOS sweep on the full real 10x26208 price-only
   5m panel, no smoke configs); see c85_status/c85_artifact_sha256/c85_registry_sha256
   above (kept for handoff continuity).
-c86_status: COMPLETE_FORMAL_NEGATIVE
-c86_verdict: RETRACTED
-c86_edge_proven: false
-c86_any_exposure: true
-c86_all_costs_positive: false
-c86_beats_bh_rule: false
-c86_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
-c86_n_survive_holm: 0
-c86_n_survive_bh: 0
-c86_n_survive_both: 0
-c86_stability_pass: false
-c86_mde_pass: false
-c86_attribution_ok: false
-c86_dominant_signal: lpm2_dev
-c86_dominant_share: -1.528204363175096
-c86_metrics_sha256: 0695503cf1fa6dc80237aa211a3970592a7451b2f66499a23ebefe176eec593d
-c86_reports_sha256:
+legacy_c86_dr_status: COMPLETE_FORMAL_NEGATIVE
+legacy_c86_dr_verdict: RETRACTED
+legacy_c86_dr_edge_proven: false
+legacy_c86_dr_any_exposure: true
+legacy_c86_dr_all_costs_positive: false
+legacy_c86_dr_beats_bh_rule: false
+legacy_c86_dr_binding_constraint: all_cost_slices_nonpositive_and_not_beating_bh
+legacy_c86_dr_n_survive_holm: 0
+legacy_c86_dr_n_survive_bh: 0
+legacy_c86_dr_n_survive_both: 0
+legacy_c86_dr_stability_pass: false
+legacy_c86_dr_mde_pass: false
+legacy_c86_dr_attribution_ok: false
+legacy_c86_dr_dominant_signal: lpm2_dev
+legacy_c86_dr_dominant_share: -1.528204363175096
+legacy_c86_dr_metrics_sha256: 0695503cf1fa6dc80237aa211a3970592a7451b2f66499a23ebefe176eec593d
+legacy_c86_dr_reports_sha256:
   binding_constraint: 07a02b969cce0085218a58871443df9a51bb671035e9b6517e8d0a79a2af50ea
   oos_sweep: 1e65e4930274122b57604e7b177a14ec71c5518a5f596c2d72ad098700e3c691
   summary: 96f5224c24f87b1209fec2494202a05a452d6cdfce686538de19ad5881f43d8d
   tradable_edge_registry: 866e3e6cba43e8d11725de812ea27e41099aea45ee340b939f1d90053395cf7d
   verdict: 8566e7183dadbb40868776add112f8e3b4952d715ef0b7fd6c7611a322329b09
-c86_sweep_runner: scripts/run_c86_downside_risk_shock_mr_costed_oos.py
-c86_metrics_path: data/cache/campaign86_downside_risk_metrics.npz
-c86_features_path: data/cache/campaign86_downside_risk_features.npz
-c86_artifact: reports/real_price_downside_risk_shock_mr_costed_oos_20261220T015417Z.json
-c86_artifact_sha256: 4040fc31eeb2c5f533b8405d506e04760a5a7330c11c4c9650254fe43b07b425
-c86_registry: reports/strategy_edge_registry_20261220T015433Z.json
-c86_registry_sha256: 9cb8ff5f006b4cd0c68e3675d7a1c02a784663a13ee0847c72b9001084340cfb
-c86_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m price, 10 assets
+legacy_c86_dr_sweep_runner: scripts/run_c86_downside_risk_shock_mr_costed_oos.py
+legacy_c86_dr_metrics_path: data/cache/campaign86_downside_risk_metrics.npz
+legacy_c86_dr_features_path: data/cache/campaign86_downside_risk_features.npz
+legacy_c86_dr_artifact: reports/real_price_downside_risk_shock_mr_costed_oos_20261220T015417Z.json
+legacy_c86_dr_artifact_sha256: 4040fc31eeb2c5f533b8405d506e04760a5a7330c11c4c9650254fe43b07b425
+legacy_c86_dr_registry: reports/strategy_edge_registry_20261220T015433Z.json
+legacy_c86_dr_registry_sha256: 9cb8ff5f006b4cd0c68e3675d7a1c02a784663a13ee0847c72b9001084340cfb
+legacy_c86_dr_data_panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m price, 10 assets
   BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT,
   26208 bars, 2026-08-01..2026-10-30); ZLB=168h (2016 bars) FRAC=1/3 MAX_HOLD=12 WF
   720/168/168 cost grid fee=slip 0-40bps; full literal 2592-config costed OOS sweep,
   no smoke config
-c86_sweep_finished_at_utc: '2026-12-20T01:54:17Z'
-c86_runner: scripts/run_c86_downside_risk_shock_mr_costed_oos.py
-c86_registry_emitter: scripts/emit_campaign86_registry.py
-c86_pre_specified_updated: C86 -- COMPLETE ts20261220T015417Z RETRACTED formal negative
+legacy_c86_dr_sweep_finished_at_utc: '2026-12-20T01:54:17Z'
+legacy_c86_dr_runner: scripts/run_c86_downside_risk_shock_mr_costed_oos.py
+legacy_c86_dr_registry_emitter: scripts/emit_campaign86_registry.py
+legacy_c86_dr_pre_specified_updated: C86 -- COMPLETE ts20261220T015417Z RETRACTED formal negative
   (full literal 2592-config costed OOS sweep on the full real 10x26208 price-only
   5m panel, no smoke configs); see c86_status/c86_artifact_sha256/c86_registry_sha256
   above (kept for handoff continuity).
@@ -12861,3 +12861,124 @@ next_campaign: C85
 latest_campaign_done: C84
 updated_at_utc: '2026-12-25T10:51:57Z'
 handoff_refreshed_at_utc: '2026-12-25T10:51:57Z'
+
+# --- C85 q25 full literal 2592-config costed OOS sweep DONE 20261225T121309Z (sign-fixed) ---
+# Authoritative for C85 q25 (last duplicate top-level key wins); the 20261220 expected-shortfall
+# c85 block above is renamed legacy_c85_es_* and is NOT evidence. C86 is NOT prepped; this block
+# pre-specifies C86 and marks it NOT_PREPPED_NEXT. C80-C84 sign-audit is OPEN (see keys below).
+c85_status: COMPLETE_FORMAL_NEGATIVE
+c85_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c85_edge_proven: false
+c85_oos_edge_proven: false
+c85_family: cross_sectional_close_to_trailing_25th_percentile_ratio_deviation_mean_reversion
+c85_n_trials: 2592
+c85_grid: 2592
+c85_full_literal_sweep: true
+c85_full_sweep_mandatory: true
+c85_no_smoke_evidence: true
+c85_preflight_ok: true
+c85_selftest_ok: true
+c85_valid_real_edge_test: true
+c85_runner_sign_fix: xsec_positions corrected from long top/short bottom to short
+  top/long bottom (fade close-to-trailing-q25 deviation) before the 121309Z re-run;
+  the 115944Z reports were produced by the inverted helper and are superseded/not
+  evidence.
+c85_pre_fix_reports_superseded: reports/campaign85_q25_*_20261225T115944Z.json (inverted
+  helper, superseded; NOT evidence)
+c85_binding_constraint: multiple_testing
+c85_n_survive_holm: 0
+c85_n_survive_bh: 0
+c85_n_survive_both: 0
+c85_dominant_signal: q25_z_real
+c85_dominant_share: -16.65314508100394
+c85_stability_pass: false
+c85_mde_pass: false
+c85_attribution_ok: false
+c85_any_exposure: true
+c85_all_cost_slices_positive: false
+c85_all_costs_positive: false
+c85_beats_bh: false
+c85_beats_bh_rule: false
+c85_metrics_sha256: fadb09e8c9f870a543633333185f1b876859acd8373ee0d06e65fa25e7d2fc86
+c85_metrics_path: data/cache/campaign85_q25_metrics.npz
+c85_features_path: data/cache/campaign85_q25_features.npz
+c85_features_sha256: d0ca4d80a07800a3235afccbf810ad0703f946df492a160ca2290d4af61cb4c2
+c85_feature_meta_sha256: 4a2b8d18ac29bc5765f2b47534dec29ba5cb2372ff648e1577608b8a6310253f
+c85_panel_meta_sha256: eff29e99a9e2794cd16ef30a16ddda865bca6de5af266aa4cc155288f8cf10c2
+c85_panel_provenance_sha256: 00eaa3f69b2423759fe5f1067bce25704739de3317e79091899404b0104aa3b6
+c85_panel_manifest_sha256: 2eb8a3475083e37f9df98c3330e01ebb92198dea60e4f8ddc10956d0fc3a9984
+c85_data_panel: data/cache/campaign85_q25_5m/ (real Binance 5m USDT-M perp panel,
+  10 symbols ADAUSDT/AVAXUSDT/BNBUSDT/BTCUSDT/DOGEUSDT/DOTUSDT/ETHUSDT/LINKUSDT/SOLUSDT/XRPUSDT,
+  315648 bars, 2023-01-01..2025-12-31, real_data_only=true, fabricated_data=false,
+  price-only perp_close, volume-free)
+c85_sweep_runner: scripts/run_c85_q25_xsec_oos.py
+c85_sweep_script_sha256: 05e14d34ec853263685584a1038503cd59f264e34626005ed7ce430a2cc6eb47
+c85_selftest_script_sha256: 407ac94f134d273b962d8cfc361f3494f462d6f3730560a2f73bdd10415b4e4d
+c85_preflight_script_sha256: a79e602b114554bf6b639019b8966456d0e7ede43fd9951baa2aef82492fbbff
+c85_artifact: reports/campaign85_q25_summary_20261225T121309Z.json
+c85_artifact_sha256: a80ceafd754a56ce53a0ebff5bb8af03a91a2fc3c5374e439e7cb1348a171918
+c85_registry: reports/campaign85_q25_tradable_edge_registry_20261225T121309Z.json
+c85_registry_sha256: 4aff12d6c9fdfea1360a758c9ba8b61d03819341a10666e30b3f460df5ce0cc0
+c85_reports_sha256:
+  binding_constraint: 961c6a6c68724eadae3db48e429589dbb64d33c8e584da7aa4c4e5a7ecec7bfd
+  oos_sweep: 46a4a30387ca922ef874cfcef1bb2ce3c65d5538a1cb7a06f57da3d6b3a38c08
+  summary: a80ceafd754a56ce53a0ebff5bb8af03a91a2fc3c5374e439e7cb1348a171918
+  tradable_edge_registry: 4aff12d6c9fdfea1360a758c9ba8b61d03819341a10666e30b3f460df5ce0cc0
+  verdict: 7a2b5f4a6df21d45cbae96e7a446eaf7c03c199476ff21cee8dbb30000a0a7b3
+c85_sweep_finished_at_utc: '2026-12-25T12:13:09Z'
+c85_verified_at_utc: '2026-12-25T12:16:05Z'
+c85_session_update: C85 q25 full literal 2592-config costed OOS sweep DONE 20261225T121309Z
+  after fixing the runner xsec_positions sign bug (was long top/short bottom; spec
+  requires short top/long bottom fade). n_trials=2592, 0/0/0 Holm/BH/both survivors,
+  binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false,
+  stability/mde/attribution false, oos_edge_proven=false, verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE.
+  Dominant q25_z_real share -16.65314508100394. Metrics SHA fadb09e8c9f870a543633333185f1b876859acd8373ee0d06e65fa25e7d2fc86.
+  The pre-fix 115944Z set used the inverted helper and is superseded/not evidence.
+c85_next_action: 'C86 is next: build C86 prep (builder + panel/features + runner +
+  selftest + preflight), verify py_compile/selftest/preflight, then run the FULL literal
+  2592-config costed OOS sweep (NO --max-bars, NO smoke configs, NO single-config
+  substitution, NO --no-write); confirm n_trials=2592 and apply the fail-closed rule;
+  else COMPLETE_FORMAL_NEGATIVE/RETRACTED.'
+c85_legacy_es_block_superseded: true
+c86_status: NOT_PREPPED_NEXT
+c86_family: cross_sectional_intraday_open_to_close_gap_deviation_mean_reversion
+c86_grid: 8 DEV signals (gap_z/gap_abs_dev/gap_volnorm/gap_rel x real, iid-permuted
+  placebo seed 20261712 per-L deterministic) x 6 lookbacks {60,120,240,480,960,1920}
+  x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002}
+  x 2 cost variants {taker,maker_blend} = 2592
+c86_panel_definition: data/cache/campaign70_tailrisk_5m/ real 10x315648 5m perp_close;
+  daily open = first 5m close of each UTC day (causal price-only proxy); gap = log(close)
+  - log(daily open); causal trailing L stats; volume-free
+c86_requirements: build builder + panel/features + runner + selftest + preflight;
+  verify py_compile/selftest/preflight; then run the FULL literal 2592-config costed
+  OOS sweep (NO --max-bars, NO smoke configs, NO single-config substitution, NO --no-write);
+  confirm n_trials=2592; apply the fail-closed rule; record SHAs/status; else COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c86_preflight_ok: false
+c86_selftest_ok: false
+c86_full_literal_sweep: false
+c86_valid_real_edge_test: true
+c86_next_action: BUILD C86 PREP THEN FULL 2592 CONFIG COSTED OOS SWEEP
+c86_legacy_dr_block_superseded: true
+c80_c84_sign_audit_status: OPEN
+c80_c84_sign_audit_note: 'Shared xsec_positions helper in C80-C85 sets long top/short
+  bottom; C80-C85 specs/docstrings require fade (short top/long bottom) on scores
+  where positive = above the central tendency (close/high, close/low, close/median,
+  close/midrange, close/q25, close/peak-1). C84 metrics: mean sharpe -85.041, max
+  -2.625, dominant mr_z_real share -16.884, all 2592 finite negative, consistent with
+  momentum rather than the documented fade. C85 helper was fixed and the full 2592
+  sweep re-run at 121309Z (RETRACTED, 0 survivors). C80-C84 were NOT re-run per the
+  explicit no-rerun direction; audit/re-run with the corrected fade is an open decision
+  for the next session/human.'
+c80_c84_rerun_status: NOT_RUN_PER_EXPLICIT_DIRECTION
+active_campaign: C86
+next_campaign: C86
+latest_campaign_done: C85
+updated_at_utc: '2026-12-25T12:16:05Z'
+handoff_refreshed_at_utc: '2026-12-25T12:16:05Z'
+oos_edge_proven: false
+
+# --- C80-C84 sign-audit helper locations (last duplicate top-level key wins) ---
+c80_c84_helper_locations: scripts/run_c80_mdd_xsec_oos.py:214-238; scripts/run_c81_h2c_xsec_oos.py:219-241;
+  scripts/run_c82_l2c_xsec_oos.py:220-241; scripts/run_c83_ctm_xsec_oos.py:219-238;
+  scripts/run_c84_midrange_xsec_oos.py:222-241; scripts/run_c85_q25_xsec_oos.py:225-241
+  (C85 corrected to short top/long bottom before the 121309Z re-run)

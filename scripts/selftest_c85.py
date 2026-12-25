@@ -316,6 +316,18 @@ def main() -> int:
     pos = r.xsec_positions(scores[("q25_z_real", 60)], r.FRAC, n_assets)
     assert pos.shape == (n_assets, T)
     assert np.isfinite(pos).all()
+
+    # ---- fade sign convention: short top (strongest positive deviation), long bottom ----
+    sig_test = np.tile(np.arange(n_assets, dtype=float), (T, 1)).T
+    pos_test = r.xsec_positions(sig_test, r.FRAC, 1)
+    k = max(1, int(round(r.FRAC * n_assets)))
+    top_ids = list(range(n_assets - k, n_assets))
+    bottom_ids = list(range(0, k))
+    assert all(pos_test[i, -1] < 0 for i in top_ids), top_ids
+    assert all(pos_test[i, -1] > 0 for i in bottom_ids), bottom_ids
+    assert np.isclose(pos_test[top_ids[0], -1], -1.0 / k)
+    assert np.isclose(pos_test[bottom_ids[0], -1], 1.0 / k)
+    print("[C85 selftest] fade sign convention OK (short top / long bottom)")
     print("[C85 selftest] build_all_scores 48 panels / positions / determinism OK")
 
     # ---- iid-permuted placebo sanity: preserves finite multiset + NaN pattern ----
