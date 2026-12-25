@@ -12415,16 +12415,6 @@ latest_campaign_done: C77
 c78_pre_specified: 'C78 -- Cross-Sectional Intraday Sign-Run-Length Deviation Mean Reversion (srl_z/srl_abs_dev/srl_volnorm/srl_rel), a GENUINELY NEW price-only stat-arb family distinct from every C1-C77 campaign on the same real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/. NOT C77 lag-1 sign-continuation q_i[t]=sign(r_i[t])*sign(r_i[t-1]); C78 measures the causal current consecutive same-sign return streak length per asset (run-length of signs) and fades extended streaks for cross-sectional mean reversion. NOT lead-lag C64, NOT autocorr/Ljung-Box C65, NOT vol-scaled tsmom/reversal C66, NOT skew/kurt C67, NOT cointegration residual-z C68, NOT copula tail-dep C69, NOT tail-risk/ES-spread C70, NOT price-level median-dev C71, NOT price-level rank-dev C72 (degenerate), NOT rolling realized-vol-dev C73, NOT rolling range-position C74, NOT rolling linear-detrend residual C75, NOT market-model beta-neutral residual-RETURN C76, NOT any quote-volume/legacy block. PRE-STATED HYPOTHESIS fixed before seeing any OOS results: extended intraday same-sign return streaks are followed by short-term cross-sectional sign reversal; fading assets with the longest sign streak yields positive net OOS after costs. Mechanic: per bar t/asset i causal log return r_i[t]=log_p_i[t]-log_p_i[t-1], sign s_i[t]=sign(r_i[t]); causal sign streak length l_i[t]=l_i[t-1]+1 if s_i[t]==s_i[t-1]!=0 else 1 (reset on sign flip/zero; l[0]=1); four causal trailing measures over lookback L: srl_z=z(l over L), srl_abs_dev=|srl_z|, srl_volnorm=srl_z/trailing_std(srl_z over L), srl_rel=srl_z/trailing_mean(|srl_z| over L); cross-sectional rank_z across N=10 assets per bar; D(t)=top-tercile minus bottom-tercile mean measure; iid-permuted placebo seed 20261710 per signal (iid-permute s_i within asset preserving the sign marginal while destroying streak structure; recompute l and all measures). 8 DEV signals = 4 measures x {real, iid-permuted-placebo}. WF 12/3/3; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows; FULL literal 2592-config grid: 8 x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. NO smoke configs ever as evidence; NO --max-bars ever; NO --no-write for the full sweep; no fabricated data/proxies; no in-sample tuning; no threshold weakening. Runner scripts/run_c78_*_xsec_oos.py plus build_c78_*.py, preflight_c78.py, selftest_c78.py to be written (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required. Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE / RETRACTED. Heavy work mandatory: a smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep.'
 c78_grid: 2592
 c78_panel: data/cache/campaign70_tailrisk_5m/
-c78_status: NOT_STARTED_PRE_SPECIFIED
-c78_scripts_built: false
-c78_selftest_ok: false
-c78_preflight_ok: false
-c78_preflight_blocked_reasons: []
-c78_full_literal_sweep: false
-c78_oos_edge_proven: false
-c78_valid_real_edge_test: false
-updated_at_utc: '2026-12-25T04:55:10Z'
-handoff_refreshed_at_utc: '2026-12-25T04:55:10Z'
 c78_status: COMPLETE_FORMAL_NEGATIVE
 c78_verdict: RETRACTED
 c78_edge_proven: false
@@ -12491,3 +12481,21 @@ next_campaign: C79
 latest_campaign_done: C78
 updated_at_utc: '2026-12-25T05:57:42Z'
 handoff_refreshed_at_utc: '2026-12-25T05:57:42Z'
+
+# --- C79 pre-specification (next focus campaign; C78 complete above) ---
+c79_pre_specified: 'C79 -- Cross-Sectional Intraday Time-Weighted Average Price (TWAP) Deviation Mean Reversion (twap_z/twap_abs_dev/twap_volnorm/twap_rel), a GENUINELY NEW price-only stat-arb family distinct from every C1-C78 campaign on the same real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/. NOT C78 sign-run-length deviation, NOT C77 lag-1 sign-continuation, NOT C76 market-model residual-RETURN, NOT C75 linear-detrend residual, NOT C74 range-position, NOT C73 realized-vol-deviation, NOT C72 price-level rank-dev (degenerate), NOT C71 price-level median-dev, NOT C70 tail-risk/ES-spread, NOT C69 copula tail-dep, NOT C68 cointegration residual-z, NOT C67 skew/kurt reversal, NOT C66 vol-scaled tsmom/reversal, NOT C65 autocorr/Ljung-Box, NOT C64 cross-asset lead-lag, NOT any quote-volume/legacy block. PRE-STATED HYPOTHESIS fixed before seeing any OOS results: persistent cross-sectional deviation of each asset close from its causal trailing time-weighted average price (TWAP) is followed by short-term cross-sectional reversion toward TWAP; fading assets with the strongest TWAP deviation yields positive net OOS after costs. Mechanic: per bar t/asset i causal log return r_i[t]=log_p_i[t]-log_p_i[t-1]; causal trailing TWAP twap_i[t,L]=mean(close over [t-L+1,t]); deviation d_i[t,L]=close_i[t]/twap_i[t,L]-1; four causal trailing measures over lookback L: twap_z=z(d over L), twap_abs_dev=|twap_z|, twap_volnorm=twap_z/trailing_std(twap_z over L), twap_rel=twap_z/trailing_mean(|twap_z| over L); cross-sectional rank_z across N=10 assets per bar; iid-permuted placebo seed 20261710 per signal (iid-permute d_i within asset preserving marginal while destroying serial/TWAP structure; recompute all measures). 8 DEV signals = 4 measures x {real, iid-permuted-placebo}. WF 12/3/3; cost grid {0.0004,0.0007,0.0010} x slips {0.0,0.0001,0.0002} x cost variants {taker,maker_blend}. FULL literal 2592-config grid: 4 TWAP-deviation measures {twap_z, twap_abs_dev, twap_volnorm, twap_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices; 5 standard reports (oos_sweep/tradable_edge_registry/summary/verdict/binding_constraint) + metrics.npz + consolidated artifact. Panel: data/cache/campaign70_tailrisk_5m/ (real 10x315648 USDT-M 5m perp closes, 2023-01..2025-12, price-only, volume-free, real_data_only=true, fabricated_data=false). Runner scripts/build_c79_*.py, preflight_c79.py, selftest_c79.py, run_c79_*_xsec_oos.py to be written (py_compile OK + selftest OK; smoke is validation, NOT progress), then FULL literal 2592-config costed OOS sweep required (NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution). Edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; otherwise COMPLETE_FORMAL_NEGATIVE/RETRACTED. Heavy work mandatory: a smoke/single-config/--max-bars result is NOT progress and never substitutes for the full literal sweep. Do NOT re-run C72 or any completed campaign C1-C78.'
+c79_grid: 2592
+c79_panel: data/cache/campaign70_tailrisk_5m/
+c79_status: NOT_STARTED_PRE_SPECIFIED
+c79_scripts_built: false
+c79_selftest_ok: false
+c79_preflight_ok: false
+c79_preflight_blocked_reasons: []
+c79_full_literal_sweep: false
+c79_oos_edge_proven: false
+c79_valid_real_edge_test: false
+active_campaign: C79
+next_campaign: C79
+latest_campaign_done: C78
+updated_at_utc: '2026-12-25T06:52:37Z'
+handoff_refreshed_at_utc: '2026-12-25T06:52:37Z'
