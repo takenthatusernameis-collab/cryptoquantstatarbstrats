@@ -12137,3 +12137,18 @@ c74_any_exposure: true
 c74_all_costs_positive: false
 c74_beats_bh_rule: false
 c74_session_update: 'C74 DONE 20261225T020324Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; panel+features+preflight all verified ready:true/blocked_reasons=[]). Scripts/build/preflight/selftest/runner all py_compile OK; selftest OK; preflight ready:true/blocked_reasons=[]. Metrics SHA 9261a9a899bcfec7bd1c912be7d17a2011d8fc5bef354ddc0e60d4ff9390e50c; features SHA 85e20748be1decf5a2e759305a825b2952cc3b8e94cdd779d5217fb00644fe4c; fresh 5 report SHAs recorded above. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant rp_volnorm_real share -9.743520831132196, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. ACTIVE_CAMPAIGN:C75 NEXT_CAMPAIGN:C75 LATEST_CAMPAIGN_DONE:C74.'
+
+# C75 price-only stat-arb family (NEW, distinct from C1-C74; real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/)
+c75_priceonly_pre_specified: true
+c75_priceonly_family: 'cross-sectional rolling-mean-deviation mean reversion (new price-only stat-arb family distinct from C1-C74)'
+c75_priceonly_grid: 2592
+c75_priceonly_panel: data/cache/campaign70_tailrisk_5m/
+c75_priceonly_signals: 8
+c75_priceonly_lookbacks: [60, 120, 240, 480, 960, 1920]
+c75_priceonly_rebalances: [1, 4, 12]
+c75_priceonly_fees: [0.0004, 0.0007, 0.0010]
+c75_priceonly_slips: [0.0, 0.0001, 0.0002]
+c75_priceonly_cost_variants: [taker, maker_blend]
+c75_priceonly_real_data_only: true
+c75_priceonly_fabricated_data: false
+c75_priceonly_pre_specified_at_utc: '2026-12-25T02:11:20Z'
