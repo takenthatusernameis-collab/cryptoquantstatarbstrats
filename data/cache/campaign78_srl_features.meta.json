@@ -1,0 +1,76 @@
+{
+  "generated_at_utc": "20261225T043720Z",
+  "campaign": 78,
+  "part": "feature_build",
+  "source_panel_meta": "data/cache/campaign78_srl_5m.meta.json",
+  "source_panel_meta_sha256": "517610f9123c5c3f65505470e7454abb7a7cc17476bd2869b3526c0bcf5dd5ea",
+  "source_panel_provenance_sha256": "eccc9e89b2f6aca0442a7cca17adb8968f49ce7e86a0c1ea53eb39341106c4ae",
+  "n_assets": 10,
+  "n_bars": 315648,
+  "symbols": [
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "real_key": "l_real",
+  "placebo_key": "l_placebo",
+  "signals_dev": [
+    "srl_z_real",
+    "srl_abs_dev_real",
+    "srl_volnorm_real",
+    "srl_rel_real"
+  ],
+  "signals_placebo": [
+    "srl_z_placebo",
+    "srl_abs_dev_placebo",
+    "srl_volnorm_placebo",
+    "srl_rel_placebo"
+  ],
+  "lookbacks": [
+    60,
+    120,
+    240,
+    480,
+    960,
+    1920
+  ],
+  "c78_params": {
+    "measure": "cross_sectional_sign_run_length_deviation_mean_reversion",
+    "warmup_bars": 0,
+    "r_definition": "r_i[t]=log_p_i[t]-log_p_i[t-1] (NaN at t=0)",
+    "l_definition": "l_i[t]=l_i[t-1]+1 if s_i[t]==s_i[t-1]!=0 else 1 (l_i[0]=1); sign-run-length streak length",
+    "measures": [
+      "srl_z",
+      "srl_abs_dev",
+      "srl_volnorm",
+      "srl_rel"
+    ],
+    "signals_dev": [
+      "srl_z_real",
+      "srl_abs_dev_real",
+      "srl_volnorm_real",
+      "srl_rel_real"
+    ],
+    "signals_placebo": [
+      "srl_z_placebo",
+      "srl_abs_dev_placebo",
+      "srl_volnorm_placebo",
+      "srl_rel_placebo"
+    ],
+    "placebo_seed": 20261710,
+    "placebo": "per_asset_iid_permute_of_s",
+    "standardization": "causal trailing z of l_i (sign-run-length) over lookback L; four measures {srl_z, srl_abs_dev, srl_volnorm, srl_rel} for real + iid-permuted-placebo s (seed 20261710-derived), eight DEV signals; runner seasonal same-(weekday,tod) expanding z-score over trailing lookback L; rank-based cross-sectional tercile positions; fade extended same-sign streak = mean reversion"
+  },
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "features_sha256": "dda0d673f8b522085f4459395fa1fc0a9b640b978333ff029a959cf4d356daf6",
+  "feature_meta_sha256": "00d85bc03676dd387dc7defb567859492c9fb178c8a7d641ab67783829759731"
+}
