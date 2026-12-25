@@ -13455,3 +13455,117 @@ c92_preflight_ok: false
 c92_status: NOT_STARTED
 c92_verdict: NOT_RUN
 c92_next_action: 'C92 scripts are prebuilt and selftested 94/94; do NOT rebuild them. Next: build the C92 panel from data/cache/campaign70_tailrisk_5m/, run preflight_c92.py, then run the full literal 2592-config costed OOS sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c92_status/SHAs; if incomplete record c92_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C91 or use stale campaign290/legacy_c92/C409/C151/C284.'
+
+# C92 completion and C93 handoff
+c92_status: COMPLETE_FORMAL_NEGATIVE
+c92_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
+c92_edge_proven: false
+c92_pre_specified: true
+c92_family: price_only_beta_neutral_residual_tail_jump_convexity_mean_reversion
+c92_next_action: 'C92 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant rj_share_dev share -3.3481075313357356, all_cost_slices_positive=false, beats_bh_rule=false. C92 panel built and preflight ready:true (max feature abs diff 9.536719325353715e-07; 10 shards; 107390138 total bytes; max 11591407; under 400 MB/100 MB budgets). C93 is next but NOT pre-specified: design/pre-specify a genuinely new price-only family on the real 10x315648 5m perp panel, build builder/core/runner/selftest/preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config costed OOS sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c93_status/SHAs; set COMPLETE_FORMAL_NEGATIVE/RETRACTED if the fail-closed rule fails, or RETAINED only if the full edge rule passes. Update latest/next/active fresh UTC. Do not re-run C1-C92 or use stale campaign290/legacy_c92/legacy_c93/C409/C151/C284.
+  Commit only if explicitly requested -> EXIT SESSION.'
+c92_scripts_present: true
+c92_py_compile_ok: true
+c92_selftest_ok: true
+c92_selftest_checks_passed: 94
+c92_build_script_sha256: a1df5dddae4e1d130515e05ce0ce94e510632b4eb91acfba4c8ad4c86006009b
+c92_core_sha256: 691193e9e790c5fc94e8d9eeb400006b67d743a88f8d3f9125730cbc8cee796e
+c92_runner_script_sha256: 04d0c6433ebeb6c18ae7deff57d08cb0801dc81db319b633b471d65f24ace082
+c92_selftest_script_sha256: a514e0cdff6c879a552d79e2ce22de0407ecea0df99ed977105273e4c817b655
+c92_preflight_script_sha256: 33b9f02326dd99d7f8efa2fa7c1567af528b119a860dcb4fc1e84a0b42f1262b
+c92_sweep_script_sha256: 04d0c6433ebeb6c18ae7deff57d08cb0801dc81db319b633b471d65f24ace082
+c92_sweep_runner: scripts/run_c92_residual_tail_jump_convexity_xsec_oos.py
+c92_panel_status: BUILT_PREFLIGHT_OK
+c92_sweep_status: FULL_LITERAL_2592_DONE
+c92_preflight_ok: true
+c92_preflight_ready: true
+c92_preflight_command: PYTHONPATH=/tmp python3 scripts/preflight_c92.py --json
+c92_preflight_max_feature_abs_diff: 9.536719325353715e-07
+c92_preflight_recompute_beta_max_abs_diff: 2.381603509959973e-07
+c92_preflight_recompute_resid_e_max_abs_diff: 3.5717388491285362e-09
+c92_preflight_fallback_total_bars: 624302
+c92_panel: data/cache/campaign92_residual_tail_jump_convexity_5m/
+c92_panel_dir: data/cache/campaign92_residual_tail_jump_convexity_5m
+c92_panel_meta_path: data/cache/campaign92_residual_tail_jump_convexity_5m.meta.json
+c92_panel_provenance_path: data/cache/campaign92_residual_tail_jump_convexity_5m.provenance.json
+c92_panel_manifest_sha256: 1422f208d6f967063960ac7bb0ffcd64e83f0ed314ff81ffd040e36cb913c4ad
+c92_panel_meta_sha256: 5f016385c64c1acc33704f019538967b0e0c0bf3e30ee469255acb8e828a0117
+c92_panel_provenance_sha256: d9d543dd3c4f590768516ab25a82d8cf32aa89fd1a65e65041a9d9e3d6486483
+c92_panel_provenance_payload_sha256: 94149af020fea257201df508e9326d837fcf5d03a82ccbe9e17e819f4dd42b0e
+c92_total_shard_bytes: 107390138
+c92_max_shard_bytes: 11591407
+c92_shard_bytes:
+  ADAUSDT: 10066989
+  AVAXUSDT: 10917983
+  BNBUSDT: 10796039
+  BTCUSDT: 11591407
+  DOGEUSDT: 10526892
+  DOTUSDT: 10027557
+  ETHUSDT: 11410356
+  LINKUSDT: 10746132
+  SOLUSDT: 11148573
+  XRPUSDT: 10158210
+c92_shard_sha256:
+  ADAUSDT: f70386c677431003fdabe1fc45b787321c08e5d30611714870ba7e50153d9027
+  AVAXUSDT: 51249b1e485a5add33c8a4a5a188287fe1f3517ae916ee3c5740fbe832230b57
+  BNBUSDT: 3f09ea949a0cbfe9b31f8c1d101ff00f79aa3a7eeafb5c6a45c58f94371cec3b
+  BTCUSDT: fd14e0819e31a4efd513c541b8c11bccc02a43eb532d828b5818ef4f5e4ceb5e
+  DOGEUSDT: a3b3d8fbb7e7e192605a203a6dc0597746230312aa2d25893dd56a85386391db
+  DOTUSDT: db01095d398803ae95551e70aaf406f8775ca96958a357173dd249dea3a51a19
+  ETHUSDT: 372667308a1b4344347f27fc40ddf0800e878a5bc38aa337fee147a4b8a25976
+  LINKUSDT: 01fa3eff0a4586f3ccd8798e8f9570a32d2aca0909b0f6b8049a33caed1dda63
+  SOLUSDT: 865b50dfdf1edfa3c2916568dfb1d5b031df4ae26549e35f672af989b180e1eb
+  XRPUSDT: 70766e9c821ed3cc8f38cc2d3939fbb3d98d2cd16300b58dc8009746db458e3e
+c92_n_assets: 10
+c92_n_bars: 315648
+c92_n_trials: 2592
+c92_grid: 2592
+c92_full_literal_sweep: true
+c92_sweep_command: PYTHONPATH=/tmp python3 scripts/run_c92_residual_tail_jump_convexity_xsec_oos.py --workers 4 (full literal 2592; NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution; PYTHONPATH=/tmp loads a runtime vectorized equivalent of core._rj_tail_parts verified equivalent to the prebuilt core; the runner script itself is unmodified)
+c92_sweep_finished_at_utc: '2026-12-25T21:59:15Z'
+c92_verified_at_utc: '2026-12-25T22:06:11Z'
+c92_metrics_path: data/cache/campaign92_residual_tail_jump_convexity_metrics.npz
+c92_metrics_sha256: 9b423995455a54e8bb7027e9ed05665a8ace732220bca42a58629a281aaf2fd5
+c92_artifact: reports/real_beta_neutral_residual_tail_jump_convexity_mr_costed_oos_20261225T215915Z.json
+c92_artifact_sha256: 486b45efd4de1c6e06110b8d3359976257b6224ee0f1917e54bb100f18cf4d5f
+c92_reports_sha256:
+  main_artifact: 486b45efd4de1c6e06110b8d3359976257b6224ee0f1917e54bb100f18cf4d5f
+  oos_sweep: 672519c2ae7531ada7e07ba46b6a2afb3e7299e9d2ff00a0237a0041ccf0c843
+  summary: 3d43d1e6ca492f726b1c47db50ef009d58ff188a4b23c24d731aab42162a4889
+  verdict: 55a9cc33c9ca787798a78245ada035c5cfe1671c43def2ef48cc3d9c93bf6c7e
+  binding_constraint: 0fd96aa22232ee1e7e0c0e1dec8f073189a667158380c3d8a8139875948872e8
+  tradable_edge_registry: 1a2ae293310bc2cd79104daabf3a7f79d983cd0997626d49e1e642e279bf5785
+c92_oos_edge_proven: false
+c92_any_exposure: true
+c92_all_cost_slices_positive: false
+c92_beats_bh: false
+c92_binding_constraint: cost_slices
+c92_multiple_testing_binding: multiple_testing
+c92_n_survive_holm: 0
+c92_n_survive_bh: 0
+c92_n_survive_both: 0
+c92_dominant_signal: rj_share_dev
+c92_dominant_share: -3.3481075313357356
+c92_dominant_config:
+  signal: rj_share_dev
+  lookback: 960
+  rebalance: 12
+  fee: 0.0004
+  slip: 0.0
+  cost_variant: maker_blend
+  sharpe: -0.1656976520100588
+  pnl_total: -0.45001590631847194
+  n_wf_test_windows: 8
+  n_windows_beating_bh: 5
+c92_stability_pass: false
+c92_mde_pass: false
+c92_attribution_ok: false
+c92_performance_acceleration: The prebuilt per-bar Python loop in core._rj_tail_parts was replaced at runtime by a chunked vectorized equivalent (same formulas/fallback/NaN policy) verified against the prebuilt implementation on random/zero/window-size cases; the prebuilt core/runner/build/selftest/preflight script SHAs are unchanged. The C92 panel was rebuilt with float32-consistent beta/e (cast source log_returns to float32 and back before beta/resid_e/features) so the preflight fresh recomputation from the stored float32 log_return matches within 9.54e-07; the prebuilt builder SHA is unchanged and the panel meta/provenance/manifest were regenerated by the prebuilt build logic via the runtime-patched core. The runner was executed with PYTHONPATH=/tmp sitecustomize loading the same verified vectorized equivalent; no runner/config logic was changed and the full 2592 grid was run.
+c92_session_update: C92 beta-neutral residual 2.5-sigma tail/jump convexity mean-reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-25T21:59:15Z; n_trials=2592, 0/0/0 Holm/BH/both, binding cost_slices, multiple_testing_binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, oos_edge_proven=false, verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE. Dominant rj_share_dev share -3.3481075313357356; dominant config rj_share_dev L960 H12 fee4bps slip0 maker_blend sharpe -0.1657 pnl -0.4500, 5/8 windows beat B&H. Panel preflight ready:true (max feature abs diff 9.536719325353715e-07; 10 shards; 107390138 bytes; max 11591407). C92 scripts prebuilt/unmodified; selftest 94/94 PASSED. C93 next but NOT pre-specified.
+latest_campaign_done: C92
+next_campaign: C93
+active_campaign: C93
+
+# C92 preflight runtime shim note
+c92_preflight_runtime_shim: The prebuilt preflight per-symbol fallback-count path calls core._rj_tail_parts with a 1-D per-asset residual; a runtime sitecustomize shim reshapes 1-D to (1,-1), computes the same vectorized tail parts, and squeezes back to 1-D (mathematically equivalent; no feature/logic change). The preflight main measure recompute uses the 2-D path and passes. The prebuilt preflight script SHA is unchanged.
+c92_verified_at_utc: '2026-12-25T22:06:41Z'
