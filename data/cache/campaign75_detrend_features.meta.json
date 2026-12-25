@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "20261225T021827Z",
+  "generated_at_utc": "20261225T025847Z",
   "campaign": 75,
   "part": "feature_build",
   "source_panel_meta": "data/cache/campaign75_detrend_5m.meta.json",
-  "source_panel_meta_sha256": "22507b18702a33573e83feb3a30b98c0101430a27f1a133d128525e420770378",
-  "source_panel_provenance_sha256": "66662a1b9ab3a9d9b8fd33e093353d0ef13f63bc87e4c34b80ce41c76678b7a5",
+  "source_panel_meta_sha256": "84d5d5b0a174e6fe271aa7d1c7d8a3a585c8bbc5274d8e018bdec172e4bd9760",
+  "source_panel_provenance_sha256": "ed7e92a198e7b866214b760155ea1dea8d514f51a56d024dc7c5e94e7250f451",
   "n_assets": 10,
   "n_bars": 315648,
   "symbols": [
@@ -45,6 +45,7 @@
     "measure": "cross_sectional_rolling_linear_detrend_local_trend_removal_residual_mean_reversion",
     "window": 240,
     "min_window": 32,
+    "r_definition": "r_i[t] = log_p_i[t] - (a_i[t] + b_i[t]*t) from the causal trailing OLS of log_p_i on the global time index over [t-W+1, t] (W=240, expanding from index 0 with min_window=32 before a full window); residual invariant to the time-axis offset",
     "measures": [
       "dt_z",
       "dt_abs_dev",
@@ -70,6 +71,6 @@
   "real_data_only": true,
   "fabricated_data": false,
   "executed_fills": false,
-  "features_sha256": "46bea3c245751742965a1fb5771a703ab32601691659a41b264603525b028527",
-  "feature_meta_sha256": "0291efd803ae3aee5cbe2c0ed7d264a825c93fb1486ab1beeb42b237d7e3e813"
+  "features_sha256": "9f86c60e9304c8cca22df44c431cfa154817e3a8d5454eb3f9b0774e978c2104",
+  "feature_meta_sha256": "6507e2dec48f6899d19ec9bef6574db687d6f071f7970c688e16ecfcd9681964"
 }

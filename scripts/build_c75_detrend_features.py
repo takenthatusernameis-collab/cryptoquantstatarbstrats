@@ -679,6 +679,10 @@ def main(argv: list[str] | None = None) -> int:
             "measure": "cross_sectional_rolling_linear_detrend_local_trend_removal_residual_mean_reversion",
             "window": WINDOW,
             "min_window": MIN_WINDOW,
+            "r_definition": "r_i[t] = log_p_i[t] - (a_i[t] + b_i[t]*t) from the causal trailing OLS of "
+                           "log_p_i on the global time index over [t-W+1, t] (W=240, expanding from "
+                           "index 0 with min_window=32 before a full window); residual invariant to "
+                           "the time-axis offset",
             "measures": ["dt_z", "dt_abs_dev", "dt_volnorm", "dt_rel"],
             "signals_dev": list(SIGNALS_DEV),
             "signals_placebo": list(SIGNALS_PLACEBO),
@@ -695,7 +699,8 @@ def main(argv: list[str] | None = None) -> int:
         "executed_fills": False,
     }
     feat["features_sha256"] = sha256_file(FEATURES_CACHE)
-    feat["feature_meta_sha256"] = sha256_bytes(json.dumps(feat, indent=2).encode())
+    feat_payload = json.dumps(feat, indent=2) + "\n"
+    feat["feature_meta_sha256"] = sha256_bytes(feat_payload.encode())
     FEATURE_META.write_text(json.dumps(feat, indent=2) + "\n")
     feat_sha = sha256_file(FEATURE_META)
 

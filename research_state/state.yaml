@@ -12160,3 +12160,84 @@ c75_priceonly_placebo_seed: 20261709
 c75_priceonly_real_data_only: true
 c75_priceonly_fabricated_data: false
 c75_priceonly_pre_specified_at_utc: '2026-12-25T02:11:20Z'
+
+# ---- C75 FINAL / canonical (appended 2026-12-25T03:06:30Z) ----
+# This block supersedes ALL earlier c75_* keys, including the 2026-12-19
+# quote-volume C75 block (real_quote_volume Renyi collision-entropy shock MR
+# on data/cache/volume_1h_full.pkl), which is STALE_LEGACY_NON_EVIDENCE and
+# must not be cited as a current result.  C75 is the price-only rolling
+# linear-detrend residual mean-reversion family on the real 10x315648 5m
+# USDT-M perp panel data/cache/campaign70_tailrisk_5m/ (perp_close/log_price;
+# volume-free; real_data_only=true, fabricated_data=false).
+c75_status: COMPLETE_FORMAL_NEGATIVE
+c75_verdict: RETRACTED
+c75_edge_proven: false
+c75_oos_edge_proven: false
+c75_n_trials: 2592
+c75_grid: 2592
+c75_full_literal_sweep: true
+c75_valid_real_edge_test: true
+c75_pre_specified: "detrend: Cross-Sectional Rolling Linear-Detrend (Local-Trend-Removal) Residual Mean Reversion; per asset causal trailing OLS residual r_i[t]=log_p_i[t]-(a_i[t]+b_i[t]*t) over WINDOW=240 with expanding min_window=32; 4 measures {dt_z,dt_abs_dev,dt_volnorm,dt_rel} x {real,iid-permuted-placebo seed 20261709} = 8 DEV signals; causal trailing z over lookback L, seasonal same-(weekday,tod) z, cross-sectional tercile fade (short high-residual/long low), dollar-neutral, rebalance every H bars, costs on turnover, WF 12/3/3; grid 8 x 6 lookbacks{60,120,240,480,960,1920} x 3 rebalances{1,4,12} x 3 fees{0.0004,0.0007,0.0010} x 3 slips{0.0,0.0001,0.0002} x 2 cost variants{taker,maker_blend} = 2592; panel data/cache/campaign70_tailrisk_5m/ (real 10x315648 USDT-M 5m perp_close/log_price); price-only, volume-free; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep. Distinct from C71 cross-sectional median log-price level deviation, C72 cross-sectional decile-rank deviation, C73 rolling realized-volatility deviation, C74 within-asset rolling min/max range position, C68 rolling dynamic hedge-ratio (cointegration) residual across assets, C66 vol-scaled tsmom/reversal, and C1-C63."
+c75_panel: data/cache/campaign70_tailrisk_5m/
+c75_data_panel: data/cache/campaign70_tailrisk_5m/ (real 10x315648 5m USDT-M perp_close/log_price; price-only, volume-free; real_data_only=true, fabricated_data=false)
+c75_family: Cross-Sectional Rolling Linear-Detrend (Local-Trend-Removal) Residual Mean Reversion
+c75_family_note: r_i[t] = causal trailing OLS residual of log_price_i on the global time index over WINDOW=240 (expanding min_window=32 before full window); 4 measures dt_z/dt_abs_dev/dt_volnorm/dt_rel x real/iid-permuted-placebo seed 20261709 = 8 DEV signals; causal trailing z of r over L; seasonal same-(weekday,tod) expanding z over L; cross-sectional top/bottom tercile fade (short high-residual / long low); dollar-neutral; rebalance every H bars; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip); WF 12/3/3; fail-closed rule oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED; smoke/single-config/--max-bars/--no-write is NOT progress and never substitutes for the full literal sweep.
+c75_scripts_built: true
+c75_selftest_ok: true
+c75_preflight_ok: true
+c75_preflight_blocked_reasons: []
+c75_build_scripts_sha256:
+  build_c75_detrend_features.py: b9d8bc22545518becf552a416e905da24f5c28054c3d5045f763c0b1fa5e89d4
+  preflight_c75.py: 05b9bdd666de5b8674afb05c1bb4a6b8fbd9f3ccc315e5b1838c5a871e045cb8
+  selftest_c75.py: d8d535b0de776931d88f8e65e00ae8a36556c338697cecf89f5f5ad569d0e2de
+  run_c75_detrend_xsec_oos.py: 23f2751ace1b08610024397fcd9f3b3c317a2ec377f9d7112e42cfb7597d8a15
+c75_metrics_sha256: 0d9faa003b6821f96ee2c7c78222d2696800885917d600cf331734b65e4bcae2
+c75_features_sha256: 9f86c60e9304c8cca22df44c431cfa154817e3a8d5454eb3f9b0774e978c2104
+c75_feature_meta_sha256: bef03b4a6fe239373d3eec2d5caba9a561a8dd41d0e675588a08416d4c94579a
+c75_panel_meta_sha256: 84d5d5b0a174e6fe271aa7d1c7d8a3a585c8bbc5274d8e018bdec172e4bd9760
+c75_panel_provenance_sha256: ed7e92a198e7b866214b760155ea1dea8d514f51a56d024dc7c5e94e7250f451
+c75_reports_sha256:
+  oos_sweep: 9a826dd6332f34cbdfdb6c40b2fcc7f0aceefdcbc5ba1f8146252acc3527c5d3
+  tradable_edge_registry: 81eb81babd5c0c15eec61466c18e856af2761e017ff21b565271fb8b51516909
+  summary: f38fcc5ff4291584fb2ee1396ca1313e91d0fbfe4f0bddae006297deef24332e
+  verdict: 46dc3a5cbdd00121b5545d0af5cb96227c82c062cf99c402b0c9fd25bf8d295d
+  binding_constraint: 5cf3dde73fa34c11a3113f56078e9bddf22372dc07fd52dccb51f9a471aff628
+c75_reports_sha256_all:
+  oos_sweep_20261225T030532Z: c9863fe39fcfbc109b2000547525f2e995842c283c6c2aec0d28ba8f82cc94fd
+  tradable_edge_registry_20261225T030532Z: 6a09925545ed9fda9d543bbf82266e9cb99638f861b5c4d449196985e226c995
+  summary_20261225T030532Z: 2b056cc42b8f6f85b72d882c95f1788c6341ee6a61749ea11c244e96f08d0096
+  verdict_20261225T030532Z: 771316e665b7134e62e2cc9c7aa99e0882c27dbb74cd3d18a332b42e4612af57
+  binding_constraint_20261225T030532Z: c77334832cd8ff7124243f9462d29edcbab1d120e7e3fffa4e6a2b3707b578ae
+  oos_sweep_20261225T030543Z: 9a826dd6332f34cbdfdb6c40b2fcc7f0aceefdcbc5ba1f8146252acc3527c5d3
+  tradable_edge_registry_20261225T030543Z: 81eb81babd5c0c15eec61466c18e856af2761e017ff21b565271fb8b51516909
+  summary_20261225T030543Z: f38fcc5ff4291584fb2ee1396ca1313e91d0fbfe4f0bddae006297deef24332e
+  verdict_20261225T030543Z: 46dc3a5cbdd00121b5545d0af5cb96227c82c062cf99c402b0c9fd25bf8d295d
+  binding_constraint_20261225T030543Z: 5cf3dde73fa34c11a3113f56078e9bddf22372dc07fd52dccb51f9a471aff628
+c75_artifact: reports/campaign75_detrend_verdict_20261225T030543Z.json
+c75_artifact_sha256: 46dc3a5cbdd00121b5545d0af5cb96227c82c062cf99c402b0c9fd25bf8d295d
+c75_sweep_runner: scripts/run_c75_detrend_xsec_oos.py
+c75_sweep_script_sha256: 23f2751ace1b08610024397fcd9f3b3c317a2ec377f9d7112e42cfb7597d8a15
+c75_sweep_finished_at_utc: '2026-12-25T03:05:43Z'
+c75_n_survive_holm: 0
+c75_n_survive_bh: 0
+c75_n_survive_both: 0
+c75_dominant_signal: dt_volnorm_real
+c75_dominant_share: -22.023345785193225
+c75_binding_constraint: multiple_testing
+c75_stability_pass: false
+c75_mde_pass: false
+c75_attribution_ok: false
+c75_any_exposure: true
+c75_all_cost_slices_positive: false
+c75_beats_bh: false
+c75_beats_bh_rule: false
+c75_session_update: 'C75 DONE 20261225T030543Z (COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep on real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/, NO smoke/NO --max-bars/NO single-config/NO --no-write; panel+features+preflight all verified ready:true/blocked_reasons=[]; selftest OK). Scripts/build/preflight/selftest/runner py_compile OK; metrics SHA 0d9faa003b6821f96ee2c7c78222d2696800885917d600cf331734b65e4bcae2; features SHA 9f86c60e9304c8cca22df44c431cfa154817e3a8d5454eb3f9b0774e978c2104; canonical 5 report SHAs (030543) recorded above; duplicate full-run 030532 set SHAs recorded in c75_reports_sha256_all. oos_edge_proven=false, n_survive holm/bh/both=0/0/0, dominant dt_volnorm_real share -22.023345785193225, binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, verdict RETRACTED. c75_valid_real_edge_test=true (non-degenerate continuous real detrend residual; full sweep valid, formal negative). ACTIVE_CAMPAIGN:C76 NEXT_CAMPAIGN:C76 LATEST_CAMPAIGN_DONE:C75.'
+c75_runner: scripts/build_c75_detrend_features.py
+c75_registry: 'STALE_LEGACY_NON_EVIDENCE (2026-12-19 quote-volume registry; not current C75)'
+c75_registry_emitter: 'STALE_LEGACY_NON_EVIDENCE (2026-12-19 quote-volume emitter; not current C75)'
+c75_registry_sha256: 'STALE_LEGACY_NON_EVIDENCE (2026-12-19 quote-volume registry; not current C75)'
+active_campaign: C76
+next_campaign: C76
+latest_campaign_done: C75
+updated_at_utc: '2026-12-25T03:06:30Z'
+handoff_refreshed_at_utc: '2026-12-25T03:06:30Z'

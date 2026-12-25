@@ -46,6 +46,9 @@ def _load(path: Path, name):
     return mod
 
 
+b = _load(BUILDER, "c75_build")
+
+
 def _rng_walk(n: int, seed: int, arma: float = 0.0) -> np.ndarray:
     rng = np.random.default_rng(seed)
     r = rng.normal(0.0, 0.0025, size=n)
@@ -62,15 +65,22 @@ def _rolling_mean_std(x: np.ndarray, L: int) -> tuple[np.ndarray, np.ndarray]:
     std = np.full(T, np.nan, dtype=np.float64)
     if T < L:
         return mean, std
-    cs = np.concatenate([[0.0], np.cumsum(x)])
-    cs2 = np.concatenate([[0.0], np.cumsum(x * x)])
+    # NaN-aware: exclude non-finite values from the trailing window (the C75
+    # residual has a pre-registered leading warm-up NaN block).
+    xf = np.where(np.isfinite(x), x, 0.0)
+    fin = np.isfinite(x).astype(np.float64)
+    cs = np.concatenate([[0.0], np.cumsum(xf)])
+    cs2 = np.concatenate([[0.0], np.cumsum(xf * xf)])
+    cfn = np.concatenate([[0.0], np.cumsum(fin)])
     for t in range(L - 1, T):
         s = cs[t + 1] - cs[t + 1 - L]
         s2 = cs2[t + 1] - cs2[t + 1 - L]
-        m = s / L
-        v = s2 / L - m * m
-        mean[t] = m
-        std[t] = np.sqrt(max(v, 0.0))
+        cnt = cfn[t + 1] - cfn[t + 1 - L]
+        if cnt > 0:
+            m = s / cnt
+            v = s2 / cnt - m * m
+            mean[t] = m
+            std[t] = np.sqrt(max(v, 0.0))
     return mean, std
 
 

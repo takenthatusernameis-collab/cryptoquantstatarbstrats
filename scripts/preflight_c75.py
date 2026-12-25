@@ -71,13 +71,19 @@ def sha256_file(path: Path) -> str:
 
 
 def _feature_integrity_report(pc: np.ndarray, lp: np.ndarray,
-                              r: np.ndarray) -> dict:
+                              r: np.ndarray, min_window: int = 32) -> dict:
     lp_nan = int(np.isnan(lp).sum())
     r_nan = int(np.isnan(r).sum())
+    warm = int(min_window) - 1
+    r_warmup_ok = bool(
+        len(r) > warm
+        and r_nan == warm
+        and np.isnan(r[:warm]).all()
+        and np.isfinite(r[warm:]).all()
+    )
     raw_nan_total = int(np.isnan(pc).sum()) + lp_nan + r_nan
     log_price_ok = bool(np.isfinite(lp).all()
                         and np.allclose(lp, np.log(pc), rtol=0.0, atol=1e-5))
-    r_finite = bool(np.isfinite(r).all())
     return {
         "len": int(len(pc)),
         "perp_close_all_finite": bool(np.isfinite(pc).all()),
@@ -86,13 +92,15 @@ def _feature_integrity_report(pc: np.ndarray, lp: np.ndarray,
         "log_price_all_finite": bool(np.isfinite(lp).all()),
         "log_price_equals_log_close": log_price_ok,
         "r_nan": r_nan,
-        "r_all_finite": r_finite,
+        "r_leading_warmup_nan": warm,
+        "r_warmup_ok": r_warmup_ok,
+        "r_all_finite": bool(np.isfinite(r).all()),
         "raw_nan_total": raw_nan_total,
         "ok": bool(np.isfinite(pc).all() and (pc[np.isfinite(pc)] > 0).all()
                    and np.isfinite(lp).all()
                    and log_price_ok
-                   and r_finite
-                   and raw_nan_total == 0),
+                   and r_warmup_ok
+                   and raw_nan_total == warm),
     }
 
 
@@ -262,7 +270,7 @@ def main() -> int:
             pc = np.asarray(z["perp_close"], dtype=float)
             lp = np.asarray(z["log_price"], dtype=float)
             rv = np.asarray(z["r"], dtype=float)
-        rep = _feature_integrity_report(pc, lp, rv)
+        rep = _feature_integrity_report(pc, lp, rv, min_window=32)
         d["fields"] = rep
         feature_integrity[s] = rep
         ok &= rep["ok"]
@@ -278,14 +286,17 @@ def main() -> int:
     checks["feature_integrity"] = {
         "ok": fi_ok,
         "raw_nan_total": raw_nan_total,
-        "policy": "perp_close/log_price/r carry ZERO NaN; log_price=log(perp_close); "
+        "policy": "perp_close/log_price carry ZERO NaN; r carries exactly the pre-registered "
+                  "MIN_WINDOW-1=31 leading warm-up NaNs per shard and is finite thereafter "
+                  "(no interior/gap NaN); log_price=log(perp_close); "
                   "r is the causal trailing linear-detrend residual (unbounded); "
                   "runner z-score NaN where baseline min_periods/std degenerate; "
                   "NaN-score bars weight 0.",
         "per_shard": feature_integrity,
     }
     if not fi_ok:
-        blocked.append("C75 feature integrity check failed (raw NaN gap) on one or more shards")
+        blocked.append("C75 feature integrity check failed (r must have exactly 31 leading "
+                       "warm-up NaNs and no interior/gap NaN; perp_close/log_price finite)")
 
     # ---- features npz + feature meta ----
     feature_checks = {}

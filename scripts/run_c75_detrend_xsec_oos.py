@@ -5,19 +5,20 @@ linear perps at native 5m (2592 pre-registered configs).
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C73)
 ------------------------------------------------------------------------
-C75 is a cross-sectional, price-only, within-asset rolling linear-detrend residual
-mean-reversion family: for each asset i, log_price_i[t] is positioned inside
-its own causal trailing min/max envelope over WINDOW=240 bars (20h):
+C75 is a cross-sectional, price-only, within-asset rolling linear-detrend
+(local-trend-removal) residual mean-reversion family: for each asset i, the
+causal trailing OLS residual of log_price_i on the global time index over
+WINDOW=240 bars (20h), with expanding min_window=32 before a full window, is
 
-    r_i[t] = (log_p_i[t] - min_{t-W+1..t} log_p_i)
-             / (max_{t-W+1..t} log_p_i - min_{t-W+1..t} log_p_i)
+    r_i[t] = log_p_i[t] - (a_i[t] + b_i[t]*t)
 
-clipped to [0,1] (causal: only bars <= t; expanding min/max warm-up;
-degenerate envelope -> 0.5).  The causal trailing z-score of r_i over lookback
-L is z_i[t,L] = (r_i[t] - trailing_mean(r_i over L)) / trailing_std(r_i over
-L).  Four measures are derived from z: dt_z=z, dt_abs_dev=|z|, dt_volnorm=
+from the OLS fit over [t-W+1, t] (causal: only bars <= t).  The causal
+trailing z-score of r_i over lookback L is
+z_i[t,L] = (r_i[t] - trailing_mean(r_i over L)) / trailing_std(r_i over L).
+Four measures are derived from z: dt_z=z, dt_abs_dev=|z|, dt_volnorm=
 z/trailing_std(z over L), dt_rel=z/trailing_mean(|z| over L).  Eight DEV
-signals = 4 measures x {real, iid-permuted-placebo}:
+signals = 4 measures x {real, iid-permuted-placebo} (per-asset iid permutation
+of r, seed 20261709):
 
     dt_z_real, dt_abs_dev_real, dt_volnorm_real, dt_rel_real,
     dt_z_placebo, dt_abs_dev_placebo, dt_volnorm_placebo, dt_rel_placebo
@@ -41,9 +42,8 @@ reversion, C67 rolling-window skewness / excess-kurtosis reversal, C66
 multi-horizon volatility-scaled time-series momentum/reversal, C65 univariate
 linear autocorrelation / Ljung-Box Q, C64 cross-asset lead-lag / information
 flow, and all prior families C1-C63.  C75 is price-only (perp_close),
-volume-free, and targets the within-asset normalized position of each asset's
-own log price inside its trailing min/max range envelope, faded for mean
-reversion.  NOT the stale legacy_c73 quote-volume block (renamed legacy_c73_*;
+volume-free, and targets the within-asset residual of log price after removing
+a rolling linear time trend (local trend removal), faded for mean reversion.  NOT the stale legacy_c73 quote-volume block (renamed legacy_c73_*;
 non-evidence; different data and family), and NOT the stale 2026-12-19
 quote-volume C75 block (non-evidence).
 
@@ -647,7 +647,7 @@ def main():
     # Write 5 SHA256 reports
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 74,
+            "campaign": 75,
             "ts": ts,
             "n_trials": N_TRIALS,
             "n_dev_signals": len(SIGNALS),
@@ -655,13 +655,13 @@ def main():
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 74,
+            "campaign": 75,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 74,
+            "campaign": 75,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -679,13 +679,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 74,
+            "campaign": 75,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding_constraint,
         }),
         ("binding_constraint", {
-            "campaign": 74,
+            "campaign": 75,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -706,7 +706,7 @@ def main():
 
     # Print summary
     summary = {
-        "campaign": 74,
+        "campaign": 75,
         "ts": ts,
         "verdict": verdict,
         "edge_proven": edge_proven,
