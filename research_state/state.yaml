@@ -13277,3 +13277,25 @@ c89_cost_slices_bps: [0, 5, 10, 20, 40]
 c89_sweep_command: python3 scripts/run_c89_correlation_xsec_oos.py --workers 4 (full literal 2592; no --max-bars, no --no-write, no smoke/single-config substitution)
 c89_session_update: 'C89 real price-only cross-sectional correlation-regime MR full literal 2592-config costed OOS sweep DONE 20261225T164546Z; n_trials=2592, 0/0/0 Holm/BH/both survivors, binding cost_slices, multiple_testing_binding multiple_testing, exposure=true, all_cost_slices_positive=false, beats_bh=false (4/8 WF windows), stability/mde/attribution false, oos_edge_proven=false, verdict RETRACTED/COMPLETE_FORMAL_NEGATIVE. Dominant corr_avg_dev share -3.9204904927033914.'
 c89_next_action: 'C89 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592 and all C89 SHAs recorded. C90 is next: a genuinely new price-only family distinct from C1-C89, pre-specified before coding.'
+# --- C90 handoff sync: 2026-12-25T16:55:00Z (PyYAML last duplicate top-level key wins) ---
+latest_campaign_done: C89
+next_campaign: C90
+active_campaign: C90
+oos_edge_proven: false
+updated_at_utc: '2026-12-25T16:55:00Z'
+handoff_refreshed_at_utc: '2026-12-25T16:55:00Z'
+c90_status: NOT_STARTED
+c90_verdict: NOT_RUN
+c90_edge_proven: false
+c90_oos_edge_proven: false
+c90_pre_specified: true
+c90_family: price_only_beta_neutral_residual_drawdown_depth_duration_shock_mean_reversion
+c90_family_name: Cross-Sectional Beta-Neutral Residual Drawdown Depth/Duration Shock Mean Reversion
+c90_panel: data/cache/campaign70_tailrisk_5m/
+c90_grid_planned: 2592
+c90_n_trials: 0
+c90_full_literal_sweep: false
+c90_legacy_not_evidence: true
+c90_distinct_from: C80 raw drawdown depth; C136 raw drawdown duration on spot; C76 residual return; C68 cointegration; C75 detrend; C79 TWAP; C88 raw serial/vol clustering; C89 correlation regime; C151 non-beta idio vol (older spot); C409 beta-adjusted residual vol/skew (stale pre-current 1296-config lineage); C284 Kalman pairs (outside C1-C89, old spot)
+c90_data_panel: data/cache/campaign70_tailrisk_5m (real Binance 5m USDT-M perp_close, 10 symbols, 315648 bars, 2023-01-01..2025-12-31; real_data_only=true, fabricated_data=false; price-only, volume-free)
+c90_next_action: 'C90 pre-specified in AGENTS.md (beta-neutral residual drawdown depth/duration/trough/asymmetry, 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592). NOT started. Build build_c90_residual_drawdown_features.py + c90_residual_drawdown_core.py + run_c90_residual_drawdown_xsec_oos.py + selftest_c90.py + preflight_c90.py, verify py_compile/selftest/preflight, then run the full literal 2592-config costed OOS sweep with NO --max-bars, NO smoke configs, NO --no-write, NO single-config substitution. Record c90_status/SHAs; if incomplete record c90_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C89 or use stale campaign290/legacy_c90/C409/C151/C284.'
