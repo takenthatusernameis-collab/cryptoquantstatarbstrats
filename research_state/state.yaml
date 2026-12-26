@@ -14787,3 +14787,27 @@ latest_campaign_done: C108
 next_campaign: C109
 oos_edge_proven: false
 active_campaign: C109
+
+# C109 PRE-SPECIFICATION (written BEFORE any C109 OOS result; last-duplicate-wins)
+c109_status: PRE_SPECIFIED
+c109_family: 'price_only_close_only_cross_sectional_realized_vol_dispersion_rank_shock_mean_reversion'
+c109_mechanic: 'Causal price-only close-only cross-sectional realized-volatility dispersion rank shock mean reversion on the real 10x315648 5m USDT-M perp panel. r_i[t]=log(close_i[t]/close_i[t-1]) with r[0]=0; four per-bar measures: vol_abs=abs(r), vol_sq=r^2, vol_log=log1p(abs(r)), vol_surprise=abs(r)/(causal 60-bar trailing mean abs(r)+1e-12). For each outer lookback L in {60,120,240,480,960,1920}, s_i[t]=causal trailing mean of the measure over [t-L+1,t] (NaN only t<L). Cross-sectional rank_z of s across 10 assets; D(t)=mean(top FRAC=1/3 tercile s)-mean(bottom tercile s); oir_z(t)=causal trailing z of D over ZLB=2016. Fade extremity (short top tercile / long bottom tercile, dollar-neutral relative value) when oir_z>=ENTRY_Z=1.0, flip when oir_z<=-ENTRY_Z, else flat; score=(max(abs(oir_z)-1,0))*sign*rank_z. Eight DEV signals = 4 measures x {real, iid-permuted-placebo} (seed 20261735, per-asset permutation preserving marginal/NaN pattern, destroying serial/vol-clustering structure). NO beta, NO market hedge, NO residual, NO volume, NO network/resampling. Genuinely new: distinct from C108 close-only overnight/intraday divergence rank shock MR, from C107 magnitude-conditioned sign reversal, from legacy_c109 CUSUM drift rank shock MR, and from all C1-C108.'
+c109_pre_specified: 'true'
+c109_pre_specified_at_utc: '2026-12-26T16:28:00Z'
+c109_grid_arithmetic: 2592
+c109_n_trials: 2592
+c109_panel: 'data/cache/campaign70_tailrisk_5m/'
+c109_derived_panel: 'data/cache/campaign109_cross_sectional_vol_dispersion_rank_shock_mr_5m/'
+c109_lookbacks: '60,120,240,480,960,1920'
+c109_rebalances: '1,4,12'
+c109_fees: '0.0004,0.0007,0.0010'
+c109_slips: '0.0,0.0001,0.0002'
+c109_cost_variants: 'taker,maker_blend'
+c109_cost_slices_bps: '0,5,10,20,40'
+c109_wf: '12/3/3'
+c109_frac: 0.3333333333333333
+c109_zlb_bars: 2016
+c109_entry_z: 1.0
+c109_eps: 1e-12
+c109_placebo_seed: 20261735
+c109_next_action: 'C109 PRE-SPECIFIED before any OOS result. Build the five-file toolset (build_c109_cross_sectional_vol_dispersion_rank_features.py, c109_cross_sectional_vol_dispersion_rank_core.py, preflight_c109.py, selftest_c109.py, run_c109_cross_sectional_vol_dispersion_rank_xsec_oos.py), py_compile OK, build the derived 10x315648 real-data-only panel (no fabrication), preflight ready:true with blocked_reasons=[], selftest PASS. THEN run the FULL literal 2592-config costed OOS sweep (WF 12/3/3, cost slices 0/5/10/20/40bps, 4 measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants); NO smoke/--max-bars/--no-write/single-config is never progress. Apply the fail-closed edge rule (exposure>0 AND ALL cost slices OOS net>0 AND OOS net beats B&H on the same WF windows) else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both. Record all C109 SHAs plus finished_at_utc/verified_at_utc in research_state/state.yaml and set latest_campaign_done:C109 next_campaign:C110 active_campaign:C110. Do NOT re-run or alter C1-C108.'
