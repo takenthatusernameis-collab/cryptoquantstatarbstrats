@@ -101,7 +101,7 @@ import pandas as pd
 from scipy import stats
 
 # ---- pre-registered grid ------------------------------------------------
-MEASURES = ("trend_raw", "trend_z", "trend_abs", "trend_rel")
+MEASURES = ("trend_dev_raw", "trend_dev_z", "trend_dev_abs", "trend_dev_rel")
 LOOKBACKS = (60, 120, 240, 480, 960, 1920)
 SIGNALS = tuple(f"{m}_{kind}" for m in MEASURES for kind in ("dev", "placebo"))
 REAL_SIGNALS = tuple(f"{m}_dev" for m in MEASURES)
@@ -318,10 +318,10 @@ def compute_trend_dev_measures(p: np.ndarray, L: int) -> dict:
         trend_rel = detrend / np.maximum(np.abs(p), XS_EPS)
 
     out = {
-        "trend_raw": trend_raw,
-        "trend_z": trend_z,
-        "trend_abs": trend_abs,
-        "trend_rel": trend_rel,
+        "trend_dev_raw": trend_raw,
+        "trend_dev_z": trend_z,
+        "trend_dev_abs": trend_abs,
+        "trend_dev_rel": trend_rel,
     }
     # NaN while the trailing window is not yet full (t < warmup).
     full = np.zeros((n_assets, n_bars), dtype=bool)

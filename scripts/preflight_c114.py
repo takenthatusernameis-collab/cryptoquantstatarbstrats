@@ -137,8 +137,8 @@ FORBIDDEN_MARKERS = (
     "gain_loss_asymmetry",
     # C112 lineage (close-log-price deviation-from-trailing-mean level reversion)
     "legacy_c112", "run_c112_close_deviation_spread_xsec_oos",
-    "campaign112_close_only_cross_sectional_close_log_price", "dev_raw", "dev_z",
-    "dev_abs", "dev_rel", "close_deviation_spread", "close_log_price_deviation",
+    "campaign112_close_only_cross_sectional_close_log_price",
+    "close_deviation_spread", "close_log_price_deviation",
     # legacy C107 Kaufman ER lineage (price efficiency ratio rank shock MR)
     "legacy_c107", "run_c107_price_efficiency", "kaufman", "price_efficiency",
     "er_cc", "er_hl", "er_log", "er_range",

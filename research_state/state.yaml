@@ -15244,3 +15244,24 @@ latest_campaign_done: "C113"
 next_campaign: "C114"
 oos_edge_proven: false
 active_campaign: "C114"
+
+c114_status: PRE_SPECIFIED
+c114_pre_specified: true
+c114_pre_specified_at_utc: '2026-12-26T20:58:16Z'
+c114_family: 'price_only_close_only_cross_sectional_close_price_trailing_linear_trend_deviation_rank_shock_mean_reversion'
+c114_mechanic: 'p=log(close); OLS linear trend over trailing L; detrend=p-trend_at_t; four measures trend_dev_raw/trend_dev_z/trend_dev_abs/trend_dev_rel; NaN for t<L-1; rank_z; D tercile spread; oir_z trailing z; fade/flip; dollar-neutral; costs on turnover'
+c114_grid_arithmetic: '4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592 trials; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12'
+c114_panel: 'data/cache/campaign70_tailrisk_5m/'
+c114_derived_panel: 'data/cache/campaign114_price_only_close_only_cross_sectional_close_price_trailing_linear_trend_deviation_rank_shock_mean_reversion_5m/'
+c114_preflight: 'ready:true (blocked_reasons=[])'
+c114_selftest: '91/91 PASSED'
+c114_panel_commit: '4b1f84bddcd5c3818ba3c3509dfe358b27121c67'
+c114_panel_pushed: true
+c114_panel_remote_sha: '4b1f84bddcd5c3818ba3c3509dfe358b27121c67'
+c114_core_script_sha256: 'b3ec8448c373b1b1c972ec34a7a1939e9ad1022a6cab35bdb557427ec6ac4dd6'
+c114_preflight_script_sha256: '13e29c6470feb8174380858a5c4229cc9a21a94e10747390ae48705274fb2067'
+c114_selftest_script_sha256: '2231aa0d3dc68679c54c006f2f30080918b44560c95c3019010c3a66ce605693'
+c114_build_script_sha256: 'c1db89732e374345fdac6b479fb4b47f4f9991e83cf62c967bf3dddd0a01f98d'
+c114_sweep_runner_sha256: 'cff417e961122fc0c1ee189f9943897496bf6055d7dcd8b27b56cf7cfee51041'
+c114_session_update: 'C114 pre-specified; panel built+committed+PUSHED (remote 4b1f84bdd verified via 600s push; root cause controller 30s push timeout on ~316MB panel commit). code fixes: core MEASURES trend_dev_* (b3ec8448), preflight forbidden marker false positive removed (13e29c64). preflight ready:true (blocked_reasons=[]); selftest 91/91 PASSED. sweep NOT RUN. Next: FULL literal 2592-config costed OOS sweep via scripts/run_c114_..._xsec_oos.py; apply fail-closed edge rule; record SHAs+finished/verified UTC; set C115.'
+c114_next_action: 'Run FULL literal 2592-config costed OOS sweep via scripts/run_c114_close_price_trailing_linear_trend_deviation_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config). Then fail-closed edge rule and record SHAs. persistence verified at 4b1f84bdd.'
