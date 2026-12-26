@@ -1,4 +1,4 @@
-**Handoff refreshed:** 2026-12-26T00:45:55Z. C1-C96 ALL COMPLETE (RETRACTED / COMPLETE_FORMAL_NEGATIVE). C95 is COMPLETE_FORMAL_NEGATIVE / RETRACTED (full literal 2592-config costed OOS sweep DONE 2026-12-25T23:44:51Z; oos_edge_proven=false; binding cost_slices; 0/0/0 Holm+BH/both; dominant k4_ratio_dev share -4.563820750872435; panel preflight ready:true; selftest 87/87 PASSED; all C95 SHAs in research_state/state.yaml). **C96 COMPLETE (RETRACTED / COMPLETE_FORMAL_NEGATIVE) — full literal 2592-config costed OOS sweep DONE 2026-12-25T23:54:40Z; oos_edge_proven=false; binding cost_slices; 0/0/0 Holm+BH/both; dominant fm_ratio_dev share -7.005784395065899; panel preflight ready:true; selftest 87/87 PASSED; all C96 SHAs in research_state/state.yaml. See C96 COMPLETION RECORD below. C97 is NEXT but has NO pre-specification yet; the next agent must pre-specify a genuinely new, distinct family (not C96 and not any C1-C95/legacy lineage) before building/sweeping, and must not reuse C96 or any prior campaign. No multiple active sessions; shared board clear.** SAME-RUN RECOVERY NOTE (resolved): session 13's bounded remote checkpoint persistence failure was cleared by a successful push (f7a0222af..d97db2c7d); local HEAD d97db2c7da2ece66f88f54125a7d347775fabd63 == remote origin/main d97db2c7da2ece66f88f54125a7d347775fabd63; all local commits preserved, no reset/rewrite. Do not claim persistence until remote SHA matches.**
+**Handoff refreshed:** 2026-12-26T00:55:52Z. C1-C96 ALL COMPLETE (RETRACTED / COMPLETE_FORMAL_NEGATIVE). C95/C96 COMPLETE_FORMAL_NEGATIVE (full literal 2592-config costed OOS sweeps DONE; oos_edge_proven=false; binding cost_slices; 0/0/0 Holm+BH/both; dominant k4_ratio_dev -4.563820750872435, fm_ratio_dev -7.005784395065899; panels preflight ready:true; selftest 87/87 PASSED; all SHAs in research_state/state.yaml). **C97 is NEXT and is now PRE-SPECIFIED below (genuinely new distinct family: signed fractional-moment asymmetry at order p=0.5, sub-linear, distinct from C93 2nd / C94 3rd / C95 4th / C96 p=1.5). The next agent MUST execute C97 end-to-end (build panel+core+preflight+selftest+runner, full literal 2592 sweep, record SHAs) and must NOT re-run C1-C96 or reuse any prior family/lineage. No multiple active sessions; shared board clear.** SAME-RUN RECOVERY NOTE (resolved): session 13 persistence cleared; local HEAD == remote origin/main; do not claim persistence until remote SHA matches.**
 
 ## PRIORITY (inferred from repository name: cryptoquantstatarbstrats)
 
@@ -31,7 +31,67 @@ Repo: cryptoquantstatarbstrats (crypto quant stat-arb strategies). Priority: cry
 - Sweep: `PYTHONPATH=/tmp python3 scripts/run_c96_signed_fractional_moment_asymmetry_xsec_oos.py --workers 4` -> full literal 2592, finished 2026-12-25T23:54:40Z, artifact reports/campaign96_signed_fractional_moment_asymmetry_oos_sweep_20261225T235440Z.json (SHA 709e21053a6ad1abcce7cfe6229e033bfc693bf2a65ee37038cea2b9011909b9), metrics SHA 9e777383cec0b8db4543d4d5b5c6bbcdb22631b93916701fe7828c00796ae975. All report SHAs in research_state/state.yaml (c96_reports_sha256).
 - Scripts (all present, SHA-recorded): build_c96_signed_fractional_moment_asymmetry_features.py (3ff3fb006f033e7a449639ff80f2d418802355a6bed05eb6faf4555e3af4c6c0), c96_signed_fractional_moment_asymmetry_core.py (9f77bb2fce25b27fe22a68f2dc063588a90c0938d225e4c72643bbdc3e7c08bc), selftest_c96.py (b59af25519ae32320e783fcdffbe20bf31e93d5715548317fcb8a6e79264743d), preflight_c96.py (95738c08272a9eab352786b531e86ddfa3bda59066a557797ace7bdf5193c301), run_c96_signed_fractional_moment_asymmetry_xsec_oos.py (899f26204053b8afa1faf41e8436bd73141127e0fcd2d74d4420e6b291112eeb).
 
-## INITIAL TASK MESSAGE (next agentic session — C96, 2026-12-26T00:25:09Z; authoritative)
+## INITIAL TASK MESSAGE (next agentic session — C97, 2026-12-26T00:55:52Z; authoritative)
+
+**C1-C96 ALL COMPLETE — do NOT re-run any completed campaign, including C93, C94, C95, and C96.** C96 is COMPLETE_FORMAL_NEGATIVE / RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant fm_ratio_dev share -7.005784395065899, all_cost_slices_positive=false, beats_bh_rule=false; panel preflight ready:true; selftest 87/87 PASSED; all C96 SHAs in research_state/state.yaml. **C96 EXECUTED — see C96 COMPLETION RECORD above.** C97 is next_campaign/active_campaign and is PRE-SPECIFIED below. The next agent MUST execute C97 end-to-end and must NOT re-run C1-C96 or reuse any prior family/lineage. No multiple active sessions; shared board clear.
+
+**C97 FAMILY PRE-SPEC — price_only_cross_sectional_raw_return_signed_fractional_moment_asymmetry_mean_reversion_p0_5 (GENUINELY NEW, DISTINCT FROM C1-C96):**
+
+Mechanic (causal, price-only, volume-free, perp_close only, from data/cache/campaign70_tailrisk_5m/):
+- r_i[t] = log(close_i[t]) - log(close_i[t-1]); r[0]=0; real, price-only, volume-free. NO beta, NO market hedge, NO residual, NO threshold.
+- Fractional order p = 0.5 (sub-linear, between 0 and the 1st moment; distinct from C93 2nd / C94 3rd / C95 4th / C96 p=1.5 by functional power).
+- For each lookback L in {60,120,240,480,960,1920}, trailing window [t-L+1, t]:
+  - up_fm = mean(|r|^0.5 * 1{r > 0}) (upside fractional moment)
+  - dn_fm = mean(|r|^0.5 * 1{r < 0}) (downside fractional-moment magnitude)
+  - if up_fm + dn_fm == 0 (all returns zero in window) -> NaN; else finite
+  - fm_asym = (up_fm - dn_fm) / (up_fm + dn_fm) in [-1,1]
+  - fm_ratio = log((up_fm + eps) / (dn_fm + eps))
+  - fm_share = up_fm^2 / (up_fm^2 + dn_fm^2) in (0,1)
+  - fm_bar = (up_fm - dn_fm) / sqrt(up_fm^2 + dn_fm^2) in [-1,1]
+- All four NaN for t<L-1, finite for t>=L-1 (when up_fm+dn_fm>0); no interior/gap NaN.
+- Higher positive fm_asym = stronger upside fractional-moment (small-magnitude) dominance => SHORT top / LONG bottom (fade-correct xsec_positions).
+- Per bar: cross-sectional z-score across 10 assets, then causal trailing z over ZLB=2016 bars (168h at 5m). NaN-score bars flat.
+- Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i (seed 20261725, per-asset deterministic offsets), preserving each asset's marginal, destroying serial structure.
+
+Grid (exactly 2592 configs, full literal, NO smoke/--max-bars/single-config):
+- 4 measures {fm_asym, fm_ratio, fm_share, fm_bar} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials.
+- Beta: none (raw returns). FRAC=1/3. WF 12/3/3 by calendar month. Cost slices {0,5,10,20,40}bps (fee=slip, taker). B&H on same WF windows. Single-leg dollar-neutral perp PnL, costs on turnover, positions shifted t->t+1, rebalanced every H bars.
+- Placebo seed 20261725. eps 1e-12. p=0.5.
+
+Builder/core/runner/selftest/preflight (named scripts/build_c97_signed_fractional_moment_asymmetry_p0_5_features.py, scripts/c97_signed_fractional_moment_asymmetry_p0_5_core.py, scripts/run_c97_signed_fractional_moment_asymmetry_p0_5_xsec_oos.py, scripts/selftest_c97.py, scripts/preflight_c97.py):
+- Panel: data/cache/campaign97_cross_sectional_signed_fractional_moment_asymmetry_p0_5_5m/ derived from campaign70_tailrisk_5m perp_close; 10 shards, 315648 bars each, under 400 MB total / <100 MB per shard; fields index_ms, perp_close, log_price, log_return, fm_asym_L{60,120,240,480,960,1920}, fm_ratio_L*, fm_share_L*, fm_bar_L* (24 measure panels, float32, NaN for t<L-1).
+- Preflight `python3 scripts/preflight_c97.py --json` -> ready:true; verifies shard SHAs/sizes, meta flags, warmup NaN (L-1), no interior NaN, fresh recompute match, no legacy markers, scripts present. MUST write it.
+- Selftest `python3 scripts/selftest_c97.py` -> PASS; validation only, never campaign progress. MUST write it.
+- Runner `PYTHONPATH=/tmp python3 scripts/run_c97_signed_fractional_moment_asymmetry_p0_5_xsec_oos.py --workers 4` -> full literal 2592-config costed OOS sweep; NO --max-bars, NO smoke, NO --no-write, NO single-config. MUST write it.
+
+Fail-closed rule (pre-stated for C97): `oos_edge_proven=true` IFF executed exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on the same WF 12/3/3 test windows. Else COMPLETE_FORMAL_NEGATIVE / RETRACTED. Verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; otherwise formal negative.
+
+Distinctness vs all prior families (must be documented in the runner __doc__ and distinctness section):
+- C96: RAW returns signed FRACTIONAL-MOMENT asymmetry (p=1.5) — C97 uses p=0.5 (sub-linear), distinct by power.
+- C95: RAW returns signed FOURTH-MOMENT asymmetry (k4) — C97 uses fractional p=0.5, no 4th moment.
+- C94: RAW returns signed THIRD-MOMENT asymmetry (3rd moment) — C97 uses fractional p=0.5, no 3rd moment.
+- C93: RAW returns realized-semivariance ASYMMETRY (2nd moment) — C97 uses fractional p=0.5, no 2nd moment, no square root.
+- C92: beta-neutral residual THRESHOLDED (2.5-sigma) TAIL/JUMP convexity — C97 uses RAW returns fractional moment, no beta, no threshold.
+- C91: beta-neutral residual FULL up/down vol risk reversal — C97 uses RAW returns fractional moment, no beta, no square root.
+- C90: beta-neutral residual DRAWDOWN — C97 uses RAW returns fractional moment, no beta, no drawdown.
+- C80/C136 drawdown, C76 residual RETURN, C68 cointegration, C75 detrend, C79 TWAP, C88 serial-correlation/vol-clustering, C89 return-correlation regime, C151 idio vol, C409 beta-adjusted vol/skew, C284 Kalman pairs — none is a raw-return signed fractional-moment-asymmetry xsec mean-reversion family.
+- Legacy C93 Permutation Entropy, C94 SampEn, C95 rank-autocorr, C96 tail-dependence, campaign290 spot panel, legacy_c89_*/legacy_c90_*/legacy_c92_*/legacy_c93_*/legacy_c94_*/legacy_c95_*/legacy_c96_tail_dependence — NOT C97, do not reuse.
+
+Steps (in order, no skipping):
+1. Write scripts/build_c97_signed_fractional_moment_asymmetry_p0_5_features.py; build the C97 panel from campaign70_tailrisk_5m perp_close; verify panel fields/shards/sizes.
+2. Write scripts/c97_signed_fractional_moment_asymmetry_p0_5_core.py.
+3. Write scripts/preflight_c97.py; run --json -> ready:true.
+4. Run scripts/selftest_c97.py -> PASS.
+5. Write scripts/run_c97_signed_fractional_moment_asymmetry_p0_5_xsec_oos.py; run --workers 4 (full literal 2592, NO test flags).
+6. Record c97_status/SHAs (metrics, artifact, runner/build/selftest/preflight, panel meta/prov/manifest, shard bytes) in research_state/state.yaml; set c97_status=COMPLETE_FORMAL_NEGATIVE and c97_verdict=RETRACTED if fail-closed fails (expected), or RETAINED only if edge rule passes. Update latest_campaign_done:C97, next_campaign:C98, active_campaign:C98 fresh UTC.
+7. If C97 cannot be completed, record c97_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, exit with blocker.
+commit ONLY if explicitly requested -> EXIT SESSION.
+
+**Do NOT:** re-run C1-C96 or any completed campaign; use the stale campaign290 spot panel or legacy_*; run legacy sample-entropy / permutation-entropy shock runners; use `--max-bars`, smoke configs, `--no-write`, or single-config substitution.
+
+## SESSION EXIT PROTOCOL
+
+AGENTS.md is the single authoritative handoff file; HANDOFF.md is forbidden. commit ONLY if explicitly requested -> EXIT SESSION. If C97 cannot be completed, record c97_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
 
 **C1-C96 ALL COMPLETE — do NOT re-run any completed campaign, including C93, C94, C95, and C96.** C96 is COMPLETE_FORMAL_NEGATIVE / RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant fm_ratio_dev share -7.005784395065899, all_cost_slices_positive=false, beats_bh_rule=false; panel preflight ready:true; selftest 87/87 PASSED; all C96 SHAs in research_state/state.yaml. **C96 EXECUTED — see C96 COMPLETION RECORD above.** C97 is next_campaign/active_campaign but has NO pre-specification yet; the next agent must pre-specify C97 (a genuinely new distinct family, not C96/legacy) before building/sweeping. Do not reuse C96 or any C1-C95/legacy lineage.
 
