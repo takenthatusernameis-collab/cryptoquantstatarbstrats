@@ -14430,3 +14430,85 @@ c105_total_shard_bytes: 263599080
 c105_max_shard_bytes: 27303092
 c105_verified_at_utc: '2026-12-26T09:59:19Z'
 c105_session_update: C105 price_only cross-sectional raw-return sign-count-imbalance DISPERSION (trailing std of inner W=24 base) mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T09:59:19Z on the real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/ (derived C105 panel data/cache/campaign105_sign_count_imbalance_dispersion_5m/ built from C70 perp_close; 10 shards x 315648 bars, 263599080 total bytes); no smoke, no --max-bars, no --no-write, no single-config. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant sci_imb_std_dev share -2.8227527925313787, dominant config sci_imb_std_dev L480 H12 fee0.0004 slip0 maker_blend sharpe -0.21609891326259847 pnl_total -0.604455224472078 4/8 windows beat B&H. Preflight ready:true (blocked_reasons=[]); selftest 98/98 PASSED. Metrics SHA e284638b22e6921e854c55e8cb729dbccc04e59e9123dbfbfce96aa283a15b30; artifact SHA 1669fc3971b4ab4e89ec840c21b47d7ace7291ff0d2fe9e8b18d6ad996812a0d; runner SHA 7094d2459101fd3cfc40ae7d3344dd2fb409542adeb62ef6c7edb2bc11d64b22; build SHA 865c40cde476319dd64177e4262f5fe1fb57fa2550c9f956172a388b701ea6d0; core SHA ca6f66e7243616101372e58ca9242b488cdb9fe6bf8ea0b292af1c6220f9df61; selftest SHA 8ed37c37c3f1ac51c97693f5a6f8ee1d3ad185e5ddf0bf70158cc5df9d17db61; preflight SHA 7ad85b65e5e997ce7ff8535dc630fdd45832d898f804e44c7b66b98d98b21138; 5 report SHAs + 10 shard SHAs/meta/prov/manifest in research_state/state.yaml (c105_reports_sha256, c105_shard_sha256). oos_edge_proven=false per fail-closed rule (all cost slices negative). C105 is RETRACTED; latest_campaign_done:C105 next_campaign:C106 active_campaign:C106.
+
+latest_campaign_done: C106
+next_campaign: C107
+oos_edge_proven: false
+active_campaign: C107
+
+c106_status: COMPLETE_FORMAL_NEGATIVE
+c106_verdict: RETRACTED
+c106_edge_proven: false
+c106_oos_edge_proven: false
+c106_panel: data/cache/campaign106_sign_persistence_dispersion_5m/
+c106_grid_arithmetic: 4 sign-transition-share dispersion measures {uu_share_std,dd_share_std,ud_share_std,du_share_std} x {dev, iid-permuted-placebo} x 6 outer lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; no inner W (share window == outer L); placebo seed 20261734; eps 1e-12; raw returns (no beta/residual).
+c106_preflight: ready:true (blocked_reasons=[])
+c106_preflight_script: scripts/preflight_c106_sign_persistence_dispersion.py
+c106_preflight_script_sha256: b72e7a68dfd9807997fb263f94651e884e28af5f2e04935a26666bb253cb2d37
+c106_selftest: 98/98 PASSED
+c106_selftest_script: scripts/selftest_c106.py
+c106_selftest_script_sha256: 4114fa3a8fedc96bb807f96da1bdc1e2f2db090a795e325c6c0897d5575f06cc
+c106_n_trials: 2592
+c106_full_literal_sweep: true
+c106_smoke_only: false
+c106_any_exposure: true
+c106_all_costs_positive: false
+c106_beats_bh_rule: false
+c106_binding_constraint: cost_slices
+c106_multiple_testing_binding: multiple_testing
+c106_n_survive_holm: 0
+c106_n_survive_bh: 0
+c106_n_survive_both: 0
+c106_stability_pass: false
+c106_mde_pass: false
+c106_attribution_ok: false
+c106_dominant_signal: uu_share_std_dev
+c106_dominant_share: -2.991715201373913
+c106_dominant_config: 'uu_share_std_dev L960 H4 fee0.0004 slip0 maker_blend sharpe 0.134838669204135 pnl_total 0.14494043971517423 n_windows_beating_bh 4/8'
+c106_metrics_sha256: 13f6c1a1b1d2942d24a98532af5f4fa93047f74feab4526c0db74f8ae2821b21
+c106_metrics_path: data/cache/campaign106_price_only_cross_sectional_raw_return_sign_transition_share_dispersion_shock_mean_reversion_metrics.npz
+c106_artifact: reports/real_price_only_cross_sectional_raw_return_sign_transition_share_dispersion_shock_mean_reversion_mr_costed_oos_20261226T110701Z.json
+c106_artifact_sha256: aaf884b8e7d479522e37423aac8c971e87680c2a50d37160334c0ecab48627c9
+c106_sweep_runner: scripts/run_c106_sign_persistence_dispersion_xsec_oos.py
+c106_sweep_script_sha256: 812d68cf266a84a4537d30c51743ff9f7177b5818dc58e745331e1e86b6a7888
+c106_sweep_finished_at_utc: '2026-12-26T11:07:01Z'
+c106_build_script: scripts/build_c106_sign_persistence_dispersion_features.py
+c106_build_script_sha256: 3ba0424cc6d74a7abecdd41a0b6a0566ec01133685d8ee335968f3694a684a2f
+c106_core_script: scripts/c106_sign_persistence_dispersion_core.py
+c106_core_script_sha256: 6708eb5d651fa7e522802519fb86b9c701ceb185bb529bd3fd85f9b068a9e538
+c106_reports_sha256:
+  oos_sweep: 62ba1d886689d09d5ad5a0d8758bda917e8637f1a44c7aea4feeef46e482c433
+  tradable_edge_registry: 0f9f6ea61a0f73488e02f505b9e322667c10459876d4cf32d7aea330986fa291
+  summary: 0dc31c0c5ef13d5fd8f8ed85ed2bbb09186230f6581c67a2e36f54cf6fd1aa2c
+  verdict: c18aa3268f14028183357db048383ae221060b6ae028fc28733b42ee36e70aec
+  binding_constraint: 9586c808ca8990a263e70dd5f658956506daafcf32fccfce68dec61125d63251
+c106_shard_bytes:
+  ADAUSDT: 29297825
+  AVAXUSDT: 29694116
+  BNBUSDT: 29601747
+  BTCUSDT: 28729839
+  DOGEUSDT: 29588063
+  DOTUSDT: 29281018
+  ETHUSDT: 28818024
+  LINKUSDT: 29624201
+  SOLUSDT: 29480991
+  XRPUSDT: 29357054
+c106_shard_sha256:
+  ADAUSDT: 1a3599289cad5a70cefa87b8e1c44a7ef2ce8833aac176a74ecbd4800908bb81
+  AVAXUSDT: ea39b23a1230b320495fd3a3ca27dd72d7f210ffffc2603da062daf752e30837
+  BNBUSDT: ae71de0ac1adc7620bf537ccc78d508850126fd677d747ff0aea406c58d24bef
+  BTCUSDT: aec9d5d803fcb7ada81ffb19c689af1efbae6d4c2495b4846607fe4cf3043da9
+  DOGEUSDT: 4bcc4114c8a3355ba96fe8e2c7588c68c13a2cde1c3cea95f40352c6ca318389
+  DOTUSDT: b2117b1e9eb630dc9bba34acecd705501c8f557dc014456a6533aae2cd2ca4ec
+  ETHUSDT: 0fb731f39b569791d2bc9e00701c07cc89e4e4b9c9d7df0484ac15e440fcc241
+  LINKUSDT: 6f2c5ec56723f4f50bff5fb5031e99156a0c818889b1c545b0d34374d8ed9717
+  SOLUSDT: 570e4e0706f95ff7934a2a7a9ce2a0d1fc2430b514229178c9d1299051701b6b
+  XRPUSDT: 73a6b0b82a8635e2a6dfdff1744c0e79f713e0d24967786cea772d12a8a8c6d2
+c106_meta_sha256: 86caac95e79df30c386f09b789c736e3085a5908729443e7c9e57c3edbe1f784
+c106_provenance_sha256: fabb25a49368ce891ee8b088e3d78e52414c9ddde45cfa26833045e5c6d8de30
+c106_manifest_sha256: 2d498c05ac572864b689de820de389e7e6c1a99cb923ee4a13a3267773006715
+c106_total_shard_bytes: 293472878
+c106_max_shard_bytes: 29694116
+c106_verified_at_utc: '2026-12-26T11:07:01Z'
+c106_session_update: 'C106 price_only cross-sectional raw-return SIGN-TRANSITION SHARE DISPERSION (trailing population std of per-bar uu/dd/ud/du after-up/after-down conditional transition SHARE base) shock mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T11:07:01Z on the real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/ (derived C106 panel data/cache/campaign106_sign_persistence_dispersion_5m/ built from C70 perp_close; 10 shards x 315648 bars, 293472878 total bytes, max 29694116); no smoke, no --max-bars, no --no-write, no single-config. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant uu_share_std_dev share -2.991715201373913, dominant config uu_share_std_dev L960 H4 fee0.0004 slip0 maker_blend sharpe 0.134838669204135 pnl_total 0.14494043971517423 4/8 windows beat B&H. Cost slices: 0bps mean OOS net +0.0065593 (53.9 pct beat B&H) but 5/10/20/40bps all negative (-0.7555/-1.5176/-3.0418/-6.0903), so the fail-closed rule rejects (any realistic cost destroys it and multiple testing leaves 0 survivors). Preflight ready:true (blocked_reasons=[]); selftest 98/98 PASSED. Metrics SHA 13f6c1a1b1d2942d24a98532af5f4fa93047f74feab4526c0db74f8ae2821b21; artifact SHA aaf884b8e7d479522e37423aac8c971e87680c2a50d37160334c0ecab48627c9; runner SHA 812d68cf266a84a4537d30c51743ff9f7177b5818dc58e745331e1e86b6a7888; build SHA 3ba0424cc6d74a7abecdd41a0b6a0566ec01133685d8ee335968f3694a684a2f; core SHA 6708eb5d651fa7e522802519fb86b9c701ceb185bb529bd3fd85f9b068a9e538; selftest SHA 4114fa3a8fedc96bb807f96da1bdc1e2f2db090a795e325c6c0897d5575f06cc; preflight SHA b72e7a68dfd9807997fb263f94651e884e28af5f2e04935a26666bb253cb2d37; 5 report SHAs + 10 shard SHAs/meta/prov/manifest in research_state/state.yaml (c106_reports_sha256, c106_shard_sha256). oos_edge_proven=false per fail-closed rule (only the 0bps slice positive; 5bps+ negative; 0/0/0 multiple testing). C106 is COMPLETE_FORMAL_NEGATIVE/RETRACTED; latest_campaign_done:C106 next_campaign:C107 active_campaign:C107.'
+c106_next_action: 'C106 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592 sweep DONE 2026-12-26T11:07:01Z, oos_edge_proven=false). NEXT: C107 must be pre-specified BEFORE any OOS result (status NOT_STARTED_PRE_SPECIFIED, c107_grid_arithmetic=2592 written into research_state/state.yaml first) and then executed with the full literal 2592-config costed OOS sweep on the real 10x315648 5m panel (data/cache/campaign70_tailrisk_5m) -- NO smoke/--max-bars/--no-write/single-config, never progress, never substitute. Apply the same fail-closed edge rule; record SHAs + finished_at/verified_at; set latest_campaign_done:C107 next_campaign:C108 oos_edge_proven per rule active_campaign:C108; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. ACTIVE_CAMPAIGN:C107 NEXT_CAMPAIGN:C108 LATEST_CAMPAIGN_DONE:C106.'
