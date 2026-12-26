@@ -15265,3 +15265,193 @@ c114_build_script_sha256: 'c1db89732e374345fdac6b479fb4b47f4f9991e83cf62c967bf3d
 c114_sweep_runner_sha256: 'cff417e961122fc0c1ee189f9943897496bf6055d7dcd8b27b56cf7cfee51041'
 c114_session_update: 'C114 pre-specified; panel built+committed+PUSHED (remote 4b1f84bdd verified via 600s push; root cause controller 30s push timeout on ~316MB panel commit). code fixes: core MEASURES trend_dev_* (b3ec8448), preflight forbidden marker false positive removed (13e29c64). preflight ready:true (blocked_reasons=[]); selftest 91/91 PASSED. sweep NOT RUN. Next: FULL literal 2592-config costed OOS sweep via scripts/run_c114_..._xsec_oos.py; apply fail-closed edge rule; record SHAs+finished/verified UTC; set C115.'
 c114_next_action: 'Run FULL literal 2592-config costed OOS sweep via scripts/run_c114_close_price_trailing_linear_trend_deviation_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config). Then fail-closed edge rule and record SHAs. persistence verified at 4b1f84bdd.'
+
+# ---- C114 COMPLETION RECORD (price_only close_only cross-sectional close-price trailing-linear-trend-deviation rank shock mean reversion) — COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep DONE ----
+c114_status: COMPLETE_FORMAL_NEGATIVE
+c114_verdict: RETRACTED
+c114_full_literal_sweep: true
+c114_smoke_only: false
+c114_n_trials: 2592
+c114_n_assets: 10
+c114_n_bars: 315648
+c114_n_wf_splits: 8
+c114_finished_at_utc: '2026-12-26T21:54:37Z'
+c114_verified_at_utc: '2026-12-26T22:04:00Z'
+c114_oos_edge_proven: false
+c114_any_exposure: true
+c114_all_cost_slices_positive: false
+c114_beats_bh_rule: false
+c114_binding_constraint: cost_slices
+c114_multiple_testing_binding: multiple_testing
+c114_n_survive_holm: 0
+c114_n_survive_bh: 0
+c114_n_survive_both: 0
+c114_dominant_signal: trend_dev_raw_dev
+c114_dominant_lookback: 960
+c114_dominant_rebalance: 4
+c114_dominant_fee: 0.0004
+c114_dominant_slip: 0.0
+c114_dominant_cost_variant: maker_blend
+c114_dominant_sharpe: 0.2327525826681226
+c114_dominant_pnl_total: 1.3000848152983826
+c114_dominant_n_windows_beating_bh: 3
+c114_dominant_n_windows: 8
+c114_metrics_sha256: f533a989976d85bbb5dd2775c9f9ecd1708227eaeb663208d25749e95cd3d609
+c114_metrics_path: data/cache/campaign114_price_only_close_only_cross_sectional_close_price_trailing_linear_trend_deviation_rank_shock_mean_reversion_metrics.npz
+c114_artifact: reports/real_close_only_cross_sectional_close_price_trailing_linear_trend_deviation_rank_shock_mean_reversion_mr_costed_oos_20261226T215437Z.json
+c114_artifact_sha256: 861eda7b128a48b0623e399511f8fac00e5bf3c1ec89f396f4df61c257fd4940
+c114_sweep_runner: scripts/run_c114_close_price_trailing_linear_trend_deviation_xsec_oos.py
+c114_sweep_script_sha256: 0eb5e9693dd4443fbebda79b703e9e13797fad4a4e8e6bd8bc16f026bc0f017c
+c114_build_script: scripts/build_c114_close_price_trailing_linear_trend_deviation_features.py
+c114_build_script_sha256: c1db89732e374345fdac6b479fb4b47f4f9991e83cf62c967bf3dddd0a01f98d
+c114_core_script: scripts/c114_close_price_trailing_linear_trend_deviation_core.py
+c114_core_script_sha256: b3ec8448c373b1b1c972ec34a7a1939e9ad1022a6cab35bdb557427ec6ac4dd6
+c114_selftest_script: scripts/selftest_c114.py
+c114_selftest_script_sha256: 2231aa0d3dc68679c54c006f2f30080918b44560c95c3019010c3a66ce605693
+c114_preflight_script: scripts/preflight_c114.py
+c114_preflight_script_sha256: 13e29c6470feb8174380858a5c4229cc9a21a94e10747390ae48705274fb2067
+c114_reports_sha256:
+  oos_sweep: b2b0db54f75fa1c3f2522501b57e9bc26653b967cd5e6e2aab42e62a66e0a74d
+  tradable_edge_registry: 8f325768c79a5a2c96c02cf1527ac5b30d907f966c9a0ee7058661dfc3dbf447
+  summary: 2fcae520a0196a86a1c7695ff5150c650f5e79093fd48376eeb2e39782713b59
+  verdict: 4359231207481d365a31e4d151104cd2d70cb5dd508f2ee9b54b0ac76969116a
+  binding_constraint: f3f92bf4028e5a5dbf8728fd8b9c3b512deb75771139d136cb54a1a361566928
+c114_shard_bytes:
+  ADAUSDT: 31218845
+  AVAXUSDT: 32139957
+  BNBUSDT: 32145743
+  BTCUSDT: 32762994
+  DOGEUSDT: 31835835
+  DOTUSDT: 31176915
+  ETHUSDT: 32770321
+  LINKUSDT: 31773018
+  SOLUSDT: 32277001
+  XRPUSDT: 31489428
+c114_shard_sha256:
+  ADAUSDT: ed97759cedc6ec33d47da76405a88926daae3e2f98c0f41f1ffa3b9b5ff8d433
+  AVAXUSDT: f24765121feca7827f39361431c4931b72db7563419713723fbd71386e4f8bff
+  BNBUSDT: c7064bd8ac54f6623af1b003ec07d3a80912b271a4f6a957cecb2041c7ac9168
+  BTCUSDT: ec7b28fb2394ed7a70ae8e0e1690549f6b26cb136c93112a5d5757a3ae57892e
+  DOGEUSDT: 746b7614eb269b4b2982a44626e07e4ec929cb366734ee30be2b0ca4ddb65358
+  DOTUSDT: 6c8eab8d2dd5613abfb21a457e8eac5fcbe23ebea3457583a580574b4670f962
+  ETHUSDT: cf3ee3d9e9fa68ff3241d24e6e249b2e29fd1e109aae1699c44cc03b6723ec86
+  LINKUSDT: c3a56f4c385326f6eb02371434c1ac6f6eac04ae73a594bbba1e67ec1386d59c
+  SOLUSDT: 11964c7cca3e15eab8c265dc3b46c983e5d9aa8a82fba580120fee7b330398a8
+  XRPUSDT: 4264f7fdf36cb1eeb71250586cb618be5df07a617482ec0411ab2bab7b18fc3f
+c114_meta_sha256: 7e2d7059a65d0be151a2a30fbd350e8e71240b71b97b541323dd3c9948ee3252
+c114_provenance_sha256: 3b90440a9d147db30c8d0db35b63de9a96fea438afc54c9458fc8c82f376ce2d
+c114_manifest_sha256: 8175aef85624602aed080e330be2c078e1670f60d50323492232b74381a4d4ec
+c114_total_shard_bytes: 319590057
+c114_max_shard_bytes: 32770321
+c114_panel_commit: 4b1f84bddcd5c3818ba3c3509dfe358b27121c67
+c114_panel_pushed: true
+c114_panel_remote_sha: 4b1f84bddcd5c3818ba3c3509dfe358b27121c67
+c114_session_update: 'C114 COMPLETE_FORMAL_NEGATIVE/RETRACTED with full literal 2592-config costed OOS sweep DONE 2026-12-26T21:54:37Z on real 10x315648 campaign70 panel. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant trend_dev_raw_dev L960 H4 fee4bps slip0 maker_blend sharpe 0.2327525826681226 pnl 1.3000848152983826, 3/8 windows beat B&H. Aggregate cost slices all negative: 0bps -0.010464, 5bps -1.078995, 10bps -2.147526, 20bps -4.284588, 40bps -8.558712 mean OOS net across assets. Panel verified (10 shards x 315648, real_data_only=true, fabricated_data=false, shard SHAs/sizes match manifest); preflight ready:true (blocked_reasons=[]); selftest 91/91 PASSED. All C114 SHAs recorded. ACTIVE_CAMPAIGN:C115 NEXT_CAMPAIGN:C115 LATEST_CAMPAIGN_DONE:C114.'
+c114_next_action: 'C114 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant trend_dev_raw_dev L960 H4 fee0.0004 slip0 maker_blend sharpe 0.2327525826681226 pnl 1.3000848152983826, 3/8 windows beat B&H. All C114 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C115 NEXT_CAMPAIGN:C115 LATEST_CAMPAIGN_DONE:C114. C114 is frozen; do NOT re-run C1-C114. Next focus: C115 must be PRE-SPECIFIED BEFORE any OOS result, then built+executed with a full literal 2592-config costed OOS sweep on the real 10x315648 campaign70 panel; NO smoke/--max-bars/--no-write/single-config. Apply the fail-closed edge rule; record SHAs+finished/verified UTC; set latest_campaign_done:C115 next_campaign:C116 oos_edge_proven per rule active_campaign:C116; refresh AGENTS.md header INITIAL TASK with fresh UTC; verify YAML parses; commit ONLY if explicitly requested -> EXIT SESSION.'
+
+# ---- top-level campaign pointers (PyYAML last-duplicate-wins overrides earlier values) ----
+latest_campaign_done: "C114"
+next_campaign: "C115"
+oos_edge_proven: false
+active_campaign: "C115"
+
+c115_status: NOT_STARTED
+c115_next_action: 'PRE-SPECIFY C115 BEFORE any OOS result (status PRE_SPECIFIED, c115_grid_arithmetic=2592 written here FIRST). Next: build the five-file C115 toolset (build_c115_<family>_features.py, c115_<family>_core.py, preflight_c115.py, selftest_c115.py, run_c115_<family>_xsec_oos.py); py_compile OK; build derived panel (10 shards x 315648 bars, real_data_only=true, fabricated_data=false, meta/provenance/manifest); preflight ready:true (blocked_reasons=[]); selftest PASS. THEN run the FULL literal 2592-config costed OOS sweep (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config). Apply fail-closed edge rule; record SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C115 next_campaign:C116 active_campaign:C116 oos_edge_proven per rule; refresh AGENTS.md header + INITIAL TASK fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter C1-C114.'
+
+# ---- C115 COMPLETION RECORD (price_only close_only cross-sectional close-price drawdown-depth rank shock mean reversion) — COMPLETE_FORMAL_NEGATIVE/RETRACTED, full literal 2592-config costed OOS sweep DONE ----
+c115_status: COMPLETE_FORMAL_NEGATIVE
+c115_verdict: RETRACTED
+c115_full_literal_sweep: true
+c115_smoke_only: false
+c115_n_trials: 2592
+c115_n_assets: 10
+c115_n_bars: 315648
+c115_n_wf_splits: 8
+c115_finished_at_utc: '2026-12-26T22:07:34Z'
+c115_verified_at_utc: '2026-12-26T22:12:00Z'
+c115_oos_edge_proven: false
+c115_any_exposure: true
+c115_all_cost_slices_positive: false
+c115_beats_bh_rule: false
+c115_binding_constraint: cost_slices
+c115_multiple_testing_binding: multiple_testing
+c115_n_survive_holm: 0
+c115_n_survive_bh: 0
+c115_n_survive_both: 0
+c115_dominant_signal: dd_depth_raw_dev
+c115_dominant_lookback: 240
+c115_dominant_rebalance: 1
+c115_dominant_fee: 0.0004
+c115_dominant_slip: 0.0
+c115_dominant_cost_variant: maker_blend
+c115_dominant_sharpe: 0.11229312982474123
+c115_dominant_pnl_total: 0.5730304666442895
+c115_dominant_n_windows_beating_bh: 4
+c115_dominant_n_windows: 8
+c115_metrics_sha256: 66192d21b04dc543bf29a0b7fedf788cc61f57162e7743a19fac279c62df4e01
+c115_metrics_path: data/cache/campaign115_price_only_close_only_cross_sectional_close_price_drawdown_depth_rank_shock_mean_reversion_metrics.npz
+c115_artifact: reports/real_close_only_cross_sectional_close_price_drawdown_depth_rank_shock_mean_reversion_mr_costed_oos_20261226T220734Z.json
+c115_artifact_sha256: e4804a3d852933456b2e869adcfd47942ddf67d3a3e47fb6ad37a6aee8fa719f
+c115_sweep_runner: scripts/run_c115_close_price_drawdown_recovery_xsec_oos.py
+c115_sweep_script_sha256: 5cc175fed68eb64924df97b3a9169ead55fbee7bf9e1d29d3b823824482e8dce
+c115_build_script: scripts/build_c115_close_price_drawdown_recovery_features.py
+c115_build_script_sha256: ba24148e051c461e34cf92d670e18054da5524023226507ee9f5e28214c7e0ec
+c115_core_script: scripts/c115_close_price_drawdown_recovery_core.py
+c115_core_script_sha256: 6416a8f275f3d5165bbcf6f6fd8fbe8ebfa853e2aaffe114364cf71a9d565e9a
+c115_selftest_script: scripts/selftest_c115.py
+c115_selftest_script_sha256: 907299ddba86d1afb4fb7cd2c6e9030d45d9a5805c70c8cbb729758f59139029
+c115_preflight_script: scripts/preflight_c115.py
+c115_preflight_script_sha256: 8bf516f47c2a56a13192c0323aa71310844eb2f2a14cfbce607e85c92edfd937
+c115_reports_sha256:
+  oos_sweep: 866b6ed9598a7417814079a38389478893753f2f76f2f0f799eac0851a155ee9
+  tradable_edge_registry: d82fcf5872e88e93ff280e837fd7427a141049ababada44921d2bfcc2988e174
+  summary: 0d7980df9cc1753d2f275d9507c575b62a21737e4ba159c4224a3ff9139e888e
+  verdict: af629d35970eb3ecde32bc15b7a6732a2d053df9608fcf28b32c29138e2e0550
+  binding_constraint: 42b56ab55e8da066e247bff5706a19408a113d5894af84232f5223a563b40a80
+c115_shard_bytes:
+  ADAUSDT: 19896890
+  AVAXUSDT: 25242768
+  BNBUSDT: 25745514
+  BTCUSDT: 30312326
+  DOGEUSDT: 23217655
+  DOTUSDT: 19751633
+  ETHUSDT: 29690620
+  LINKUSDT: 23551669
+  SOLUSDT: 26572579
+  XRPUSDT: 21199927
+c115_shard_sha256:
+  ADAUSDT: aa561366cc224d2c655ce2adf9c61d4ca5f145d8e5ce36f8c90e8e74d3e7e6bc
+  AVAXUSDT: c6df6eb36278a044aaa1f9ce90cf9bbe03dd9c8aeacafb7152a3b5109f82171a
+  BNBUSDT: c9bd243eec07c7ba279537947365dc0b02f3165310e490f242f2d44d2a71f457
+  BTCUSDT: 0fed8d7ced6c9f60fe26174aa016913d060e254867ceac3ec1a65299dd9eae10
+  DOGEUSDT: 1ac4f74a879ecede94e0dc3225bba1e0bf58f7a33d479607cf468454d4cdcc8d
+  DOTUSDT: fc9a55c7b51eeeb9537fcf11c0fdbdaf38c21388a35a20345c242afa86a81e48
+  ETHUSDT: beba470198c71ca5cbd6fd1af54669ac8c5c8d7fd15250740b9ad32ded5ac8d8
+  LINKUSDT: 95b8ee1d19e88210878517c6dd657fb34f10a499f114551e37cf679a1295a799
+  SOLUSDT: f3e455ce9590a6878cdf3313ab620d7b5ada64871bf6f74600e58dfc20c198e0
+  XRPUSDT: ebbed7cc21749cabc00539730b4a58fccff7282aebdcc66577c25063ed9bcb6f
+c115_meta_sha256: 1e90921c5f5b9ca77370295052315e9395f60c2f96de021b5be85160cc3df7e4
+c115_provenance_sha256: 23a07c6339f26ec8e22385526f257ffaa92dc153f097928ba2911dcb1db878c9
+c115_manifest_sha256: 5839b3151151870fae1fe2c1b1e19bd9f87145bafdcec6f230a6b5f0e7508e18
+c115_total_shard_bytes: 245181581
+c115_max_shard_bytes: 30312326
+c115_panel_committed: false
+c115_panel_pushed: false
+c115_panel_note: 'C115 panel/tools are on disk but NOT committed/pushed (no explicit commit request); next session must use the working tree or commit only if explicitly authorized.'
+c115_session_update: 'C115 COMPLETE_FORMAL_NEGATIVE/RETRACTED with full literal 2592-config costed OOS sweep DONE 2026-12-26T22:07:34Z on real 10x315648 campaign70 panel. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant dd_depth_raw_dev L240 H1 fee4bps slip0 maker_blend sharpe 0.11229312982474123 pnl 0.5730304666442895, 4/8 windows beat B&H. Panel built+verified (10 shards x 315648, real_data_only=true, fabricated_data=false, shard SHAs/sizes match manifest); preflight ready:true (blocked_reasons=[]); selftest 91/91 PASSED. All C115 SHAs recorded. C115 panel/tools uncommitted (no explicit commit request). ACTIVE_CAMPAIGN:C116 NEXT_CAMPAIGN:C116 LATEST_CAMPAIGN_DONE:C115.'
+c115_next_action: 'C115 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant dd_depth_raw_dev L240 H1 fee0.0004 slip0 maker_blend sharpe 0.11229312982474123 pnl 0.5730304666442895, 4/8 windows beat B&H. All C115 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C116 NEXT_CAMPAIGN:C116 LATEST_CAMPAIGN_DONE:C115. C115 is frozen; do NOT re-run C1-C115. Next focus: C116 is PRE-SPECIFIED (expanding-median trend-deviation family) — BUILD the five-file toolset + derived 10x315648 real-data-only panel, run preflight ready:true and selftest PASS, then run the FULL literal 2592-config costed OOS sweep (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config). Apply fail-closed edge rule; record SHAs+finished/verified UTC; set latest_campaign_done:C116 next_campaign:C117 oos_edge_proven per rule active_campaign:C117; refresh AGENTS.md header + INITIAL TASK fresh UTC; verify YAML parses; commit ONLY if explicitly requested -> EXIT SESSION.'
+
+# ---- C116 PRE-SPECIFICATION (before any OOS result) ----
+c116_status: PRE_SPECIFIED
+c116_pre_specified: true
+c116_family: 'price_only_close_only_cross_sectional_close_price_expanding_median_trend_deviation_rank_shock_mean_reversion'
+c116_mechanic: 'p=log(close) from perp_close only (no OHLC/volume); causal expanding median m[t]=median(p[0..t]); dev=p-m; sd=trailing std of dev over [t-L+1,t]; four measures expmed_dev_raw/dev_z/dev_abs/dev_rel; NaN t<L-1; rank_z; D=top-bottom tercile spread FRAC=1/3; oir_z=causal trailing z ZLB=2016; fade short-top/long-bottom when oir_z>=ENTRY_Z=1.0, flip when <=-ENTRY_Z, else flat; score=gate_strength*sign*rank_z, gate_strength=max(|oir_z|-ENTRY_Z,0), sign=-1 on +gate; dollar-neutral perp PnL; costs on turnover; positions shifted t->t+1'
+c116_grid_arithmetic: '4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261740; single-leg dollar-neutral perp PnL; costs on turnover; positions shifted t->t+1'
+c116_distinctness: 'Expanding-median (robust long-memory central trend) deviation, NOT C112 trailing-mean p-ma(L), NOT C113 fast/slow trailing-mean spread, NOT C114 trailing OLS linear-trend deviation p-trend_at_t, NOT C115 running-max drawdown depth p-max(p[0..t]), NOT C111 first-moment gain/loss asymmetry, NOT C109 realized-vol dispersion, NOT C110 variance ratio, NOT C108 overnight/intraday divergence, NOT C107 magnitude-conditioned sign reversal, NOT C106 sign-transition share, NOT C98 median/MAD deviation of returns, NOT C93-C97 return moments, NOT legacy CUSUM/detrend/market-model-residual/Volume-Fisher-Info lineages.'
+c116_next_action: 'C116 PRE-SPECIFIED (no OOS result yet). BUILD the five-file C116 toolset (build_c116_expanding_median_trend_deviation_features.py, c116_expanding_median_trend_deviation_core.py, preflight_c116.py, selftest_c116.py, run_c116_expanding_median_trend_deviation_xsec_oos.py); py_compile OK; build derived 10x315648 real_data_only=true fabricated_data=false panel with meta/provenance/manifest; preflight ready:true (blocked_reasons=[]); selftest PASS. THEN run the FULL literal 2592-config costed OOS sweep via run_c116_expanding_median_trend_deviation_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config). Apply fail-closed edge rule; record SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C116 next_campaign:C117 active_campaign:C117 oos_edge_proven per rule; refresh AGENTS.md header + INITIAL TASK fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter C1-C115.'
+
+# ---- top-level campaign pointers (PyYAML last-duplicate-wins overrides earlier values) ----
+latest_campaign_done: "C115"
+next_campaign: "C116"
+oos_edge_proven: false
+active_campaign: "C116"
