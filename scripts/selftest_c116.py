@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """C115 selftest: pre-registered grid arithmetic, causal price-only close-only
 cross-sectional close-price trailing-linear-drawdown depth measures
-(p=log(close), causal running peak m[t]=max(p[0..t]), dd=p-m; dd_depth_raw/dd_depth_z/dd_depth_abs/dd_depth_rel,
+(p=log(close), causal running peak m[t]=max(p[0..t]), dd=p-m; expmed_dev_raw/expmed_dev_z/expmed_dev_abs/expmed_dev_rel,
 NaN for t<L-1), cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3),
 oir_z=causal trailing z over ZLB=2016, fade/flip tercile positions scaled by
 gate_strength=max(|oir_z|-ENTRY_Z,0), walk-forward 12/3/3 splits, cost
@@ -28,7 +28,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c115_close_price_drawdown_recovery_core as core  # noqa: E402
+import c116_expanding_median_trend_deviation_core as core  # noqa: E402
 
 FAILURES: list[str] = []
 CHECKS = 0
@@ -145,41 +145,43 @@ def brute_positions(s: np.ndarray, oir_z: np.ndarray, H: int,
     return pos_held
 
 
-def brute_dd_depth_measures(p: np.ndarray, L: int) -> dict:
+def brute_expmed_measures(p: np.ndarray, L: int) -> dict:
     p = np.asarray(p, dtype=float)
     if p.ndim == 1:
-        return _brute_dd_depth_row(p, L)
+        return _brute_expmed_row(p, L)
     out = {}
-    for m in ("dd_depth_raw", "dd_depth_z", "dd_depth_abs", "dd_depth_rel"):
-        out[m] = np.column_stack([_brute_dd_depth_row(p[i], L)[m] for i in range(p.shape[0])]).T
+    for m in ("expmed_dev_raw", "expmed_dev_z", "expmed_dev_abs", "expmed_dev_rel"):
+        out[m] = np.column_stack([_brute_expmed_row(p[i], L)[m] for i in range(p.shape[0])]).T
     return out
 
 
-def _brute_dd_depth_row(row: np.ndarray, L: int) -> dict:
+def _brute_expmed_row(row: np.ndarray, L: int) -> dict:
     row = np.asarray(row, dtype=float)
     n = len(row)
     warmup = L - 1
-    out = {m: np.full(n, np.nan) for m in ("dd_depth_raw", "dd_depth_z", "dd_depth_abs", "dd_depth_rel")}
+    out = {m: np.full(n, np.nan) for m in ("expmed_dev_raw", "expmed_dev_z", "expmed_dev_abs", "expmed_dev_rel")}
     if L < 2:
         return out
-    # causal running peak and drawdown depth (always finite)
-    run_max = np.maximum.accumulate(row)
-    dd = row - run_max
-    # trailing std of dd over window L (NaN-aware)
+    # causal expanding median at each bar: median(row[0..t])
+    med = np.full(n, np.nan)
+    for t in range(n):
+        med[t] = float(np.median(row[:t + 1]))
+    dev = row - med
+    # trailing std of dev over window L (NaN-aware)
     sd = np.full(n, np.nan)
     for t in range(warmup, n):
         lo = t - L + 1
-        win = dd[lo:t + 1]
+        win = dev[lo:t + 1]
         fin = win[np.isfinite(win)]
         if len(fin) >= 1:
             mu = float(np.mean(fin))
             var = float(np.mean(fin * fin) - mu * mu)
             sd[t] = math.sqrt(max(var, 0.0))
     with np.errstate(divide="ignore", invalid="ignore"):
-        out["dd_depth_raw"] = dd
-        out["dd_depth_z"] = dd / np.maximum(sd, core.XS_EPS)
-        out["dd_depth_abs"] = np.abs(dd)
-        out["dd_depth_rel"] = dd / np.maximum(np.abs(row), core.XS_EPS)
+        out["expmed_dev_raw"] = dev
+        out["expmed_dev_z"] = dev / np.maximum(sd, core.XS_EPS)
+        out["expmed_dev_abs"] = np.abs(dev)
+        out["expmed_dev_rel"] = dev / np.maximum(np.abs(row), core.XS_EPS)
     full = np.zeros(n, dtype=bool)
     full[warmup:] = True
     for m in out:
@@ -191,7 +193,7 @@ import math  # noqa: E402
 
 
 def load_runner():
-    path = ROOT / "scripts" / "run_c115_close_price_drawdown_recovery_xsec_oos.py"
+    path = ROOT / "scripts" / "run_c116_expanding_median_trend_deviation_xsec_oos.py"
     spec = importlib.util.spec_from_file_location("c115_runner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -208,7 +210,7 @@ def test_grid() -> None:
           len(core.SIGNALS) == 8 and len(core.REAL_SIGNALS) == 4
           and len(core.PLACEBO_SIGNALS) == 4)
     check("4 drawdown-depth measures exact", tuple(core.MEASURES) ==
-          ("dd_depth_raw", "dd_depth_z", "dd_depth_abs", "dd_depth_rel"))
+          ("expmed_dev_raw", "expmed_dev_z", "expmed_dev_abs", "expmed_dev_rel"))
     check("6 lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("3 rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("3 fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -230,10 +232,10 @@ def test_grid() -> None:
     check("matched placebo mapping",
           all(f"{core.SIGNAL_MEASURE[s]}_placebo" in core.SIGNALS
               for s in core.REAL_SIGNALS))
-    check("family is close-only close-price drawdown-depth rank shock MR",
+    check("family is close-only close-price expanding-median trend deviation rank shock MR",
           core.FAMILY ==
           "price_only_close_only_cross_sectional_close_price_"
-          "drawdown_depth_rank_shock_mean_reversion")
+          "expanding_median_trend_deviation_rank_shock_mean_reversion")
     check("family is NOT the C113 trailing-mean spread momentum-decay family",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
@@ -262,30 +264,30 @@ def test_grid() -> None:
           core.FAMILY != "close_only_cross_sectional_volume_fisher_information_shock_mean_reversion")
 
 
-# --------------------------------------------- drawdown-depth measures
-def test_dd_depth_measures() -> None:
+# --------------------------------------------- expanding-median measures
+def test_expmed_measures() -> None:
     rng = np.random.default_rng(55)
     n_assets, T = 4, 800
     # log price random walk with drift (levels), meaningful trend structure
     p = np.cumsum(rng.normal(0.0002, 0.004, (n_assets, T)), axis=1) + 10.0
     for L in (60, 1920):
-        feat = core.compute_dd_depth_measures(p, L)
-        ref = brute_dd_depth_measures(p, L)
+        feat = core.compute_expanding_median_measures(p, L)
+        ref = brute_expmed_measures(p, L)
         for m in core.MEASURES:
-            check(f"drawdown-depth measure {m} L={L} matches brute force",
+            check(f"expmed measure {m} L={L} matches brute force",
                   close(feat[m], ref[m], 1e-6))
-    check("drawdown-depth measures finite for t>=L-1 (p finite)",
+    check("expmed measures finite for t>=L-1 (p finite)",
           all(np.isfinite(v[:, 60 - 1:]).all()
-              for v in core.compute_dd_depth_measures(p, 60).values()))
-    check("drawdown-depth measure NaN warm-up while window not full (t<59)",
-          all(np.isnan(v[:, :59]).all() for v in core.compute_dd_depth_measures(p, 60).values()))
-    # degenerate constant price window -> drawdown depth dd=0, dd_depth_z=0 finite, dd_depth_raw=0
+              for v in core.compute_expanding_median_measures(p, 60).values()))
+    check("expmed measure NaN warm-up while window not full (t<59)",
+          all(np.isnan(v[:, :59]).all() for v in core.compute_expanding_median_measures(p, 60).values()))
+    # degenerate constant price window -> dev=0, expmed_dev_z=0 finite, expmed_dev_raw=0
     pc = np.full((2, 200), 5.0)
-    feat = core.compute_dd_depth_measures(pc, 60)
-    check("drawdown-depth constant-window drawdown depth dd=0 dd_depth_z=0 finite",
-          not np.isnan(feat["dd_depth_raw"][:, 59:]).all()
-          and not np.isnan(feat["dd_depth_z"][:, 59:]).all()
-          and float(np.nanmax(np.abs(feat["dd_depth_raw"][:, 59:]))) == 0.0)
+    feat = core.compute_expanding_median_measures(pc, 60)
+    check("drawdown-depth constant-window drawdown depth dd=0 expmed_dev_z=0 finite",
+          not np.isnan(feat["expmed_dev_raw"][:, 59:]).all()
+          and not np.isnan(feat["expmed_dev_z"][:, 59:]).all()
+          and float(np.nanmax(np.abs(feat["expmed_dev_raw"][:, 59:]))) == 0.0)
 
 
 def test_trailing_sum_count() -> None:
@@ -442,7 +444,7 @@ def test_runner_math() -> None:
     s = rng.normal(0, 1, (n_assets, T))
     oir_z = rng.normal(0, 1, T)
     cache = {}
-    sig = "dd_depth_raw_dev"
+    sig = "expmed_dev_raw_dev"
     L = 60
     H = 4
     gross_bar, turn_bar, gross_total, turn_total = r.get_gross_turn(
@@ -476,19 +478,19 @@ def test_distinctness() -> None:
     r[:, 0] = 0.0
     r[:, 1:] = np.log(pc[:, 1:]) - np.log(pc[:, :-1])
     for L in (60,):
-        measures = core.compute_dd_depth_measures(p, L)
-    # drawdown-depth measures depend only on p (no session boundary / open / high / low)
-    check("drawdown-depth measures depend only on p (no day-boundary term)",
-          close(core.compute_dd_depth_measures(p, 2)["dd_depth_raw"],
-                core.compute_dd_depth_measures(p, 2)["dd_depth_raw"], 1e-15))
-    # dd_depth_z != per-bar absolute return (drawdown depth, not vol of returns)
-    check("dd_depth_z != per-bar absolute return",
-          not np.allclose(core.compute_dd_depth_measures(p, 60)["dd_depth_z"][:, 59:],
+        measures = core.compute_expanding_median_measures(p, L)
+    # expmed measures depend only on p (no session boundary / open / high / low)
+    check("expmed measures depend only on p (no day-boundary term)",
+          close(core.compute_expanding_median_measures(p, 2)["expmed_dev_raw"],
+                core.compute_expanding_median_measures(p, 2)["expmed_dev_raw"], 1e-15))
+    # expmed_dev_z != per-bar absolute return (drawdown depth, not vol of returns)
+    check("expmed_dev_z != per-bar absolute return",
+          not np.allclose(core.compute_expanding_median_measures(p, 60)["expmed_dev_z"][:, 59:],
                           np.abs(r)[:, 59:], equal_nan=True))
-    # dd_depth_raw != dd_depth_z (different normalizations)
-    check("dd_depth_raw != dd_depth_z (distinct normalizations)",
-          not np.allclose(core.compute_dd_depth_measures(p, 60)["dd_depth_raw"],
-                          core.compute_dd_depth_measures(p, 60)["dd_depth_z"], equal_nan=True))
+    # expmed_dev_raw != expmed_dev_z (different normalizations)
+    check("expmed_dev_raw != expmed_dev_z (distinct normalizations)",
+          not np.allclose(core.compute_expanding_median_measures(p, 60)["expmed_dev_raw"],
+                          core.compute_expanding_median_measures(p, 60)["expmed_dev_z"], equal_nan=True))
     # positions flat when flat gate
     oir_z_flat = np.zeros(T)
     s_dummy = rng.normal(0, 1, (n_assets, T))
@@ -497,9 +499,9 @@ def test_distinctness() -> None:
 
 
 def main() -> int:
-    print("C115 selftest -- validation only (never a substitute for the full 2592 sweep)")
+    print("C116 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
-    test_dd_depth_measures()
+    test_expmed_measures()
     test_trailing_sum_count()
     test_rank_z()
     test_D_spread()
@@ -515,7 +517,7 @@ def main() -> int:
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C115 selftest PASSED")
+    print("C116 selftest PASSED")
     return 0
 
 

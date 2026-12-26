@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""C115 preflight: fail-closed verification of the real C115 USDT-M price-only
+"""C116 preflight: fail-closed verification of the real C116 USDT-M price-only
 CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE DRAWDOWN DEPTH RANK
-SHOCK MEAN REVERSION feature cache before the C115 runner sweeps the
+SHOCK MEAN REVERSION feature cache before the C116 runner sweeps the
 pre-registered 2592-config costed OOS grid.
 
 Verifies:
@@ -14,7 +14,7 @@ Verifies:
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
-  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C115 params
+  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C116 params
   record the cross-sectional close-price drawdown-depth rank
   shock MR family (dd_depth_raw/dd_depth_z/dd_depth_abs/dd_depth_rel, 24
   feature keys, 8 DEV signals, placebo seed 20261740, eps 1e-12, ZLB 2016 bars,
@@ -30,7 +30,7 @@ Verifies:
   candlestick range-position C98 lineage, the legacy C108 OIRD true-open/high/low
   OIRD markers, AND the legacy C109 CUSUM drift rank shock MR lineage
   (cusum, cusum_drift, legacy_c109, run_c109_cusum, campaign109_cusum,
-  statistic_change, drift_shock): C115 must be the cross-sectional
+  statistic_change, drift_shock): C116 must be the cross-sectional
   close-price drawdown-depth rank shock MR (p=log(close),
   causal running peak m[t]=max(p[0..t]), dd=p-m,
   dd=p-m; dd_depth_raw/dd_depth_z/dd_depth_abs/dd_depth_rel;
@@ -51,7 +51,7 @@ Verifies:
   the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
-  C115 source campaign/derivation and the cross-sectional close-price
+  C116 source campaign/derivation and the cross-sectional close-price
   drawdown-depth rank shock MR family;
 - required scripts present: build_c115_close_price_drawdown_recovery_features.py,
   c115_close_price_drawdown_recovery_core.py,
@@ -163,7 +163,7 @@ FORBIDDEN_MARKERS = (
     "campaign113_close_price_trailing_mean_spread", "spread_raw", "spread_z",
     "spread_abs", "spread_rel", "spread_momentum_decay", "trailing_mean_spread",
     "close_price_trailing_mean_spread",
-    # C115-C450 close-only legacy lineages to exclude
+    # C116-C450 close-only legacy lineages to exclude
     "return_vol_corr", "return_vol_correlation", "c114", "campaign114",
     "trailing_linear_trend_deviation", "compute_trend_dev_measures", "sign_streak", "c126",
     "c141", "volatility_clustering", "c138", "price_efficiency_ratio", "c140",
@@ -195,10 +195,10 @@ def _params_ok(hp: dict) -> bool:
         and list(hp.get("signals_dev") or []) == list(SIGNALS_DEV)
         and list(hp.get("signals_placebo") or []) == list(SIGNALS_PLACEBO)
         and hp.get("placebo") == "runner_per_asset_iid_permute_of_finite_log_return"
-        and "drawdown" in blob and "depth" in blob and "running peak" in blob
+        and "expanding" in blob and "median" in blob
         and "cross_sectional" in blob and "rank" in blob and "mean_reversion" in blob
-        and "close_only" in blob and "dd_depth_raw" in blob and "dd_depth_z" in blob
-        and "dd_depth_abs" in blob and "dd_depth_rel" in blob and "zlb_bars" in blob
+        and "close_only" in blob and "expmed_dev_raw" in blob and "expmed_dev_z" in blob
+        and "expmed_dev_abs" in blob and "expmed_dev_rel" in blob and "zlb_bars" in blob
         and not any(f in blob for f in FORBIDDEN_MARKERS)
     )
 
@@ -214,7 +214,7 @@ def _feat_close(arr: np.ndarray, ref_arr: np.ndarray) -> bool:
 def _shard_check(args: tuple) -> dict:
     sym, path, expected_sha, expected_bytes, ref = args
     out = {"symbol": sym, "path": str(path), "ok": False}
-    print(f"[C115 preflight] checking {sym} ...", file=sys.stderr, flush=True)
+    print(f"[C116 preflight] checking {sym} ...", file=sys.stderr, flush=True)
     try:
         p = Path(path)
         if not p.exists():
@@ -325,13 +325,13 @@ def main() -> int:
 
     if not CACHE_META.exists():
         print(json.dumps({"ready": False,
-                          "blocked_reasons": ["C115 panel meta missing"]}, indent=2))
+                          "blocked_reasons": ["C116 panel meta missing"]}, indent=2))
         return 1
     try:
         meta = json.loads(CACHE_META.read_text())
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"ready": False,
-                          "blocked_reasons": [f"C115 panel meta unreadable: {exc}"]},
+                          "blocked_reasons": [f"C116 panel meta unreadable: {exc}"]},
                          indent=2))
         return 1
 
@@ -343,7 +343,7 @@ def main() -> int:
     checks["manifest"] = {"expected": meta.get("manifest_sha256"), "actual": manifest_sha,
                           "ok": bool(manifest_sha == meta.get("manifest_sha256"))}
     if manifest_sha != meta.get("manifest_sha256"):
-        blocked.append("C115 shard manifest sha mismatch")
+        blocked.append("C116 shard manifest sha mismatch")
 
     shard_ok = True
     shard_detail = {}
@@ -371,9 +371,9 @@ def main() -> int:
                         "max_shard_bytes": int(max_shard),
                         "detail": shard_detail}
     if not shard_ok:
-        blocked.append("one or more C115 shards missing / sha or size mismatch / over push limit")
+        blocked.append("one or more C116 shards missing / sha or size mismatch / over push limit")
 
-    hp = meta.get("c115_params", {}) or {}
+    hp = meta.get("c116_params", {}) or {}
     flags_ok = (
         meta.get("interval") == EXPECTED_INTERVAL
         and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
@@ -409,7 +409,7 @@ def main() -> int:
         "executed_fills": meta.get("executed_fills"),
         "storage": meta.get("storage"),
         "fields": meta.get("fields"),
-        "c115_params": hp,
+        "c116_params": hp,
         "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
         "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
         "under_push_limit": meta.get("under_push_limit"),
@@ -418,7 +418,7 @@ def main() -> int:
         "ok": bool(flags_ok),
     }
     if not flags_ok:
-        blocked.append("C115 meta flags/interval/source/no-network/no-resample/"
+        blocked.append("C116 meta flags/interval/source/no-network/no-resample/"
                        "size/fields/params mismatch")
 
     symbols = list(meta.get("symbols") or [])
@@ -436,11 +436,11 @@ def main() -> int:
         "in_window": in_window,
     }
     if n_grid != N_BARS_EXPECTED:
-        blocked.append(f"C115 n_grid_bars {n_grid} != {N_BARS_EXPECTED}")
+        blocked.append(f"C116 n_grid_bars {n_grid} != {N_BARS_EXPECTED}")
     if len(symbols) != N_SYMBOLS:
-        blocked.append(f"C115 has {len(symbols)} symbols (< {N_SYMBOLS} required)")
+        blocked.append(f"C116 has {len(symbols)} symbols (< {N_SYMBOLS} required)")
     if not in_window:
-        blocked.append("C115 grid not in 2023-01..2025-12 window")
+        blocked.append("C116 grid not in 2023-01..2025-12 window")
 
     ref_lr = np.empty((len(symbols), n_grid), dtype=np.float64)
     ref_pc = np.empty((len(symbols), n_grid), dtype=np.float64)
@@ -452,7 +452,7 @@ def main() -> int:
             if grid_ref is None:
                 grid_ref = idx
             elif not np.array_equal(idx, grid_ref):
-                blocked.append(f"C115 grid mismatch for {s}")
+                blocked.append(f"C116 grid mismatch for {s}")
             ref_lr[i] = np.asarray(z["log_return"], dtype=np.float64)
             ref_pc[i] = np.asarray(z["perp_close"], dtype=np.float64)
             ref_lp[i] = np.asarray(z["log_price"], dtype=np.float64)
@@ -465,7 +465,7 @@ def main() -> int:
         "ok": bool(lr_diff <= 1e-6),
     }
     if not checks["recompute"]["ok"]:
-        blocked.append("C115 log_return does not match fresh recomputation from perp_close")
+        blocked.append("C116 log_return does not match fresh recomputation from perp_close")
 
     # fresh close-price drawdown-depth measure panels from log_price
     ref_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
@@ -504,7 +504,7 @@ def main() -> int:
         "ok": bool(not bad_feat_keys),
     }
     if not checks["measure_recompute"]["ok"]:
-        blocked.append("C115 drawdown-depth measure panels do not match fresh recomputation")
+        blocked.append("C116 drawdown-depth measure panels do not match fresh recomputation")
 
     jobs = [(s, str(CACHE_DIR / f"{s}.npz"), shard_sha_meta.get(s),
              int(shard_bytes_meta.get(s, -1)), ref_features[s]) for s in symbols]
@@ -516,7 +516,7 @@ def main() -> int:
     checks["per_symbol"] = {"n_symbols": len(per_symbol), "ok": bool(all_ok),
                             "detail": per_symbol}
     if not all_ok:
-        blocked.append("one or more C115 shards failed grid/integrity/warmup/recompute checks")
+        blocked.append("one or more C116 shards failed grid/integrity/warmup/recompute checks")
 
     prov_ok = CACHE_PROV.exists()
     prov_detail = {"path": str(CACHE_PROV), "exists": bool(prov_ok), "ok": False}
@@ -545,22 +545,22 @@ def main() -> int:
             prov_detail["error"] = f"exception: {exc}"
     checks["provenance"] = prov_detail
     if not prov_detail.get("ok"):
-        blocked.append("C115 panel provenance json missing / sha mismatch")
+        blocked.append("C116 panel provenance json missing / sha mismatch")
     if not prov_detail.get("drawdown_depth_family_recorded"):
-        blocked.append("C115 provenance does not record the cross-sectional close-price drawdown-depth rank shock MR family")
+        blocked.append("C116 provenance does not record the cross-sectional close-price drawdown-depth rank shock MR family")
 
     required = [
-        "scripts/build_c115_close_price_drawdown_recovery_features.py",
-        "scripts/c115_close_price_drawdown_recovery_core.py",
-        "scripts/run_c115_close_price_drawdown_recovery_xsec_oos.py",
-        "scripts/selftest_c115.py",
-        "scripts/preflight_c115.py",
+        "scripts/build_c116_expanding_median_trend_deviation_features.py",
+        "scripts/c116_expanding_median_trend_deviation_core.py",
+        "scripts/run_c116_expanding_median_trend_deviation_xsec_oos.py",
+        "scripts/selftest_c116.py",
+        "scripts/preflight_c116.py",
     ]
     script_checks = {rel: (ROOT / rel).exists() for rel in required}
     checks["scripts"] = {"required": required, "ok": all(script_checks.values()),
                          "present": script_checks}
     if not all(script_checks.values()):
-        blocked.append("one or more C115 required scripts missing")
+        blocked.append("one or more C116 required scripts missing")
 
     ready = not blocked
     result = {
@@ -568,7 +568,7 @@ def main() -> int:
         "real_data_only": True,
         "fabricated_data": False,
         "executed_fills": False,
-        "campaign": 114,
+        "campaign": 116,
         "part": "preflight",
         "checks": checks,
         "blocked_reasons": blocked,

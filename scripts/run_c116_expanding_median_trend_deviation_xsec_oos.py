@@ -39,7 +39,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c115_close_price_drawdown_recovery_core as core  # noqa: E402
+import c116_expanding_median_trend_deviation_core as core  # noqa: E402
 
 reports = ROOT / "reports"
 cache_dir = ROOT / "data" / "cache"
