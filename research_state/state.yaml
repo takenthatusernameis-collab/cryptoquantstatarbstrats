@@ -1,5 +1,5 @@
-updated_at_utc: '20261226T081000Z'
-handoff_refreshed_at_utc: '20261226T081000Z'
+updated_at_utc: '20261226T231000Z'
+handoff_refreshed_at_utc: '20261226T231000Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C106
-next_campaign: C107
+latest_campaign_done: C116
+next_campaign: C117
 oos_edge_proven: false
-active_campaign: C107
+active_campaign: C117
 
 # ---- C106 PRE-SPECIFICATION (price_only cross-sectional RAW-RETURN SIGN-PERSISTENCE DISPERSION shock mean reversion) — NOT_STARTED_PRE_SPECIFIED, pre-specified BEFORE any OOS result ----
 c106_family: price_only_cross_sectional_raw_return_sign_persistence_dispersion_shock_mean_reversion
@@ -15535,3 +15535,11 @@ latest_campaign_done: "C116"
 next_campaign: "C117"
 oos_edge_proven: false
 active_campaign: "C117"
+
+# ---- C117 PRE-SPECIFICATION (price_only close-only CROSS-SECTIONAL ROLLING-RANGE-POSITION shock mean reversion) — NOT_STARTED_PRE_SPECIFIED, pre-specified BEFORE any OOS result ----
+c117_family: price_only_close_only_cross_sectional_close_price_rolling_range_position_shock_mean_reversion
+c117_pre_specified: 'C117 FAMILY PRE-SPEC — price_only_close_only_cross_sectional_close_price_rolling_range_position_shock_mean_reversion (GENUINELY NEW, DISTINCT FROM C116 expanding-median trend deviation, C115 drawdown depth, C114 trailing OLS linear-trend deviation, C113 trailing-mean spread, C112 trailing-mean level reversion, C111 first-moment gain/loss asymmetry, C109 vol dispersion, C110 variance ratio, C108 overnight/intraday divergence, C107 magnitude-conditioned sign reversal, C106 sign-transition share, C98 median/MAD deviation, C93-C97 return moments, and all legacy lineages). Mechanic: p_i[t]=log(close_i[t]) from perp_close only (price-only, close-only, volume-free); r_i[t]=p_i[t]-p_i[t-1] (r[0]=0); NO beta/NO market hedge/NO residual. Over causal trailing lookback L in {60,120,240,480,960,1920}, window [t-L+1,t]: hi[t]=max(p), lo[t]=min(p), rng=hi-lo+eps, pos[t]=(p[t]-lo[t])/rng in [0,1] (0=at rolling low, 1=at rolling high; NaN t<L-1, finite for t>=L-1; no interior/gap NaN). Four measures: pos_level_L=pos[t]; pos_dev_L=pos[t]-causal trailing mean of pos over L; pos_hi_L=1-pos[t] (closeness to rolling high); pos_lo_L=pos[t] (closeness to rolling low). Higher measure => fade extremity (SHORT high / LONG low, dollar-neutral). Per bar: cross-sectional z across 10 assets, then causal trailing z over ZLB=2016 bars; NaN-score bars flat. Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p_i (seed 20261741, per-asset offsets), preserving marginal/NaN pattern and destroying serial/range-position structure. Grid: 4 measures x {dev,placebo} x 6 outer lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials. 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; no inner W (per-bar range position from t=L-1); placebo seed 20261741; eps 1e-12; raw log-price close only (no beta/residual). Fade short-top/long-bottom when oir_z>=ENTRY_Z=1.0, flip when <=-ENTRY_Z, else flat; score=gate_strength*sign*rank_z, gate_strength=max(|oir_z|-ENTRY_Z,0), sign=-1 on +gate; single-leg dollar-neutral perp PnL; costs on turnover; positions shifted t->t+1.'
+c117_status: NOT_STARTED_PRE_SPECIFIED
+c117_grid_arithmetic: 4 measures {pos_level,pos_dev,pos_hi,pos_lo} x {dev, iid-permuted-placebo} x 6 outer lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; no inner W; placebo seed 20261741; eps 1e-12; close-only log-price (no beta/residual).
+c117_distinctness: price_only close-only rolling range-position (proximity to trailing rolling high/low over L) — distinct from C116 expanding-median trend deviation (expanding median of p), C115 drawdown depth (from rolling peak), C114 trailing OLS linear-trend deviation, C112/C113 trailing-mean level/spread; volume-free (excludes C106/C108/C110 volume/lead-lag/residual families); not return moments (C93-C97) or median/MAD (C98).
+c117_next_action: 'C117 pre-specified BEFORE any OOS result (status NOT_STARTED_PRE_SPECIFIED). Next: write five-file toolset (build_c117_rolling_range_position_features.py, c117_rolling_range_position_core.py, preflight_c117.py, selftest_c117.py, run_c117_rolling_range_position_xsec_oos.py); py_compile OK; build derived panel (10 shards x 315648 bars, real_data_only=true, fabricated_data=false); preflight ready:true (blocked_reasons=[]); selftest PASS; then full literal 2592-config costed OOS sweep via run_c117_rolling_range_position_xsec_oos.py (WF 12/3/3, cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config — never progress, never substitute); apply fail-closed edge rule; record SHAs (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards, meta/prov/manifest) + finished_at_utc/verified_at_utc in research_state/state.yaml; set latest_campaign_done:C117, next_campaign:C118, oos_edge_proven per fail-closed rule, active_campaign:C118; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. ACTIVE_CAMPAIGN:C117 NEXT_CAMPAIGN:C118 LATEST_CAMPAIGN_DONE:C116.'
