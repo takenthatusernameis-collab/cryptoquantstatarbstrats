@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "20261226T144417Z",
+  "generated_at_utc": "20261226T160636Z",
   "campaign": 108,
   "part": "panel_build",
   "interval": "5m",
@@ -62,31 +62,31 @@
   "storage": "per_asset_compressed_float32_npz_shards",
   "shard_dir": "data/cache/campaign108_overnight_intraday_divergence_rank_5m",
   "shard_sha256": {
-    "ADAUSDT": "b13b50a806128032c2cebdab9da35a8c231350dfa3c6478a0a854cbadfc68b40",
-    "AVAXUSDT": "95284779dfafc47a6e5d733dda03d0b15233dd284a73f2556dbdc3606224dd8e",
-    "BNBUSDT": "f59e1ad4189a5e4316f128e06f51f2cdffef96b0a510597f96e215989685cb36",
-    "BTCUSDT": "0041d6f4ccf0a12a8717d3a5fb30996dd4fbc13b36b7717e497c9e558d59ba97",
-    "DOGEUSDT": "a364610e131979a79b06fa70ed8e42e017b9af5ee36074fca9aff2093e1837e8",
-    "DOTUSDT": "74c278d5668cc1aab0b4fe542eafe613f59eba6fbf4f47bb076cdcaab2591bd0",
-    "ETHUSDT": "579097494bedb5ecf4e23e3bb2f072b9d86b7cdda395ad3d49ace80f7770cb24",
-    "LINKUSDT": "6ec05f63d18e333404acf8dac19306a275165f157f76ff8246680fa53a74d90e",
-    "SOLUSDT": "5fe4f62fe0b65970491ade1c4a5cd1f01c74e86421324e20371199d61a188908",
-    "XRPUSDT": "c8e4224600a55dcf5f7b83f69d42cde57df4346c04a742eb3d1f598afc7399a1"
+    "ADAUSDT": "c144c7268998e95af2d4d1cc22d7739cd04845bc27e36e693ceb3f7830e42a95",
+    "AVAXUSDT": "9321bbf980b556274b91be60cca0fe08bc4ec9e113e4ad7b924d696087893c22",
+    "BNBUSDT": "6db427faaf069109eb791dd64282ac03abcc42befee503e7bd47b5f16c2e24d5",
+    "BTCUSDT": "9c5f06b70be3d3732e5738b100f2b6ebef3d530b6e33587491111e0a8a623687",
+    "DOGEUSDT": "78e16dc140793cbf9bdb1dc92188d621e7f3bc1541425d0c6538950f9a18e023",
+    "DOTUSDT": "29e1900dde62be05a73319c3e58ac6b588460fe66042c6046fd87bc0c0314b84",
+    "ETHUSDT": "8d78280503d34318d89a7c37c8c092a120eda4796c811b3c44c92447553ba0d4",
+    "LINKUSDT": "9b9393714c69df310926dd9bf0aca69a7c3f0f80f46205b7fa2ee155212c3b49",
+    "SOLUSDT": "2075b90b84f2c679eaee1d416fe5a45376e3aaf0d2a0d85723febab9d6eb5b80",
+    "XRPUSDT": "f8d2e5de4368c754c4d80e9f6f1f50ba83c31c8b948746d5116f76ef1c299eca"
   },
   "shard_bytes": {
-    "ADAUSDT": 23686555,
-    "AVAXUSDT": 24656577,
-    "BNBUSDT": 24659218,
-    "BTCUSDT": 25287857,
-    "DOGEUSDT": 24361513,
-    "DOTUSDT": 23650664,
-    "ETHUSDT": 25309488,
-    "LINKUSDT": 24296972,
-    "SOLUSDT": 24805230,
-    "XRPUSDT": 23986923
+    "ADAUSDT": 23668745,
+    "AVAXUSDT": 24632480,
+    "BNBUSDT": 24631363,
+    "BTCUSDT": 25263170,
+    "DOGEUSDT": 24340680,
+    "DOTUSDT": 23628535,
+    "ETHUSDT": 25280020,
+    "LINKUSDT": 24275862,
+    "SOLUSDT": 24784964,
+    "XRPUSDT": 23966828
   },
-  "total_shard_bytes": 244700997,
-  "max_shard_bytes": 25309488,
+  "total_shard_bytes": 244472647,
+  "max_shard_bytes": 25280020,
   "cache_budget_bytes": 400000000,
   "push_limit_bytes": 100000000,
   "under_push_limit": true,
@@ -161,7 +161,7 @@
       "overnight_placebo"
     ]
   },
-  "field_definition": "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at t=0; 24 causal close-only overnight/intraday divergence trailing-mean arrays (4 measures x 6 lookbacks) float32, NaN only for t<L.  Day boundaries from UTC date of index_ms; o_d=first-bar close, c_d=last-bar close, cprev_d=prior-day last-bar close; overnight=log(o_d/cprev_d), intraday=log(c_d/o_d), divergence=intraday-overnight, broadcast to every bar of the day.  Runner applies a per-bar cross-sectional rank_z across the 10 assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal trailing z over ZLB_BARS=2016 (168h at 5m), then real + iid-permuted-placebo signals (seed 20261735), eight DEV signals, and the 2592-config costed OOS grid.  Single-leg dollar-neutral perp PnL with costs on turnover.  Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: measures NaN only for t<L; day-1 overnight/divergence NaN; runner z NaN where baseline degenerate; NaN-score bars weight 0.",
+  "field_definition": "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at t=0; 24 causal close-only overnight/intraday divergence trailing-mean arrays (4 measures x 6 lookbacks) float32, NaN only for t<L.  Day boundaries from UTC date of index_ms; o_d=first-bar close, c_d=last-bar close, cprev_d=prior-day last-bar close; overnight=log(o_d/cprev_d), intraday=log(c_d/o_d), divergence=intraday-overnight, broadcast to every bar of the day.  Runner applies a per-bar cross-sectional rank_z across the 10 assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal trailing z over ZLB_BARS=2016 (168h at 5m), then real + iid-permuted-placebo signals (seed 20261735), eight DEV signals, and the 2592-config costed OOS grid.  Single-leg dollar-neutral perp PnL with costs on turnover.  Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: measures NaN only for t<L; day-1 overnight/divergence/abs defined as 0.0 (no previous day); runner z NaN where baseline degenerate; NaN-score bars weight 0.",
   "funding_source": "not_applicable_price_only",
   "network_ingest": false,
   "resample": false,
@@ -170,5 +170,5 @@
   "fetch_real_data_only": true,
   "fetch_fabricated_data": false,
   "executed_fills": false,
-  "manifest_sha256": "5115a48b6c72d902983992e32420397c928d08c9f583b5eeea4a2f378af8d0cf"
+  "manifest_sha256": "2c2ec3520a2cf80c2b6d4fa46870a5e2f74e46c575b7fd480e00871ba6f594e5"
 }

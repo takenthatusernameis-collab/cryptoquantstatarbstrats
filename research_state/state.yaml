@@ -14708,3 +14708,82 @@ c108_pre_specified_at_utc: '2026-12-26T14:12:00Z'
 c108_grid_arithmetic: 2592
 c108_panel: data/cache/campaign70_tailrisk_5m/
 c108_derived_panel: data/cache/campaign108_overnight_intraday_divergence_rank_5m/
+
+# ---- C108 completion record (price_only close-only overnight-intraday return-divergence-rank shock mean reversion) ----
+c108_status: COMPLETE_FORMAL_NEGATIVE
+c108_verdict: RETRACTED
+c108_edge_proven: false
+c108_any_exposure: true
+c108_all_costs_positive: false
+c108_beats_bh_rule: false
+c108_binding_constraint: cost_slices
+c108_multiple_testing_binding: multiple_testing
+c108_n_survive_holm: 0
+c108_n_survive_bh: 0
+c108_n_survive_both: 0
+c108_stability_pass: false
+c108_mde_pass: false
+c108_attribution_ok: false
+c108_dominant_signal: overnight_dev
+c108_dominant_share: -0.48917556307871807
+c108_dominant_config: 'overnight_dev L480 H1 fee0.0004 slip0.0 maker_blend sharpe 0.2650246308496803 pnl_total 0.2782261490210157 n_windows_beating_bh 4/8'
+c108_n_trials: 2592
+c108_full_literal_sweep: true
+c108_smoke_only: false
+c108_metrics_sha256: 7404063f0319ad54149a1f6c15945ce0c7e06717776e7ee3476ef53414adb267
+c108_metrics_path: data/cache/campaign108_overnight_intraday_divergence_rank_shock_mean_reversion_metrics.npz
+c108_artifact: reports/real_close_only_overnight_intraday_divergence_rank_shock_mean_reversion_mr_costed_oos_20261226T160941Z.json
+c108_artifact_sha256: 0ab9167bd9bd74b3383441b544227c735b301451d96395bd43c37ca1b5fff41d
+c108_sweep_runner: scripts/run_c108_overnight_intraday_divergence_rank_xsec_oos.py
+c108_sweep_script_sha256: e0754567d54b17e513419cee0b263f1b1b0e42242faa6cc698011752b61affe3
+c108_sweep_finished_at_utc: '2026-12-26T16:09:41Z'
+c108_build_script: scripts/build_c108_overnight_intraday_divergence_rank_features.py
+c108_build_script_sha256: 5068f7dde4b0596953ce2668176078b38463e42b07ef5a0f77545e8dec542d09
+c108_core_script: scripts/c108_overnight_intraday_divergence_rank_core.py
+c108_core_script_sha256: a6c52c1009772d871684af573b53807f9f2cc233b8ce7528e78e75fa11b64511
+c108_selftest_script: scripts/selftest_c108.py
+c108_selftest_script_sha256: 1f68036f96fa6cb83c96d023fe5862e53d000d81002b882422296c48d43470c8
+c108_preflight_script: scripts/preflight_c108.py
+c108_preflight_script_sha256: 8e745514055bce1aa4953177241f4bc07c2e6b631b690b6069190e2a3e5e11f4
+c108_reports_sha256:
+  oos_sweep: 315303b11bd3ef9fa91383b8dc3cde0335f847b6a66eb90b900537a401e01553
+  tradable_edge_registry: dfef6fa8f4f5be6b0b9c2757649e149f06744a7da37502bb84a631eb647d2e3c
+  summary: 57bf77d0621d5944719dab23c497b0744b2c1ae24f70f5f1570b1ea7d7cf44d1
+  verdict: 293d998bec06ef290733752634449c32446b852c542f1a930fb5b905610e022c
+  binding_constraint: 72998276833e888119b15ba0a76eb6e4d55e9244189475758f1f506d35dee6a4
+c108_shard_bytes:
+  ADAUSDT: 23668745
+  AVAXUSDT: 24632480
+  BNBUSDT: 24631363
+  BTCUSDT: 25263170
+  DOGEUSDT: 24340680
+  DOTUSDT: 23628535
+  ETHUSDT: 25280020
+  LINKUSDT: 24275862
+  SOLUSDT: 24784964
+  XRPUSDT: 23966828
+c108_shard_sha256:
+  ADAUSDT: c144c7268998e95af2d4d1cc22d7739cd04845bc27e36e693ceb3f7830e42a95
+  AVAXUSDT: 9321bbf980b556274b91be60cca0fe08bc4ec9e113e4ad7b924d696087893c22
+  BNBUSDT: 6db427faaf069109eb791dd64282ac03abcc42befee503e7bd47b5f16c2e24d5
+  BTCUSDT: 9c5f06b70be3d3732e5738b100f2b6ebef3d530b6e33587491111e0a8a623687
+  DOGEUSDT: 78e16dc140793cbf9bdb1dc92188d621e7f3bc1541425d0c6538950f9a18e023
+  DOTUSDT: 29e1900dde62be05a73319c3e58ac6b588460fe66042c6046fd87bc0c0314b84
+  ETHUSDT: 8d78280503d34318d89a7c37c8c092a120eda4796c811b3c44c92447553ba0d4
+  LINKUSDT: 9b9393714c69df310926dd9bf0aca69a7c3f0f80f46205b7fa2ee155212c3b49
+  SOLUSDT: 2075b90b84f2c679eaee1d416fe5a45376e3aaf0d2a0d85723febab9d6eb5b80
+  XRPUSDT: f8d2e5de4368c754c4d80e9f6f1f50ba83c31c8b948746d5116f76ef1c299eca
+c108_meta_sha256: efba00c9057e8a0dee19613bb101dec4559188a57a171dff56e3decafd2836f2
+c108_provenance_sha256: 2787dd9116bb97ba27c77da1df51f4fa5b49b4dc11c84e230d6957a7d0da9c78
+c108_manifest_sha256: 2c2ec3520a2cf80c2b6d4fa46870a5e2f74e46c575b7fd480e00871ba6f594e5
+c108_total_shard_bytes: 244472647
+c108_max_shard_bytes: 25280020
+c108_verified_at_utc: '2026-12-26T16:09:41Z'
+c108_session_update: 'C108 close-only overnight-intraday return-divergence-rank shock mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T16:09:41Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant overnight_dev L480 H1 fee4bps slip0 maker_blend sharpe 0.2650246308496803 pnl 0.2782261490210157, 4/8 windows beat B&H. Panel rebuilt from C70 with per-measure trailing means (min_periods=1, first-L NaN) fixing the interior-NaN load_panel violation; all 10 shards + meta + provenance regenerated; preflight ready:true; selftest 85/85 PASSED; all C108 SHAs in research_state/state.yaml. C109 next — pre-specify then build+execute a full literal 2592-config sweep on a genuinely new price_only family. Do NOT re-run or alter completed campaigns C1-C108.'
+c108_next_action: 'C108 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant overnight_dev L480 H1 fee0.0004 slip0 maker_blend sharpe 0.2650246308496803 pnl 0.2782261490210157, 4/8 windows beat B&H. All C108 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C109 NEXT_CAMPAIGN:C109 LATEST_CAMPAIGN_DONE:C108. C109 must be pre-specified (before any OOS result) as a genuinely new price_only family, then built+executed with a full literal 2592-config costed OOS sweep on the real 10x315648 campaign70 panel; NO smoke/--max-bars/--no-write/single-config — never progress, never substitute. Do NOT re-run C1-C108.'
+
+# Top-level campaign pointers (PyYAML last-duplicate-wins overrides earlier values)
+latest_campaign_done: C108
+next_campaign: C109
+oos_edge_proven: false
+active_campaign: C109

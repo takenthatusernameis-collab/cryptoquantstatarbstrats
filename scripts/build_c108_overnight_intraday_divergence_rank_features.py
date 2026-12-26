@@ -269,7 +269,8 @@ def build_panel(force: bool = False) -> dict:
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
         for m in MEASURES:
-            s_bar = core._trailing_mean(div_measures[m], int(L), min_periods=int(L))
+            s_bar = core._trailing_mean(div_measures[m], int(L), min_periods=1)
+            s_bar[:, :int(L)] = np.nan
             for i, sym in enumerate(symbols):
                 feat_store[sym][f"{m}_L{L}"] = s_bar[i].astype(np.float32)
         print(f"[C108] computed {len(MEASURES)} measure trailing-means x L={L}", flush=True)
