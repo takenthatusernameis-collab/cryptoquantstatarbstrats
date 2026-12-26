@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""C101 feature build -- real USDT-M linear perp price-only
-CROSS-SECTIONAL RAW-RETURN TURNING-POINT / RUN-LENGTH EXTREMITY
-mean-reversion inputs.
+"""C101 feature build -- real USDT-M linear perp price-only SIGN-CONDITIONAL
+RETURN AUTOCORRELATION SHOCK MEAN REVERSION inputs.
 
-GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C99)
+GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C100)
 ------------------------------------------------------------------------
 C101 is a causal, price-only (perp_close), volume-free cross-sectional
 mean-reversion family built from the real C70 5m USDT-M perp panel.  For each
@@ -13,49 +12,44 @@ asset i and bar t:
     r[0] = 0
 
 NO beta, NO market hedge, NO residual (distinct from C90/C91/C92 beta-neutral
-residual families and C93-C99 own-return moment/fractional-moment /
-covariance-eigenvalue families).  Per lookback L in {60,120,240,480,960,1920}
-and trailing window [t-L+1, t]:
+residual families and C93-C100 own-return moment/fractional-moment /
+covariance-eigenvalue / turning-point-run-length families).  Per lookback L in
+{60,120,240,480,960,1920} and trailing window [t-L+1, t]:
 
     s_i[t]   = sign(r_i[t]) in {-1,0,+1}  (0 for zero/NaN return)
-    sc_i[t]  = 1{s_i[t] != s_i[t-1] and both finite}, sc[0]=0
-               (causal turning point / return sign reversal)
-    l_i[t]   = l_i[t-1]+1 if s_i[t]==s_i[t-1]!=0 else 1
-               (causal constant-sign run length, l[0]=1)
 
-Four measures {tprate, tprun, tpr_imb, tpr_big}, all over the window:
-    tprate  = mean(sc over window)                  (turning-point density /
-                                                       choppiness)
-    tprun   = n_ret / (1 + sum sc over window)       (mean constant-sign run
-                                                       length / persistence)
-    tpr_imb = sc_rate(recent half) - sc_rate(older half)
-                                                       (reversal acceleration/
-                                                       deceleration)
-    tpr_big = frac of sign changes with |r_i| >= median|r| in window
-               (large-reversal intensity; 0.0 when no sign change, so the
-               measure is finite for t>=L-1)
+For lag k=1, pairs (r_{u-1}, r_u) for u in [t-L+2, t] with both finite:
 
-NaN for t<L-1, finite for t>=L-1; no interior/gap NaN on the gap-free real
-panel.  Higher measure => fade extremity (SHORT high / LONG low, dollar-neutral).
-Per bar: cross-sectional z across the 10 assets, then causal trailing z over
-ZLB=2016 bars; NaN-score bars flat.  Eight DEV signals = 4 measures x {real,
+    ac1_pos = Pearson corr(r_{u-1}, r_u) over pairs with s_u = +1
+    ac1_neg = Pearson corr(r_{u-1}, r_u) over pairs with s_u = -1
+    ac1_imb = ac1_pos - ac1_neg
+    ac1_abs = (|ac1_pos| + |ac1_neg|) / 2
+
+If fewer than 2 valid pairs or zero variance in either series, the affected
+measure is set to 0.0 so every measure is finite for t>=L-1 with NaN only for
+t<L-1 (no interior/gap NaN).  Higher measure => fade extremity (SHORT high /
+LONG low, dollar-neutral): positive serial correlation (momentum) is faded, and
+the up/down sign-conditional imbalance is faded in its sign.  Per bar:
+cross-sectional z across the 10 assets, then causal trailing z over ZLB=2016
+bars; NaN-score bars flat.  Eight DEV signals = 4 measures x {real,
 iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i
 (seed 20261729, per-asset offsets), preserving marginal/NaN pattern and
-destroying serial sign/reversal/run-length structure.  The runner runs the
-2592-config costed OOS grid.  Single-leg dollar-neutral perp PnL with costs on
+destroying serial sign/autocorrelation structure.  The runner runs the 2592-
+config costed OOS grid.  Single-leg dollar-neutral perp PnL with costs on
 turnover.
 
 Distinctness: C93 = RAW returns realized-semivariance ASYMMETRY (2nd moment);
 C94 = signed third moment; C95 = signed fourth moment; C96 = fractional moment
 p=1.5; C97 = signed fractional moment p=0.5; C98 = cross-sectional median/MAD
 deviation of raw returns; C99 = raw-return covariance-eigenvalue dominant-mode
-loading extremity.  C101 uses causal return-SIGN / RUN-LENGTH / TURNING-POINT
-statistics (no covariance eigen-decomposition, no moment power, no median/MAD
-deviation, no sign-split moment, no beta, no residual, no volume).  C90/C91/C92
-are beta-neutral residual families; C89 is a scalar return-correlation regime;
-the legacy C101 Turning-Point-Rate family is a single tprate-style measure on
-the old 26208-bar campaign290 panel and is a SEPARATE excluded lineage -- not
-this four-measure run-length family on the C70 panel.  NOT the excluded
+loading extremity; C100 = raw-return turning-point / constant-sign run-length
+extremity.  C101 uses causal return-SIGN-CONDITIONAL AUTOCORRELATION (no
+covariance eigen-decomposition, no moment power, no median/MAD deviation, no
+sign-split moment, no turning-point/run-length statistic, no beta, no residual,
+no volume).  C90/C91/C92 are beta-neutral residual families; C89 is a scalar
+return-correlation regime; the legacy C101 return-moments/extremes block is a
+stale excluded lineage on the old 26208-bar campaign290 panel -- not this
+sign-conditional autocorrelation family on the C70 panel.  NOT the excluded
 entropy/vol/autocorr/sign/two-sample JSD-Wasserstein-Fisher/RQA-LZC-path-sig/
 HFD/corr-dim/OPTE/volume stats/fractal-Hurst-DFA-DMA/copula-tail-dep/
 realized-semivariance-asymmetry/candlestick range-position lineages, and NOT
@@ -63,19 +57,18 @@ the legacy close_within_range C98 lineage.
 
 Reads the REAL, SHA-verified 5m USDT-M kline close from the C70 panel
 (data/cache/campaign70_tailrisk_5m/<SYM>.npz), derives raw log-returns,
-computes the 24 causal turning-point / run-length measure arrays per asset
-(4 measures x 6 lookbacks) using only perp_close (price-only, volume-free),
+computes the 24 causal sign-conditional autocorrelation measure arrays per
+asset (4 measures x 6 lookbacks) using only perp_close (price-only, volume-free),
 and writes one compressed per-asset shard:
 
-    data/cache/campaign101_cross_sectional_raw_return_turning_point_runlength_
-        extremity_5m/<SYM>.npz
+    data/cache/campaign101_sign_conditional_return_autocorrelation_5m/<SYM>.npz
         index_ms            int64   common 5m grid (ms)
         perp_close          float32 real 5m kline close (execution price)
         log_price           float64 log(perp_close) (real, price-only)
         log_return          float32 log(close[t]/close[t-1]), 0 at t=0
-        {tprate,tprun,tpr_imb,tpr_big}_L{L}  float32
-            causal turning-point / run-length measure, NaN for t<L-1, finite
-            for t>=L-1
+        {ac1_pos,ac1_neg,ac1_imb,ac1_abs}_L{L}  float32
+            causal sign-conditional autocorrelation measure, NaN for t<L-1,
+            finite for t>=L-1
 
 Total cache is under the 400 MB budget and every shard is under the 100 MB
 GitHub push limit.
@@ -170,7 +163,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 100:
+    if int(meta.get("campaign") or 0) != 101:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -289,7 +282,7 @@ def build_panel(force: bool = False) -> dict:
             "built": False,
             "verified": True,
             "note": "C101 panel already present and faithful (SHA/size/content OK); left untouched.",
-            "campaign": 100,
+            "campaign": 101,
             "part": "panel_build",
             "symbols": symbols,
             "n_symbols": len(symbols),
@@ -330,7 +323,7 @@ def build_panel(force: bool = False) -> dict:
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
         feats = core.ac1_measures_from_r(log_returns.astype(np.float32).astype(np.float64),
-                                            int(L))
+                                          int(L))
         for i, s in enumerate(symbols):
             for m in MEASURES:
                 feat_store[s][f"{m}_L{L}"] = feats[m][i].astype(np.float32)
@@ -400,7 +393,7 @@ def build_panel(force: bool = False) -> dict:
 
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 100,
+        "campaign": 101,
         "part": "panel_build",
         "interval": "5m",
         "bar_ms": BAR_MS,
@@ -430,30 +423,23 @@ def build_panel(force: bool = False) -> dict:
         "under_push_limit": bool(max_shard < PUSH_LIMIT_BYTES),
         "under_cache_budget": bool(total < CACHE_BUDGET_BYTES),
         "n_buckets_tod_dow": core.N_BUCKETS,
-        "c100_params": {
-            "measure": "price_only_cross_sectional_raw_return_turning_point_runlength_extremity_mean_reversion",
-            "universe": "per-asset causal raw-return turning-point / constant-sign "
-                        "run-length extremity (SHORT high-measure / LONG low-measure; no "
-                        "beta, no residual, no moment power, no median/MAD deviation)",
+        "c101_params": {
+            "measure": "price_only_cross_sectional_raw_return_sign_conditional_return_autocorrelation_shock_mean_reversion",
+            "universe": "per-asset causal raw-return sign-conditional return-autocorrelation "
+                        "extremity (SHORT high-measure / LONG low-measure; no beta, "
+                        "no residual, no moment power, no median/MAD deviation, no "
+                        "turning-point/run-length statistic)",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); "
                                      "0 at t=0; real, price-only, volume-free",
             "beta": "none (raw returns, no market hedge, no residual)",
             "sign_state": "s_i[t]=sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return)",
-            "turning_point": "sc_i[t]=1{s_i[t]!=s_i[t-1] and both finite}, sc[0]=0 "
-                             "(causal turning point / return sign reversal)",
-            "run_length": "l_i[t]=l_i[t-1]+1 if s_i[t]==s_i[t-1]!=0 else 1 "
-                          "(causal constant-sign run length, l[0]=1)",
             "measure_definitions": {
-                "tprate": "mean(sc over window [t-L+1,t]) (turning-point density / choppiness)",
-                "tprun": "n_ret / (1 + sum sc over window) (n_ret = finite returns in "
-                         "window, = L on the gap-free real panel; mean constant-sign "
-                         "run length / persistence)",
-                "tpr_imb": "sc_rate(recent half) - sc_rate(older half) "
-                           "(recent = last L//2 bars, older = first L//2 bars; "
-                           "reversal acceleration/deceleration)",
-                "tpr_big": "frac of sign changes with |r_i| >= median|r| in window "
-                           "(large-reversal intensity; 0.0 when no sign change so "
-                           "the measure is finite for t>=L-1)",
+                "ac1_pos": "Pearson corr(r_{u-1}, r_u) over pairs in [t-L+2,t] with "
+                           "both finite and s_u=+1",
+                "ac1_neg": "Pearson corr(r_{u-1}, r_u) over pairs in [t-L+2,t] with "
+                           "both finite and s_u=-1",
+                "ac1_imb": "ac1_pos - ac1_neg",
+                "ac1_abs": "(|ac1_pos| + |ac1_neg|) / 2",
             },
             "lookbacks": list(LOOKBACKS),
             "warmup_bars": 0,
@@ -466,8 +452,8 @@ def build_panel(force: bool = False) -> dict:
             "placebo_seed": PLACEBO_SEED,
             "xsd_eps": XS_EPS,
             "placebo": "runner_per_asset_iid_permute_of_finite_log_return",
-            "standardization": "runner per-bar cross-sectional z of each turning-point/"
-                               "run-length measure across the 10 assets, then causal "
+            "standardization": "runner per-bar cross-sectional z of each sign-conditional "
+                               "autocorrelation measure across the 10 assets, then causal "
                                "trailing z over ZLB_BARS=2016 (168h at 5m); eight DEV "
                                "signals (4 measures x dev/placebo); rank-based "
                                "cross-sectional tercile positions; fade short top/long "
@@ -478,16 +464,16 @@ def build_panel(force: bool = False) -> dict:
         "field_definition": (
             "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); "
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
-            "t=0; 24 causal turning-point / constant-sign run-length measure arrays "
-            "(4 measures x 6 lookbacks) float32, NaN only for t<L-1; tprate/tprun/"
-            "tpr_imb/tpr_big are per-asset causal turning-point density / run-length "
-            "persistence / reversal imbalance / large-reversal intensity. Runner applies "
-            "a per-bar cross-sectional z across the 10 assets and a causal trailing z "
-            "over ZLB_BARS=2016 (168h at 5m), then builds real + iid-permuted-placebo "
-            "signals (seed 20261729), eight DEV signals, and runs the 2592-config costed "
-            "OOS grid. Single-leg dollar-neutral perp PnL with costs on turnover. Gates: "
-            "cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 "
-            "test windows; fail-closed. "
+            "t=0; 24 causal sign-conditional autocorrelation measure arrays "
+            "(4 measures x 6 lookbacks) float32, NaN only for t<L-1; ac1_pos/ac1_neg/"
+            "ac1_imb/ac1_abs are per-asset causal sign-conditional return autocorrelation "
+            "measures (positive serial correlation and sign-conditional imbalance "
+            "faded). Runner applies a per-bar cross-sectional z across the 10 assets and "
+            "a causal trailing z over ZLB_BARS=2016 (168h at 5m), then builds real + "
+            "iid-permuted-placebo signals (seed 20261729), eight DEV signals, and runs "
+            "the 2592-config costed OOS grid. Single-leg dollar-neutral perp PnL with "
+            "costs on turnover. Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net "
+            "beats B&H on WF 12/3/3 test windows; fail-closed. "
             "PRE-REGISTERED NaN policy: measures NaN only for t<L-1; runner z NaN where "
             "baseline degenerate; NaN-score bars weight 0."
         ),
@@ -505,16 +491,15 @@ def build_panel(force: bool = False) -> dict:
 
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 100,
+        "campaign": 101,
         "part": "provenance",
         "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
         "note": "C101 features are a read-only derivation of real C70 panel perp_close/log_price "
                 "(log_price=log(perp_close); log_return=log(close[t]/close[t-1]), 0 at t=0). "
-                "Computes 24 causal turning-point / constant-sign run-length measure arrays "
-                "per asset (4 measures x 6 lookbacks) using only perp_close "
-                "(price-only, volume-free), no network, no fabrication, no resampling. "
-                "tprate/tprun/tpr_imb/tpr_big are per-asset causal turning-point density / "
-                "run-length persistence / reversal imbalance / large-reversal intensity; "
+                "Computes 24 causal sign-conditional autocorrelation extremity measure arrays per asset "
+                "(4 measures x 6 lookbacks) using only perp_close (price-only, volume-free), "
+                "no network, no fabrication, no resampling. ac1_pos/ac1_neg/ac1_imb/ac1_abs "
+                "are per-asset causal sign-conditional return autocorrelation extremity measures; "
                 "implemented literally. Placebo is runner-side recomputation from an "
                 "iid-permuted raw-return matrix (seed 20261729) with per-bar "
                 "cross-sectional z and the same trailing z.",
@@ -538,7 +523,7 @@ def build_panel(force: bool = False) -> dict:
 
     return {
         "built": True,
-        "campaign": 100,
+        "campaign": 101,
         "part": "panel_build",
         "symbols": symbols,
         "n_symbols": len(symbols),

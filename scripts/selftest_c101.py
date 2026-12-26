@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""C101 selftest: pre-registered grid arithmetic, causal trailing raw-return
-turning-point / constant-sign run-length extremity measures (vectorized loop vs
-brute force, warm-up NaN, four distinct transforms, sign/run-length conventions),
-iid-permuted placebo (deterministic, marginal/NaN-preserving, serial-structure
-destroying), cross-sectional z then causal trailing z, scoring/positions (fade
-short top/long bottom), walk-forward 12/3/3 splits, cost arithmetic, and
-transform distinctness (turning-point/run-length extremity != C98 median-deviation
-extremity / C93 realized semivariance / vol risk reversal / C99 eig loading).
+"""C101 selftest: pre-registered grid arithmetic, causal sign-conditional
+return autocorrelation measures (vectorized loop vs brute force, warm-up NaN,
+four distinct transforms, sign/autocorrelation conventions), iid-permuted
+placebo (deterministic, marginal/NaN-preserving, serial-structure destroying),
+cross-sectional z then causal trailing z, scoring/positions (fade short top/
+long bottom), walk-forward 12/3/3 splits, cost arithmetic, and transform
+distinctness (sign-conditional autocorrelation != C98 median-deviation extremity
+/ C93 realized semivariance / C99 eig loading / C100 turning-point-run-length).
 
 Writes no campaign artifacts.  Validation only -- never campaign progress and
 never a substitute for the full literal 2592-config costed OOS sweep.
@@ -44,42 +44,45 @@ def close(a, b, tol=1e-12) -> bool:
                             equal_nan=True))
 
 
-def brute_tp_run(r: np.ndarray, L: int, eps: float = 1e-12) -> dict:
-    """Brute-force reference for C101 turning-point / run-length extremity
-    measures (independent per-bar implementation of the spec)."""
+def brute_ac1(r: np.ndarray, L: int, eps: float = 1e-12) -> dict:
+    """Brute-force reference for C101 sign-conditional autocorrelation measures
+    (independent per-bar implementation of the spec).  Measures are 0.0 when
+    fewer than 2 valid pairs or zero variance, matching the pre-registered spec
+    (finite for t>=L-1, NaN only for t<L-1)."""
     r = np.asarray(r, dtype=np.float64)
     n_assets, T = r.shape
     out = {x: np.full((n_assets, T), np.nan) for x in core.MEASURES}
-    # sign state s and causal turning points sc (recomputed independently)
     s = np.sign(r)
     s[~np.isfinite(s)] = 0.0
-    sc = np.zeros((n_assets, T), dtype=np.float64)
-    for i in range(n_assets):
-        for t in range(1, T):
-            if np.isfinite(r[i, t]) and np.isfinite(r[i, t - 1]):
-                sc[i, t] = 1.0 if s[i, t] != s[i, t - 1] else 0.0
-    half = L // 2
     for t in range(L - 1, T):
+        lo = t - L + 1
+        x = r[:, lo:t]          # r_{u-1}
+        y = r[:, lo + 1:t + 1]  # r_u
         for i in range(n_assets):
-            w = r[i, t - L + 1:t + 1]
-            scw = sc[i, t - L + 1:t + 1]
-            n_ret = int(np.isfinite(w).sum())
-            sum_sc = float(scw.sum())
-            out["tprate"][i, t] = float(scw.mean())
-            out["tprun"][i, t] = n_ret / (1.0 + sum_sc)
-            older = scw[:half] if half > 0 else scw[:0]
-            recent = scw[L - half:] if half > 0 else scw[L:]
-            out["tpr_imb"][i, t] = float(recent.mean() - older.mean())
-            med = float(np.median(np.abs(w)))
-            big = np.abs(w) >= med
-            big_rev = float((scw * big).sum())
-            out["tpr_big"][i, t] = big_rev / sum_sc if sum_sc > 0 else 0.0
+            xi = x[i]
+            yi = y[i]
+            both = np.isfinite(xi) & np.isfinite(yi)
+            sy = s[i, lo + 1:t + 1]
+            pos_m = both & (sy == 1.0)
+            neg_m = both & (sy == -1.0)
+            xp = xi[pos_m]; yp = yi[pos_m]
+            if xp.size >= 2 and xp.std() > 0 and yp.std() > 0:
+                out["ac1_pos"][i, t] = float(np.corrcoef(xp, yp)[0, 1])
+            else:
+                out["ac1_pos"][i, t] = 0.0
+            xn = xi[neg_m]; yn = yi[neg_m]
+            if xn.size >= 2 and xn.std() > 0 and yn.std() > 0:
+                out["ac1_neg"][i, t] = float(np.corrcoef(xn, yn)[0, 1])
+            else:
+                out["ac1_neg"][i, t] = 0.0
+            out["ac1_imb"][i, t] = out["ac1_pos"][i, t] - out["ac1_neg"][i, t]
+            out["ac1_abs"][i, t] = (abs(out["ac1_pos"][i, t]) + abs(out["ac1_neg"][i, t])) / 2.0
     return out
 
 
 def load_runner():
-    path = ROOT / "scripts" / "run_c100_price_only_cross_sectional_raw_return_turning_point_runlength_extremity_xsec_oos.py"
-    spec = importlib.util.spec_from_file_location("c100_runner", path)
+    path = ROOT / "scripts" / "run_c101_sign_conditional_return_autocorrelation_xsec_oos.py"
+    spec = importlib.util.spec_from_file_location("c101_runner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -95,7 +98,7 @@ def test_grid() -> None:
           len(core.SIGNALS) == 8 and len(core.REAL_SIGNALS) == 4
           and len(core.PLACEBO_SIGNALS) == 4)
     check("4 measures exact", tuple(core.MEASURES) ==
-          ("tprate", "tprun", "tpr_imb", "tpr_big"))
+          ("ac1_pos", "ac1_neg", "ac1_imb", "ac1_abs"))
     check("6 lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("3 rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("3 fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -114,70 +117,73 @@ def test_grid() -> None:
     check("matched placebo mapping",
           all(f"{core.SIGNAL_MEASURE[s]}_placebo" in core.SIGNALS
               for s in core.REAL_SIGNALS))
-    check("family is raw-return turning-point/run-length extremity",
+    check("family is sign-conditional autocorrelation mean reversion",
           core.FAMILY ==
-          "price_only_cross_sectional_raw_return_turning_point_runlength_extremity_mean_reversion")
+          "price_only_cross_sectional_raw_return_sign_conditional_return_autocorrelation_shock_mean_reversion")
 
 
-# ------------------------------------------------ turning-point / run-length measures
-def test_tp_run_measures() -> None:
+# ------------------------------------------------ sign-conditional autocorrelation measures
+def test_ac1_measures() -> None:
     rng = np.random.default_rng(42)
     n_assets, T = 4, 100
     r = rng.normal(0, 0.004, (n_assets, T))
     r[:, 0] = 0.0
     for L in (5, 12, 24, 40):
         feat = core.ac1_measures_from_r(r, L)
-        ref = brute_tp_run(r, L)
+        ref = brute_ac1(r, L)
         for mname in core.MEASURES:
-            tol = 1e-12
-            check(f"tp_run_{mname} L={L} vs brute force",
+            tol = 1e-9
+            check(f"ac1_{mname} L={L} vs brute force",
                   close(feat[mname], ref[mname], tol),
                   f"max diff {np.nanmax(np.abs(feat[mname]-ref[mname])):.3e}")
-        check(f"tp_run warm-up NaN L={L}",
+        check(f"ac1 warm-up NaN L={L}",
               all(np.isnan(feat[m][:, :L - 1]).all() for m in core.MEASURES))
-        check(f"tp_run finite after warm-up L={L}",
+        check(f"ac1 finite after warm-up L={L}",
               all(np.isfinite(feat[m][:, L - 1:]).all() for m in core.MEASURES))
     # four distinct transforms; none is an algebraic duplicate of another
     L = 24
     feat = core.ac1_measures_from_r(r, L)
-    check("tp_run measures distinct (no exact duplicate)",
-          not (close(feat["tprate"], feat["tprun"], 1e-9)
-               or close(feat["tprate"], feat["tpr_imb"], 1e-9)
-               or close(feat["tprate"], feat["tpr_big"], 1e-9)
-               or close(feat["tprun"], feat["tpr_imb"], 1e-9)
-               or close(feat["tprun"], feat["tpr_big"], 1e-9)
-               or close(feat["tpr_imb"], feat["tpr_big"], 1e-9)))
+    check("ac1 measures distinct (no exact duplicate)",
+          not (close(feat["ac1_pos"], feat["ac1_neg"], 1e-9)
+               or close(feat["ac1_pos"], feat["ac1_imb"], 1e-9)
+               or close(feat["ac1_pos"], feat["ac1_abs"], 1e-9)
+               or close(feat["ac1_neg"], feat["ac1_imb"], 1e-9)
+               or close(feat["ac1_neg"], feat["ac1_abs"], 1e-9)
+               or close(feat["ac1_imb"], feat["ac1_abs"], 1e-9)))
     # deterministic
     a = core.ac1_measures_from_r(r, 30)
     b = core.ac1_measures_from_r(r, 30)
-    check("tp_run_measures deterministic",
+    check("ac1_measures deterministic",
           all(close(a[m], b[m], 0) for m in core.MEASURES))
-    # bounds / conventions
-    check("tprate in [0,1] after warm-up",
-          np.isfinite(feat["tprate"][:, L - 1:]).all()
-          and feat["tprate"][:, L - 1:].min() >= 0.0
-          and feat["tprate"][:, L - 1:].max() <= 1.0 + 1e-12)
-    check("tprun > 0 after warm-up",
-          np.isfinite(feat["tprun"][:, L - 1:]).all()
-          and feat["tprun"][:, L - 1:].min() > 0.0)
-    check("tpr_imb finite after warm-up",
-          np.isfinite(feat["tpr_imb"][:, L - 1:]).all())
-    check("tpr_big in [0,1] after warm-up",
-          np.isfinite(feat["tpr_big"][:, L - 1:]).all()
-          and feat["tpr_big"][:, L - 1:].min() >= 0.0
-          and feat["tpr_big"][:, L - 1:].max() <= 1.0 + 1e-12)
-    # zero-return convention: a zero sign resets run/choppiness but keeps finite
+    # bounds / conventions: ac1 in [-1,1] after warm-up
+    check("ac1_pos in [-1,1] after warm-up",
+          np.isfinite(feat["ac1_pos"][:, L - 1:]).all()
+          and feat["ac1_pos"][:, L - 1:].min() >= -1.0 - 1e-12
+          and feat["ac1_pos"][:, L - 1:].max() <= 1.0 + 1e-12)
+    check("ac1_neg in [-1,1] after warm-up",
+          np.isfinite(feat["ac1_neg"][:, L - 1:]).all()
+          and feat["ac1_neg"][:, L - 1:].min() >= -1.0 - 1e-12
+          and feat["ac1_neg"][:, L - 1:].max() <= 1.0 + 1e-12)
+    check("ac1_imb in [-2,2] after warm-up",
+          np.isfinite(feat["ac1_imb"][:, L - 1:]).all()
+          and feat["ac1_imb"][:, L - 1:].min() >= -2.0 - 1e-12
+          and feat["ac1_imb"][:, L - 1:].max() <= 2.0 + 1e-12)
+    check("ac1_abs in [0,1] after warm-up",
+          np.isfinite(feat["ac1_abs"][:, L - 1:]).all()
+          and feat["ac1_abs"][:, L - 1:].min() >= 0.0 - 1e-12
+          and feat["ac1_abs"][:, L - 1:].max() <= 1.0 + 1e-12)
+    # zero-return convention: a zero sign resets but keeps finite
     r2 = np.zeros((2, 60))
     r2[0, 10:20] = 0.001
     r2[1, 30:40] = -0.001
     f2 = core.ac1_measures_from_r(r2, 24)
-    check("tp_run handles zero returns (finite after warm-up)",
-          np.isfinite(f2["tprate"][:, 23:]).all()
-          and np.isfinite(f2["tprun"][:, 23:]).all()
-          and np.isfinite(f2["tpr_imb"][:, 23:]).all()
-          and np.isfinite(f2["tpr_big"][:, 23:]).all())
+    check("ac1 handles zero returns (finite after warm-up)",
+          np.isfinite(f2["ac1_pos"][:, 23:]).all()
+          and np.isfinite(f2["ac1_neg"][:, 23:]).all()
+          and np.isfinite(f2["ac1_imb"][:, 23:]).all()
+          and np.isfinite(f2["ac1_abs"][:, 23:]).all())
     # no interior/gap NaN on a gap-free finite panel
-    check("tp_run no interior/gap NaN after warm-up",
+    check("ac1 no interior/gap NaN after warm-up",
           all(not np.isnan(feat[m][:, L - 1:]).any() for m in core.MEASURES))
 
 
@@ -221,7 +227,7 @@ def test_placebo() -> None:
     f_real = core.ac1_measures_from_r(r, 60)
     f_pl = core.ac1_measures_from_r(core._iid_permuted_matrix(r, core.PLACEBO_SEED), 60)
     check("placebo recomputation differs from real measures",
-          not np.allclose(f_real["tprate"], f_pl["tprate"], equal_nan=True))
+          not np.allclose(f_real["ac1_pos"], f_pl["ac1_pos"], equal_nan=True))
 
 
 # ------------------------------------------------------------- trailing z
@@ -312,8 +318,8 @@ def test_runner_math() -> None:
             scores[(f"{mname}_placebo", int(L))] = s.astype(np.float32)
     cache = {}
     gross_bar, turn_bar, gross_total, turn_total = r.get_gross_turn(
-        scores, log_ret, core.FRAC, "tprate_dev", 60, 4, cache)
-    pos = core.xsec_positions(scores[("tprate_dev", 60)], core.FRAC, 4)
+        scores, log_ret, core.FRAC, "ac1_pos_dev", 60, 4, cache)
+    pos = core.xsec_positions(scores[("ac1_pos_dev", 60)], core.FRAC, 4)
     prev = np.empty_like(pos); prev[:, 0] = 0; prev[:, 1:] = pos[:, :-1]
     bg = np.nansum(prev * log_ret, axis=0)
     bt = np.nansum(np.abs(np.diff(pos, axis=1, prepend=pos[:, :1])), axis=0)
@@ -323,7 +329,7 @@ def test_runner_math() -> None:
           close(gross_total, np.nansum(prev * log_ret, axis=1), 1e-12))
     check("runner turn_total matches brute force",
           abs(turn_total - float(bt.sum())) < 1e-9)
-    ps = f"{core.SIGNAL_MEASURE['tprate_dev']}_placebo"
+    ps = f"{core.SIGNAL_MEASURE['ac1_pos_dev']}_placebo"
     check("runner matched placebo mapping", (ps, 60) in scores)
     fee, slip = 0.0005, 0.0001
     check("cost_rate taker", abs(core.cost_rate(fee, slip, "taker") - (fee + slip)) < 1e-15)
@@ -339,10 +345,9 @@ def test_distinctness() -> None:
     r[:, 0] = 0.0
     L = 240
     feat = core.ac1_measures_from_r(r, L)
-    tprate_last = feat["tprate"][:, -1]
-    tprun_last = feat["tprun"][:, -1]
-    tpr_big_last = feat["tpr_big"][:, -1]
-    # C98 median-deviation extremity bar != C101 tprate
+    ac1_pos_last = feat["ac1_pos"][:, -1]
+    ac1_neg_last = feat["ac1_neg"][:, -1]
+    # C98 median-deviation extremity bar != C101 ac1_pos
     m = np.median(r, axis=0)
     mad = np.median(np.abs(r - m[None, :]), axis=0)
     dev = (r - m[None, :]) / np.maximum(mad[None, :], 1e-12)
@@ -351,37 +356,42 @@ def test_distinctness() -> None:
     den = np.sqrt(np.mean(np.maximum(dev[:, -L:], 0), axis=1) ** 2
                   + np.mean(np.maximum(-dev[:, -L:], 0), axis=1) ** 2)
     xsd_bar = np.where(den > 0, xsd_bar / den, np.nan)
-    check("tprate != C98 median-deviation extremity bar",
-          not np.allclose(tprate_last, xsd_bar, equal_nan=True))
-    # C93 realized-semivariance asym (2nd moment sign split) != C101 tprun
+    check("ac1_pos != C98 median-deviation extremity bar",
+          not np.allclose(ac1_pos_last, xsd_bar, equal_nan=True))
+    # C93 realized-semivariance asym (2nd moment sign split) != C101 ac1_neg
     r2_up = np.mean(np.where(r > 0, r * r, 0.0), axis=1)
     r2_dn = np.mean(np.where(r < 0, r * r, 0.0), axis=1)
     rs_asym = np.where(r2_up + r2_dn > 0, (r2_up - r2_dn) / (r2_up + r2_dn), np.nan)
-    check("tprun != C93 realized-semivariance asym (2nd moment sign split)",
-          not np.allclose(tprun_last, rs_asym, equal_nan=True))
-    # full-vol risk reversal != C101 tpr_big (large-reversal intensity)
-    up_vol = np.sqrt(np.mean(np.where(r > 0, r * r, 0.0), axis=1))
-    dn_vol = np.sqrt(np.mean(np.where(r < 0, r * r, 0.0), axis=1))
-    raw_rr = np.where(up_vol + dn_vol > 0, (up_vol - dn_vol) / (up_vol + dn_vol), np.nan)
-    check("tpr_big != raw-return vol risk reversal (not C91)",
-          not np.allclose(tpr_big_last, raw_rr, equal_nan=True))
-    # tpr_imb is an imbalance of recent-vs-older turning rates, distinct from a
-    # level measure (tprate)
-    check("tpr_imb != tprate level measure",
-          not np.allclose(feat["tpr_imb"][:, -1], feat["tprate"][:, -1]))
+    check("ac1_neg != C93 realized-semivariance asym (2nd moment sign split)",
+          not np.allclose(ac1_neg_last, rs_asym, equal_nan=True))
+    # C100 turning-point rate != C101 ac1_imb
+    s = np.sign(r)
+    sc = np.zeros((n_assets, T), dtype=np.float64)
+    for i in range(n_assets):
+        for tt in range(1, T):
+            if np.isfinite(r[i, tt]) and np.isfinite(r[i, tt - 1]):
+                sc[i, tt] = 1.0 if s[i, tt] != s[i, tt - 1] else 0.0
+    tprate = sc[:, -L:].mean(axis=1)
+    check("ac1_imb != C100 turning-point rate level",
+          not np.allclose(feat["ac1_imb"][:, -1], tprate, equal_nan=True))
+    # C99 covariance-eigenvalue dominant-mode loading != C101 ac1_abs (scalar
+    # concentration would broadcast degenerate; ac1_abs is per-asset)
+    check("ac1_abs per-asset not scalar-degenerate",
+          np.isfinite(feat["ac1_abs"][:, -1]).all()
+          and not np.allclose(feat["ac1_abs"][:, -1], feat["ac1_abs"][0, -1]))
     # bounds
-    check("tpr_big in [0,1] after warm-up",
-          np.isfinite(feat["tpr_big"][:, L - 1:]).all()
-          and feat["tpr_big"][:, L - 1:].min() >= 0.0
-          and feat["tpr_big"][:, L - 1:].max() <= 1.0 + 1e-12)
-    check("tpr_imb warm-up NaN",
-          np.isnan(feat["tpr_imb"][:, :L - 1]).all())
+    check("ac1_abs in [0,1] after warm-up",
+          np.isfinite(feat["ac1_abs"][:, L - 1:]).all()
+          and feat["ac1_abs"][:, L - 1:].min() >= 0.0 - 1e-12
+          and feat["ac1_abs"][:, L - 1:].max() <= 1.0 + 1e-12)
+    check("ac1_imb warm-up NaN",
+          np.isnan(feat["ac1_imb"][:, :L - 1]).all())
 
 
 def main() -> int:
     print("C101 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
-    test_tp_run_measures()
+    test_ac1_measures()
     test_placebo()
     test_trailing_z()
     test_positions()

@@ -1,5 +1,5 @@
-updated_at_utc: '20261226T041916Z'
-handoff_refreshed_at_utc: '20261226T041916Z'
+updated_at_utc: '20261226T061500Z'
+handoff_refreshed_at_utc: '20261226T061500Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C99
-next_campaign: C100
+latest_campaign_done: C101
+next_campaign: C102
 oos_edge_proven: false
-active_campaign: C100
+active_campaign: C102
 
 # ---- C98 completion record (price_only cross-sectional RAW-RETURN MEDIAN-DEVIATION EXTREMITY mean reversion) ----
 c98_status: COMPLETE_FORMAL_NEGATIVE
@@ -14020,10 +14020,79 @@ c100_pre_specified: 'C100 FAMILY PRE-SPEC — price_only_cross_sectional_raw_ret
 c100_session_update: C100 COMPLETE_FORMAL_NEGATIVE/RETRACTED. Full literal 2592-config costed OOS sweep DONE 2026-12-26T05:20:08Z on the real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/ (derived C100 feature cache built from C70); no smoke, no --max-bars, no --no-write, no single-config. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant tprate_dev share -8.570892528834664, dominant config tprate_dev L960 H12 fee0.0004 slip0 maker_blend sharpe -0.6200002327913349 pnl_total -1.0561144412696912 3/8 windows beat B&H. All five cost slices negative even at 0bps (mean_oos_net_across_assets -0.0023504964934630444 at 0bps, -2.422973181678648 at 5bps, -4.843595866863833 at 10bps, -9.684841237234204 at 20bps, -19.367331977974942 at 40bps). Preflight ready:true (blocked_reasons=[]); selftest 93/93 PASSED. Metrics SHA 58a0e4ca34fb68f8895f16e9d41eda2562af70bb56622aed63b63ea8ed1a6643; artifact SHA bee1f63498f236ba3fe136cd173a320404ed2a77e4144defc0c739a1ca279af8; runner SHA 780bc53b049f648d652c4adc41dea6f1dc8d1f509cef1afd384e66d65da94713; build SHA f2d56defe2438200d56ea5dd23218e3f1987fc193b430369ca93978bd670784d; core SHA ed679336a486ed7290cefb4b65da1ad2031e6caf1606c62af32dde712f5f9dc3; selftest SHA 06e771c80907e32c122f9e18bfcb2fa98847118eb03f59082dafbb6ca83145f5; preflight SHA 0c4f75cab02d9c5cf567b5451069482a95e435d4567c7e1f94f03bb8d5eb10e2; 5 report SHAs + 10 shard SHAs/meta/prov/manifest in research_state/state.yaml (c100_reports_sha256, c100_shard_sha256). oos_edge_proven=false per fail-closed rule (all cost slices negative). C100 is RETRACTED; next campaign C101 (do NOT re-run C100 or C1-C99; a NEW family would be required).'
 c100_next_action: C100 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false; oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant tprate_dev share -8.570892528834664. All C100 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C101 NEXT_CAMPAIGN:C101 LATEST_CAMPAIGN_DONE:C100. Do NOT re-run or alter completed campaigns C1-C100. C101 is pre-specified below (NOT_STARTED_PRE_SPECIFIED); the next session MUST build C101 panel/features, run preflight_c101.py (ready:true/blocked_reasons=[]) and selftest_c101.py (PASS), then the full literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO --no-write/NO single-config, apply the fail-closed rule, compute SHAs, record c101_status + all SHAs in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C102 next_campaign:C102 latest_campaign_done:C101 fresh UTC, refresh AGENTS.md, verify yaml parses (PyYAML last-duplicate-wins), commit ONLY if explicitly requested -> EXIT SESSION. If C101 cannot be completed, record c101_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker. A smoke/single-config/--max-bars/--no-write result is NOT progress and never substitutes for the full literal sweep.
 
-c101_status: NOT_STARTED_PRE_SPECIFIED
-c101_pre_specified: 'C101 FAMILY PRE-SPEC — sign_conditional_return_autocorrelation_shock_mean_reversion (GENUINELY NEW, DISTINCT FROM C1-C100 AND FROM THE LEGACY C101 RETURN-MOMENTS/EXTREMES LINEAGE). Mechanic: r_i[t]=log(close_i[t])-log(close_i[t-1]); r[0]=0; NO beta/NO market hedge/NO residual (raw returns, price-only). s_i[t]=sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN). Per lookback L in {60,120,240,480,960,1920}, trailing window [t-L+1,t] (t>=L-1): for lag k=1, pairs (r_{u-1}, r_u) for u in [t-L+2, t] with both finite; ac1_pos = Pearson corr(r_{u-1}, r_u) over pairs with s_u=+1; ac1_neg = same over pairs with s_u=-1; ac1_imb = ac1_pos - ac1_neg; ac1_abs = (|ac1_pos|+|ac1_neg|)/2. If fewer than 2 valid pairs or zero variance in either series, the affected measure is set to 0.0 so every measure is finite for t>=L-1 with NaN only for t<L-1 (no interior/gap NaN). Higher measure => fade extremity (SHORT high / LONG low, dollar-neutral): positive serial correlation (momentum) is faded, and the up/down sign-conditional imbalance is faded in its sign. Per bar: cross-sectional z across 10 assets, then causal trailing z over ZLB=2016 bars; NaN-score bars flat. Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i (seed 20261729, per-asset offsets), preserving marginal/NaN pattern, destroying serial sign/autocorrelation structure. Grid: 4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). WF 12/3/3 by calendar month. FRAC=1/3. Single-leg dollar-neutral perp PnL; costs on turnover; positions shifted t->t+1; rebalanced every H bars. eps 1e-12. Panel: data/cache/campaign70_tailrisk_5m (perp_close; 10 shards, 315648 bars each; fields index_ms, perp_close, log_price, log_return); derived C101 panel data/cache/campaign101_sign_conditional_return_autocorrelation_5m/ with 10 shards + meta/provenance and 24 feature keys ac1_pos_L{L}/ac1_neg_L{L}/ac1_imb_L{L}/ac1_abs_L{L}. Distinctness: NOT C132 (unconditional lag-k return autocorrelation); NOT C77 (lag-1 sign-continuation/sign autocorrelation); NOT C93 (realized semivariance 2nd moment by sign, no autocorrelation); NOT C78/C141 (sign run-length / run-length persistence); NOT C61 (return-sign run-length persistence); NOT C138 (autocorrelation of squared/absolute returns, volatility clustering); NOT C147 (volatility-of-volatility level); NOT C160 (variance ratio); NOT C140 (price efficiency / choppiness); NOT C99 (raw-return covariance eigen dominant mode); NOT C89 (scalar return-correlation regime); NOT C90-C92/C110 (beta-neutral or market-model residual transforms); NOT C98 (cross-sectional median/MAD deviation); NOT C71/C72 (price-level median/rank deviation); NOT C104 (vol-dispersion IQR); NOT C151 (idiosyncratic vol); NOT C161 (vol term structure); NOT C167 (rolling Sharpe); NOT C133 (OU half-life of log-price level); NOT C135 (realized jump variation); NOT C130 (Amihud illiquidity); NOT C134 (VPIN); NOT C68 (cointegration); NOT C64 (lead-lag); NOT C24/C25/C26 (cointegration/PCA/robust residual); NOT the legacy C101 return-moments/extremes lineage; NOT any entropy/vol/autocorr/sign/two-sample JSD-Wasserstein-Fisher/RQA-LZC-path-sig/HFD/corr-dim/OPTE/volume/fractal-Hurst-DFA-DMA/copula-tail-dep/realized-semivariance-asymmetry/candlestick range-position lineage. Pre-register this exact family BEFORE seeing any OOS result; build panel/features, preflight ready:true, selftest PASS, then the full literal 2592-config costed OOS sweep (NO smoke, NO --max-bars, NO --no-write, NO single-config).'
-c101_next_action: C101 is PRE-SPECIFIED but NOT built/run (c101_status=NOT_STARTED_PRE_SPECIFIED). The next session MUST build scripts/build_c101_sign_conditional_return_autocorrelation_features.py, scripts/c101_sign_conditional_return_autocorrelation_core.py, scripts/preflight_c101.py, scripts/selftest_c101.py, and scripts/run_c101_sign_conditional_return_autocorrelation_xsec_oos.py (py_compile OK), build the real 10x315648 5m panel data/cache/campaign70_tailrisk_5m into the C101 derived cache, run preflight_c101.py --json (ready:true, blocked_reasons=[]), run selftest_c101.py (PASS), then the FULL literal 2592-config costed OOS sweep with NO smoke/NO --max-bars/NO --no-write/NO single-config substitution; confirm n_trials=2592 and apply the fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on WF 12/3/3 windows; verdict RETAINED only if Holm+BH both survivors>0 AND stability AND MDE AND attribution; else COMPLETE_FORMAL_NEGATIVE/RETRACTED). Compute SHA256 of metrics.npz + artifact + every report; record c101_status + all SHAs + c101_reports_sha256 + c101_shard_sha256 in research_state/state.yaml (namespace/stale keys so nothing overrides the current block), set active_campaign:C102 next_campaign:C102 latest_campaign_done:C101 fresh UTC, refresh AGENTS.md header + INITIAL TASK + campaigns list, verify yaml parses (PyYAML last duplicate top-level key wins), commit ONLY if explicitly requested -> EXIT SESSION. Do NOT re-run or alter completed campaigns C1-C100 or the stale legacy C101 return-moments/extremes block. A smoke/single-config/--max-bars/--no-write result is NOT progress and never substitutes for the full literal sweep. If C101 cannot be completed, record c101_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with the blocker.
-latest_campaign_done: C100
-next_campaign: C101
-active_campaign: C101
+# ---- C101 completion record (price_only cross-sectional RAW-RETURN SIGN-CONDITIONAL RETURN AUTOCORRELATION SHOCK MEAN REVERSION) ----
+c101_status: COMPLETE_FORMAL_NEGATIVE
+c101_verdict: RETRACTED
+c101_built: true
+c101_panel_verified: true
+c101_preflight_ready: true
+c101_preflight_blocked_reasons: []
+c101_selftest: '93/93 PASSED'
+c101_sweep_completed: true
+c101_n_trials: 2592
+c101_full_literal_sweep: true
+c101_smoke_only: false
+c101_oos_edge_proven: false
+c101_any_exposure: true
+c101_all_cost_slices_positive: false
+c101_beats_bh_rule: false
+c101_stability_pass: false
+c101_mde_pass: false
+c101_attribution_ok: false
+c101_binding_constraint: cost_slices
+c101_multiple_testing_binding: multiple_testing
+c101_n_survive_holm: 0
+c101_n_survive_bh: 0
+c101_n_survive_both: 0
+c101_dominant_signal: ac1_neg_dev
+c101_dominant_share: -5.811483995949855
+c101_dominant_config: 'ac1_neg_dev L1920 H12 fee0.0004 slip0 maker_blend sharpe -0.03807277883543445 pnl_total -0.054264949283951494 4/8 windows beat B&H'
+c101_verdict_ts: '20261226T061811Z'
+c101_total_shard_bytes: 282385112
+c101_max_shard_bytes: 29204574
+c101_meta_sha256: 0c64354d205e3b01a3c68468b18abdd5733fde69bf2ab6b30de5c99700851085
+c101_provenance_sha256: d4dbf377d2298c20d7b3ba1578dea9d0fdde192b014a5bc34b21e2b4ebb6d33a
+c101_manifest_sha256: 6dcc83c89bedbcec732d8d84d68350db296ada8123476ddf9581f6663c83fa67
+c101_metrics_sha256: e5df208c0f4c052e9ee3d21ff6b1711fe3757608d2e28004f9796acca117eead
+c101_artifact_sha256: 0559a7ba16d27c60488d79b3189f82cdbd5083d41eaaa7104ef274efda3e98e1
+c101_build_sha256: e750d7688544a76e631aabd859f2bbd3ceb1eb5fad78e708ad587c99320ad5b3
+c101_core_sha256: b987ab34ecd2f3b6c1412395dc383ed0f6d308e0623871d3f72aaf0cbd009ab9
+c101_preflight_sha256: 737e992f2374f0062f390634376c1af78da28673bba2f5814dbcc4c47f1907b6
+c101_selftest_sha256: 9f481a45357136f6569c155ee4fb22edbfb33f09e7268837a004df56b51f1069
+c101_runner_sha256: 7d1681dae2d075e8cf5725da5237d1bb0d00910a6f34651b21d3cba17f9b2212
+c101_reports_sha256:
+  oos_sweep: 94a6ac5adb5736b53a3fc43bd9ad87a32b0646a2aadcc7406d8f5142f1d239f8
+  tradable_edge_registry: 58c41c7510be63f7e516fc417d26fd1e6cba25bb51197f701550cf8da5b6d315
+  summary: b05a4bb0646c282a2f8142e834cb24d96ead4c4952f771e458eff60fbece7914
+  verdict: d0dea3fc6e8cb3d53dcabe80068a219ca6f58ebb816b8d1c7877cd9f644846d9
+  binding_constraint: f7a74860ad7eaf5f876bfe97cd54985c2e9b6b4e620e4b8ee680a95b82d19d06
+c101_shard_sha256:
+  ADAUSDT: fbad58889aa9b855dc5e693f9132f05ec128ca9a80c4ff699eaadf8ccc5fd44e
+  AVAXUSDT: 7c19da031ba14915dccf49f2e4046f5fcf10b456c7de139199cb3d32b8fecfc0
+  BNBUSDT: 683de65fc9ba713c112db5b46d4bd8d639bb3bc8ec4f354d87e90a84702536f7
+  BTCUSDT: bca8a7d4987abffbcb5ff8c1ea3a17fbb32a364c302f5b13f0ea5de9bca5cb0a
+  DOGEUSDT: 150201641fc5a3f8391f943a165334b4acbc0f8af522fc158f62f55fe7288c35
+  DOTUSDT: ccc1d05b2444401f67b8c576bfc22f671979c5c90258a8f0d1f0a2b537828ee4
+  ETHUSDT: fc9b1b49ee9ca373e80e8d6fe3f13b176013f437283c3a6bd0956b6fba5e977f
+  LINKUSDT: 9cb05d00d550cf0e55e56f2a83e7c45f5ab9e6e8ce7325dfa9e4c01a2ab0e5bf
+  SOLUSDT: 8f31814963b4dd5eebc5652ff8376a77b92494e558c5068d9afff49ae05c2cfe
+  XRPUSDT: 5301766c84a4f9ea27a7799c79d0423cdc2ce2fc1c22616ffcf3abe05accabad
+c101_shard_bytes:
+  ADAUSDT: 27234422
+  AVAXUSDT: 28537180
+  BNBUSDT: 28499782
+  BTCUSDT: 29201338
+  DOGEUSDT: 28071452
+  DOTUSDT: 27249636
+  ETHUSDT: 29204574
+  LINKUSDT: 28108021
+  SOLUSDT: 28725466
+  XRPUSDT: 27553241
+c101_verified_at_utc: '2026-12-26T06:18:11Z'
+c101_session_update: C101 COMPLETE_FORMAL_NEGATIVE/RETRACTED. Full literal 2592-config costed OOS sweep DONE 2026-12-26T061811Z on the real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/ (derived C101 feature cache built from C70); no smoke, no --max-bars, no --no-write, no single-config. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant ac1_neg_dev share -5.811483995949855, dominant config ac1_neg_dev L1920 H12 fee0.0004 slip0 maker_blend sharpe -0.03807277883543445 pnl_total -0.054264949283951494 4/8 windows beat B&H. Preflight ready:true (blocked_reasons=[]); selftest 93/93 PASSED. Metrics SHA e5df208c0f4c052e9ee3d21ff6b1711fe3757608d2e28004f9796acca117eead; artifact SHA 0559a7ba16d27c60488d79b3189f82cdbd5083d41eaaa7104ef274efda3e98e1; runner SHA 7d1681dae2d075e8cf5725da5237d1bb0d00910a6f34651b21d3cba17f9b2212; build SHA e750d7688544a76e631aabd859f2bbd3ceb1eb5fad78e708ad587c99320ad5b3; core SHA b987ab34ecd2f3b6c1412395dc383ed0f6d308e0623871d3f72aaf0cbd009ab9; selftest SHA 9f481a45357136f6569c155ee4fb22edbfb33f09e7268837a004df56b51f1069; preflight SHA 737e992f2374f0062f390634376c1af78da28673bba2f5814dbcc4c47f1907b6; 5 report SHAs + 10 shard SHAs/meta/prov/manifest in research_state/state.yaml (c101_reports_sha256, c101_shard_sha256). oos_edge_proven=false per fail-closed rule (all cost slices negative). C101 is RETRACTED; next campaign C102 (do NOT re-run C101 or C1-C100; a NEW family would be required).
+c101_pre_specified: 'C101 FAMILY PRE-SPEC — sign_conditional_return_autocorrelation_shock_mean_reversion (GENUINELY NEW, DISTINCT FROM C1-C100 AND FROM THE LEGACY C101 RETURN-MOMENTS/EXTREMES LINEAGE). Mechanic: r_i[t]=log(close_i[t])-log(close_i[t-1]); r[0]=0; NO beta/NO market hedge/NO residual (raw returns, price-only). s_i[t]=sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN). Per lookback L in {60,120,240,480,960,1920}, trailing window [t-L+1,t] (t>=L-1): for lag k=1, pairs (r_{u-1}, r_u) for u in [t-L+2, t] with both finite; ac1_pos = Pearson corr(r_{u-1}, r_u) over pairs with s_u=+1; ac1_neg = same over pairs with s_u=-1; ac1_imb = ac1_pos - ac1_neg; ac1_abs = (|ac1_pos|+|ac1_neg|)/2. If fewer than 2 valid pairs or zero variance in either series, the affected measure is set to 0.0 so every measure is finite for t>=L-1 with NaN only for t<L-1 (no interior/gap NaN). Higher measure => fade extremity (SHORT high / LONG low, dollar-neutral): positive serial correlation (momentum) is faded, and the up/down sign-conditional imbalance is faded in its sign. Per bar: cross-sectional z across 10 assets, then causal trailing z over ZLB=2016 bars; NaN-score bars flat. Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i (seed 20261729, per-asset offsets), preserving marginal/NaN pattern, destroying serial sign/autocorrelation structure. Grid: 4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). WF 12/3/3 by calendar month. FRAC=1/3. Single-leg dollar-neutral perp PnL; costs on turnover; positions shifted t->t+1; rebalanced every H bars. eps 1e-12. Panel: data/cache/campaign70_tailrisk_5m (perp_close; 10 shards, 315648 bars each; fields index_ms, perp_close, log_price, log_return); derived C101 panel data/cache/campaign101_sign_conditional_return_autocorrelation_5m/ with 10 shards + meta/provenance and 24 feature keys ac1_pos_L{L}/ac1_neg_L{L}/ac1_imb_L{L}/ac1_abs_L{L}. REALIZED: full literal 2592-config costed OOS sweep DONE 2026-12-26T061811Z; verdict RETRACTED; oos_edge_proven=false; binding cost_slices; multiple_testing_binding multiple_testing; 0/0/0 Holm+BH/both; dominant ac1_neg_dev share -5.811483995949855; dominant config ac1_neg_dev L1920 H12 fee0.0004 slip0 maker_blend sharpe -0.03807277883543445 pnl_total -0.054264949283951494 4/8 windows beat B&H. Distinctness: NOT C132 (unconditional lag-k return autocorrelation); NOT C77 (lag-1 sign-continuation/sign autocorrelation); NOT C93 (realized semivariance 2nd moment by sign, no autocorrelation); NOT C78/C141 (sign run-length / run-length persistence); NOT C61 (return-sign run-length persistence); NOT C138 (autocorrelation of squared/absolute returns, volatility clustering); NOT C147 (volatility-of-volatility level); NOT C160 (variance ratio); NOT C140 (price efficiency / choppiness); NOT C99 (raw-return covariance eigen dominant mode); NOT C89 (scalar return-correlation regime); NOT C90-C92/C110 (beta-neutral or market-model residual transforms); NOT C98 (cross-sectional median/MAD deviation); NOT C71/C72 (price-level median/rank deviation); NOT C104 (vol-dispersion IQR); NOT C151 (idiosyncratic vol); NOT C161 (vol term structure); NOT C167 (rolling Sharpe); NOT C133 (OU half-life of log-price level); NOT C135 (realized jump variation); NOT C130 (Amihud illiquidity); NOT C134 (VPIN); NOT C68 (cointegration); NOT C64 (lead-lag); NOT C24/C25/C26 (cointegration/PCA/robust residual); NOT the legacy C101 return-moments/extremes lineage; NOT any entropy/vol/autocorr/sign/two-sample JSD-Wasserstein-Fisher/RQA-LZC-path-sig/HFD/corr-dim/OPTE/volume/fractal-Hurst-DFA-DMA/copula-tail-dep/realized-semivariance-asymmetry/candlestick range-position lineage.'
+c101_next_action: C101 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false; oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant ac1_neg_dev share -5.811483995949855. All C101 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C102 NEXT_CAMPAIGN:C102 LATEST_CAMPAIGN_DONE:C101. Do NOT re-run or alter completed campaigns C1-C101. C102 is next.
+latest_campaign_done: C101
+next_campaign: C102
 oos_edge_proven: false
+active_campaign: C102

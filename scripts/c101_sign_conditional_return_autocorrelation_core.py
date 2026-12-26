@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-C101 shared statistical core -- CROSS-SECTIONAL RAW-RETURN TURNING-POINT /
-RUN-LENGTH EXTREMITY MEAN REVERSION.
+C101 shared statistical core -- SIGN-CONDITIONAL RETURN AUTOCORRELATION
+SHOCK MEAN REVERSION.
 
-GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C99)
+GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C100)
 ------------------------------------------------------------------------
 C101 is a causal, price-only (perp_close), volume-free cross-sectional
 mean-reversion family built from raw asset log-returns on the real C70 5m USDT-M
@@ -13,37 +13,28 @@ perp panel.  For each asset i and bar t:
     r[0] = 0
 
 NO beta, NO market hedge, NO residual (distinct from C90/C91/C92 beta-neutral
-residual families and C93-C99 own-return moment/fractional-moment /
-covariance-eigenvalue families).  Per lookback L in {60,120,240,480,960,1920}
-and trailing window [t-L+1, t]:
+residual families and C93-C99/C100 own-return moment/fractional-moment /
+covariance-eigenvalue / turning-point-run-length families).  Per lookback L in
+{60,120,240,480,960,1920} and trailing window [t-L+1, t] (t>=L-1): for lag
+k=1, pairs (r_{u-1}, r_u) for u in [t-L+2, t] with both finite:
 
-    s_i[t]   = sign(r_i[t]) in {-1,0,+1}  (0 for zero/NaN return)
-    sc_i[t]  = 1{s_i[t] != s_i[t-1] and both finite}, sc[0]=0
-               (causal turning point / return sign reversal)
-    l_i[t]   = l_i[t-1]+1 if s_i[t]==s_i[t-1]!=0 else 1
-               (causal constant-sign run length, l[0]=1)
+    ac1_pos = Pearson corr(r_{u-1}, r_u) over pairs with s_u = +1
+    ac1_neg = Pearson corr(r_{u-1}, r_u) over pairs with s_u = -1
+    ac1_imb = ac1_pos - ac1_neg
+    ac1_abs = (|ac1_pos| + |ac1_neg|) / 2
 
-Four measures {tprate, tprun, tpr_imb, tpr_big}, all over the window:
-    tprate  = mean(sc over window)                  (turning-point density /
-                                                       choppiness)
-    tprun   = n_ret / (1 + sum sc over window)       (mean constant-sign run
-                                                       length / persistence)
-    tpr_imb = sc_rate(recent half) - sc_rate(older half)
-                                                       (reversal acceleration/
-                                                       deceleration)
-    tpr_big = frac of sign changes with |r_i| >= median|r| in window
-               (large-reversal intensity; 0.0 when the window has no sign
-               change so the measure stays finite for t>=L-1)
+s_i[t] = sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return).  If fewer than 2
+valid pairs or zero variance in either series, the affected measure is set to
+0.0 so every measure is finite for t>=L-1 with NaN only for t<L-1 (no
+interior/gap NaN).  Higher measure => fade extremity (SHORT high / LONG low,
+dollar-neutral): positive serial correlation (momentum) is faded, and the
+up/down sign-conditional imbalance is faded in its sign.
 
-NaN for t<L-1, finite for t>=L-1; no interior/gap NaN on the gap-free real
-panel.  Higher measure => fade extremity (SHORT high / LONG low, dollar-neutral).
 Per bar: cross-sectional z across the 10 assets, then causal trailing z over
-ZLB=2016 bars; NaN-score bars flat.
-
-Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo =
-per-asset iid permutation of finite r_i (seed 20261729, per-asset offsets),
-preserving marginal/NaN pattern and destroying serial sign/reversal/run-length
-structure.
+ZLB=2016 bars; NaN-score bars flat.  Eight DEV signals = 4 measures x {real,
+iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i
+(seed 20261729, per-asset offsets), preserving marginal/NaN pattern and
+destroying serial sign/autocorrelation structure.
 
 Pre-registered grid (exactly 2592 configs):
     8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants
@@ -56,13 +47,14 @@ Distinctness from frozen prior campaigns: C93 = RAW returns realized-semivarianc
 asymmetry (2nd moment); C94 = signed third moment; C95 = signed fourth moment;
 C96 = fractional moment p=1.5; C97 = signed fractional moment p=0.5; C98 =
 cross-sectional median/MAD deviation of raw returns; C99 = raw-return
-covariance-eigenvalue dominant-mode loading extremity.  C101 uses causal return-
-SIGN / RUN-LENGTH / TURNING-POINT statistics (no covariance eigen-decomposition,
-no moment power, no median/MAD deviation, no sign-split moment, no beta, no
-residual, no volume).  C90/C91/C92 are beta-neutral residual families; C89 is a
-scalar return-correlation regime; the legacy C101 Turning-Point-Rate family is a
-single tprate-style measure on the old 26208-bar campaign290 panel and is a
-SEPARATE excluded lineage -- not this four-measure run-length family on the C70
+covariance-eigenvalue dominant-mode loading extremity; C100 = raw-return
+turning-point / constant-sign run-length extremity.  C101 uses causal return-
+SIGN-CONDITIONAL AUTOCORRELATION (no covariance eigen-decomposition, no moment
+power, no median/MAD deviation, no sign-split moment, no turning-point/run-length
+statistic, no beta, no residual, no volume).  C90/C91/C92 are beta-neutral
+residual families; C89 is a scalar return-correlation regime; the LEGACY C101
+return-moments/extremes family is a stale excluded lineage on the old 26208-bar
+campaign290 panel -- NOT this sign-conditional autocorrelation family on the C70
 panel.  NOT the excluded entropy/vol/autocorr/sign/two-sample
 JSD-Wasserstein-Fisher/RQA-LZC-path-sig/HFD/corr-dim/OPTE/volume stats/
 fractal-Hurst-DFA-DMA/copula-tail-dep/realized-semivariance-asymmetry/
@@ -115,7 +107,7 @@ ASSETS_5M = ("ADAUSDT", "AVAXUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT",
              "DOTUSDT", "ETHUSDT", "LINKUSDT", "SOLUSDT", "XRPUSDT")
 
 # ---- family-specific constants ------------------------------------------
-FAMILY = "price_only_cross_sectional_raw_return_turning_point_runlength_extremity_mean_reversion"
+FAMILY = "price_only_cross_sectional_raw_return_sign_conditional_return_autocorrelation_shock_mean_reversion"
 XS_EPS = 1e-12
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -224,36 +216,80 @@ def _sign_state(r: np.ndarray) -> np.ndarray:
     return s
 
 
-def _turning_points(r: np.ndarray) -> np.ndarray:
-    """Causal sc_i[t] = 1{s_i[t] != s_i[t-1] and both finite}, sc[0]=0."""
+# ------------------------------------------- sign-conditional autocorrelation measures
+def _ac1_corr_for_mask(r: np.ndarray, mask: np.ndarray, L: int) -> np.ndarray:
+    """Vectorized Pearson correlation of (r[u-1], r[u]) over window u in
+    [t-L+2, t] restricted to `mask` bars, per asset, for all t >= L-1.
+
+    r: (n_assets, T) raw log-returns.  mask: (n_assets, T-1) boolean where
+    mask[j] selects pair j (x=r[j], y=r[j+1], u=j+1).  Returns (n_assets, T)
+    with NaN for t < L-1 and 0.0 when n<2 or zero variance; otherwise the
+    Pearson correlation in [-1, 1].
+    """
     r = np.asarray(r, dtype=np.float64)
-    n_assets, n_bars = r.shape
-    s = _sign_state(r)
-    sc = np.zeros((n_assets, n_bars), dtype=np.float64)
-    if n_bars > 1:
-        both_fin = np.isfinite(r[:, 1:]) & np.isfinite(r[:, :-1])
-        sc[:, 1:] = ((s[:, 1:] != s[:, :-1]) & both_fin).astype(np.float64)
-    return sc
+    n_assets, T = r.shape
+    out = np.full((n_assets, T), np.nan, dtype=np.float64)
+    if T < L:
+        return out
+    # x[j] = r[j], y[j] = r[j+1] for j in [0, T-2]  (u = j+1)
+    x = r[:, :-1]   # (n_assets, T-1)
+    y = r[:, 1:]    # (n_assets, T-1)
+    m = mask.astype(np.float64)
+    xm = np.where(m, x, 0.0)
+    ym = np.where(m, y, 0.0)
+    # cumulative sums over j, prepend 0 so cnt_p[k] = sum(m[0..k-1])
+    cnt = np.cumsum(m, axis=1)
+    sx = np.cumsum(xm, axis=1)
+    sy = np.cumsum(ym, axis=1)
+    sx2 = np.cumsum(xm * xm, axis=1)
+    sy2 = np.cumsum(ym * ym, axis=1)
+    sxy = np.cumsum(xm * ym, axis=1)
+    cnt_p = np.concatenate([np.zeros((n_assets, 1)), cnt], axis=1)
+    sx_p = np.concatenate([np.zeros((n_assets, 1)), sx], axis=1)
+    sy_p = np.concatenate([np.zeros((n_assets, 1)), sy], axis=1)
+    sx2_p = np.concatenate([np.zeros((n_assets, 1)), sx2], axis=1)
+    sy2_p = np.concatenate([np.zeros((n_assets, 1)), sy2], axis=1)
+    sxy_p = np.concatenate([np.zeros((n_assets, 1)), sxy], axis=1)
+    # for t in [L-1, T-1]: j in [t-L+1, t-1], sum = cnt_p[t] - cnt_p[t-L+1]
+    t_vals = np.arange(L - 1, T)
+    a_vals = t_vals - L + 1
+    n_cnt = cnt_p[:, t_vals] - cnt_p[:, a_vals]          # (n_assets, n_valid_t)
+    sx_sum = sx_p[:, t_vals] - sx_p[:, a_vals]
+    sy_sum = sy_p[:, t_vals] - sy_p[:, a_vals]
+    sx2_sum = sx2_p[:, t_vals] - sx2_p[:, a_vals]
+    sy2_sum = sy2_p[:, t_vals] - sy2_p[:, a_vals]
+    sxy_sum = sxy_p[:, t_vals] - sxy_p[:, a_vals]
+    n_safe = np.where(n_cnt >= 2, n_cnt, 1.0)
+    cov = sxy_sum - sx_sum * sy_sum / n_safe
+    var_x = sx2_sum - sx_sum * sx_sum / n_safe
+    var_y = sy2_sum - sy_sum * sy_sum / n_safe
+    var_x = np.maximum(var_x, 0.0)
+    var_y = np.maximum(var_y, 0.0)
+    with np.errstate(all="ignore"):
+        denom = np.sqrt(var_x * var_y)
+        corr = np.where((n_cnt >= 2) & (var_x > 0) & (var_y > 0),
+                        cov / np.where(denom > 0, denom, np.nan), 0.0)
+    corr = np.where(np.isfinite(corr), corr, 0.0)
+    out[:, L - 1:] = corr
+    return out
 
 
-# ------------------------------------------- turning-point / run-length measures
 def ac1_measures_from_r(r: np.ndarray, L: int,
-                          eps: float = XS_EPS) -> dict:
-    """Causal raw-return turning-point / constant-sign run-length extremity
-    measures.
+                        eps: float = XS_EPS) -> dict:
+    """Causal sign-conditional return autocorrelation measures.
 
     r: (n_assets, n_bars) raw log-returns.  For each lookback L and trailing
-    window [t-L+1, t] (t>=L-1):
-        tprate  = mean(sc over window)
-        tprun   = n_ret / (1 + sum sc over window)   (n_ret = finite returns in
-                                                      window, = L on the
-                                                      gap-free real panel)
-        tpr_imb = sc_rate(recent half) - sc_rate(older half)
-                  (recent = last L//2 bars, older = first L//2 bars)
-        tpr_big = frac of sign changes with |r_i| >= median|r| in window
-                  (0.0 when the window has no sign change, so every measure is
-                  finite for t>=L-1 -- no interior/gap NaN)
-    NaN for t<L-1; finite for t>=L-1.  All four are per-asset arrays.
+    window [t-L+1, t] (t>=L-1), for lag k=1, pairs (r_{u-1}, r_u) for
+    u in [t-L+2, t] with both finite:
+
+        ac1_pos = Pearson corr(r_{u-1}, r_u) over pairs with s_u = +1
+        ac1_neg = Pearson corr(r_{u-1}, r_u) over pairs with s_u = -1
+        ac1_imb = ac1_pos - ac1_neg
+        ac1_abs = (|ac1_pos| + |ac1_neg|) / 2
+
+    If fewer than 2 valid pairs or zero variance in either series, the affected
+    measure is set to 0.0 so every measure is finite for t>=L-1 -- NaN only for
+    t<L-1, no interior/gap NaN.  All four are per-asset arrays.
     """
     r = np.asarray(r, dtype=np.float64)
     if r.ndim != 2:
@@ -263,24 +299,18 @@ def ac1_measures_from_r(r: np.ndarray, L: int,
            for m in MEASURES}
     if n_bars < L:
         return out
-    sc = _turning_points(r)
-    half = L // 2
-    for t in range(L - 1, n_bars):
-        lo = t - L + 1
-        w = r[:, lo:t + 1]            # (n_assets, L)
-        scw = sc[:, lo:t + 1]         # (n_assets, L)
-        n_ret = np.isfinite(w).sum(axis=1).astype(np.float64)
-        sum_sc = scw.sum(axis=1)
-        out["tprate"][:, t] = scw.mean(axis=1)
-        out["tprun"][:, t] = n_ret / (1.0 + sum_sc)
-        older = scw[:, :half] if half > 0 else scw[:, :0]
-        recent = scw[:, L - half:] if half > 0 else scw[:, L:]
-        out["tpr_imb"][:, t] = recent.mean(axis=1) - older.mean(axis=1)
-        med = np.median(np.abs(w), axis=1)
-        big = np.abs(w) >= med[:, None]
-        big_rev = (scw * big).sum(axis=1)
-        out["tpr_big"][:, t] = np.where(sum_sc > 0.0,
-                                        big_rev / sum_sc, 0.0)
+    s = _sign_state(r)
+    x_fin = np.isfinite(r[:, :-1])
+    y_fin = np.isfinite(r[:, 1:])
+    both_fin = x_fin & y_fin
+    y_pos = (r[:, 1:] > 0.0) & both_fin
+    y_neg = (r[:, 1:] < 0.0) & both_fin
+    ac1_pos = _ac1_corr_for_mask(r, y_pos, L)
+    ac1_neg = _ac1_corr_for_mask(r, y_neg, L)
+    out["ac1_pos"][:, :] = ac1_pos
+    out["ac1_neg"][:, :] = ac1_neg
+    out["ac1_imb"][:, :] = ac1_pos - ac1_neg
+    out["ac1_abs"][:, :] = (np.abs(ac1_pos) + np.abs(ac1_neg)) / 2.0
     return out
 
 

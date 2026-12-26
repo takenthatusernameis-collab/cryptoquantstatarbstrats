@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
 """C101 preflight: fail-closed verification of the real C101 USDT-M price-only
-CROSS-SECTIONAL RAW-RETURN TURNING-POINT / RUN-LENGTH EXTREMITY feature cache
+SIGN-CONDITIONAL RETURN AUTOCORRELATION SHOCK MEAN REVERSION feature cache
 before the C101 runner sweeps the pre-registered 2592-config costed OOS grid.
 
 Verifies:
 - the 10 per-asset float32 .npz shards exist under
-  data/cache/campaign101_cross_sectional_raw_return_turning_point_runlength_
-  extremity_5m/ and every shard SHA256 + byte size matches the meta manifest;
-  each shard is under the 100 MB GitHub push limit and the total cache is under
+  data/cache/campaign101_sign_conditional_return_autocorrelation_5m/ and every
+  shard SHA256 + byte size matches the meta manifest;
+- each shard is under the 100 MB GitHub push limit and the total cache is under
   the 400 MB budget;
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
   315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C101 params
-  record the raw-return turning-point / run-length extremity family (tprate/
-  tprun/tpr_imb/tpr_big, 24 feature keys, 8 DEV signals, placebo seed
-  20261729, eps 1e-12, ZLB 2016 bars);
+  record the sign-conditional return autocorrelation family (ac1_pos/ac1_neg/
+  ac1_imb/ac1_abs, 24 feature keys, 8 DEV signals, placebo seed 20261729,
+  eps 1e-12, ZLB 2016 bars);
 - explicit REJECTION of stale/legacy lineages (legacy_c100 turning-point-rate,
   run_c100_turning_point_rate_shock_*, campaign290_ohlcv.pkl legacy panel,
   campaign98_*/campaign97_*/.../campaign90_* caches, C90/C91/C92/C93/C94/C95/
-  C96/C97/C98/C99 beta-neutral residual / moment / fractional-moment /
-  semivariance / covariance-eigenvalue / median-deviation keys, raw MDD /
-  running-peak / TWAP / detrend / kernel / bipower / sign-run / quote-volume
-  markers, and the excluded close_within_range / candlestick range-position C98
-  lineage): C101 must be price-only raw-return turning-point / run-length
-  extremity, not any prior family or stale lineage;
+  C96/C97/C98/C99/C100 beta-neutral residual / moment / fractional-moment /
+  semivariance / covariance-eigenvalue / median-deviation / turning-point-run-
+  length keys, raw MDD / running-peak / TWAP / detrend / kernel / bipower /
+  sign-run / quote-volume markers, and the excluded close_within_range / candlestick
+  range-position C98 lineage): C101 must be price-only raw-return sign-conditional
+  autocorrelation extremity, not any prior family or stale lineage;
 - every shard carries index_ms, strictly positive finite perp_close,
   log_price == log(perp_close) (float32 tolerance), finite log_return equal to
   log(close[t]/close[t-1]) with 0 at t=0, and exactly the 24 expected keys
@@ -36,9 +36,9 @@ Verifies:
   1e-6 rel), and the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
-  C101 source campaign/derivation and the turning-point / run-length family;
-- required scripts present: build_c100_*, c100_core,
-  run_c100_*_xsec_oos.py, selftest_c100.py, preflight_c100.py.
+  C101 source campaign/derivation and the sign-conditional autocorrelation family;
+- required scripts present: build_c101_*, c101_core,
+  run_c101_*_xsec_oos.py, selftest_c101.py, preflight_c101.py.
 
 Never fetches, imputes, resamples, or fabricates data.  Exit 0 iff ready:true.
 """
@@ -104,6 +104,7 @@ FORBIDDEN_MARKERS = (
     "fractional_moment",
     "eigenvalue", "dominant_mode", "cov_eigen",
     "turning_point_rate", "tprate_rate_shock",
+    "tprate", "tprun", "tpr_imb", "tpr_big",
 )
 
 
@@ -118,7 +119,7 @@ def sha256_bytes(b: bytes) -> str:
 def _params_ok(hp: dict) -> bool:
     blob = json.dumps(hp, default=str).lower()
     return (
-        hp.get("measure") == "price_only_cross_sectional_raw_return_turning_point_runlength_extremity_mean_reversion"
+        hp.get("measure") == "price_only_cross_sectional_raw_return_sign_conditional_return_autocorrelation_shock_mean_reversion"
         and int(hp.get("zlb_bars") or 0) == ZLB_BARS
         and int(hp.get("placebo_seed") or 0) == PLACEBO_SEED
         and abs(float(hp.get("xsd_eps") or -1) - XS_EPS) < 1e-300
@@ -128,9 +129,9 @@ def _params_ok(hp: dict) -> bool:
         and list(hp.get("signals_dev") or []) == list(SIGNALS_DEV)
         and list(hp.get("signals_placebo") or []) == list(SIGNALS_PLACEBO)
         and hp.get("placebo") == "runner_per_asset_iid_permute_of_finite_log_return"
-        and "turning-point" in blob and "run-length" in blob
+        and "sign-conditional" in blob and "autocorrelation" in blob
         and "extremity" in blob and "raw-return" in blob
-        and "tprate" in blob and "tprun" in blob and "tpr_imb" in blob and "tpr_big" in blob
+        and "ac1_pos" in blob and "ac1_neg" in blob and "ac1_imb" in blob and "ac1_abs" in blob
         and not any(f in blob for f in FORBIDDEN_MARKERS)
     )
 
@@ -229,7 +230,7 @@ def _shard_check(args: tuple) -> dict:
                         max_feat_diff = max(max_feat_diff,
                                             float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
                 warmup_report[k] = {
-                    "measure": measure, "lookback": L, "lag": 0,
+                    "measure": measure, "lookback": L, "lag": 1,
                     "expected_nan": expected_nan, "observed_nan": observed_nan,
                     "nan_fraction": round(observed_nan / n, 9),
                     "finite_fraction": round(float(np.isfinite(arr).mean()), 9),
@@ -311,7 +312,7 @@ def main() -> int:
         blocked.append("one or more C101 shards missing / sha or size mismatch / over push limit")
 
     # ---- meta flags / params / grid ----
-    hp = meta.get("c100_params", {}) or {}
+    hp = meta.get("c101_params", {}) or {}
     flags_ok = (
         meta.get("interval") == EXPECTED_INTERVAL
         and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
@@ -347,7 +348,7 @@ def main() -> int:
         "executed_fills": meta.get("executed_fills"),
         "storage": meta.get("storage"),
         "fields": meta.get("fields"),
-        "c100_params": hp,
+        "c101_params": hp,
         "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
         "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
         "under_push_limit": meta.get("under_push_limit"),
@@ -359,7 +360,7 @@ def main() -> int:
         blocked.append("C101 meta flags/interval/source/no-network/no-resample/"
                        "size/fields/params mismatch")
 
-    # ---- grid + per-symbol shards (recompute log_return + tp measures) ----
+    # ---- grid + per-symbol shards (recompute log_return + ac1 measures) ----
     symbols = list(meta.get("symbols") or [])
     n_grid = int(meta.get("n_grid_bars") or 0)
     grid_start = meta.get("grid_start_utc")
@@ -441,7 +442,7 @@ def main() -> int:
         "ok": bool(not bad_feat_keys),
     }
     if not checks["measure_recompute"]["ok"]:
-        blocked.append("C101 turning-point / run-length measure panels do not match fresh recomputation")
+        blocked.append("C101 sign-conditional autocorrelation measure panels do not match fresh recomputation")
 
     # ---- per-symbol shards (integrity/warmup/recompute) ----
     jobs = [(s, str(CACHE_DIR / f"{s}.npz"), shard_sha_meta.get(s),
@@ -473,9 +474,9 @@ def main() -> int:
                 "provenance_sha256": prov.get("provenance_sha256"),
                 "provenance_sha_ok": bool(prov_sha_ok),
                 "source_campaign": prov.get("campaign"),
-                "turning_point_family_recorded": ("turning-point" in prov_text
-                                                  and "run-length" in prov_text
-                                                  and "extremity" in prov_text),
+                "sign_conditional_family_recorded": ("sign-conditional" in prov_text
+                                                     and "autocorrelation" in prov_text
+                                                     and "extremity" in prov_text),
                 "ok": bool(meta_sha_ok and prov_sha_ok),
             })
         except Exception as exc:  # noqa: BLE001
@@ -483,16 +484,16 @@ def main() -> int:
     checks["provenance"] = prov_detail
     if not prov_detail.get("ok"):
         blocked.append("C101 panel provenance json missing / sha mismatch")
-    if not prov_detail.get("turning_point_family_recorded"):
-        blocked.append("C101 provenance does not record the turning-point / run-length extremity family")
+    if not prov_detail.get("sign_conditional_family_recorded"):
+        blocked.append("C101 provenance does not record the sign-conditional autocorrelation extremity family")
 
     # ---- required scripts present ----
     required = [
-        "scripts/build_c100_price_only_cross_sectional_raw_return_turning_point_runlength_extremity_features.py",
+        "scripts/build_c101_sign_conditional_return_autocorrelation_features.py",
         "scripts/c101_sign_conditional_return_autocorrelation_core.py",
-        "scripts/run_c100_price_only_cross_sectional_raw_return_turning_point_runlength_extremity_xsec_oos.py",
-        "scripts/selftest_c100.py",
-        "scripts/preflight_c100.py",
+        "scripts/run_c101_sign_conditional_return_autocorrelation_xsec_oos.py",
+        "scripts/selftest_c101.py",
+        "scripts/preflight_c101.py",
     ]
     script_checks = {rel: (ROOT / rel).exists() for rel in required}
     checks["scripts"] = {"required": required, "ok": all(script_checks.values()),
@@ -506,7 +507,7 @@ def main() -> int:
         "real_data_only": True,
         "fabricated_data": False,
         "executed_fills": False,
-        "campaign": 100,
+        "campaign": 101,
         "part": "preflight",
         "checks": checks,
         "blocked_reasons": blocked,

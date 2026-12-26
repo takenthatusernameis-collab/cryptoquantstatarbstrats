@@ -1,48 +1,39 @@
 #!/usr/bin/env python3
 """C101 -- rigorous costed out-of-sample test of the price-only CROSS-SECTIONAL
-RAW-RETURN TURNING-POINT / RUN-LENGTH EXTREMITY mean-reversion family on 10
+SIGN-CONDITIONAL RETURN AUTOCORRELATION SHOCK MEAN REVERSION family on 10
 USDT-M linear perp assets at native 5m (2592 pre-registered configs).
 
-GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C99)
+GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C100)
 ------------------------------------------------------------------------
-C101 trades causal RAW-RETURN turning-point / constant-sign run-length extremity
-shocks on the real 10-asset 5m perp panel.  For each asset i and evaluation bar
-t:
+C101 trades causal RAW-RETURN sign-conditional autocorrelation extremity shocks
+on the real 10-asset 5m perp panel.  For each asset i and evaluation bar t:
 
     r_i[t] = log(close_i[t]) - log(close_i[t-1])             (causal, real)
     r[0] = 0
 
 NO beta, NO market hedge, NO residual (distinct from C90/C91/C92 beta-neutral
-residual families and C93-C99 own-return moment/fractional-moment /
-covariance-eigenvalue families).  Per lookback L in {60,120,240,480,960,1920}
-and trailing window [t-L+1, t]:
+residual families and C93-C100 own-return moment/fractional-moment /
+covariance-eigenvalue / turning-point-run-length families).  Per lookback L in
+{60,120,240,480,960,1920} and trailing window [t-L+1, t], for lag k=1, pairs
+(r_{u-1}, r_u) for u in [t-L+2, t] with both finite:
 
-    s_i[t]   = sign(r_i[t]) in {-1,0,+1}  (0 for zero/NaN return)
-    sc_i[t]  = 1{s_i[t] != s_i[t-1] and both finite}, sc[0]=0
-               (causal turning point / return sign reversal)
-    l_i[t]   = l_i[t-1]+1 if s_i[t]==s_i[t-1]!=0 else 1
-               (causal constant-sign run length, l[0]=1)
+    ac1_pos = Pearson corr(r_{u-1}, r_u) over pairs with s_u = +1
+    ac1_neg = Pearson corr(r_{u-1}, r_u) over pairs with s_u = -1
+    ac1_imb = ac1_pos - ac1_neg
+    ac1_abs = (|ac1_pos| + |ac1_neg|) / 2
 
-Four measures {tprate, tprun, tpr_imb, tpr_big}, all over the window:
-    tprate  = mean(sc over window)                  (turning-point density /
-                                                       choppiness)
-    tprun   = n_ret / (1 + sum sc over window)       (mean constant-sign run
-                                                       length / persistence)
-    tpr_imb = sc_rate(recent half) - sc_rate(older half)
-                                                       (reversal acceleration/
-                                                       deceleration)
-    tpr_big = frac of sign changes with |r_i| >= median|r| in window
-               (large-reversal intensity; 0.0 when no sign change so the measure
-               is finite for t>=L-1)
-
-(all NaN for t<L-1; finite for t>=L-1; no interior/gap NaN on the gap-free real
-panel).  Higher measure => fade extremity (SHORT high-measure / LONG low-measure,
-dollar-neutral).  Per bar, each measure is z-scored cross-sectionally across the
-10 assets, then a causal trailing z over ZLB=2016 bars (168h at 5m) forms the
-signal; NaN-score bars are flat.  Eight DEV signals = 4 measures x {real,
+s_i[t] = sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return).  If fewer than 2
+valid pairs or zero variance in either series, the affected measure is set to
+0.0 so every measure is finite for t>=L-1 with NaN only for t<L-1 (no
+interior/gap NaN).  Higher measure => fade extremity (SHORT high-measure /
+LONG low-measure, dollar-neutral): positive serial correlation (momentum) is
+faded, and the up/down sign-conditional imbalance is faded in its sign.
+Per bar, each measure is z-scored cross-sectionally across the 10 assets, then
+a causal trailing z over ZLB=2016 bars (168h at 5m) forms the signal;
+NaN-score bars are flat.  Eight DEV signals = 4 measures x {real,
 iid-permuted-placebo}; the placebo is a per-asset iid permutation of the finite
 r_i (seed 20261729, per-asset offsets) preserving each asset's marginal while
-destroying serial sign/reversal/run-length structure; the runner recomputes the
+destroying serial sign/autocorrelation structure; the runner recomputes the
 placebo measure panels from the iid-permuted raw returns.  Rebalanced every H
 bars, positions shifted t -> t+1 (causal), single-leg dollar-neutral perp PnL,
 costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).
@@ -59,23 +50,24 @@ otherwise formal negative.  No in-sample tuning, no threshold weakening, no
 fabricated data/proxies.  Price-only (perp_close), volume-free, no
 network/resampling.
 
-DIFFERS FROM C90-C99 (genuinely different transform/mechanic):
+DIFFERS FROM C90-C100 (genuinely different transform/mechanic):
 C93 = RAW returns realized-semivariance ASYMMETRY (2nd moment: mean of r^2 by
 sign); C94 = signed third moment; C95 = signed fourth moment; C96 = fractional
 moment p=1.5; C97 = signed fractional moment p=0.5; C98 = cross-sectional
 median/MAD deviation of raw returns; C99 = raw-return covariance-eigenvalue
-dominant-mode loading extremity.  C101 uses causal return-SIGN / RUN-LENGTH /
-TURNING-POINT statistics (no covariance eigen-decomposition, no moment power, no
-median/MAD deviation, no sign-split moment, no beta, no residual, no volume).
-C90/C91/C92 are beta-neutral residual families; C89 is a scalar return-
-correlation regime; the LEGACY C101 Turning-Point-Rate family is a single
-tprate-style measure on the old 26208-bar campaign290 panel and is a SEPARATE
-excluded lineage -- not this four-measure run-length family on the C70 panel.
-Legacy C93 Permutation Entropy, C94 SampEn, C96 rank-autocorr, campaign290 spot
-panel, legacy_c98_*/legacy_c99_*/legacy_c100_*, and the EXCLUDED legacy
-close_within_range/candlestick range-position C98 lineage -- NOT C101.  NOT the
-excluded entropy/vol/autocorr/sign/two-sample JSD-Wasserstein-Fisher/RQA-LZC-path-
-sig/HFD/corr-dim/OPTE/volume stats/fractal-Hurst-DFA-DMA/copula-tail-dep/
+dominant-mode loading extremity; C100 = raw-return turning-point / constant-sign
+run-length extremity.  C101 uses causal return-SIGN-CONDITIONAL AUTOCORRELATION
+(no covariance eigen-decomposition, no moment power, no median/MAD deviation,
+no turning-point/run-length statistic, no sign-split moment, no beta, no
+residual, no volume).  C90/C91/C92 are beta-neutral residual families; C89 is
+a scalar return-correlation regime; the LEGACY C101 return-moments/extremes
+family is a stale excluded lineage on the old 26208-bar campaign290 panel --
+NOT this sign-conditional autocorrelation family on the C70 panel.  Legacy C93
+Permutation Entropy, C94 SampEn, C96 rank-autocorr, campaign290 spot panel,
+legacy_c98_*/legacy_c99_*/legacy_c100_*, and the EXCLUDED legacy close_within_range/
+candlestick range-position C98 lineage -- NOT C101.  NOT the excluded
+entropy/vol/autocorr/sign/two-sample JSD-Wasserstein-Fisher/RQA-LZC-path-sig/
+HFD/corr-dim/OPTE/volume stats/fractal-Hurst-DFA-DMA/copula-tail-dep/
 realized-semivariance-asymmetry/candlestick range-position lineages.
 """
 from __future__ import annotations
@@ -99,7 +91,7 @@ cache_dir = ROOT / "data" / "cache"
 CACHE_DIR = cache_dir / "campaign101_sign_conditional_return_autocorrelation_5m"
 CACHE_META = cache_dir / "campaign101_sign_conditional_return_autocorrelation_5m.meta.json"
 CACHE_PROV = cache_dir / "campaign101_sign_conditional_return_autocorrelation_5m.provenance.json"
-METRICS_CACHE = cache_dir / "campaign101_price_only_cross_sectional_raw_return_turning_point_runlength_extremity_metrics.npz"
+METRICS_CACHE = cache_dir / "campaign101_price_only_cross_sectional_raw_return_sign_conditional_return_autocorrelation_shock_mean_reversion_metrics.npz"
 
 MEASURES = core.MEASURES
 SIGNALS = core.SIGNALS
@@ -221,7 +213,7 @@ def _feat_close(arr: np.ndarray, ref_arr: np.ndarray) -> bool:
 
 def load_panel():
     """Load and verify the real C101 panel: recompute log_return from perp_close
-    and the 24 turning-point / run-length measure panels via
+    and the 24 sign-conditional autocorrelation measure panels via
     core.ac1_measures_from_r, then return the score inputs."""
     if not CACHE_META.exists():
         raise SystemExit(f"FATAL: C101 panel meta missing: {CACHE_META}")
@@ -271,7 +263,7 @@ def load_panel():
         log_return[i] = lr
         for k in _FEATURE_KEYS:
             feats[k][i] = f[k]
-    # fresh causal log_return and turning-point / run-length measures from the stored perp_close
+    # fresh causal log_return and sign-conditional autocorrelation measures from the stored perp_close
     pc_mat = np.empty_like(log_return)
     for i, s in enumerate(symbols):
         with np.load(CACHE_DIR / f"{s}.npz") as z:
@@ -304,7 +296,7 @@ def load_panel():
     # _feat_close checks above are authoritative for float32 outliers.
     print(f"[C101] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
           f"{meta['grid_start_utc']} .. {meta['grid_end_utc']}", flush=True)
-    print(f"[C101] verified log_return/turning-point-run-length recompute "
+    print(f"[C101] verified log_return/sign-conditional-autocorrelation recompute "
           f"(max diffs {lr_diff:.2e}/{max_feat_diff:.2e})", flush=True)
     return meta, symbols, log_return, feats
 
@@ -322,8 +314,8 @@ def _score_panel(panel: np.ndarray) -> np.ndarray:
 
 def build_real_scores(feats: dict) -> dict:
     """{(signal, L): (n_assets,T) float32 trailing-z score} for the 4 real
-    turning-point / run-length measures x 6 lookbacks, from the stored measure
-    panels."""
+    sign-conditional autocorrelation measures x 6 lookbacks, from the stored
+    measure panels."""
     scores: dict = {}
     for m in MEASURES:
         for L in LOOKBACKS:
@@ -335,8 +327,8 @@ def build_real_scores(feats: dict) -> dict:
 
 
 def build_placebo_scores(log_return: np.ndarray, n_workers: int = 4) -> dict:
-    """Per-asset iid-permuted-placebo turning-point / run-length scores (24
-    panels), computed from an iid-permuted raw-return matrix (seed 20261729,
+    """Per-asset iid-permuted-placebo sign-conditional autocorrelation scores
+    (24 panels), computed from an iid-permuted raw-return matrix (seed 20261729,
     per-asset offsets): same measure formulas, then causal trailing z per row."""
     del n_workers  # matrix-based; parallelism not applicable
     plr = core._iid_permuted_matrix(log_return, PLACEBO_SEED)
@@ -382,8 +374,8 @@ def get_gross_turn(scores: dict, log_ret: np.ndarray, frac: float, signal: str,
 def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     # test-only flags must not overwrite real evidence paths
     if max_bars or no_write:
-        out_metrics = Path("/tmp/c100_test_metrics.npz")
-        out_reports = Path("/tmp/c100_test_reports")
+        out_metrics = Path("/tmp/c101_test_metrics.npz")
+        out_reports = Path("/tmp/c101_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
     else:
         out_metrics = METRICS_CACHE
@@ -637,18 +629,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 100, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
+            "campaign": 101, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
             "n_dev_signals": len(REAL_SIGNALS), "n_placebo_signals": len(PLACEBO_SIGNALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None
                            for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 100, "family": FAMILY, "ts": ts,
+            "campaign": 101, "family": FAMILY, "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 100, "family": FAMILY, "ts": ts,
+            "campaign": 101, "family": FAMILY, "ts": ts,
             "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
             "n_survive_both": n_survive_both,
             "dominant_signal": dominant_sig, "dominant_share": float(dominant_share),
@@ -663,12 +655,12 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices": aggregate_slices,
         }),
         ("verdict", {
-            "campaign": 100, "family": FAMILY, "ts": ts, "verdict": verdict,
+            "campaign": 101, "family": FAMILY, "ts": ts, "verdict": verdict,
             "oos_edge_proven": bool(oos_edge_proven),
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 100, "family": FAMILY, "ts": ts,
+            "campaign": 101, "family": FAMILY, "ts": ts,
             "holm": n_survive_holm, "bh": n_survive_bh, "both": n_survive_both,
             "stability_pass": stability_pass, "mde_pass": mde_pass,
             "attribution_ok": attribution_ok, "exposure": bool(any_exposure),
@@ -679,28 +671,28 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         }),
     ]
     for name, data in reports_to_write:
-        (out_reports / f"campaign101_price_only_cross_sectional_raw_return_turning_point_runlength_extremity_{name}_{ts}.json").write_text(
+        (out_reports / f"campaign101_price_only_cross_sectional_raw_return_sign_conditional_return_autocorrelation_shock_mean_reversion_{name}_{ts}.json").write_text(
             json.dumps(data, indent=2, default=core.jdefault) + "\n")
 
     # ---- consolidated artifact
     artifact = {
-        "campaign": 100,
+        "campaign": 101,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Raw-Return Turning-Point / Run-Length Extremity "
+        "hypothesis": "Cross-Sectional Sign-Conditional Return Autocorrelation Shock "
                       "Mean Reversion "
-                      "(tprate/tprun/tpr_imb/tpr_big: causal return-sign turning-point "
-                      "density, constant-sign run-length persistence, recent-vs-older "
-                      "reversal imbalance, and large-reversal intensity of the raw "
-                      "asset log-returns) Mean Reversion",
+                      "(ac1_pos/ac1_neg/ac1_imb/ac1_abs: causal sign-conditional return "
+                      "autocorrelation of raw asset log-returns, with positive serial "
+                      "correlation and up/down sign-conditional imbalance faded) Mean "
+                      "Reversion",
         "family": FAMILY,
-        "tool": "scripts/run_c100_price_only_cross_sectional_raw_return_turning_point_runlength_extremity_xsec_oos.py",
+        "tool": "scripts/run_c101_sign_conditional_return_autocorrelation_xsec_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
         "no_proxies_labeled_real": True,
         "edge_rule_pre_stated": ("oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices "
-                                "OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; "
-                                "else false."),
+                                 "OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; "
+                                 "else false."),
         "config": {
             "ZLB_BARS": ZLB_BARS, "FRAC": FRAC, "WF_TRAIN_M": TRAIN_M,
             "WF_TEST_M": TEST_M, "WF_ROLL_M": ROLL_M,
@@ -717,26 +709,24 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C97": "raw returns signed fractional-moment asymmetry p=0.5",
             "C98": "cross-sectional median/MAD deviation of raw returns",
             "C99": "raw returns covariance-eigenvalue dominant-mode loading extremity",
+            "C100": "raw returns turning-point / constant-sign run-length extremity",
             "C90": "beta-neutral residual drawdown depth/duration/trough/asym (level S, not vol)",
             "C91": "beta-neutral residual full up/down vol risk reversal",
             "C92": "beta-neutral residual thresholded (2.5-sigma) tail/jump convexity",
             "C89": "cross-sectional return-correlation regime (scalar)",
             "C151": "non-beta idio vol",
-            "C409": "beta-adjusted residual vol/skew (stale pre-current 1296-config lineage)",
-            "C284": "Kalman dynamic-hedge-ratio pairs (old spot pairs)",
-            "note": "C101 is a causal PRICE-ONLY RAW-RETURN turning-point / constant-sign "
-                    "run-length extremity (SHORT high-measure / LONG low-measure; no sign "
-                    "split moment, no power, no covariance eigen-decomposition, no beta, "
-                    "no residual, no median/MAD deviation) cross-sectional mean-reversion "
-                    "on the current 10x315648 perp_close panel, 2592 configs; none of the "
-                    "prior transforms is a raw-return turning-point/run-length extremity "
-                    "xsec mean-reversion shock. The LEGACY C101 Turning-Point-Rate family "
-                    "(single tprate-style, old 26208-bar campaign290 panel) is a SEPARATE "
-                    "excluded lineage.",
+            "note": "C101 is a causal PRICE-ONLY RAW-RETURN sign-conditional autocorrelation "
+                    "extremity (SHORT high-measure / LONG low-measure; no sign-split moment, "
+                    "no power, no covariance eigen-decomposition, no turning-point/run-length "
+                    "statistic, no beta, no residual, no median/MAD deviation) cross-sectional "
+                    "mean-reversion on the current 10x315648 perp_close panel, 2592 configs; "
+                    "none of the prior transforms is a raw-return sign-conditional autocorrelation "
+                    "xsec mean-reversion shock. The LEGACY C101 return-moments/extremes family "
+                    "(stale 26208-bar campaign290 panel lineage) is a SEPARATE excluded lineage.",
         },
-        "measure_identity": ("tprate/tprun/tpr_imb/tpr_big are four distinct causal "
-                            "turning-point / run-length transforms of the raw returns; "
-                            "none is an algebraic duplicate of another"),
+        "measure_identity": ("ac1_pos/ac1_neg/ac1_imb/ac1_abs are four distinct causal "
+                            "sign-conditional return-autocorrelation transforms of the raw "
+                            "returns; none is an algebraic duplicate of another"),
         "data": {
             "assets": list(symbols),
             "n_assets": int(n_assets),
@@ -760,7 +750,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         "verdict": verdict,
         "metrics_sha256": core.sha256_file(out_metrics),
     }
-    artifact_path = out_reports / f"real_price_only_cross_sectional_raw_return_turning_point_runlength_extremity_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_price_only_cross_sectional_raw_return_sign_conditional_return_autocorrelation_shock_mean_reversion_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=core.jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -768,7 +758,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         artifact_rel = str(artifact_path)
 
     summary = {
-        "campaign": 100,
+        "campaign": 101,
         "family": FAMILY,
         "ts": ts,
         "verdict": verdict,
