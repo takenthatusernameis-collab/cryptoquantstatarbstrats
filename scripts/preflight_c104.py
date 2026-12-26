@@ -27,9 +27,10 @@ Verifies:
   (campaign101_, campaign102_, ac1_pos, ac1_neg, ac1_imb, ac1_abs,
   ac1_prev_up, ac1_prev_down, ac1_prev_imb, ac1_prev_abs, current-sign /
   previous-sign return-autocorrelation conditioning): C104 must be price-only
-  raw-return sign-count-imbalance extremity (P(sign flip | prev sign)),
-  not C101's current-sign conditioning, not C102's previous-sign return-value
-  autocorrelation, nor any prior family or stale lineage;
+  raw-return bar-count sign-imbalance extremity (n_up/n_down shares and net
+  imbalance over the trailing window), not C101's current-sign conditioning,
+  not C102's previous-sign return-value autocorrelation, not a conditional
+  sign-transition probability, nor any prior family or stale lineage;
 - every shard carries index_ms, strictly positive finite perp_close,
   log_price == log(perp_close) (float32 tolerance), finite log_return equal to
   log(close[t]/close[t-1]) with 0 at t=0, and exactly the 24 expected keys
@@ -140,7 +141,9 @@ def _params_ok(hp: dict) -> bool:
         and list(hp.get("signals_dev") or []) == list(SIGNALS_DEV)
         and list(hp.get("signals_placebo") or []) == list(SIGNALS_PLACEBO)
         and hp.get("placebo") == "runner_per_asset_iid_permute_of_finite_log_return"
-        and "sign-reversal" in blob and "probability" in blob
+        and "bar-count" in blob and "imbalance" in blob
+        and "n_up" in blob and "n_down" in blob
+        and "P(s_u" not in blob and "P(sign flip" not in blob
         and "extremity" in blob and "raw-return" in blob
         and "sci_up_share" in blob and "sci_down_share" in blob and "sci_imb" in blob and "sci_abs_imb" in blob
         and not any(f in blob for f in FORBIDDEN_MARKERS)
@@ -485,8 +488,10 @@ def main() -> int:
                 "provenance_sha256": prov.get("provenance_sha256"),
                 "provenance_sha_ok": bool(prov_sha_ok),
                 "source_campaign": prov.get("campaign"),
-                "sign_count_imbalance_family_recorded": ("sign-reversal" in prov_text
-                                                                and "probability" in prov_text
+                "sign_count_imbalance_family_recorded": ("bar-count" in prov_text
+                                                                and "imbalance" in prov_text
+                                                                and "n_up" in prov_text
+                                                                and "n_down" in prov_text
                                                                 and "extremity" in prov_text),
                 "ok": bool(meta_sha_ok and prov_sha_ok),
             })

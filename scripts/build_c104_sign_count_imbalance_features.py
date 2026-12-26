@@ -170,7 +170,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 103:
+    if int(meta.get("campaign") or 0) != 104:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -432,23 +432,23 @@ def build_panel(force: bool = False) -> dict:
         "n_buckets_tod_dow": core.N_BUCKETS,
         "c104_params": {
             "measure": "price_only_cross_sectional_raw_return_sign_count_imbalance_shock_mean_reversion",
-            "universe": "per-asset causal raw-return sign-count-imbalance "
-                        "extremity (SHORT high-measure / LONG low-measure; no beta, "
+            "universe": "per-asset causal raw-return bar-count sign-imbalance "
+                        "extremity (n_up/n_down shares and net imbalance over the "
+                        "trailing window; SHORT high-measure / LONG low-measure; no beta, "
                         "no residual, no moment power, no median/MAD deviation, no "
                         "turning-point/run-length statistic, no return-value "
-                        "autocorrelation)",
+                        "autocorrelation, not a conditional sign-transition probability)",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); "
                                      "0 at t=0; real, price-only, volume-free",
             "beta": "none (raw returns, no market hedge, no residual)",
             "sign_state": "s_i[t]=sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return)",
             "measure_definitions": {
-                "sci_up_share": "P(s_u=-1 | s_{u-1}=+1) over pairs in [t-L+2,t] with both "
-                          "finite and s_{u-1} != 0",
-                "sci_down_share": "P(s_u=+1 | s_{u-1}=-1) over pairs in [t-L+2,t] with both "
-                            "finite and s_{u-1} != 0",
-                "sci_imb": "sci_up_share - sci_down_share",
-                "sci_abs_imb": "P(s_u != s_{u-1}) over pairs in [t-L+2,t] with both "
-                            "finite and s_{u-1} != 0",
+                "sci_up_share": "n_up / denom over trailing window [t-L+1,t] "
+                          "with n_up=#bars r>0 and denom=#bars r!=0 (finite)",
+                "sci_down_share": "n_down / denom over trailing window [t-L+1,t] "
+                            "with n_down=#bars r<0 and denom=#bars r!=0 (finite)",
+                "sci_imb": "(n_up - n_down) / denom",
+                "sci_abs_imb": "abs(sci_imb)",
             },
             "lookbacks": list(LOOKBACKS),
             "warmup_bars": 0,
@@ -461,8 +461,8 @@ def build_panel(force: bool = False) -> dict:
             "placebo_seed": PLACEBO_SEED,
             "xsd_eps": XS_EPS,
             "placebo": "runner_per_asset_iid_permute_of_finite_log_return",
-            "standardization": "runner per-bar cross-sectional z of each sign-reversal-"
-                               "probability measure across the 10 assets, then causal "
+            "standardization": "runner per-bar cross-sectional z of each sign-count-"
+                               "imbalance measure across the 10 assets, then causal "
                                "trailing z over ZLB_BARS=2016 (168h at 5m); eight DEV "
                                "signals (4 measures x dev/placebo); rank-based "
                                "cross-sectional tercile positions; fade short top/long "
@@ -475,8 +475,9 @@ def build_panel(force: bool = False) -> dict:
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
             "t=0; 24 causal sign-count-imbalance measure arrays (4 measures x 6 "
             "lookbacks) float32, NaN only for t<L-1; sci_up_share/sci_down_share/sci_imb/sci_abs_imb are "
-            "per-asset causal sign-count-imbalance extremity measures (sign-transition "
-            "probability conditioned on the previous sign, not return-value autocorrelation). "
+            "per-asset causal bar-count sign-imbalance extremity measures "
+            "(n_up/n_down shares and net imbalance over the trailing window, not a "
+            "conditional sign-transition probability and not return-value autocorrelation). "
             "Runner applies a per-bar cross-sectional z across the 10 assets and a causal "
             "trailing z over ZLB_BARS=2016 (168h at 5m), then builds real + "
             "iid-permuted-placebo signals (seed 20261732), eight DEV signals, and runs the "
@@ -507,10 +508,11 @@ def build_panel(force: bool = False) -> dict:
                 "Computes 24 causal sign-count-imbalance extremity measure arrays per asset "
                 "(4 measures x 6 lookbacks) using only perp_close (price-only, volume-free), "
                 "no network, no fabrication, no resampling. sci_up_share/sci_down_share/sci_imb/sci_abs_imb "
-                "are per-asset causal sign-count-imbalance extremity measures "
-                "(sign-transition probability conditioned on the previous sign); implemented "
-                "literally. Placebo is runner-side recomputation from an iid-permuted raw-return "
-                "matrix (seed 20261732) with per-bar cross-sectional z and the same trailing z.",
+                "are per-asset causal bar-count sign-imbalance extremity measures "
+                "(n_up/n_down shares and net imbalance over the trailing window); implemented "
+                "literally, not a conditional sign-transition probability. Placebo is runner-side "
+                "recomputation from an iid-permuted raw-return matrix (seed 20261732) with "
+                "per-bar cross-sectional z and the same trailing z.",
         "interval": "5m",
         "bar_ms": BAR_MS,
         "window_start_month": WINDOW_START,

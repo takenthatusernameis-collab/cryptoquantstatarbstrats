@@ -251,7 +251,8 @@ def _sci_counts_for_window(r: np.ndarray, L: int) -> dict:
         cnt_p = np.concatenate([np.zeros((n_assets, 1)), cnt], axis=1)
         t_vals = np.arange(L - 1, T)
         a_vals = t_vals - L + 1
-        return cnt_p[:, t_vals] - cnt_p[:, a_vals]
+        # inclusive window [t-L+1, t]: cnt_p[:, t+1] - cnt_p[:, t-L+1]
+        return cnt_p[:, t_vals + 1] - cnt_p[:, a_vals]
 
     if T < L:
         empty = np.full((n_assets, 0), np.nan, dtype=np.float64)

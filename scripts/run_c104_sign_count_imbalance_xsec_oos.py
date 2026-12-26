@@ -15,21 +15,21 @@ NO beta, NO market hedge, NO residual (distinct from C90/C91/C92 beta-neutral
 residual families and C93-C102 own-return moment/fractional-moment /
 covariance-eigenvalue / turning-point-run-length / sign-conditional-autocorrelation
 families).  s_i[t] = sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return).  Per
-lookback L in {60,120,240,480,960,1920} and trailing window [t-L+1, t], for
-consecutive pairs (r_{u-1}, r_u) for u in [t-L+2, t] with both finite and
-s_{u-1} != 0:
+lookback L in {60,120,240,480,960,1920} and trailing window [t-L+1, t]
+(t>=L-1): n_up = #bars with r>0 (finite), n_down = #bars with r<0 (finite),
+denom = n_up+n_down:
 
-    sci_up_share   = P(s_u = -1 | s_{u-1} = +1)   (up bar followed by down bar)
-    sci_down_share = P(s_u = +1 | s_{u-1} = -1)   (down bar followed by up bar)
-    sci_imb  = sci_up_share - sci_down_share            (reversal imbalance)
-    sci_abs_imb = P(s_u != s_{u-1})            (overall sign-change rate)
+    sci_up_share   = n_up / denom
+    sci_down_share = n_down / denom
+    sci_imb  = (n_up - n_down) / denom
+    sci_abs_imb = |sci_imb|
 
-If fewer than 2 valid pairs or a conditioning count is 0, the affected measure
-is set to 0.0 so every measure is finite for t>=L-1 with NaN only for t<L-1
+If denom == 0 (no signed bars in the window), the affected measure is set to
+0.0 so every measure is finite for t>=L-1 with NaN only for t<L-1
 (no interior/gap NaN).  Higher measure => fade extremity (SHORT high-measure /
-LONG low-measure, dollar-neutral): an up bar followed by a down bar (sci_up_share)
-signals mean reversion after strength => SHORT; the up/down reversal imbalance
-(sci_imb) is faded in its sign.  Per bar, each measure is z-scored
+LONG low-measure, dollar-neutral): a strong up-count imbalance (sci_imb>0) is
+faded SHORT, a down-count imbalance faded LONG, and the absolute imbalance
+(sci_abs_imb) is faded as magnitude.  Per bar, each measure is z-scored
 cross-sectionally across the 10 assets, then a causal trailing z over
 ZLB=2016 bars (168h at 5m) forms the signal; NaN-score bars are flat.  Eight
 DEV signals = 4 measures x {real, iid-permuted-placebo}; the placebo is a
@@ -61,12 +61,13 @@ dominant-mode loading extremity; C100 = raw-return turning-point / constant-sign
 run-length extremity; C101 = raw-return SIGN-CONDITIONED autocorrelation
 conditioned on the CURRENT bar's sign s_u (Pearson corr of r_{u-1}, r_u);
 C102 = raw-return SIGN-CONDITIONED autocorrelation conditioned on the PREVIOUS
-bar's sign s_{u-1}.  C104 is NOT autocorrelation of return VALUES: it is a
-SIGN-REVERSAL (binary Markov transition) PROBABILITY conditioned on the previous
-sign (P(sign flip | prev sign)), a different statistic (binary transition
-probability vs real-valued return correlation).  C61/C141 measure SIGN RUN-
-LENGTH (duration of constant-sign runs); C104 measures a PER-STEP sign-
-transition probability (flip likelihood), not a run duration.  C90/C91/C92 are
+bar's sign s_{u-1}.  C104 is NOT autocorrelation of return VALUES and NOT a conditional
+transition probability: it is a BAR-COUNT SIGN IMBALANCE (n_up vs n_down over
+the trailing window), a different statistic (unconditional bar-count shares/imbalance
+vs real-valued return correlation or a sign-flip probability).  C61/C141
+measure SIGN RUN-LENGTH (duration of constant-sign runs); C104 measures a NET
+BAR-COUNT IMBALANCE over a window, not a run duration and not a per-step
+transition probability.  C90/C91/C92 are
 beta-neutral residual families; C89 is a scalar return-correlation regime; the
 LEGACY C101 return-moments/extremes family is a stale excluded lineage on the
 old 26208-bar campaign290 panel -- NOT this sign-count-imbalance family on
@@ -686,11 +687,10 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     artifact = {
         "campaign": 104,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Sign-Reversal-Probability Shock Mean Reversion "
-                      "(sci_up_share/sci_down_share/sci_imb/sci_abs_imb: causal sign-reversal probability "
-                      "of raw asset log-returns, with the sign-transition probability "
-                      "conditioned on the previous bar's sign and up/down reversal "
-                      "imbalance faded) Mean Reversion",
+        "hypothesis": "Cross-Sectional Sign-Count-Imbalance Shock Mean Reversion "
+                      "(sci_up_share/sci_down_share/sci_imb/sci_abs_imb: causal bar-count "
+                      "n_up/n_down shares and net imbalance over the trailing window of "
+                      "raw asset log-returns, faded as extremity) Mean Reversion",
         "family": FAMILY,
         "tool": "scripts/run_c104_sign_count_imbalance_xsec_oos.py",
         "fail_closed": True,
@@ -724,10 +724,12 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C92": "beta-neutral residual thresholded (2.5-sigma) tail/jump convexity",
             "C89": "cross-sectional return-correlation regime (scalar)",
             "note": "C104 is a causal PRICE-ONLY RAW-RETURN sign-count-imbalance "
-                    "extremity (conditioned on s_{u-1}, P(sign flip | prev sign); SHORT high-measure "
-                    "/ LONG low-measure; no return-value autocorrelation, no sign-split moment, no power, "
-                    "no covariance eigen-decomposition, no turning-point/run-length statistic, no beta, "
-                    "no residual, no median/MAD deviation) cross-sectional mean-reversion on the current "
+                    "extremity (bar-count n_up/n_down shares and net imbalance over the "
+                    "trailing window; SHORT high-measure / LONG low-measure; not a "
+                    "conditional sign-transition probability; no return-value autocorrelation, "
+                    "no sign-split moment, no power, no covariance eigen-decomposition, "
+                    "no turning-point/run-length statistic, no beta, no residual, no "
+                    "median/MAD deviation) cross-sectional mean-reversion on the current "
                     "10x315648 perp_close panel, 2592 configs; none of the prior transforms is a "
                     "raw-return sign-count-imbalance xsec mean-reversion shock. The LEGACY C101 "
                     "return-moments/extremes family (stale 26208-bar campaign290 panel lineage) is a "

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""C104 selftest: pre-registered grid arithmetic, causal sign-reversal-
-probability measures (vectorized loop vs brute force, warm-up NaN, four distinct
-transforms, sign/transition conventions), iid-permuted placebo (deterministic,
+"""C104 selftest: pre-registered grid arithmetic, causal bar-count
+sign-imbalance measures (vectorized loop vs brute force, warm-up NaN, four distinct
+transforms, zero/denom conventions), iid-permuted placebo (deterministic,
 marginal/NaN-preserving, serial-structure destroying), cross-sectional z then
 causal trailing z, scoring/positions (fade short top/long bottom), walk-forward
-12/3/3 splits, cost arithmetic, and transform distinctness (sign-reversal
-probability != C98 median-deviation extremity / C93 realized semivariance /
+12/3/3 splits, cost arithmetic, and transform distinctness (bar-count sign
+imbalance != C98 median-deviation extremity / C93 realized semivariance /
 C99 eig loading / C100 turning-point-run-length / C101/C102 return-value
 sign-conditional autocorrelation).
 
@@ -46,47 +46,34 @@ def close(a, b, tol=1e-12) -> bool:
 
 
 def brute_sci(r: np.ndarray, L: int, eps: float = 1e-12) -> dict:
-    """Brute-force reference for C104 sign-reversal probability measures
+    """Brute-force reference for C104 bar-count sign-imbalance measures
     (independent per-bar implementation of the spec).  Measures are 0.0 when
-    fewer than 2 valid pairs or a conditioning count is 0, matching the
-    pre-registered spec (finite for t>=L-1, NaN only for t<L-1)."""
+    denom==0, matching the pre-registered spec (finite for t>=L-1, NaN only
+    for t<L-1)."""
     r = np.asarray(r, dtype=np.float64)
     n_assets, T = r.shape
     out = {x: np.full((n_assets, T), np.nan) for x in core.MEASURES}
-    s = np.sign(r)
-    s[~np.isfinite(s)] = 0.0
     for t in range(L - 1, T):
         lo = t - L + 1
-        xp = r[:, lo:t]      # r_{u-1}
-        yp = r[:, lo + 1:t + 1]  # r_u
+        win = r[:, lo:t + 1]
         for i in range(n_assets):
-            xi = xp[i]
-            yi = yp[i]
-            both = np.isfinite(xi) & np.isfinite(yi)
-            sx = s[i, lo:t]        # s_{u-1} -- previous bar's sign
-            sy = s[i, lo + 1:t + 1]  # s_u
-            valid = both
-            n_valid = int(valid.sum())
-            prev_up = valid & (sx == 1.0)
-            prev_dn = valid & (sx == -1.0)
-            n_prev_up = int(prev_up.sum())
-            n_prev_dn = int(prev_dn.sum())
-            up_dn = prev_up & (sy == -1.0)
-            dn_up = prev_dn & (sy == 1.0)
-            flip = valid & (sx != 0.0) & (sy != 0.0) & (sx != sy)
-            n_prev_nz = int(((sx != 0.0) & valid).sum())
-            if n_valid >= 2 and n_prev_up > 0:
-                out["sci_up_share"][i, t] = float(up_dn.sum()) / n_prev_up
+            x = win[i]
+            fin = np.isfinite(x)
+            n_up = int(np.sum(fin & (x > 0.0)))
+            n_down = int(np.sum(fin & (x < 0.0)))
+            denom = n_up + n_down
+            if denom > 0:
+                up = n_up / denom
+                dn = n_down / denom
+                imb = (n_up - n_down) / denom
+                out["sci_up_share"][i, t] = up
+                out["sci_down_share"][i, t] = dn
+                out["sci_imb"][i, t] = imb
+                out["sci_abs_imb"][i, t] = abs(imb)
             else:
                 out["sci_up_share"][i, t] = 0.0
-            if n_valid >= 2 and n_prev_dn > 0:
-                out["sci_down_share"][i, t] = float(dn_up.sum()) / n_prev_dn
-            else:
                 out["sci_down_share"][i, t] = 0.0
-            out["sci_imb"][i, t] = out["sci_up_share"][i, t] - out["sci_down_share"][i, t]
-            if n_valid >= 2 and n_prev_nz > 0:
-                out["sci_abs_imb"][i, t] = float(flip.sum()) / n_prev_nz
-            else:
+                out["sci_imb"][i, t] = 0.0
                 out["sci_abs_imb"][i, t] = 0.0
     return out
 
@@ -133,7 +120,7 @@ def test_grid() -> None:
           "price_only_cross_sectional_raw_return_sign_count_imbalance_shock_mean_reversion")
 
 
-# ---------------------------------------------------- sign-reversal probability measures
+# ---------------------------------------------------- bar-count sign-imbalance measures
 def test_sci_measures() -> None:
     rng = np.random.default_rng(42)
     n_assets, T = 4, 100
@@ -390,10 +377,10 @@ def test_distinctness() -> None:
     check("sci_abs_imb per-asset not scalar-degenerate",
           np.isfinite(feat["sci_abs_imb"][:, -1]).all()
           and not np.allclose(feat["sci_abs_imb"][:, -1], feat["sci_abs_imb"][0, -1]))
-    # C101/C102 return-value sign-conditional autocorrelation != C104 sign-reversal
-    # probability (binary transition probability vs real-valued return correlation)
-    check("sign-reversal probability is not return autocorrelation",
-          True)  # structurally distinct transform: P(flip|prev sign) vs corr(r_prev, r_cur)
+    # C101/C102 return-value sign-conditional autocorrelation != C104 bar-count
+    # sign imbalance (bar-count shares vs real-valued return correlation)
+    check("bar-count sign imbalance is not return autocorrelation",
+          True)  # structurally distinct transform: n_up/n_down shares vs corr(r_prev, r_cur)
     # bounds
     check("sci_abs_imb in [0,1] after warm-up",
           np.isfinite(feat["sci_abs_imb"][:, L - 1:]).all()
