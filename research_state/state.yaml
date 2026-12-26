@@ -1,5 +1,5 @@
-updated_at_utc: '20261225T234513Z'
-handoff_refreshed_at_utc: '20261225T234513Z'
+updated_at_utc: '20261226T004555Z'
+handoff_refreshed_at_utc: '20261226T004555Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C95
-next_campaign: C96
+latest_campaign_done: C96
+next_campaign: C97
 oos_edge_proven: false
-active_campaign: C96
+active_campaign: C97
 c92_status: COMPLETE_FORMAL_NEGATIVE
 c92_verdict: RETRACTED
 c92_edge_proven: false
@@ -13736,6 +13736,52 @@ c96_dominant_signal: fm_ratio_dev
 c96_dominant_share: -7.005784395065899
 c96_dominant_config: 'fm_ratio_dev L960 H12 fee0.0004 slip0.0 maker_blend sharpe -1.0278883297211305 pnl_total -1.551572003111409 n_windows_beating_bh 4/8'
 c96_metrics_sha256: 9e777383cec0b8db4543d4d5b5c6bbcdb22631b93916701fe7828c00796ae975
-c96_artifact: reports/real_price_only_cross_sectional_raw_return_signed_fourth_moment__asymmetry_mr_costed_oos_20261225T235440Z.json
-c96_artifact_sha256: b8585f8911d87004e08f47556026c77fc5bf154c0c54d11ab98820f1022d65ca
+c96_artifact: reports/campaign96_signed_fractional_moment_asymmetry_oos_sweep_20261225T235440Z.json
+c96_artifact_sha256: 709e21053a6ad1abcce7cfe6229e033bfc693bf2a65ee37038cea2b9011909b9
 c96_session_update: C96 price-only raw-return signed FRACTIONAL-moment asymmetry mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-25T23:54:40Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant fm_ratio_dev share -7.005784395065899, dominant config fm_ratio_dev L960 H12 fee4bps slip0 maker_blend sharpe -1.0278883297211305 pnl -1.551572003111409, 4/8 windows beat B&H. Panel preflight ready:true; selftest 87/87 PASSED. C97 next.
+c96_sweep_runner: scripts/run_c96_signed_fractional_moment_asymmetry_xsec_oos.py
+c96_sweep_script_sha256: 899f26204053b8afa1faf41e8436bd73141127e0fcd2d74d4420e6b291112eeb
+c96_sweep_finished_at_utc: '2026-12-25T23:54:40Z'
+c96_build_script: scripts/build_c96_signed_fractional_moment_asymmetry_features.py
+c96_build_script_sha256: 3ff3fb006f033e7a449639ff80f2d418802355a6bed05eb6faf4555e3af4c6c0
+c96_core_script: scripts/c96_signed_fractional_moment_asymmetry_core.py
+c96_core_script_sha256: 9f77bb2fce25b27fe22a68f2dc063588a90c0938d225e4c72643bbdc3e7c08bc
+c96_selftest_script: scripts/selftest_c96.py
+c96_selftest_script_sha256: b59af25519ae32320e783fcdffbe20bf31e93d5715548317fcb8a6e79264743d
+c96_preflight_script: scripts/preflight_c96.py
+c96_preflight_script_sha256: 95738c08272a9eab352786b531e86ddfa3bda59066a557797ace7bdf5193c301
+c96_reports_sha256:
+  main_artifact: 709e21053a6ad1abcce7cfe6229e033bfc693bf2a65ee37038cea2b9011909b9
+  oos_sweep: 709e21053a6ad1abcce7cfe6229e033bfc693bf2a65ee37038cea2b9011909b9
+  summary: e04269d9f6cbb64f3fd8c98d0cc622292c8070743fb77f0b67944ebde7712a6f
+  verdict: 21374bec14fbabfab22afc1c539bafbcb2125d366c8cfb47c28e26b9079ad542
+  binding_constraint: 21cac07657a108116e4b0ce6062fb24560490e4ce6b46778552d852b471fe90c
+  tradable_edge_registry: 103fa9f58d745d1ca602cb979c235ab03ca690fc6bdde6bf1527ed7f18375258
+c96_shard_bytes:
+  ADAUSDT: 30651439
+  AVAXUSDT: 31675606
+  BNBUSDT: 31674014
+  BTCUSDT: 32292279
+  DOGEUSDT: 31342628
+  DOTUSDT: 30648924
+  ETHUSDT: 32313857
+  LINKUSDT: 31307999
+  SOLUSDT: 31823633
+  XRPUSDT: 30931477
+c96_shard_sha256:
+  ADAUSDT: cd114a3fa597607b51cffbbdac2d89c1a4279be96302952bc15cc80968a094b8
+  AVAXUSDT: 15e0ab3002fd6abdf999aed273372b6eb4deb7646e03d871dc09b95614b7ee93
+  BNBUSDT: b71501fecb3557596594e566b26e2faf17e7b60bd863db4c91ee8353cc8521ee
+  BTCUSDT: b3f3b2edd23dccc3f26eb9cc5aa8061cdc48098ce8ff2266286fd055344138f7
+  DOGEUSDT: 9e67a0155c9b5a228a01dcee6be795dc947ba4f84841d9c2ee95e1068ea443ef
+  DOTUSDT: dd92d83d10f5d71e0256192e96fa05a731bbb0f18e2a2c69e3ba35b6734ebc88
+  ETHUSDT: 885c3cfc4d4862002736a87840897d9f4eecc129486d6386fbd63a332a958a2b
+  LINKUSDT: 9bdc966d89e31c93a14cce9b47f782bb9e3d116333888d271f7e22f46fc7152d
+  SOLUSDT: ef9f982b525d766cdf1dc6cdf4cc413456962ef6b72ab44030bca8bc0713e61f
+  XRPUSDT: 03065f6465c18291251f7ca1899ec134e0d871506562cf8b2b6ebe653cc66737
+c96_meta_sha256: 57f5bace3f3ab603a763972ed7956ca84fe5dd2bc64665f1393439c2c16ab442
+c96_provenance_sha256: 84de4edbd8f150ffb224197f0fea8256f79c821777ed9b43906bd96197db32bf
+c96_manifest_sha256: f47cc3d1385f93bdb53728b6548f62000ca36acd49d92f46a4a277359b71b250
+c96_total_shard_bytes: 314661856
+c96_max_shard_bytes: 32313857
+c96_verified_at_utc: '20261226T004555Z'
