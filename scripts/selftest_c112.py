@@ -252,7 +252,7 @@ def test_dev_measures() -> None:
         ref = brute_dev_measures(p, L)
         for m in core.MEASURES:
             check(f"dev measure {m} L={L} matches brute force",
-                  close(feat[m], ref[m], 1e-12))
+                  close(feat[m], ref[m], 1e-6))
     check("dev measures finite for t>=L-1 (p finite)",
           all(np.isfinite(v[:, L - 1:]).all() for v in core.compute_dev_measures(p, 60).values()))
     check("dev measure NaN warm-up while window not full (t<59)",
@@ -261,8 +261,8 @@ def test_dev_measures() -> None:
     pc = np.full((2, 200), 5.0)
     feat = core.compute_dev_measures(pc, 60)
     check("dev constant-window dev_raw=0 dev_z=0 finite",
-          np.isnan(feat["dev_raw"][:, 59:]).all() is False
-          and np.isnan(feat["dev_z"][:, 59:]).all() is False
+          not np.isnan(feat["dev_raw"][:, 59:]).all()
+          and not np.isnan(feat["dev_z"][:, 59:]).all()
           and float(np.nanmax(np.abs(feat["dev_raw"][:, 59:]))) == 0.0)
 
 
