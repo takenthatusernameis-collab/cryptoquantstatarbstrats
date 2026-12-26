@@ -356,11 +356,17 @@ def build_panel(force: bool = False) -> dict:
         lr = np.empty_like(pc)
         lr[0] = 0.0
         lr[1:] = np.log(pc[1:]) - np.log(pc[:-1])
+        # Store exactly the float32 log-return matrix used to compute the
+        # measure panels, so the stored features and stored log_return are
+        # bit-consistent with preflight's fresh recomputation.
+        lr32 = log_returns[i].astype(np.float32)
+        if not np.array_equal(lr32, lr.astype(np.float32)):
+            raise SystemExit(f"FATAL: C98 aligned log_return mismatch for {s}")
         out = {
             "index_ms": idx.astype(np.int64),
             "perp_close": pc.astype(np.float32),
             "log_price": lp.astype(np.float64),
-            "log_return": lr.astype(np.float32),
+            "log_return": lr32,
             **feat_store[s],
         }
         dst = DST_DIR / f"{s}.npz"

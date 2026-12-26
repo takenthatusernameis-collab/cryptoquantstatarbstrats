@@ -1,5 +1,5 @@
-updated_at_utc: '20261226T004555Z'
-handoff_refreshed_at_utc: '20261226T004555Z'
+updated_at_utc: '20261226T025015Z'
+handoff_refreshed_at_utc: '20261226T025015Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,89 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C97
-next_campaign: C98
+latest_campaign_done: C98
+next_campaign: C99
 oos_edge_proven: false
-active_campaign: C98
+active_campaign: C99
+
+# ---- C98 completion record (price_only cross-sectional RAW-RETURN MEDIAN-DEVIATION EXTREMITY mean reversion) ----
+c98_status: COMPLETE_FORMAL_NEGATIVE
+c98_verdict: RETRACTED
+c98_edge_proven: false
+c98_panel: data/cache/campaign98_cross_sectional_raw_return_median_deviation_extremity_5m/
+c98_preflight: ready:true (cache rebuilt from C70; magnitude-aware float32 xsd tolerance in preflight)
+c98_selftest: 94/94 PASSED
+c98_n_trials: 2592
+c98_full_literal_sweep: true
+c98_smoke_only: false
+c98_any_exposure: true
+c98_all_costs_positive: false
+c98_beats_bh_rule: false
+c98_binding_constraint: cost_slices
+c98_multiple_testing_binding: multiple_testing
+c98_n_survive_holm: 0
+c98_n_survive_bh: 0
+c98_n_survive_both: 0
+c98_stability_pass: false
+c98_mde_pass: false
+c98_attribution_ok: false
+c98_dominant_signal: xsd_dev
+c98_dominant_share: -2.8934808417023508
+c98_dominant_config: 'xsd_dev L960 H12 fee0.0004 slip0.0 maker_blend sharpe 0.12599465627665712 pnl_total 0.3083519493486749 n_windows_beating_bh 5/8'
+c98_grid_arithmetic: 4 measures {xsd,xsd_ratio,xsd_share,xsd_bar} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; placebo seed 20261726; eps 1e-12; raw returns (no beta/residual); zero_d="zero" for the 26 all-flat data bars (no interior/gap NaN).
+c98_implementation_note: build/preflight/runner patched so stored float32 log_return and measure panels are bit-consistent and the unbounded xsd outlier (~1e6, float32 ulp ~0.1) is compared with a magnitude-aware tolerance (2e-5 abs / 1e-6 rel) instead of absolute 2e-5; zero_d="zero" matches the pre-registered no-interior-NaN policy for the 26 all-flat data bars. Edge rule unchanged/fail-closed; full 2592 sweep executed with NO smoke and NO --max-bars on the full 10x315648 panel.
+c98_metrics_sha256: 775668ed0df448145f1352f2e71850bfeb4bdee545abea9e483be18588b4bfdf
+c98_metrics_path: data/cache/campaign98_price_only_cross_sectional_raw_return_median_deviation_extremity_metrics.npz
+c98_artifact: reports/real_price_only_cross_sectional_raw_return_median_deviation_extremity_mr_costed_oos_20261226T024746Z.json
+c98_artifact_sha256: 2926b5645014ff99c45812b969daa095383ce6c33cf708087c11d495b05374dd
+c98_sweep_runner: scripts/run_c98_price_only_cross_sectional_raw_return_median_deviation_extremity_xsec_oos.py
+c98_sweep_script_sha256: 4f9d658e397876a40e47a5e04a507755976e66863a4e02b053b67d7e6e755d8d
+c98_sweep_finished_at_utc: '2026-12-26T02:47:46Z'
+c98_build_script: scripts/build_c98_price_only_cross_sectional_raw_return_median_deviation_extremity_features.py
+c98_build_script_sha256: 9299be3d54061e0b28780480abc20c59649d0810c40348445d31e8b7273411c6
+c98_core_script: scripts/c98_price_only_cross_sectional_raw_return_median_deviation_extremity_core.py
+c98_core_script_sha256: 566a6c8c1407c2034aa27cfdd8770cc4cb30d932384f9c51ed337beacee0e994
+c98_selftest_script: scripts/selftest_c98.py
+c98_selftest_script_sha256: 202640cf2703ee836e1f232e52a6cfbf464ed6b05c0151bd27a45d68b3e4df32
+c98_preflight_script: scripts/preflight_c98.py
+c98_preflight_script_sha256: 8451c036df5c60dd75894b5b5c03bace50ed29c592319dd7a1718afa2cace94d
+c98_reports_sha256:
+  main_artifact: 2926b5645014ff99c45812b969daa095383ce6c33cf708087c11d495b05374dd
+  oos_sweep: b88218b0e4f7fd9f8c2345f0afd90bc94d650a9ee88f52f3bfa7bfbb82cee1b6
+  tradable_edge_registry: 866421d43f13326d6611c86828523309d4d3c3f360b3a1fba9e902faf92c3242
+  summary: 3f2d9a73a44ade705312e420d6d58af52dd66daee164d2c93ea68aef6a77fd62
+  verdict: fe09a5163c906f792af11ddd02ed9d01722cfd7d35e2595f1e2396268d24682a
+  binding_constraint: 80518b4254ed7f473cf5d489d1d235f4aa54c76b16cacfbf0a21a64df02f9add
+c98_shard_bytes:
+  ADAUSDT: 30051978
+  AVAXUSDT: 31014666
+  BNBUSDT: 30868246
+  BTCUSDT: 31310618
+  DOGEUSDT: 30654906
+  DOTUSDT: 29990853
+  ETHUSDT: 31389148
+  LINKUSDT: 30669251
+  SOLUSDT: 31129668
+  XRPUSDT: 30308674
+c98_shard_sha256:
+  ADAUSDT: f770552f5478096a242b654dc7c323469a8865ba165e3d47dc5458ea14656ddb
+  AVAXUSDT: 71ca66712a2f11c8e0f45b9cf0ef5ae778754d36e6a26bdbc25cf5dfc3df3c09
+  BNBUSDT: ff2cd03f54564053ad7260b9cd6e982a33395be5f1934701197469d598bc1e89
+  BTCUSDT: 335e964347614e804c7b6456ea3e30c65c50a9a181a3c898e2990a4fb0afb4ed
+  DOGEUSDT: dd4b2dbc599b142b073091d6113503bbf5511d75ab7efa29cf9fc984b87a5e31
+  DOTUSDT: 8bf935d14f35caf4ccc63628ae8a740b37bfcd3533968e06bad7772418d76a03
+  ETHUSDT: 8092fe0703ae3e96b586ff1a1f91ba7b2874f6fc58b01ba543cb7320172eaa1e
+  LINKUSDT: ec6c62dedc3ac05ece69d8e28c40bf6c1e7300602967749fecbf5e30623c8185
+  SOLUSDT: 27131bd6e2b86bdf677f97e2339c2de36d92e47e28bbf8d84c1b1ca1a6b56503
+  XRPUSDT: f015e131a05e1bc3283c19fe773cd461de69c523f3697ea59d6ebc245edfed05
+c98_meta_sha256: 22d6be87e0749b86eff559f177594f83e5e2be7225b454fc514f94024615defb
+c98_provenance_sha256: ed90258e9e1f8621c8c14b44b3ac8321a58854ffabd2399ddda29074809e6cf1
+c98_manifest_sha256: ebaa0fc44aecf5050b7e1d3162ac9f6087ea7cc1a4132bd2f83db37b6250fced
+c98_total_shard_bytes: 307388008
+c98_max_shard_bytes: 31389148
+c98_verified_at_utc: '2026-12-26T02:50:15Z'
+c98_session_update: C98 price_only cross-sectional raw-return median-deviation extremity FULL literal 2592-config costed OOS sweep DONE 2026-12-26T02:47:46Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant xsd_dev L960 H12 fee4bps slip0 maker_blend sharpe 0.12599465627665712 pnl 0.3083519493486749, 5/8 windows beat B&H. Panel rebuilt from C70 with bit-consistent float32 log_return/features; preflight ready:true; selftest 94/94 PASSED; all C98 SHAs in research_state/state.yaml. C99 next and pre-specified in AGENTS.md INITIAL TASK (new price-only family, full literal 2592 sweep). Do NOT re-run C98.
+c98_next_action: C98 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, runner SHA 4f9d658e..., build SHA 9299be3d..., core SHA 566a6c8c..., selftest SHA 202640cf..., preflight SHA 8451c036..., metrics SHA 775668ed..., artifact SHA 2926b564..., report SHAs recorded above; oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both, dominant xsd_dev L960 H12 fee4bps slip0 maker_blend sharpe 0.12599465627665712 pnl 0.3083519493486749, 5/8 windows beat B&H. ACTIVE_CAMPAIGN:C99 NEXT_CAMPAIGN:C99 LATEST_CAMPAIGN_DONE:C98. No c99_pre_specified exists for the current lineage; C99 must be pre-specified then built+executed with a full literal 2592-config sweep. Do NOT re-run or alter completed campaigns C1-C98.
 c92_status: COMPLETE_FORMAL_NEGATIVE
 c92_verdict: RETRACTED
 c92_edge_proven: false
@@ -1605,7 +1684,7 @@ legacy_c94_sweep_refresh: '2026-12-21T00:25:04Z: C94 full sweep COMPLETE (480/48
   -> active_campaign:C95 next_campaign:C96 fresh UTC -> verify yaml -> re-arm exactly
   ONE wakeup -> replace AGENTS.md header + INITIAL TASK MESSAGE -> ONE commit -> EXIT.
   cancel_wakeup: check list before scheduling (do not stack two).'
-active_initial_task: 'C98 Close-Within-Range (candlestick range-position) Shock Mean
+active_initial_task: 'NOTE (2026-12-26): the C98 described below is the EXCLUDED legacy close-within-range/candlestick range-position lineage and is SUPERSEDED by the completed price_only raw-return cross-sectional median-deviation extremity C98 (see c98_status/c98_session_update; oos_edge_proven=false, binding cost_slices, full literal 2592 sweep, metrics SHA 775668ed..., artifact SHA 2926b564...). Active next task = C99 per AGENTS.md INITIAL TASK (new price-only family, full literal 2592 costed OOS sweep, pre-specified before OOS). Legacy C98 record: C98 Close-Within-Range (candlestick range-position) Shock Mean
   Reversion -- FULL SWEEP COMPLETE at 2026-12-21T07:00:47Z on full real 10x26208 price-only
   5m panel (10 assets, 26208 bars, NO smoke). Canonical artifact reports/real_price_close_within_range_shock_mr_costed_oos_20261221T070047Z.json
   SHA d0cd8dabd8983c83bccf1e7edb0dfab8b4934ca8b360391bd903ab0568f3299e, metrics SHA
@@ -13369,10 +13448,10 @@ c91_edge_proven: false
 c91_pre_specified: true
 c91_family: price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion
 c91_next_action: 'C91 pre-specified in AGENTS.md (beta-neutral residual vol risk-reversal, 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592). NOT started. Build the C91 builder/core/runner/selftest/preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c91_status/SHAs; if incomplete record c91_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C90 or use stale campaign290/legacy_c91/C409/C151/C284.'
-# --- C91 result sync: 2026-12-25T18:50:00Z (PyYAML last duplicate top-level key wins) ---
+# --- C98 result sync: 2026-12-26T02:50:15Z (PyYAML last duplicate top-level key wins; C98 COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding cost_slices, latest C98 / next C99) ---
 oos_edge_proven: false
-updated_at_utc: '2026-12-25T18:50:00Z'
-handoff_refreshed_at_utc: '2026-12-25T18:50:00Z'
+updated_at_utc: '20261226T025015Z'
+handoff_refreshed_at_utc: '20261226T025015Z'
 c91_status: COMPLETE_FORMAL_NEGATIVE
 c91_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
 c91_edge_proven: false
@@ -13711,9 +13790,9 @@ c95_total_shard_bytes: 287936424
 c95_max_shard_bytes: 29451993
 c95_verified_at_utc: '20261225T234600Z'
 c95_session_update: C95 price-only raw-return signed FOURTH-moment kurtosis asymmetry mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-25T23:44:51Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant k4_ratio_dev share -4.563820750872435, dominant config k4_ratio_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.10011612311188609 pnl -0.13716575066054126, 5/8 windows beat B&H. Panel preflight ready:true; selftest 87/87 PASSED; all C95 SHAs in research_state/state.yaml. C96 next and pre-specified in AGENTS.md initial task message (fractional moment p=1.5, seed 20261724). Do NOT re-run C95.
-latest_campaign_done: C97
-next_campaign: C98
-active_campaign: C98
+latest_campaign_done: C98
+next_campaign: C99
+active_campaign: C99
 c96_status: COMPLETE_FORMAL_NEGATIVE
 c96_verdict: RETRACTED
 c96_edge_proven: false

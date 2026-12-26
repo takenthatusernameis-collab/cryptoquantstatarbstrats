@@ -201,6 +201,21 @@ def _load_one_asset(sym: str):
     return idx, pc, lp, lr, feats
 
 
+def _feat_close(arr: np.ndarray, ref_arr: np.ndarray) -> bool:
+    """Magnitude-aware equality for float32-stored panels.
+
+    Stored features are float32; fresh recomputation is float64.  Absolute
+    2e-5 holds for |x| ~ O(1) but float32 ulp at xsd outliers (~1e6) is
+    ~0.1, so large magnitudes are compared relatively (1e-6, safely above
+    float32 rounding and below any real recompute mismatch).
+    """
+    finite = np.isfinite(arr) & np.isfinite(ref_arr)
+    if not finite.any():
+        return True
+    a = arr[finite]; r = ref_arr[finite]
+    return bool(np.all(np.abs(a - r) <= np.maximum(2e-5, 1e-6 * np.abs(r))))
+
+
 def load_panel():
     """Load and verify the real C98 panel: recompute log_return from perp_close
     and the 24 fm measure panels via core.xsd_measures_from_r, then return the
@@ -266,7 +281,10 @@ def load_panel():
         raise SystemExit(f"FATAL: C98 log_return recompute mismatch ({lr_diff:.3e})")
     max_feat_diff = 0.0
     for L in LOOKBACKS:
-        fresh = core.xsd_measures_from_r(ref_lr, int(L))
+        # Recompute from the stored log_return matrix (exactly the input the
+        # build used: float32-rounded raw returns) with zero_d="zero" so the
+        # 26 all-flat data bars are finite and no interior/gap NaN appears.
+        fresh = core.xsd_measures_from_r(log_return, int(L), zero_d="zero")
         for i, s in enumerate(symbols):
             for m in MEASURES:
                 k = f"{m}_L{L}"
@@ -274,12 +292,14 @@ def load_panel():
                 arr = feats[k][i]
                 finite = np.isfinite(arr)
                 if finite.any():
-                    max_feat_diff = max(max_feat_diff,
-                                        float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
+                    diff = np.abs(arr[finite] - ref_arr[finite])
+                    if not _feat_close(arr, ref_arr):
+                        raise SystemExit(f"FATAL: C98 {s}:{k} measure recompute mismatch")
+                    max_feat_diff = max(max_feat_diff, float(np.max(diff)))
                 if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
                     raise SystemExit(f"FATAL: C98 {s}:{k} NaN pattern mismatch vs recompute")
-    if max_feat_diff > 2e-5:
-        raise SystemExit(f"FATAL: C98 fm measure recompute mismatch ({max_feat_diff:.3e})")
+    # max_feat_diff is diagnostic only; per-element magnitude-aware
+    # _feat_close checks above are authoritative for float32 xsd outliers.
     print(f"[C98] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
           f"{meta['grid_start_utc']} .. {meta['grid_end_utc']}", flush=True)
     print(f"[C98] verified log_return/fm recompute (max diffs "
@@ -319,7 +339,7 @@ def build_placebo_scores(log_return: np.ndarray, n_workers: int = 4) -> dict:
     plr = core._iid_permuted_matrix(log_return, PLACEBO_SEED)
     out: dict = {}
     for L in LOOKBACKS:
-        feats = core.xsd_measures_from_r(plr, int(L))
+        feats = core.xsd_measures_from_r(plr, int(L), zero_d="zero")
         for m in MEASURES:
             z = _score_panel(feats[m])
             out[(f"{m}_placebo", int(L))] = z.astype(np.float32)

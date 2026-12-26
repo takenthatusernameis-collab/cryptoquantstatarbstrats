@@ -33,8 +33,9 @@ Verifies:
   NaN on the real panel);
 - log_return equals a fresh recomputation from perp_close (max abs diff <= 1e-6);
 - the 24 xsd measure arrays equal a fresh recomputation from log_return via
-  core.xsd_measures_from_r (max abs diff <= 2e-5), and the warm-up NaN count per
-  key equals L-1;
+  core.xsd_measures_from_r (magnitude-aware float32 tolerance 2e-5 abs /
+  1e-6 rel, so unbounded xsd outliers are not rejected by float32 ulp), and
+  the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
   C98 source campaign/derivation and the xsd median-deviation extremity family;
@@ -237,8 +238,9 @@ def _shard_check(args: tuple) -> dict:
             out["fm_measure_max_abs_diff"] = max_feat_diff
             out["bad_keys"] = bad_keys
             out["warmup"] = warmup_report
-            out["ok"] = bool(not bad_keys and max_feat_diff <= 2e-5
-                             and all(v["ok"] for v in warmup_report.values()))
+            # bad_keys includes per-key magnitude-aware recompute failures
+            # (see _feat_close); the plain max_feat_diff is diagnostic only.
+            out["ok"] = bool(not bad_keys and all(v["ok"] for v in warmup_report.values()))
             if out["ok"]:
                 out.pop("error", None)
             else:
@@ -428,11 +430,17 @@ def main() -> int:
                                     float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
             if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
                 bad_feat_keys.append(f"{s}:{k}:nan_pattern")
+            if not _feat_close(arr, ref_arr):
+                bad_feat_keys.append(f"{s}:{k}:recompute")
     checks["measure_recompute"] = {
         "max_abs_diff": max_feat_diff,
         "nan_pattern_mismatches": bad_feat_keys[:10],
         "n_nan_pattern_mismatches": len(bad_feat_keys),
-        "ok": bool(max_feat_diff <= 2e-5 and not bad_feat_keys),
+        # Features are stored float32; compare against the float32-rounded
+        # recomputation with a magnitude-aware tolerance (see _feat_close).
+        # Absolute 2e-5 is only valid for |x| ~ O(1) and would reject a
+        # perfect build at xsd outliers ~1e6 (float32 ulp ~0.1).
+        "ok": bool(not bad_feat_keys),
     }
     if not checks["measure_recompute"]["ok"]:
         blocked.append("C98 fm measure panels do not match fresh recomputation")
