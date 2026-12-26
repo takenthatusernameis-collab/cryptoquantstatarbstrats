@@ -133,6 +133,20 @@ def _params_ok(hp: dict) -> bool:
     )
 
 
+def _feat_close(arr: np.ndarray, ref_arr: np.ndarray) -> bool:
+    """Magnitude-aware equality for float32-stored panels.
+
+    Stored features are float32 (400 MB cache budget); fresh recomputation is
+    float64.  Absolute agreement to 2e-5 holds for |x| ~ O(1), but float32
+    storage ulp at xsd outliers (~1e6) is ~0.1, so large magnitudes are
+    compared relatively (1e-6, safely above float32 rounding and below any
+    real pipeline mismatch)."""
+    finite = np.isfinite(arr) & np.isfinite(ref_arr)
+    if not finite.any():
+        return True
+    a = arr[finite]; r = ref_arr[finite]
+    return bool(np.all(np.abs(a - r) <= np.maximum(2e-5, 1e-6 * np.abs(r))))
+
 def _shard_check(args: tuple) -> dict:
     sym, path, expected_sha, expected_bytes, ref = args
     out = {"symbol": sym, "path": str(path), "ok": False}
@@ -207,8 +221,10 @@ def _shard_check(args: tuple) -> dict:
                 ref_arr = ref[k]
                 finite = np.isfinite(arr)
                 if finite.any():
-                    diff = float(np.max(np.abs(arr[finite] - ref_arr[finite])))
-                    max_feat_diff = max(max_feat_diff, diff)
+                    max_feat_diff = max(max_feat_diff,
+                                        float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
+                if not _feat_close(arr, ref_arr):
+                    bad_keys.append(f"{k}:recompute")
                 warmup_report[k] = {
                     "measure": measure, "lookback": L, "lag": 0,
                     "expected_nan": expected_nan, "observed_nan": observed_nan,
@@ -396,7 +412,7 @@ def main() -> int:
     # fresh real measure panels from the raw log-returns
     fresh_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
-        feats = core.xsd_measures_from_r(ref_lr_fresh, int(L))
+        feats = core.xsd_measures_from_r(ref_lr, int(L), zero_d="zero")
         for i, s in enumerate(symbols):
             for m in MEASURES:
                 fresh_features[s][f"{m}_L{L}"] = feats[m][i]

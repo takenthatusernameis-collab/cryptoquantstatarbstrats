@@ -329,7 +329,8 @@ def build_panel(force: bool = False) -> dict:
     # measure panels per L from the raw returns (NO beta/residual)
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
-        feats = core.xsd_measures_from_r(log_returns, int(L))
+        feats = core.xsd_measures_from_r(log_returns.astype(np.float32).astype(np.float64),
+                                         int(L), zero_d="zero")
         for i, s in enumerate(symbols):
             for m in MEASURES:
                 feat_store[s][f"{m}_L{L}"] = feats[m][i].astype(np.float32)
