@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "20261226T120816Z",
+  "generated_at_utc": "20261226T130455Z",
   "campaign": 107,
   "part": "panel_build",
   "interval": "5m",
@@ -98,7 +98,7 @@
     "sign_reversal_window_equals_outer_lookback": true,
     "inner_base_window_bars": 0,
     "measure": "price_only_cross_sectional_magnitude_conditioned_sign_reversal_asymmetry_dispersion_shock_mean_reversion",
-    "universe": "per-asset causal raw-return prior-bar magnitude regime g_i[u]=1{|r_i[u]| > trailing median |r_i| over [u-W+1,u]} with W=24/min_periods=8; per outer lookback L, flip_t=1{s_t!=s_{t-1}} over [t-L+1,t], F_hi=sum(flip*g_prev)/sum(g_prev), F_lo=sum(flip*(1-g_prev))/sum(1-g_prev), denom==0 -> 0; four measures diff/logratio/absdiff/high; SHORT high-measure / LONG low-measure; no beta, no residual, no moment power, no median/MAD deviation, no turning-point/run-length statistic, not a sign-conditioned probability and not an unconditional transition-share dispersion",
+    "universe": "per-asset causal raw-return prior-bar magnitude regime g_i[u]=1{|r_i[u]| > trailing median |r_i| over [u-W+1,u]} with W=24/min_periods=8; per outer lookback L, flip_t=1{s_t!=s_{t-1}} over [t-L+1,t], F_hi=sum(flip*g_prev)/sum(g_prev), F_lo=sum(flip*(1-g_prev))/sum(1-g_prev), denom==0 -> 0; four measures diff/logratio/absdiff/high; SHORT high-measure / LONG low-measure; higher measure => fade extremity; no beta, no residual, no moment power, no median/MAD deviation, no turning-point/run-length statistic, not a sign-conditioned probability and not an unconditional transition-share dispersion",
     "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); 0 at t=0; real, price-only, volume-free",
     "beta": "none (raw returns, no market hedge, no residual)",
     "sign_state": "s_i[t]=sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return), s_i[0]=0",

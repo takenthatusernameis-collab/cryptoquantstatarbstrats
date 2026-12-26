@@ -539,7 +539,7 @@ def main() -> int:
     legacy_runner = ROOT / "scripts" / "run_c107_price_efficiency_shock_mr_costed_oos.py"
     checks["legacy_exclusion"] = {
         "legacy_kaufman_er_runner_present": bool(legacy_runner.exists()),
-        "runner_is_new_c107_tool": str(ROOT / "scripts" / "run_c107_magnitude_conditional_flip_asymmetry_xsec_oos.py").exists(),
+        "runner_is_new_c107_tool": (ROOT / "scripts" / "run_c107_magnitude_conditional_flip_asymmetry_xsec_oos.py").exists(),
         "ok": bool((ROOT / "scripts" / "run_c107_magnitude_conditional_flip_asymmetry_xsec_oos.py").exists()
                    and not str(CACHE_META).lower().find("legacy") >= 0),
     }

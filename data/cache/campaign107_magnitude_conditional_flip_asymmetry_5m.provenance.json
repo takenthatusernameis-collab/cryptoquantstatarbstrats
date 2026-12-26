@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "20261226T120816Z",
+  "generated_at_utc": "20261226T130455Z",
   "campaign": 107,
   "part": "provenance",
   "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
-  "note": "C107 features are a read-only derivation of real C70 panel perp_close/log_price (log_price=log(perp_close); log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal magnitude-conditioned sign-reversal asymmetry measure arrays per asset (4 measures x 6 lookbacks) using only perp_close (price-only, volume-free), no network, no fabrication, no resampling.  For each L, over [t-L+1,t]: flip_t=1{s_t!=s_{t-1}}; g_prev=g[t-1] with g[u]=1{|r[u]| > causal trailing median |r| over [u-W+1,u]} (W=24, min_periods=8, g=0 when insufficient); F_hi=sum(flip*g_prev)/sum(g_prev); F_lo=sum(flip*(1-g_prev))/sum(1-g_prev); denom==0 -> 0.  mag_flip_diff=F_hi-F_lo; mag_flip_logratio=log((F_hi+eps)/(F_lo+eps)); mag_flip_absdiff=|F_hi-F_lo|; mag_flip_high=F_hi.  Placebo is runner-side recomputation from an iid-permuted raw-return matrix (seed 20261735) with per-bar cross-sectional z and the same trailing z.",
+  "note": "C107 features are a read-only derivation of real C70 panel perp_close/log_price (log_price=log(perp_close); log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal magnitude-conditioned sign-reversal asymmetry measure arrays per asset (4 measures x 6 lookbacks) using only perp_close (price-only, volume-free), no network, no fabrication, no resampling.  For each L, over [t-L+1,t]: flip_t=1{s_t!=s_{t-1}}; g_prev=g[t-1] with g[u]=1{|r[u]| > causal trailing median |r| over [u-W+1,u]} (W=24, min_periods=8, g=0 when insufficient); F_hi=sum(flip*g_prev)/sum(g_prev); F_lo=sum(flip*(1-g_prev))/sum(1-g_prev); denom==0 -> 0.  mag_flip_diff=F_hi-F_lo; mag_flip_logratio=log((F_hi+eps)/(F_lo+eps)); mag_flip_absdiff=|F_hi-F_lo|; mag_flip_high=F_hi.  Higher measure => fade extremity (SHORT high / LONG low).  Placebo is runner-side recomputation from an iid-permuted raw-return matrix (seed 20261735) with per-bar cross-sectional z and the same trailing z.",
   "interval": "5m",
   "bar_ms": 300000,
   "window_start_month": "2023-01",
@@ -169,6 +169,6 @@
   "fabricated_data": false,
   "executed_fills": false,
   "manifest_sha256": "6a64ca86fc30526db0537f967b5f4198a322b6e6fbc1669a9626972129731acc",
-  "meta_sha256": "520f1dfcb68c8c5861cbe05f4b8d625b8e92bed50de1ad6bc80ef0f1831d5fe9",
-  "provenance_sha256": "2693c9717f1b53214ca94781feb40e8a4bf326d7fa989f54bc5569f7a41bb59c"
+  "meta_sha256": "3790341f3ffa32c89aac7ecff8f980212df9fb8017aedae3e1789fb5a28aa306",
+  "provenance_sha256": "f6ee3d284486bb9470308b92106c7c49ab14c8302ba232da8013a71132956c21"
 }

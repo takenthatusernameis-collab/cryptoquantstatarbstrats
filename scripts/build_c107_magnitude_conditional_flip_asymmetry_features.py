@@ -432,7 +432,7 @@ def build_panel(force: bool = False) -> dict:
             "sign_reversal_window_equals_outer_lookback": True,
             "inner_base_window_bars": 0,
             "measure": "price_only_cross_sectional_magnitude_conditioned_sign_reversal_asymmetry_dispersion_shock_mean_reversion",
-            "universe": "per-asset causal raw-return prior-bar magnitude regime g_i[u]=1{|r_i[u]| > trailing median |r_i| over [u-W+1,u]} with W=24/min_periods=8; per outer lookback L, flip_t=1{s_t!=s_{t-1}} over [t-L+1,t], F_hi=sum(flip*g_prev)/sum(g_prev), F_lo=sum(flip*(1-g_prev))/sum(1-g_prev), denom==0 -> 0; four measures diff/logratio/absdiff/high; SHORT high-measure / LONG low-measure; no beta, no residual, no moment power, no median/MAD deviation, no turning-point/run-length statistic, not a sign-conditioned probability and not an unconditional transition-share dispersion",
+            "universe": "per-asset causal raw-return prior-bar magnitude regime g_i[u]=1{|r_i[u]| > trailing median |r_i| over [u-W+1,u]} with W=24/min_periods=8; per outer lookback L, flip_t=1{s_t!=s_{t-1}} over [t-L+1,t], F_hi=sum(flip*g_prev)/sum(g_prev), F_lo=sum(flip*(1-g_prev))/sum(1-g_prev), denom==0 -> 0; four measures diff/logratio/absdiff/high; SHORT high-measure / LONG low-measure; higher measure => fade extremity; no beta, no residual, no moment power, no median/MAD deviation, no turning-point/run-length statistic, not a sign-conditioned probability and not an unconditional transition-share dispersion",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); 0 at t=0; real, price-only, volume-free",
             "beta": "none (raw returns, no market hedge, no residual)",
             "sign_state": "s_i[t]=sign(r_i[t]) in {-1,0,+1} (0 for zero/NaN return), s_i[0]=0",
@@ -505,7 +505,7 @@ def build_panel(force: bool = False) -> dict:
                 "min_periods=8, g=0 when insufficient); F_hi=sum(flip*g_prev)/sum(g_prev); "
                 "F_lo=sum(flip*(1-g_prev))/sum(1-g_prev); denom==0 -> 0.  mag_flip_diff=F_hi-F_lo; "
                 "mag_flip_logratio=log((F_hi+eps)/(F_lo+eps)); mag_flip_absdiff=|F_hi-F_lo|; "
-                "mag_flip_high=F_hi.  Placebo is runner-side recomputation from an "
+                "mag_flip_high=F_hi.  Higher measure => fade extremity (SHORT high / LONG low).  Placebo is runner-side recomputation from an "
                 "iid-permuted raw-return matrix (seed 20261735) with per-bar "
                 "cross-sectional z and the same trailing z.",
         "interval": "5m",

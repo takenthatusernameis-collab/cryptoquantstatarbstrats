@@ -94,9 +94,9 @@ reports = ROOT / "reports"
 cache_dir = ROOT / "data" / "cache"
 
 CACHE_DIR = cache_dir / "campaign107_magnitude_conditional_flip_asymmetry_5m"
-CACHE_META = CACHE_DIR / "campaign107_magnitude_conditional_flip_asymmetry_5m.meta.json"
-CACHE_PROV = CACHE_DIR / "campaign107_magnitude_conditional_flip_asymmetry_5m.provenance.json"
-METRICS_CACHE = CACHE_DIR / "campaign107_price_only_cross_sectional_magnitude_conditioned_sign_reversal_asymmetry_dispersion_shock_mean_reversion_metrics.npz"
+CACHE_META = cache_dir / "campaign107_magnitude_conditional_flip_asymmetry_5m.meta.json"
+CACHE_PROV = cache_dir / "campaign107_magnitude_conditional_flip_asymmetry_5m.provenance.json"
+METRICS_CACHE = cache_dir / "campaign107_price_only_cross_sectional_magnitude_conditioned_sign_reversal_asymmetry_dispersion_shock_mean_reversion_metrics.npz"
 
 MEASURES = core.MEASURES
 SIGNALS = core.SIGNALS
