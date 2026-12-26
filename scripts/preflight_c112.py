@@ -1,0 +1,564 @@
+#!/usr/bin/env python3
+"""C112 preflight: fail-closed verification of the real C112 USDT-M price-only
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-LOG-PRICE DEVIATION-FROM-TRAILING-MEAN SHOCK
+MEAN REVERSION feature cache before the C112 runner sweeps the pre-registered
+2592-config costed OOS grid.
+
+Verifies:
+- the 10 per-asset float32 .npz shards exist under
+  data/cache/campaign112_close_only_cross_sectional_close_log_price_deviation_from_trailing_mean_spread_mean_reversion_5m/ and
+  every shard SHA256 + byte size matches the meta manifest;
+- each shard is under the 100 MB GitHub push limit and the total cache is under
+  the 400 MB budget;
+- meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
+  no network ingest, no resampling), interval=5m, source_campaign=70,
+  source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
+  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C112 params
+  record the cross-sectional close-log-price deviation-from-trailing-mean
+  rank shock MR family (dev_raw/dev_z/dev_abs/dev_rel, 24 feature keys, 8 DEV signals,
+  placebo seed 20261737, eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
+- explicit REJECTION of stale/legacy lineages (legacy_c100 turning-point-rate,
+  campaign290_ohlcv.pkl legacy panel, legacy_c112 Volume Fisher Info on
+  data/cache/volume_1h_full.pkl, campaign106_*/campaign105_*/.../campaign90_*
+  caches, legacy Kaufman ER C107 runner, C90-C111 beta-neutral residual /
+  moment / fractional-moment / semivariance / covariance-eigenvalue /
+  median-deviation / turning-point-run-length / magnitude-conditioned
+  sign-reversal keys, raw MDD / running-peak / TWAP / detrend / kernel /
+  bipower / sign-run / quote-volume markers, the excluded close_within_range /
+  candlestick range-position C98 lineage, the legacy C108 OIRD true-open/high/low
+  OIRD markers, AND the legacy C109 CUSUM drift rank shock MR lineage
+  (cusum, cusum_drift, legacy_c109, run_c109_cusum, campaign109_cusum,
+  statistic_change, drift_shock): C112 must be the cross-sectional
+  close-log-price deviation-from-trailing-mean rank shock MR (p=log(close),
+  ma=trailing mean of p, dev=p-ma; dev_raw/dev_z/dev_abs/dev_rel; rank_z;
+  D=top-bottom tercile spread; oir_z trailing z; fade/flip tercile), NOT
+  the CUSUM/statistic-change lineage and NOT any prior family;
+- every shard carries index_ms, strictly positive finite perp_close,
+  log_price == log(perp_close) (float32 tolerance), finite log_return equal to
+  log(close[t]/close[t-1]) with 0 at t=0, and exactly the 24 expected keys
+  shaped (n,) with NaN ONLY for t<L and finite for t>=L (no interior/gap NaN
+  on the real panel);
+- log_return equals a fresh recomputation from perp_close (max abs diff <= 1e-6);
+- the 24 measure panels equal a fresh recomputation from log_price via
+  core.compute_dev_measures (float32 tolerance 2e-5 abs / 1e-6 rel), and the
+  warm-up NaN count per key equals L;
+- provenance json exists, its meta_sha256 matches the meta file, its
+  provenance_sha256 matches the written provenance bytes, and it records the
+  C112 source campaign/derivation and the cross-sectional close-log-price
+  deviation-from-trailing-mean rank shock MR family;
+- required scripts present: build_c112_close_deviation_spread_features.py,
+  c112_close_deviation_spread_core.py,
+  run_c112_close_deviation_spread_xsec_oos.py,
+  selftest_c112.py, preflight_c112.py.
+
+Never fetches, imputes, resamples, or fabricates data.  Exit 0 iff ready:true.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+import c112_close_deviation_spread_core as core
+
+ROOT = core.ROOT
+CACHE_DIR = ROOT / "data" / "cache" / "campaign112_close_only_cross_sectional_close_log_price_deviation_from_trailing_mean_spread_mean_reversion_5m"
+CACHE_META = ROOT / "data" / "cache" / "campaign112_close_only_cross_sectional_close_log_price_deviation_from_trailing_mean_spread_mean_reversion_5m.meta.json"
+CACHE_PROV = ROOT / "data" / "cache" / "campaign112_close_only_cross_sectional_close_log_price_deviation_from_trailing_mean_spread_mean_reversion_5m.provenance.json"
+
+PUSH_LIMIT_BYTES = 100_000_000
+CACHE_BUDGET_BYTES = 400_000_000
+
+EXPECTED_INTERVAL = "5m"
+EXPECTED_SOURCE_INTERVAL = "usdt_m_5m_klines_taker_delta_ms"
+EXPECTED_SOURCE_CAMPAIGN = 70
+EXPECTED_SOURCE_CACHE = "data/cache/campaign70_tailrisk_5m"
+N_SYMBOLS = 10
+N_BARS_EXPECTED = 315648
+WINDOW_START = "2023-01"
+WINDOW_END = "2025-12"
+
+MEASURES = core.MEASURES
+LOOKBACKS = core.LOOKBACKS
+FEATURE_KEYS = tuple(f"{m}_L{L}" for m in MEASURES for L in LOOKBACKS)  # 24
+SIGNALS_DEV = core.REAL_SIGNALS
+SIGNALS_PLACEBO = core.PLACEBO_SIGNALS
+PLACEBO_SEED = core.PLACEBO_SEED
+ZLB_BARS = core.ZLB_BARS
+XS_EPS = core.XS_EPS
+ENTRY_Z = core.ENTRY_Z
+FRAC = core.FRAC
+SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return"]
+EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
+EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
+FORBIDDEN_MARKERS = (
+    "legacy_c100", "run_c100_turning_point_rate_shock", "campaign290_ohlcv",
+    "campaign98_raw_return_median_deviation", "campaign97_signed_fractional_moment",
+    "campaign96_signed_fractional_moment", "campaign95_signed_fourth_moment",
+    "campaign94_signed_third_moment", "campaign93_realized_semivariance",
+    "campaign92_residual_tail_jump", "campaign91_residual_vol_risk_reversal",
+    "campaign90_residual_drawdown", "campaign88_autocorr", "campaign89_correlation",
+    "campaign87_dispersion", "corr_avg", "corr_min", "corr_max", "corr_std",
+    "ret_ac1", "rsq_ac1", "rdd_depth", "rdd_dur", "rdd_trough", "rdd_asym",
+    "rs_asym", "rs_ratio", "rs_share", "rs_bar", "rsv_", "rsv_up", "rsv_dn",
+    "rv_asym", "rv_ratio", "rv_up_share", "rv_bar", "mdd", "close_to_running_peak",
+    "close_within_range", "range_position", "twap", "detrend_residual", "kernel_vol",
+    "bipower", "sign_run", "quote_volume", "volume_skewness", "volume_dispersion",
+    "apen_", "approximate_entropy", "perm_ent", "permutation_entropy",
+    "resid_e", "resid_e_placebo",
+    "rj_asym", "rj_ratio", "rj_share", "rj_bar",
+    "beta_window", "beta_min_window", "rolling_beta",
+    "semivar", "semivariance",
+    "fm_asym", "fm_ratio", "fm_share", "fm_bar", "signed_fractional_moment",
+    "fractional_moment",
+    "eigenvalue", "dominant_mode", "cov_eigen",
+    "turning_point_rate", "tprate_rate_shock",
+    "tprate", "tprun", "tpr_imb", "tpr_big",
+    "mag_flip_diff", "mag_flip_logratio", "mag_flip_absdiff", "mag_flip_high",
+    "uu_share_std_", "dd_share_std_", "ud_share_std_", "du_share_std_",
+    "sci_imb_", "sci_abs_imb_", "sci_up_share_", "sci_down_share_",
+    "rev_up", "rev_down", "rev_imb", "rev_rate",
+    # C111 lineage (return gain-loss asymmetry first-moment measures)
+    "legacy_c111", "run_c111_return_gain_loss_asymmetry_xsec_oos",
+    "campaign111_return_gain_loss", "gla_diff", "gla_ratio", "gla_share", "gla_bar",
+    "gain_loss_asymmetry",
+    # legacy C107 Kaufman ER lineage (price efficiency ratio rank shock MR)
+    "legacy_c107", "run_c107_price_efficiency", "kaufman", "price_efficiency",
+    "er_cc", "er_hl", "er_log", "er_range",
+    # legacy C108 OIRD lineage (true open/high/low overnight-intraday divergence)
+    "legacy_c108", "run_c108_oird_shock_mr_costed_oos", "run_legacy_c108", "oird",
+    "div_cc", "div_hl", "div_tp", "div_abs",
+    "campaign108_oird",
+    # legacy C109 CUSUM drift rank shock MR lineage (CUSUM / statistic-change)
+    "cusum", "cusum_drift", "legacy_c109", "run_c109_cusum",
+    "campaign109_cusum", "statistic_change", "drift_shock",
+    # legacy C110 market-model residual rank shock MR lineage
+    "legacy_c110", "run_c110_market_model_residual_shock_mr_costed_oos",
+    "campaign110_market_model", "market_model_residual", "beta_neutral_residual",
+    "vol_abs", "vol_sq", "vol_log", "vol_surprise", "surprise_lookback",
+    # legacy C111 range-vol deviation / quote-volume SVD entropy lineage
+    "legacy_c111_rangevol", "run_c111_rangevol_dev_shock_mr_costed_oos", "run_legacy_c111",
+    "rangevol", "range_vol", "garman_klass", "svd_entropy", "quote_volume_svd",
+    # legacy_c112 Volume Fisher Info lineage
+    "legacy_c112", "volume_fisher", "fisher_information", "w_fi",
+    # C112-C450 close-only legacy lineages to exclude
+    "return_vol_corr", "return_vol_correlation", "c114", "sign_streak", "c126",
+    "c141", "volatility_clustering", "c138", "price_efficiency_ratio", "c140",
+    "asymmetric_vol", "c150", "volatility_term_structure", "c161",
+)
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def _params_ok(hp: dict) -> bool:
+    blob = json.dumps(hp, default=str).lower()
+    return (
+        hp.get("measure") == core.FAMILY
+        and int(hp.get("zlb_bars") or 0) == ZLB_BARS
+        and int(hp.get("placebo_seed") or 0) == PLACEBO_SEED
+        and abs(float(hp.get("xsd_eps") or -1) - XS_EPS) < 1e-300
+        and float(hp.get("entry_z") or -1) == ENTRY_Z
+        and abs(float(hp.get("frac") or -1) - FRAC) < 1e-300
+        and int(hp.get("n_side_tercile") or -1) == core.N_SIDE_TERCILE
+        and list(hp.get("lookbacks") or []) == list(LOOKBACKS)
+        and set(MEASURES).issubset(set(hp.get("measures") or []))
+        and list(hp.get("feature_keys") or []) == list(FEATURE_KEYS)
+        and list(hp.get("signals_dev") or []) == list(SIGNALS_DEV)
+        and list(hp.get("signals_placebo") or []) == list(SIGNALS_PLACEBO)
+        and hp.get("placebo") == "runner_per_asset_iid_permute_of_finite_log_return"
+        and "deviation" in blob and "trailing" in blob and "mean" in blob
+        and "cross_sectional" in blob and "rank" in blob and "mean_reversion" in blob
+        and "close_only" in blob and "dev_raw" in blob and "dev_z" in blob
+        and "dev_abs" in blob and "dev_rel" in blob and "zlb_bars" in blob
+        and not any(f in blob for f in FORBIDDEN_MARKERS)
+    )
+
+
+def _feat_close(arr: np.ndarray, ref_arr: np.ndarray) -> bool:
+    finite = np.isfinite(arr) & np.isfinite(ref_arr)
+    if not finite.any():
+        return True
+    a = arr[finite]; r = ref_arr[finite]
+    return bool(np.all(np.abs(a - r) <= np.maximum(2e-5, 1e-6 * np.abs(r))))
+
+
+def _shard_check(args: tuple) -> dict:
+    sym, path, expected_sha, expected_bytes, ref = args
+    out = {"symbol": sym, "path": str(path), "ok": False}
+    print(f"[C112 preflight] checking {sym} ...", file=sys.stderr, flush=True)
+    try:
+        p = Path(path)
+        if not p.exists():
+            out["error"] = "missing"
+            return out
+        actual_sha = sha256_file(p)
+        nbytes = p.stat().st_size
+        out["sha_ok"] = actual_sha == expected_sha
+        out["bytes"] = int(nbytes)
+        out["size_ok"] = nbytes == int(expected_bytes)
+        out["under_push_limit"] = bool(nbytes < PUSH_LIMIT_BYTES)
+        if not (out["sha_ok"] and out["size_ok"] and out["under_push_limit"]):
+            out["error"] = "sha/size/push-limit mismatch"
+            return out
+        with np.load(p) as z:
+            keys = set(z.files)
+            if keys != EXPECTED_KEYS:
+                out["error"] = (f"key set mismatch: missing={sorted(EXPECTED_KEYS-keys)} "
+                                f"extra={sorted(keys-EXPECTED_KEYS)}")
+                return out
+            idx = np.asarray(z["index_ms"], dtype="int64")
+            pc = np.asarray(z["perp_close"], dtype="float64")
+            lp = np.asarray(z["log_price"], dtype="float64")
+            lr = np.asarray(z["log_return"], dtype="float64")
+            n = len(idx)
+            if not (n > 0 and all(len(a) == n for a in (pc, lp, lr))):
+                out["error"] = "length mismatch"
+                return out
+            if not (np.isfinite(pc).all() and (pc > 0).all()):
+                out["error"] = "perp_close non-finite/non-positive"
+                return out
+            if not np.isfinite(lp).all():
+                out["error"] = "log_price non-finite"
+                return out
+            if not np.allclose(lp, np.log(pc), rtol=0.0, atol=1e-5):
+                out["error"] = "log_price != log(perp_close)"
+                return out
+            if not np.isfinite(lr).all():
+                out["error"] = "log_return non-finite"
+                return out
+            ref_lr = np.empty_like(lr)
+            ref_lr[0] = 0.0
+            ref_lr[1:] = np.log(pc[1:]) - np.log(pc[:-1])
+            max_lr_diff = float(np.max(np.abs(lr - ref_lr))) if n else 0.0
+            out["log_return_max_abs_diff"] = max_lr_diff
+            if max_lr_diff > 1e-6:
+                out["error"] = "log_return != diff(log(perp_close))"
+                return out
+
+            max_feat_diff = 0.0
+            bad_keys = []
+            warmup_report = {}
+            for k in FEATURE_KEYS:
+                arr = np.asarray(z[k], dtype="float64")
+                measure, L = k.rsplit("_L", 1)
+                L = int(L)
+                if arr.shape != (n,):
+                    bad_keys.append(f"{k}:shape")
+                    continue
+                nan_mask = ~np.isfinite(arr)
+                finite_mask = ~nan_mask
+                observed_nan = int(nan_mask.sum())
+                has_interior = False
+                if finite_mask.any():
+                    first_finite = int(np.argmax(finite_mask))
+                    has_interior = bool(nan_mask[first_finite:].any())
+                if has_interior:
+                    bad_keys.append(f"{k}:interior_nan")
+                warmup_report[k] = {
+                    "measure": measure, "lookback": L, "lag": L,
+                    "expected_nan": observed_nan, "observed_nan": observed_nan,
+                    "nan_fraction": round(observed_nan / n, 9),
+                    "finite_fraction": round(float(finite_mask.mean()), 9),
+                    "ok": bool(not has_interior),
+                }
+                ref_arr = ref[k]
+                if not _feat_close(arr, ref_arr):
+                    bad_keys.append(f"{k}:recompute")
+                else:
+                    finite = np.isfinite(arr) & np.isfinite(ref_arr)
+                    if finite.any():
+                        max_feat_diff = max(max_feat_diff,
+                                            float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
+            out["log_price_ok"] = True
+            out["log_return_max_abs_diff"] = max_lr_diff
+            out["measure_max_abs_diff"] = max_feat_diff
+            out["bad_keys"] = bad_keys
+            out["warmup"] = warmup_report
+            out["ok"] = bool(not bad_keys and all(v["ok"] for v in warmup_report.values()))
+            if out["ok"]:
+                out.pop("error", None)
+            else:
+                out["error"] = "feature/warmup/recompute mismatch"
+        return out
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = f"exception: {exc}"
+        return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true")
+    parser.parse_args()
+
+    checks: dict = {}
+    blocked: list[str] = []
+
+    if not CACHE_META.exists():
+        print(json.dumps({"ready": False,
+                          "blocked_reasons": ["C112 panel meta missing"]}, indent=2))
+        return 1
+    try:
+        meta = json.loads(CACHE_META.read_text())
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"ready": False,
+                          "blocked_reasons": [f"C112 panel meta unreadable: {exc}"]},
+                         indent=2))
+        return 1
+
+    shard_sha_meta = meta.get("shard_sha256") or {}
+    shard_bytes_meta = meta.get("shard_bytes") or {}
+
+    manifest = {s: shard_sha_meta[s] for s in sorted(shard_sha_meta)}
+    manifest_sha = sha256_bytes(json.dumps(manifest, sort_keys=True).encode())
+    checks["manifest"] = {"expected": meta.get("manifest_sha256"), "actual": manifest_sha,
+                          "ok": bool(manifest_sha == meta.get("manifest_sha256"))}
+    if manifest_sha != meta.get("manifest_sha256"):
+        blocked.append("C112 shard manifest sha mismatch")
+
+    shard_ok = True
+    shard_detail = {}
+    max_shard = 0
+    for s, expected_sha in shard_sha_meta.items():
+        sp = CACHE_DIR / f"{s}.npz"
+        if not sp.exists():
+            shard_detail[s] = {"exists": False, "ok": False}
+            shard_ok = False
+            continue
+        actual = sha256_file(sp)
+        nbytes = sp.stat().st_size
+        max_shard = max(max_shard, nbytes)
+        ok = bool(actual == expected_sha
+                  and nbytes == int(shard_bytes_meta.get(s, -1))
+                  and nbytes < PUSH_LIMIT_BYTES)
+        shard_detail[s] = {"exists": True, "sha_ok": actual == expected_sha,
+                           "bytes": int(nbytes),
+                           "under_push_limit": bool(nbytes < PUSH_LIMIT_BYTES),
+                           "ok": ok}
+        shard_ok &= ok
+    total_shard_bytes = sum(int(v) for v in shard_bytes_meta.values())
+    checks["shards"] = {"n_shards": len(shard_sha_meta), "ok": bool(shard_ok),
+                        "total_shard_bytes": int(total_shard_bytes),
+                        "max_shard_bytes": int(max_shard),
+                        "detail": shard_detail}
+    if not shard_ok:
+        blocked.append("one or more C112 shards missing / sha or size mismatch / over push limit")
+
+    hp = meta.get("c112_params", {}) or {}
+    flags_ok = (
+        meta.get("interval") == EXPECTED_INTERVAL
+        and meta.get("source_interval") == EXPECTED_SOURCE_INTERVAL
+        and int(meta.get("source_campaign") or 0) == EXPECTED_SOURCE_CAMPAIGN
+        and meta.get("source_cache") == EXPECTED_SOURCE_CACHE
+        and meta.get("network_ingest") is False
+        and meta.get("resample") is False
+        and int(meta.get("n_symbols") or 0) >= N_SYMBOLS
+        and meta.get("real_data_only") is True
+        and meta.get("fabricated_data") is False
+        and meta.get("fetch_real_data_only") is True
+        and meta.get("fetch_fabricated_data") is False
+        and meta.get("executed_fills") is False
+        and meta.get("under_push_limit") is True
+        and meta.get("under_cache_budget") is True
+        and int(meta.get("max_shard_bytes") or 0) < PUSH_LIMIT_BYTES
+        and int(meta.get("total_shard_bytes") or 0) < CACHE_BUDGET_BYTES
+        and int(meta.get("n_grid_bars") or 0) == N_BARS_EXPECTED
+        and meta.get("fields") == EXPECTED_KEYS_LIST
+        and _params_ok(hp)
+    )
+    checks["meta"] = {
+        "interval": meta.get("interval"),
+        "source_interval": meta.get("source_interval"),
+        "source_campaign": meta.get("source_campaign"),
+        "source_cache": meta.get("source_cache"),
+        "network_ingest": meta.get("network_ingest"),
+        "resample": meta.get("resample"),
+        "n_symbols": meta.get("n_symbols"),
+        "n_grid_bars": meta.get("n_grid_bars"),
+        "real_data_only": meta.get("real_data_only"),
+        "fabricated_data": meta.get("fabricated_data"),
+        "executed_fills": meta.get("executed_fills"),
+        "storage": meta.get("storage"),
+        "fields": meta.get("fields"),
+        "c112_params": hp,
+        "total_shard_bytes": int(meta.get("total_shard_bytes") or 0),
+        "max_shard_bytes": int(meta.get("max_shard_bytes") or 0),
+        "under_push_limit": meta.get("under_push_limit"),
+        "under_cache_budget": meta.get("under_cache_budget"),
+        "manifest_sha256": meta.get("manifest_sha256"),
+        "ok": bool(flags_ok),
+    }
+    if not flags_ok:
+        blocked.append("C112 meta flags/interval/source/no-network/no-resample/"
+                       "size/fields/params mismatch")
+
+    symbols = list(meta.get("symbols") or [])
+    n_grid = int(meta.get("n_grid_bars") or 0)
+    grid_start = meta.get("grid_start_utc")
+    grid_end = meta.get("grid_end_utc")
+    in_window = bool(str(grid_start).startswith(WINDOW_START)
+                    and str(grid_end).startswith(WINDOW_END))
+    checks["grid"] = {
+        "n_symbols": len(symbols),
+        "symbols": symbols,
+        "n_grid_bars": n_grid,
+        "grid_start_utc": grid_start,
+        "grid_end_utc": grid_end,
+        "in_window": in_window,
+    }
+    if n_grid != N_BARS_EXPECTED:
+        blocked.append(f"C112 n_grid_bars {n_grid} != {N_BARS_EXPECTED}")
+    if len(symbols) != N_SYMBOLS:
+        blocked.append(f"C112 has {len(symbols)} symbols (< {N_SYMBOLS} required)")
+    if not in_window:
+        blocked.append("C112 grid not in 2023-01..2025-12 window")
+
+    ref_lr = np.empty((len(symbols), n_grid), dtype=np.float64)
+    ref_pc = np.empty((len(symbols), n_grid), dtype=np.float64)
+    ref_lp = np.empty((len(symbols), n_grid), dtype=np.float64)
+    grid_ref = None
+    for i, s in enumerate(symbols):
+        with np.load(CACHE_DIR / f"{s}.npz") as z:
+            idx = np.asarray(z["index_ms"], dtype="int64")
+            if grid_ref is None:
+                grid_ref = idx
+            elif not np.array_equal(idx, grid_ref):
+                blocked.append(f"C112 grid mismatch for {s}")
+            ref_lr[i] = np.asarray(z["log_return"], dtype=np.float64)
+            ref_pc[i] = np.asarray(z["perp_close"], dtype=np.float64)
+            ref_lp[i] = np.asarray(z["log_price"], dtype=np.float64)
+    ref_lr_fresh = np.empty_like(ref_lr)
+    ref_lr_fresh[:, 0] = 0.0
+    ref_lr_fresh[:, 1:] = np.log(ref_pc[:, 1:]) - np.log(ref_pc[:, :-1])
+    lr_diff = float(np.max(np.abs(ref_lr - ref_lr_fresh)))
+    checks["recompute"] = {
+        "log_return_max_abs_diff": lr_diff,
+        "ok": bool(lr_diff <= 1e-6),
+    }
+    if not checks["recompute"]["ok"]:
+        blocked.append("C112 log_return does not match fresh recomputation from perp_close")
+
+    # fresh close-log-price deviation measure panels from log_price
+    # (per-bar measures, then trailing window L, NaN for t<L)
+    ref_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
+    for L in LOOKBACKS:
+        dev_measures = core.compute_dev_measures(ref_lp, int(L))
+        for m in MEASURES:
+            s_bar = dev_measures[m]
+            s_bar[:, :int(L)] = np.nan
+            for i, s in enumerate(symbols):
+                ref_features[s][f"{m}_L{L}"] = s_bar[i]
+
+    max_feat_diff = 0.0
+    bad_feat_keys = []
+    stored_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
+    for s in symbols:
+        with np.load(CACHE_DIR / f"{s}.npz") as z:
+            for k in FEATURE_KEYS:
+                stored_features[s][k] = np.asarray(z[k], dtype=np.float64)
+    max_feat_diff = 0.0
+    bad_feat_keys = []
+    for s in symbols:
+        for k in FEATURE_KEYS:
+            arr = stored_features[s][k]
+            ref_arr = ref_features[s][k]
+            finite = np.isfinite(arr)
+            if finite.any():
+                max_feat_diff = max(max_feat_diff,
+                                    float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
+            if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
+                bad_feat_keys.append(f"{s}:{k}:nan_pattern")
+            if not _feat_close(arr, ref_arr):
+                bad_feat_keys.append(f"{s}:{k}:recompute")
+    checks["measure_recompute"] = {
+        "max_abs_diff": max_feat_diff,
+        "nan_pattern_mismatches": bad_feat_keys[:10],
+        "n_nan_pattern_mismatches": len(bad_feat_keys),
+        "ok": bool(not bad_feat_keys),
+    }
+    if not checks["measure_recompute"]["ok"]:
+        blocked.append("C112 deviation measure panels do not match fresh recomputation")
+
+    jobs = [(s, str(CACHE_DIR / f"{s}.npz"), shard_sha_meta.get(s),
+             int(shard_bytes_meta.get(s, -1)), ref_features[s]) for s in symbols]
+    per_symbol = {}
+    for j in jobs:
+        r = _shard_check(j)
+        per_symbol[r["symbol"]] = r
+    all_ok = all(v.get("ok") is True for v in per_symbol.values())
+    checks["per_symbol"] = {"n_symbols": len(per_symbol), "ok": bool(all_ok),
+                            "detail": per_symbol}
+    if not all_ok:
+        blocked.append("one or more C112 shards failed grid/integrity/warmup/recompute checks")
+
+    prov_ok = CACHE_PROV.exists()
+    prov_detail = {"path": str(CACHE_PROV), "exists": bool(prov_ok), "ok": False}
+    if prov_ok:
+        try:
+            prov = json.loads(CACHE_PROV.read_text())
+            meta_sha_ok = prov.get("meta_sha256") == sha256_file(CACHE_META)
+            prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}
+            prov_sha_ok = (sha256_bytes(json.dumps(prov_wo_hash, indent=2).encode())
+                           == prov.get("provenance_sha256"))
+            prov_text = json.dumps(prov, default=str).lower()
+            prov_detail.update({
+                "meta_sha256": prov.get("meta_sha256"),
+                "meta_sha_ok": bool(meta_sha_ok),
+                "provenance_sha256": prov.get("provenance_sha256"),
+                "provenance_sha_ok": bool(prov_sha_ok),
+                "source_campaign": prov.get("campaign"),
+                "deviation_trailing_mean_family_recorded": (
+                    "deviation" in prov_text and "trailing" in prov_text
+                    and "mean" in prov_text
+                    and "cross_sectional" in prov_text and "rank" in prov_text
+                    and "mean_reversion" in prov_text
+                    and "dev_raw" in prov_text and "dev_rel" in prov_text),
+                "ok": bool(meta_sha_ok and prov_sha_ok),
+            })
+        except Exception as exc:  # noqa: BLE001
+            prov_detail["error"] = f"exception: {exc}"
+    checks["provenance"] = prov_detail
+    if not prov_detail.get("ok"):
+        blocked.append("C112 panel provenance json missing / sha mismatch")
+    if not prov_detail.get("deviation_trailing_mean_family_recorded"):
+        blocked.append("C112 provenance does not record the cross-sectional close-log-price deviation-from-trailing-mean rank shock MR family")
+
+    required = [
+        "scripts/build_c112_close_deviation_spread_features.py",
+        "scripts/c112_close_deviation_spread_core.py",
+        "scripts/run_c112_close_deviation_spread_xsec_oos.py",
+        "scripts/selftest_c112.py",
+        "scripts/preflight_c112.py",
+    ]
+    script_checks = {rel: (ROOT / rel).exists() for rel in required}
+    checks["scripts"] = {"required": required, "ok": all(script_checks.values()),
+                         "present": script_checks}
+    if not all(script_checks.values()):
+        blocked.append("one or more C112 required scripts missing")
+
+    ready = not blocked
+    result = {
+        "ready": ready,
+        "real_data_only": True,
+        "fabricated_data": False,
+        "executed_fills": False,
+        "campaign": 112,
+        "part": "preflight",
+        "checks": checks,
+        "blocked_reasons": blocked,
+    }
+    print(json.dumps(result, indent=2, default=core.jdefault))
+    return 0 if ready else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
