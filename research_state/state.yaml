@@ -14549,3 +14549,13 @@ latest_campaign_done: C106
 next_campaign: C107
 oos_edge_proven: false
 active_campaign: C107
+
+# ---- C107 pre-specification (price_only cross-sectional MAGNITUDE-CONDITIONED SIGN-REVERSAL ASYMMETRY DISPERSION shock mean reversion) ----
+c107_family: 'price_only_cross_sectional_magnitude_conditioned_sign_reversal_asymmetry_dispersion_shock_mean_reversion'
+c107_pre_specified: true
+c107_pre_specified_at_utc: '2026-12-26T11:58:00Z'
+c107_status: NOT_STARTED_PRE_SPECIFIED
+c107_grid_arithmetic: 2592
+c107_panel: data/cache/campaign107_magnitude_conditional_flip_asymmetry_5m/
+c107_placebo_seed: 20261735
+c107_next_action: 'C107 PRE-SPECIFIED (magnitude-conditioned sign-reversal asymmetry) BEFORE any OOS result; status NOT_STARTED_PRE_SPECIFIED, c107_grid_arithmetic=2592 written here FIRST. NEXT: build the five-file C107 toolset (build_c107_magnitude_conditional_flip_asymmetry_features.py, c107_magnitude_conditional_flip_asymmetry_core.py, preflight_c107.py, selftest_c107.py, run_c107_magnitude_conditional_flip_asymmetry_xsec_oos.py); py_compile OK; build derived panel (10 shards x 315648 bars, real_data_only=true, fabricated_data=false); preflight ready:true (blocked_reasons=[]); selftest PASS; then full literal 2592-config costed OOS sweep (WF 12/3/3, cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config). Apply fail-closed edge rule; record SHAs + finished_at/verified_at; set latest_campaign_done:C107 next_campaign:C108 oos_edge_proven per rule active_campaign:C108; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. ACTIVE_CAMPAIGN:C107 NEXT_CAMPAIGN:C108 LATEST_CAMPAIGN_DONE:C106.'
