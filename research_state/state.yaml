@@ -14512,3 +14512,40 @@ c106_max_shard_bytes: 29694116
 c106_verified_at_utc: '2026-12-26T11:07:01Z'
 c106_session_update: 'C106 price_only cross-sectional raw-return SIGN-TRANSITION SHARE DISPERSION (trailing population std of per-bar uu/dd/ud/du after-up/after-down conditional transition SHARE base) shock mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T11:07:01Z on the real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m/ (derived C106 panel data/cache/campaign106_sign_persistence_dispersion_5m/ built from C70 perp_close; 10 shards x 315648 bars, 293472878 total bytes, max 29694116); no smoke, no --max-bars, no --no-write, no single-config. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant uu_share_std_dev share -2.991715201373913, dominant config uu_share_std_dev L960 H4 fee0.0004 slip0 maker_blend sharpe 0.134838669204135 pnl_total 0.14494043971517423 4/8 windows beat B&H. Cost slices: 0bps mean OOS net +0.0065593 (53.9 pct beat B&H) but 5/10/20/40bps all negative (-0.7555/-1.5176/-3.0418/-6.0903), so the fail-closed rule rejects (any realistic cost destroys it and multiple testing leaves 0 survivors). Preflight ready:true (blocked_reasons=[]); selftest 98/98 PASSED. Metrics SHA 13f6c1a1b1d2942d24a98532af5f4fa93047f74feab4526c0db74f8ae2821b21; artifact SHA aaf884b8e7d479522e37423aac8c971e87680c2a50d37160334c0ecab48627c9; runner SHA 812d68cf266a84a4537d30c51743ff9f7177b5818dc58e745331e1e86b6a7888; build SHA 3ba0424cc6d74a7abecdd41a0b6a0566ec01133685d8ee335968f3694a684a2f; core SHA 6708eb5d651fa7e522802519fb86b9c701ceb185bb529bd3fd85f9b068a9e538; selftest SHA 4114fa3a8fedc96bb807f96da1bdc1e2f2db090a795e325c6c0897d5575f06cc; preflight SHA b72e7a68dfd9807997fb263f94651e884e28af5f2e04935a26666bb253cb2d37; 5 report SHAs + 10 shard SHAs/meta/prov/manifest in research_state/state.yaml (c106_reports_sha256, c106_shard_sha256). oos_edge_proven=false per fail-closed rule (only the 0bps slice positive; 5bps+ negative; 0/0/0 multiple testing). C106 is COMPLETE_FORMAL_NEGATIVE/RETRACTED; latest_campaign_done:C106 next_campaign:C107 active_campaign:C107.'
 c106_next_action: 'C106 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592 sweep DONE 2026-12-26T11:07:01Z, oos_edge_proven=false). NEXT: C107 must be pre-specified BEFORE any OOS result (status NOT_STARTED_PRE_SPECIFIED, c107_grid_arithmetic=2592 written into research_state/state.yaml first) and then executed with the full literal 2592-config costed OOS sweep on the real 10x315648 5m panel (data/cache/campaign70_tailrisk_5m) -- NO smoke/--max-bars/--no-write/single-config, never progress, never substitute. Apply the same fail-closed edge rule; record SHAs + finished_at/verified_at; set latest_campaign_done:C107 next_campaign:C108 oos_edge_proven per rule active_campaign:C108; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. ACTIVE_CAMPAIGN:C107 NEXT_CAMPAIGN:C108 LATEST_CAMPAIGN_DONE:C106.'
+
+# ---- C106 completion record (price_only cross-sectional RAW-RETURN SIGN-TRANSITION-SHARE DISPERSION shock mean reversion) ----
+c106_status: COMPLETE_FORMAL_NEGATIVE
+c106_verdict: RETRACTED
+c106_edge_proven: false
+c106_panel: data/cache/campaign106_sign_persistence_dispersion_5m/
+c106_preflight: ready:true (blocked_reasons=[])
+c106_selftest: 98/98 PASSED
+c106_n_trials: 2592
+c106_full_literal_sweep: true
+c106_smoke_only: false
+c106_any_exposure: true
+c106_all_costs_positive: false
+c106_beats_bh_rule: false
+c106_binding_constraint: cost_slices
+c106_multiple_testing_binding: multiple_testing
+c106_n_survive_holm: 0
+c106_n_survive_bh: 0
+c106_n_survive_both: 0
+c106_stability_pass: false
+c106_mde_pass: false
+c106_attribution_ok: false
+c106_dominant_signal: uu_share_std_dev
+c106_dominant_share: -2.991715201373913
+c106_dominant_config: 'uu_share_std_dev L960 H4 fee0.0004 slip0 maker_blend sharpe 0.134838669204135 pnl_total 0.14494043971517423 n_windows_beating_bh 4/8'
+c106_selftest_script: scripts/selftest_c106.py
+c106_selftest_script_sha256: 4114fa3a8fedc96bb807f96da1bdc1e2f2db090a795e325c6c0897d5575f06cc
+c106_preflight_script: scripts/preflight_c106_sign_persistence_dispersion.py
+c106_preflight_script_sha256: b72e7a68dfd9807997fb263f94651e884e28af5f2e04935a26666bb253cb2d37
+c106_grid_arithmetic: 4 sign-transition-share measures {uu_share_std,dd_share_std,ud_share_std,du_share_std} x {dev, iid-permuted-placebo} x 6 outer lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; no inner W (per-bar sign-transition base from t=1); placebo seed 20261734; eps 1e-12; raw returns (no beta/residual).
+c106_session_update: 'C106 price_only cross-sectional raw-return SIGN-TRANSITION SHARE DISPERSION shock mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T11:07:01Z on the real 10x315648 5m USDT-M perp panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant uu_share_std_dev share -2.991715201373913; dominant config uu_share_std_dev L960 H4 fee0.0004 slip0 maker_blend sharpe 0.134838669204135 pnl_total 0.14494043971517423 4/8 windows beat B&H. Fail-closed: oos_edge_proven=false (all cost slices negative). All C106 SHAs in research_state/state.yaml (c106_*).'
+c106_next_action: 'C106 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592 sweep DONE 2026-12-26T11:07:01Z, oos_edge_proven=false). NEXT: C107 must be pre-specified BEFORE any OOS result and then executed with the full literal 2592-config costed OOS sweep on the real 10x315648 5m panel -- NO smoke/--max-bars/--no-write/single-config, never progress, never substitute.'
+
+latest_campaign_done: C106
+next_campaign: C107
+oos_edge_proven: false
+active_campaign: C107
