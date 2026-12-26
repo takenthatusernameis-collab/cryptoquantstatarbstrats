@@ -14934,6 +14934,41 @@ c110_verified_at_utc: "2026-12-26T17:59:31Z"
 c110_session_update: 'C110 close-only cross-sectional multi-horizon variance-ratio rank shock mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T17:59:31Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant vr16_dev L960 H12 fee0.0004 slip0 maker_blend sharpe 0.1356869457846866 pnl_total 0.15446211272759752, 5/8 windows beat B&H. Panel built from real C70 (10x315648), preflight ready:true blocked_reasons=[], selftest 84/84 PASSED. All C110 SHAs in research_state/state.yaml. C111 next. Do NOT re-run C1-C110.'
 c110_next_action: 'C110 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both. All C110 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C111 NEXT_CAMPAIGN:C111 LATEST_CAMPAIGN_DONE:C110. NEXT C112 only after C111 status/SHAs recorded. Do NOT re-run C1-C110.'
 
+# ---- C111 NEXT-CAMPAIGN CONTRACT (pre-specified before any OOS; family NOT yet locked) ----
+c111_status: "NOT_STARTED"
+c111_family: "PENDING_FAMILY_LOCK_close_only_cross_sectional_stat_arb"
+c111_mechanic: "PENDING_MECHANIC_LOCK; must be price_only/close_only on data/cache/campaign70_tailrisk_5m perp_close (10x315648, 2023-01..2025-12); no OHLC/open/high/low/volume/funding; no network; no fabrication; must be verified distinct against the FULL C1-C450 inventory (C111-C450 legacy runners/panels are NOT reusable)."
+c111_grid_arithmetic: 2592
+c111_n_trials: 2592
+c111_panel: "data/cache/campaign70_tailrisk_5m/"
+c111_derived_panel: "data/cache/campaign111_<family>_5m/"
+c111_wf: "12/3/3"
+c111_wf_train_m: 12
+c111_wf_test_m: 3
+c111_wf_roll_m: 3
+c111_zlb_bars: 2016
+c111_entry_z: 1.0
+c111_frac: 0.3333333333333333
+c111_eps: "1e-12"
+c111_lookbacks: "60,120,240,480,960,1920"
+c111_rebalances: "1,4,12"
+c111_fees: "0.0004,0.0007,0.0010"
+c111_slips: "0.0,0.0001,0.0002"
+c111_cost_variants: "taker,maker_blend"
+c111_cost_slices_bps: "0,5,10,20,40"
+c111_grid: "4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592"
+c111_pre_specified: false
+c111_pre_specified_at_utc: ""
+c111_full_literal_sweep: false
+c111_smoke_only: false
+c111_edge_proven: false
+c111_binding_constraint: "none yet"
+c111_legacy_artifacts_forbidden: "scripts/run_c111_rangevol_dev_shock_mr_costed_oos.py (fail-closed shim), scripts/run_legacy_c111_rangevol_dev_shock_mr_costed_oos.py, scripts/generate_campaign111_artifacts.py, scripts/emit_campaign111_registry.py, scripts/_make_c111_step2_artifacts.py, data/cache/campaign111_rangevol_features_0275e90814ce553c.npz (26208 bars), data/cache/campaign290_ohlcv.pkl, and all C111-C450 legacy runners/panels"
+c111_next_action: "STEP 1 LOCK a genuinely new close-only cross-sectional family after a full C1-C450 distinctness audit; set c111_family/c111_mechanic/c111_pre_specified=true/c111_pre_specified_at_utc before any OOS result. STEP 2 write build_c111_*.py, c111_*_core.py, preflight_c111.py, selftest_c111.py, run_c111_*_xsec_oos.py; py_compile OK. STEP 3 build the derived 10x315648 real_data_only=true fabricated_data=false panel with meta/provenance/manifest and matching shard SHAs/sizes. STEP 4 run preflight_c111.py (ready:true blocked_reasons=[]) and selftest_c111.py (PASS). STEP 5 run the FULL literal 2592-config costed OOS sweep (WF 12/3/3; NO smoke/--max-bars/--no-write/single-config) and record OOS results on disk. STEP 6 apply the fail-closed edge rule; record SHAs (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards, meta/prov/manifest) plus finished_at_utc/verified_at_utc; set latest_campaign_done:C111 next_campaign:C112 active_campaign:C112 oos_edge_proven per rule. STEP 7 refresh AGENTS.md + verify YAML; commit only if explicitly requested. If C111 cannot be completed record c111_status=COMPLETE_FORMAL_NEGATIVE and exit with the blocker."
+c111_session_update: "C111 NOT_STARTED as of 2026-12-26T18:12:00Z. C1-C110 frozen complete formal negative. All existing C111 artifacts are LEGACY (campaign290_ohlcv.pkl 26208 bars, WF 720/168/168, OHLC range-vol or quote-volume SVD entropy) and MUST NOT be reused. campaign70_tailrisk_5m has perp_close only (no OHLC), so C111 must be close-only. Next agent must lock a new family, write the five-file toolset, build the derived panel, pass preflight/selftest, then run the FULL literal 2592-config costed OOS sweep."
+legacy_c111_sweep_runner: "scripts/run_legacy_c111_rangevol_dev_shock_mr_costed_oos.py"
+legacy_c111_sweep_script_sha256: "f8f9609db222f37593567d2372dcc6a295a2c22f5f134e2e4d0a505085949f4e"
+
 # ---- top-level campaign pointers (PyYAML last-duplicate-wins overrides earlier values) ----
 latest_campaign_done: "C110"
 next_campaign: "C111"
