@@ -14934,14 +14934,14 @@ c110_verified_at_utc: "2026-12-26T17:59:31Z"
 c110_session_update: 'C110 close-only cross-sectional multi-horizon variance-ratio rank shock mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T17:59:31Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant vr16_dev L960 H12 fee0.0004 slip0 maker_blend sharpe 0.1356869457846866 pnl_total 0.15446211272759752, 5/8 windows beat B&H. Panel built from real C70 (10x315648), preflight ready:true blocked_reasons=[], selftest 84/84 PASSED. All C110 SHAs in research_state/state.yaml. C111 next. Do NOT re-run C1-C110.'
 c110_next_action: 'C110 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both. All C110 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C111 NEXT_CAMPAIGN:C111 LATEST_CAMPAIGN_DONE:C110. NEXT C112 only after C111 status/SHAs recorded. Do NOT re-run C1-C110.'
 
-# ---- C111 NEXT-CAMPAIGN CONTRACT (pre-specified before any OOS; family NOT yet locked) ----
-c111_status: "NOT_STARTED"
-c111_family: "PENDING_FAMILY_LOCK_close_only_cross_sectional_stat_arb"
-c111_mechanic: "PENDING_MECHANIC_LOCK; must be price_only/close_only on data/cache/campaign70_tailrisk_5m perp_close (10x315648, 2023-01..2025-12); no OHLC/open/high/low/volume/funding; no network; no fabrication; must be verified distinct against the FULL C1-C450 inventory (C111-C450 legacy runners/panels are NOT reusable)."
+# ---- C111 NEXT-CAMPAIGN CONTRACT (pre-specified before any OOS; family LOCKED) ----
+c111_status: "NOT_STARTED_PRE_SPECIFIED"
+c111_family: "price_only_close_only_cross_sectional_return_gain_loss_asymmetry_rank_shock_mean_reversion"
+c111_mechanic: "Close-only cross-sectional gain-loss asymmetry rank shock mean reversion: r_i[t]=log(close_i[t]/close_i[t-1]), r[0]=0; over trailing window L compute u_i[t]=mean{r:r>0} and d_i[t]=mean{|r|:r<0} (first moments conditional on sign); four measures gla_diff=u-d, gla_ratio=log((u+eps)/(d+eps)), gla_share=u/(u+d+eps), gla_bar=(u-d)/sqrt(u^2+d^2+eps); degenerate u+d==0 -> NaN; NaN for t<L; cross-sectional rank_z across 10 assets; D=top-bottom tercile spread FRAC=1/3; oir_z=causal trailing z over ZLB=2016; fade short-top/long-bottom when oir_z>=ENTRY_Z=1.0, flip when <=-ENTRY_Z, else flat; score=gate_strength*sign*rank_z, gate_strength=max(|oir_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; dollar-neutral perp PnL, costs on turnover, positions shifted t->t+1; NO beta/residual/volume/session/OHLC; price_only close_only on perp_close; distinct from C93-C97 second/fractional moments, C104 sign-count, C106 transition shares, C107 magnitude-conditioned sign reversal, C108 session boundary, C109 realized-vol dispersion, C110 variance-ratio, and all C111-C450 close-only legacy lineages."
 c111_grid_arithmetic: 2592
 c111_n_trials: 2592
 c111_panel: "data/cache/campaign70_tailrisk_5m/"
-c111_derived_panel: "data/cache/campaign111_<family>_5m/"
+c111_derived_panel: "data/cache/campaign111_return_gain_loss_asymmetry_rank_shock_mean_reversion_5m/"
 c111_wf: "12/3/3"
 c111_wf_train_m: 12
 c111_wf_test_m: 3
@@ -14957,20 +14957,98 @@ c111_slips: "0.0,0.0001,0.0002"
 c111_cost_variants: "taker,maker_blend"
 c111_cost_slices_bps: "0,5,10,20,40"
 c111_grid: "4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592"
-c111_pre_specified: false
-c111_pre_specified_at_utc: ""
+c111_pre_specified: true
+c111_pre_specified_at_utc: '2026-12-26T18:50:00Z'
 c111_full_literal_sweep: false
 c111_smoke_only: false
 c111_edge_proven: false
 c111_binding_constraint: "none yet"
 c111_legacy_artifacts_forbidden: "scripts/run_c111_rangevol_dev_shock_mr_costed_oos.py (fail-closed shim), scripts/run_legacy_c111_rangevol_dev_shock_mr_costed_oos.py, scripts/generate_campaign111_artifacts.py, scripts/emit_campaign111_registry.py, scripts/_make_c111_step2_artifacts.py, data/cache/campaign111_rangevol_features_0275e90814ce553c.npz (26208 bars), data/cache/campaign290_ohlcv.pkl, and all C111-C450 legacy runners/panels"
-c111_next_action: "STEP 1 LOCK a genuinely new close-only cross-sectional family after a full C1-C450 distinctness audit; set c111_family/c111_mechanic/c111_pre_specified=true/c111_pre_specified_at_utc before any OOS result. STEP 2 write build_c111_*.py, c111_*_core.py, preflight_c111.py, selftest_c111.py, run_c111_*_xsec_oos.py; py_compile OK. STEP 3 build the derived 10x315648 real_data_only=true fabricated_data=false panel with meta/provenance/manifest and matching shard SHAs/sizes. STEP 4 run preflight_c111.py (ready:true blocked_reasons=[]) and selftest_c111.py (PASS). STEP 5 run the FULL literal 2592-config costed OOS sweep (WF 12/3/3; NO smoke/--max-bars/--no-write/single-config) and record OOS results on disk. STEP 6 apply the fail-closed edge rule; record SHAs (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards, meta/prov/manifest) plus finished_at_utc/verified_at_utc; set latest_campaign_done:C111 next_campaign:C112 active_campaign:C112 oos_edge_proven per rule. STEP 7 refresh AGENTS.md + verify YAML; commit only if explicitly requested. If C111 cannot be completed record c111_status=COMPLETE_FORMAL_NEGATIVE and exit with the blocker."
-c111_session_update: "C111 NOT_STARTED as of 2026-12-26T18:12:00Z. C1-C110 frozen complete formal negative. All existing C111 artifacts are LEGACY (campaign290_ohlcv.pkl 26208 bars, WF 720/168/168, OHLC range-vol or quote-volume SVD entropy) and MUST NOT be reused. campaign70_tailrisk_5m has perp_close only (no OHLC), so C111 must be close-only. Next agent must lock a new family, write the five-file toolset, build the derived panel, pass preflight/selftest, then run the FULL literal 2592-config costed OOS sweep."
+c111_next_action: "STEP 1 DONE: C111 family LOCKED (price_only_close_only_cross_sectional_return_gain_loss_asymmetry_rank_shock_mean_reversion) and pre-specified at 2026-12-26T18:50:00Z; c111_pre_specified=true. STEP 2 IN PROGRESS: write build_c111_return_gain_loss_asymmetry_features.py, c111_return_gain_loss_asymmetry_rank_core.py, preflight_c111.py, selftest_c111.py, run_c111_return_gain_loss_asymmetry_xsec_oos.py; py_compile OK. STEP 3: build derived 10x315648 real_data_only=true fabricated_data=false panel with meta/provenance/manifest and matching shard SHAs/sizes. STEP 4: run preflight_c111.py (ready:true blocked_reasons=[]) and selftest_c111.py (PASS). STEP 5: run the FULL literal 2592-config costed OOS sweep (WF 12/3/3; NO smoke/--max-bars/--no-write/single-config) and record OOS results on disk. STEP 6: apply fail-closed edge rule; record SHAs (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards, meta/prov/manifest) plus finished_at_utc/verified_at_utc; set latest_campaign_done:C111 next_campaign:C112 active_campaign:C112 oos_edge_proven per rule. STEP 7: refresh AGENTS.md + verify YAML; commit only if explicitly requested. If C111 cannot be completed record c111_status=COMPLETE_FORMAL_NEGATIVE and exit with the blocker."
+c111_session_update: "C111 family LOCKED and PRE-SPECIFIED at 2026-12-26T18:50:00Z. Family: price_only_close_only_cross_sectional_return_gain_loss_asymmetry_rank_shock_mean_reversion (close-only gain-loss asymmetry rank shock MR, first-moment u/d by sign, four measures gla_diff/gla_ratio/gla_share/gla_bar, distinct from C93-C110 and all C111-C450 close-only legacy lineages). c111_pre_specified=true. Next: write five-file toolset, build derived panel, preflight/selftest, then FULL literal 2592-config costed OOS sweep."
 legacy_c111_sweep_runner: "scripts/run_legacy_c111_rangevol_dev_shock_mr_costed_oos.py"
 legacy_c111_sweep_script_sha256: "f8f9609db222f37593567d2372dcc6a295a2c22f5f134e2e4d0a505085949f4e"
+
+# ---- C111 COMPLETION RECORD (full literal 2592-config costed OOS sweep, real 10x315648 panel) ----
+c111_status: "COMPLETE_FORMAL_NEGATIVE"
+c111_verdict: "RETRACTED"
+c111_edge_proven: false
+c111_full_literal_sweep: true
+c111_smoke_only: false
+c111_any_exposure: true
+c111_all_costs_positive: false
+c111_beats_bh_rule: false
+c111_binding_constraint: "cost_slices"
+c111_multiple_testing_binding: "multiple_testing"
+c111_n_survive_holm: 0
+c111_n_survive_bh: 0
+c111_n_survive_both: 0
+c111_stability_pass: false
+c111_mde_pass: false
+c111_attribution_ok: false
+c111_n_trials: 2592
+c111_dominant_signal: "gla_diff_dev"
+c111_dominant_share: -1.2662130474977367
+c111_dominant_config: "gla_diff_dev L960 H4 fee0.0004 slip0.0 maker_blend sharpe 0.21008290146902212 pnl_total 1.152412254624871 n_wf_test_windows 8 n_windows_beating_bh 4/8"
+c111_metrics_sha256: "7a7ebf347bb3c50144f145170eb522ccd7c23787dbb7f94d5995023a41d4e9d0"
+c111_metrics_path: "data/cache/campaign111_return_gain_loss_asymmetry_rank_shock_mean_reversion_metrics.npz"
+c111_artifact: "reports/real_return_gain_loss_asymmetry_rank_shock_mean_reversion_mr_costed_oos_20261226T191055Z.json"
+c111_artifact_sha256: "12ccfe79b9cedf71a31c1221845d34b342c6dccd3823f69f71f6382e95628ce8"
+c111_sweep_runner: "scripts/run_c111_return_gain_loss_asymmetry_xsec_oos.py"
+c111_sweep_script_sha256: "d65b2b11152385cd7f47eeab2fcac6eb2dd25671ac8ba149f2524688f8dc68d4"
+c111_sweep_finished_at_utc: "2026-12-26T19:10:55Z"
+c111_build_script: "scripts/build_c111_return_gain_loss_asymmetry_features.py"
+c111_build_script_sha256: "471497e3590abbc7c1df536a02b5f2b17dd304ff22c457d23d4850e35cbf6d70"
+c111_core_script: "scripts/c111_return_gain_loss_asymmetry_rank_core.py"
+c111_core_script_sha256: "adfcc079fa8bcfc2640474943a4bfb2b536312f770d92f107d63d67f0de75c08"
+c111_selftest_script: "scripts/selftest_c111.py"
+c111_selftest_script_sha256: "24ea00b1ffa86c0b098a060863d417ac0574dd310d8e888c7e20f4729b31fe20"
+c111_preflight_script: "scripts/preflight_c111.py"
+c111_preflight_script_sha256: "c339b20e950901fae35dfc650297a43ee8edb98203847f717470436b75f9637c"
+c111_reports_sha256:
+  oos_sweep: "87b4e84f380c20c03ed3b6816ae3b1ad89867cbffd3da395088aa9794411fc4a"
+  tradable_edge_registry: "dba003feed5e39fb9899f9a89c84225102f747507785bb95a958b321528e4325"
+  summary: "8148e0bb52ca86a976dab7215950179aecbd78275e4022f46368a03ae6509bf2"
+  verdict: "448f696b69ae9db8c0a3478fed12465588635955f79c1d74a68cf7877095ecc7"
+  binding_constraint: "e1d3a2a791d53c620738ae11a8d45d77a17fa7e51660c539df9f5ae8d49b0432"
+c111_shard_bytes:
+  ADAUSDT: 30275145
+  AVAXUSDT: 31486435
+  BNBUSDT: 31481955
+  BTCUSDT: 32102805
+  DOGEUSDT: 31117958
+  DOTUSDT: 30316462
+  ETHUSDT: 32133706
+  LINKUSDT: 31109934
+  SOLUSDT: 31637930
+  XRPUSDT: 30636168
+c111_shard_sha256:
+  ADAUSDT: "022ca11e7c5a5c721ff6973f2965305e6f054217d88692717596a5c12fcda495"
+  AVAXUSDT: "597d1bd7a420e14833a44a8da0f700236b74006a8de58904ba1a878f4f46c289"
+  BNBUSDT: "3554f6bc8c0da0472033ae86822d48dc9154f2ced37decf07898141b85886430"
+  BTCUSDT: "cfcbb89b97f716fd73ab93e29ec8f6f9d48bc905d969da07a08846ef5601d464"
+  DOGEUSDT: "d2f3bbac789c232db7f392b5a7d6f00f224c71402601bf809901dfcda1e56b77"
+  DOTUSDT: "e8e4dde318b72bb10843226bb8ce0c2f7a9b2eeda1a2c87ef738c90dc315dcb7"
+  ETHUSDT: "f630273674b1491aa84bd658663294872ab2646cb9561a61a404185684dbe1ab"
+  LINKUSDT: "4615b2d92d4462fbcb7e435eb6f335eb568471898d96444725810401b60b5abe"
+  SOLUSDT: "4e13538469f5f0e1330d15e4ef7fa9923a2cfcf820b40795ed882602e18c689b"
+  XRPUSDT: "0dbbb462a9c469469fa2d6570c85818911c944955d0d1b4b143cdd931a878a02"
+c111_meta_sha256: "cdc04c00df974b1b2856277a1b4253fd643a703dacaf608f8104e3be38f6f990"
+c111_provenance_sha256: "be96d7dbb5c76be569d9d176be38e60eaeb3cba23ea5bcf11569e7a840c093b3"
+c111_manifest_sha256: "9a797bae4ef3b9a7911a6d17bd51e0a98f19509075f893d7aec539d10411549b"
+c111_total_shard_bytes: 312298498
+c111_max_shard_bytes: 32133706
+c111_finished_at_utc: "2026-12-26T19:10:55Z"
+c111_verified_at_utc: "2026-12-26T19:11:00Z"
+c111_session_update: "C111 COMPLETE_FORMAL_NEGATIVE/RETRACTED with full literal 2592-config costed OOS sweep DONE 2026-12-26T19:10:55Z on real 10x315648 campaign70 panel. n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant gla_diff_dev L960 H4 fee4bps slip0 maker_blend sharpe 0.21008290146902212 pnl 1.152412254624871, 4/8 windows beat B&H. Panel built+verified (10 shards x 315648, real_data_only=true, fabricated_data=false, shard SHAs/sizes match manifest); preflight ready:true (blocked_reasons=[]); selftest 87/87 PASSED. All C111 SHAs recorded. ACTIVE_CAMPAIGN:C112 NEXT_CAMPAIGN:C112 LATEST_CAMPAIGN_DONE:C111."
 
 # ---- top-level campaign pointers (PyYAML last-duplicate-wins overrides earlier values) ----
 latest_campaign_done: "C110"
 next_campaign: "C111"
 oos_edge_proven: false
 active_campaign: "C111"
+# ---- C111 completion top-level override (last-duplicate-wins) ----
+latest_campaign_done: "C111"
+next_campaign: "C112"
+oos_edge_proven: false
+active_campaign: "C112"
