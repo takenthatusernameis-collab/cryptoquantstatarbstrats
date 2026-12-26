@@ -14811,3 +14811,53 @@ c109_entry_z: 1.0
 c109_eps: 1e-12
 c109_placebo_seed: 20261735
 c109_next_action: 'C109 PRE-SPECIFIED before any OOS result. Build the five-file toolset (build_c109_cross_sectional_vol_dispersion_rank_features.py, c109_cross_sectional_vol_dispersion_rank_core.py, preflight_c109.py, selftest_c109.py, run_c109_cross_sectional_vol_dispersion_rank_xsec_oos.py), py_compile OK, build the derived 10x315648 real-data-only panel (no fabrication), preflight ready:true with blocked_reasons=[], selftest PASS. THEN run the FULL literal 2592-config costed OOS sweep (WF 12/3/3, cost slices 0/5/10/20/40bps, 4 measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants); NO smoke/--max-bars/--no-write/single-config is never progress. Apply the fail-closed edge rule (exposure>0 AND ALL cost slices OOS net>0 AND OOS net beats B&H on the same WF windows) else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both. Record all C109 SHAs plus finished_at_utc/verified_at_utc in research_state/state.yaml and set latest_campaign_done:C109 next_campaign:C110 active_campaign:C110. Do NOT re-run or alter C1-C108.'
+c109_status: "COMPLETE_FORMAL_NEGATIVE"
+c109_next_action: "C109 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, binding cost_slices, multiple_testing binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant vol_sq_dev L60 H12 fee0.0004 slip0 maker_blend sharpe -0.4492988821275141 pnl_total -1.6531845608796722, 3/8 windows beat B&H. Cost slices (mean OOS net across assets): all negative -> fail-closed rejects."
+c109_verdict: "RETRACTED"
+c109_edge_proven: false
+c109_any_exposure: true
+c109_all_costs_positive: false
+c109_beats_bh_rule: false
+c109_binding_constraint: "cost_slices"
+c109_multiple_testing_binding: "multiple_testing"
+c109_n_survive_holm: 0
+c109_n_survive_bh: 0
+c109_n_survive_both: 0
+c109_stability_pass: false
+c109_mde_pass: false
+c109_attribution_ok: false
+c109_dominant_signal: "vol_sq_dev"
+c109_dominant_share: -0.8847232416425854
+c109_dominant_config: "vol_sq_dev L60 H12 fee0.0004 slip0 maker_blend sharpe -0.4492988821275141 pnl_total -1.6531845608796722 n_windows_beating_bh 3 n_wf_test_windows 8"
+c109_n_trials: 2592
+c109_full_literal_sweep: true
+c109_smoke_only: false
+c109_metrics_sha256: "add47ecfca7fbc0987e65e82b84122e8b367c375af00ccabf1c7d2ccdb77a57f"
+c109_metrics_path: "data/cache/campaign109_cross_sectional_vol_dispersion_rank_shock_mr_metrics.npz"
+c109_artifact: "reports/real_cross_sectional_vol_dispersion_rank_shock_mean_reversion_mr_costed_oos_20261226T165620Z.json"
+c109_artifact_sha256: "192fd12621e420793ea1e510b9f34079a00dd7f55cf056a8ceff014e0f8eba88"
+c109_sweep_runner: "scripts/run_c109_cross_sectional_vol_dispersion_rank_xsec_oos.py"
+c109_sweep_script_sha256: "35eb6086bc3f3d62eb7efcacd0edf6bf9ffe861b01967d1e562e6ebd79734eb8"
+c109_sweep_finished_at_utc: "2026-12-26T16:56:20Z"
+c109_build_script: "scripts/build_c109_cross_sectional_vol_dispersion_rank_features.py"
+c109_build_script_sha256: "cd453db6fa91219f0cec8c876467db193d77064c6e18d16f6305b8d4faaede3d"
+c109_core_script: "scripts/c109_cross_sectional_vol_dispersion_rank_core.py"
+c109_core_script_sha256: "f61221ea52760be9650da3b21c001efb4ee6458a46e426eece091be06a7e9c3a"
+c109_selftest_script: "scripts/selftest_c109.py"
+c109_selftest_script_sha256: "a044653192995a806e06f18a6abfb70f072f1e71a2db0b44a19917e418631965"
+c109_preflight_script: "scripts/preflight_c109.py"
+c109_preflight_script_sha256: "0c1b178f8d73793b88c892752c508546041ae4efdead09510aaff0bb8dbcf43f"
+c109_reports_sha256: {"oos_sweep": "9c477d43beb0fa8272a89f3c2f07da9b49a1a33b76bf7269690d2cc3632154f3", "tradable_edge_registry": "69b281b442d288a4933b94ba8601dc6e42320ff2b40617d4582256738f59198e", "summary": "c5df2586485ddd63d75be9051bd8a428b5a5f5633a71ab39c49474a01edc140c", "verdict": "dd2790e10d6cec428082c879887814d899f66ee0294155d909d66256dd920d02", "binding_constraint": "f7a0daaadc2503048bbb00cd0a0e2bf9f7732e4fc72ddf72a8b7d20db0c55ddd"}
+c109_shard_sha256: {"ADAUSDT": "b8ad93aac6549d78d31a33448093eca8ee354cde7ceb25a1587c44b12d19c3f6", "AVAXUSDT": "49d151f272e60b92cad749c3f0a088ec9e4df9abf3271b097209061fb3ff9620", "BNBUSDT": "92c2f5da404d1aabfe7acbf792f2082d67ea6d0f1234b276d84dbae93e839ddf", "BTCUSDT": "f81d104c5cc97709a1337340712950187414dec4a75b1ce7e889df24a9185db0", "DOGEUSDT": "a7333c330d0d72b2de4aec85fa1bcdffb4a6c0e0491cb0b25e6264c69eb010d6", "DOTUSDT": "56af2235cab36f5ae237a7a16c1835905b4c1cac18e7a05dd6e7101d6cc73ce4", "ETHUSDT": "a3d752bc983259bc723726ab465355b17f51eb3fe00f906531137344fc68853e", "LINKUSDT": "962b2f5e89790864aead6a509a481e86d7eb4e2a584521d1bce78145f6ec4630", "SOLUSDT": "d239546fb0a78ffc57e5bac165d8c6b6c55acf7b2cc0abd73685ce98a08e01a6", "XRPUSDT": "103848913c269b8b3c52b0fb51a3c6068f2293813bd676484033d4d8ba743355"}
+c109_shard_bytes: {"ADAUSDT": 28560952, "AVAXUSDT": 29695799, "BNBUSDT": 29643892, "BTCUSDT": 30329470, "DOGEUSDT": 29365153, "DOTUSDT": 28541425, "ETHUSDT": 30267786, "LINKUSDT": 29277176, "SOLUSDT": 29872781, "XRPUSDT": 28881079}
+c109_meta_sha256: "7931784a3ff4449b0a9f4c486f47be4d39431335a6ae0476370053d9273db7e0"
+c109_provenance_sha256: "61016fa4a080f18204ea74dfb93219ce3081dd16c789bf047af2c9a2296da190"
+c109_manifest_sha256: "fb2835190fb0ed95ef025f4db7ec7234552aff2993f8d718e214029b204f8fc6"
+c109_total_shard_bytes: 294435513
+c109_max_shard_bytes: 30329470
+c109_verified_at_utc: "2026-12-26T16:56:20Z"
+c109_session_update: "C109 close-only cross-sectional realized-volatility dispersion rank shock mean reversion FULL literal 2592-config costed OOS sweep"
+latest_campaign_done: "C109"
+next_campaign: "C110"
+oos_edge_proven: false
+active_campaign: "C110"
