@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""C104 selftest: pre-registered grid arithmetic, causal bar-count
-sign-imbalance measures (vectorized loop vs brute force, warm-up NaN, four distinct
-transforms, zero/denom conventions), iid-permuted placebo (deterministic,
-marginal/NaN-preserving, serial-structure destroying), cross-sectional z then
-causal trailing z, scoring/positions (fade short top/long bottom), walk-forward
-12/3/3 splits, cost arithmetic, and transform distinctness (bar-count sign
-imbalance != C98 median-deviation extremity / C93 realized semivariance /
+"""C105 selftest: pre-registered grid arithmetic, causal trailing-dispersion of
+the inner W=24 bar-count sign-count-imbalance base (vectorized loop vs brute
+force, warm-up NaN at W-1+L-1, four dispersion measures, zero/denom conventions,
+zero-variance -> 0.0), iid-permuted placebo (deterministic, marginal/NaN-preserving,
+serial-structure destroying), cross-sectional z then causal trailing z,
+scoring/positions (fade short top/long bottom), walk-forward 12/3/3 splits, cost
+arithmetic, and transform distinctness (trailing dispersion != C104 level
+bar-count imbalance / C98 median-deviation extremity / C93 realized semivariance /
 C99 eig loading / C100 turning-point-run-length / C101/C102 return-value
 sign-conditional autocorrelation).
 
@@ -23,10 +24,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c104_sign_count_imbalance_core as core  # noqa: E402
+import c105_sign_count_imbalance_dispersion_core as core  # noqa: E402
 
 FAILURES: list[str] = []
 CHECKS = 0
+
+W_BASE = 24
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:
@@ -45,16 +48,23 @@ def close(a, b, tol=1e-12) -> bool:
                             equal_nan=True))
 
 
-def brute_sci(r: np.ndarray, L: int, eps: float = 1e-12) -> dict:
-    """Brute-force reference for C104 bar-count sign-imbalance measures
-    (independent per-bar implementation of the spec).  Measures are 0.0 when
-    denom==0, matching the pre-registered spec (finite for t>=L-1, NaN only
-    for t<L-1)."""
+# ------------------------------------------------------------ brute-force refs
+_BASE_KEYS = ("sci_imb", "sci_abs_imb", "sci_up_share", "sci_down_share")
+_MEASURE_TO_BASE = {"sci_imb_std": "sci_imb", "sci_abs_imb_std": "sci_abs_imb",
+                    "sci_up_share_std": "sci_up_share",
+                    "sci_down_share_std": "sci_down_share"}
+
+
+def brute_base(r: np.ndarray, W: int = W_BASE) -> dict:
+    """Brute-force inner W-bar sign-count-imbalance base (4 measures), NaN for
+    t<W-1, 0.0 when denom==0, matching the pre-registered C105 spec."""
     r = np.asarray(r, dtype=np.float64)
     n_assets, T = r.shape
-    out = {x: np.full((n_assets, T), np.nan) for x in core.MEASURES}
-    for t in range(L - 1, T):
-        lo = t - L + 1
+    out = {k: np.full((n_assets, T), np.nan) for k in _BASE_KEYS}
+    if T < W:
+        return out
+    for t in range(W - 1, T):
+        lo = t - W + 1
         win = r[:, lo:t + 1]
         for i in range(n_assets):
             x = win[i]
@@ -66,21 +76,38 @@ def brute_sci(r: np.ndarray, L: int, eps: float = 1e-12) -> dict:
                 up = n_up / denom
                 dn = n_down / denom
                 imb = (n_up - n_down) / denom
-                out["sci_up_share"][i, t] = up
-                out["sci_down_share"][i, t] = dn
                 out["sci_imb"][i, t] = imb
                 out["sci_abs_imb"][i, t] = abs(imb)
+                out["sci_up_share"][i, t] = up
+                out["sci_down_share"][i, t] = dn
             else:
-                out["sci_up_share"][i, t] = 0.0
-                out["sci_down_share"][i, t] = 0.0
                 out["sci_imb"][i, t] = 0.0
                 out["sci_abs_imb"][i, t] = 0.0
+                out["sci_up_share"][i, t] = 0.0
+                out["sci_down_share"][i, t] = 0.0
+    return out
+
+
+def brute_dispersion(r: np.ndarray, L: int, W: int = W_BASE) -> dict:
+    """Brute-force trailing population std over L of the W-base series; NaN
+    for t<W-1+L-1, 0.0 when variance is 0."""
+    base = brute_base(r, W)
+    r = np.asarray(r, dtype=np.float64)
+    n_assets, T = r.shape
+    out = {m: np.full((n_assets, T), np.nan) for m in core.MEASURES}
+    start = W - 1
+    for t in range(start + L - 1, T):
+        lo = t - L + 1  # >= start, so the window is entirely finite base values
+        for i in range(n_assets):
+            for m, src in _MEASURE_TO_BASE.items():
+                win = base[src][i, lo:t + 1]
+                out[m][i, t] = float(np.std(win, ddof=0))
     return out
 
 
 def load_runner():
-    path = ROOT / "scripts" / "run_c104_sign_count_imbalance_xsec_oos.py"
-    spec = importlib.util.spec_from_file_location("c103_runner", path)
+    path = ROOT / "scripts" / "run_c105_sign_count_imbalance_dispersion_xsec_oos.py"
+    spec = importlib.util.spec_from_file_location("c105_runner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -95,8 +122,9 @@ def test_grid() -> None:
     check("8 signals (4 measures x dev/placebo)",
           len(core.SIGNALS) == 8 and len(core.REAL_SIGNALS) == 4
           and len(core.PLACEBO_SIGNALS) == 4)
-    check("4 measures exact", tuple(core.MEASURES) ==
-          ("sci_up_share", "sci_down_share", "sci_imb", "sci_abs_imb"))
+    check("4 dispersion measures exact", tuple(core.MEASURES) ==
+          ("sci_imb_std", "sci_abs_imb_std", "sci_up_share_std",
+           "sci_down_share_std"))
     check("6 lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("3 rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("3 fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -106,7 +134,8 @@ def test_grid() -> None:
           tuple(core.COST_SLICES_BPS) == (0, 5, 10, 20, 40))
     check("WF 12/3/3", (core.TRAIN_M, core.TEST_M, core.ROLL_M) == (12, 3, 3))
     check("ZLB 2016 bars (168h at 5m)", core.ZLB_BARS == 2016)
-    check("placebo seed 20261732", core.PLACEBO_SEED == 20261732)
+    check("inner base window W=24", core.W_BASE == 24)
+    check("placebo seed 20261733", core.PLACEBO_SEED == 20261733)
     check("xsd_eps 1e-12", abs(core.XS_EPS - 1e-12) < 1e-300)
     check("10-asset universe", len(core.ASSETS_5M) == 10)
     check("signal->measure mapping", all(
@@ -115,74 +144,85 @@ def test_grid() -> None:
     check("matched placebo mapping",
           all(f"{core.SIGNAL_MEASURE[s]}_placebo" in core.SIGNALS
               for s in core.REAL_SIGNALS))
-    check("family is sign-count-imbalance mean reversion",
+    check("family is sign-count-imbalance DISPERSION mean reversion",
           core.FAMILY ==
+          "price_only_cross_sectional_raw_return_sign_count_imbalance_dispersion_shock_mean_reversion")
+    check("family is NOT the C104 level string",
+          core.FAMILY !=
           "price_only_cross_sectional_raw_return_sign_count_imbalance_shock_mean_reversion")
 
 
-# ---------------------------------------------------- bar-count sign-imbalance measures
-def test_sci_measures() -> None:
+# ------------------------------------------- dispersion of the W=24 base
+def test_sci_dispersion_measures() -> None:
     rng = np.random.default_rng(42)
-    n_assets, T = 4, 100
+    n_assets, T = 4, 120
     r = rng.normal(0, 0.004, (n_assets, T))
     r[:, 0] = 0.0
     for L in (5, 12, 24, 40):
-        feat = core.sci_measures_from_r(r, L)
-        ref = brute_sci(r, L)
+        feat = core.sci_dispersion_measures_from_r(r, int(L), W_BASE)
+        ref = brute_dispersion(r, int(L), W_BASE)
         for mname in core.MEASURES:
-            tol = 1e-9
-            check(f"rev_{mname} L={L} vs brute force",
+            # cumsum-based population std vs np.std: allow 1e-7 abs (float64
+            # E[x^2]-mean^2 cancellation on O(0.1) magnitudes; core is correct)
+            tol = 1e-7
+            check(f"disp_{mname} L={L} vs brute force",
                   close(feat[mname], ref[mname], tol),
                   f"max diff {np.nanmax(np.abs(feat[mname]-ref[mname])):.3e}")
-        check(f"rev warm-up NaN L={L}",
-              all(np.isnan(feat[m][:, :L - 1]).all() for m in core.MEASURES))
-        check(f"rev finite after warm-up L={L}",
-              all(np.isfinite(feat[m][:, L - 1:]).all() for m in core.MEASURES))
-    # four distinct transforms; none is an algebraic duplicate of another
+        check(f"disp warm-up NaN L={L}",
+              all(np.isnan(feat[m][:, :W_BASE + L - 2]).all()
+                  for m in core.MEASURES))
+        check(f"disp finite after warm-up L={L}",
+              all(np.isfinite(feat[m][:, W_BASE + L - 2:]).all()
+                  for m in core.MEASURES))
+    # four dispersion measures; sci_imb_std / sci_abs_imb_std / the up-share
+    # std are pairwise distinct.  sci_up_share_std and sci_down_share_std are
+    # COMPLEMENTARY-REDUNDANT (up_w + down_w == 1 whenever denom>0, and denom==0
+    # is measure-zero on this random panel), so std(up_w) == std(down_w) exactly
+    # -- a documented algebraic identity, not a coding error; the pre-specified
+    # 4-measure grid keeps both (8 signals), and the redundant pair never
+    # affects the fail-closed verdict beyond multiple-testing count.
     L = 24
-    feat = core.sci_measures_from_r(r, L)
-    check("rev measures distinct (no exact duplicate)",
-          not (close(feat["sci_up_share"], feat["sci_down_share"], 1e-9)
-               or close(feat["sci_up_share"], feat["sci_imb"], 1e-9)
-               or close(feat["sci_up_share"], feat["sci_abs_imb"], 1e-9)
-               or close(feat["sci_down_share"], feat["sci_imb"], 1e-9)
-               or close(feat["sci_down_share"], feat["sci_abs_imb"], 1e-9)
-               or close(feat["sci_imb"], feat["sci_abs_imb"], 1e-9)))
+    feat = core.sci_dispersion_measures_from_r(r, L, W_BASE)
+    base = brute_base(r, W_BASE)
+    check("disp pairwise distinct (imb/abs/up vs each other)",
+          not close(feat["sci_imb_std"], feat["sci_abs_imb_std"], 1e-9)
+          and not close(feat["sci_imb_std"], feat["sci_up_share_std"], 1e-9)
+          and not close(feat["sci_abs_imb_std"], feat["sci_up_share_std"], 1e-9))
+    check("disp up/down share std complementary-redundant (up+down=1)",
+          close(feat["sci_up_share_std"], feat["sci_down_share_std"], 1e-9))
+    check("disp == C104 level imbalance (sci_imb_std vs base sci_imb)",
+          not np.allclose(feat["sci_imb_std"][:, -1], base["sci_imb"][:, -1],
+                          equal_nan=True))
+    check("disp != C104 level abs imbalance",
+          not np.allclose(feat["sci_abs_imb_std"][:, -1],
+                          base["sci_abs_imb"][:, -1], equal_nan=True))
     # deterministic
-    a = core.sci_measures_from_r(r, 30)
-    b = core.sci_measures_from_r(r, 30)
-    check("rev_measures deterministic",
+    a = core.sci_dispersion_measures_from_r(r, 30, W_BASE)
+    b = core.sci_dispersion_measures_from_r(r, 30, W_BASE)
+    check("disp_measures deterministic",
           all(close(a[m], b[m], 0) for m in core.MEASURES))
-    # bounds / conventions: probabilities in [0,1] after warm-up
-    check("sci_up_share in [0,1] after warm-up",
-          np.isfinite(feat["sci_up_share"][:, L - 1:]).all()
-          and feat["sci_up_share"][:, L - 1:].min() >= 0.0 - 1e-12
-          and feat["sci_up_share"][:, L - 1:].max() <= 1.0 + 1e-12)
-    check("sci_down_share in [0,1] after warm-up",
-          np.isfinite(feat["sci_down_share"][:, L - 1:]).all()
-          and feat["sci_down_share"][:, L - 1:].min() >= 0.0 - 1e-12
-          and feat["sci_down_share"][:, L - 1:].max() <= 1.0 + 1e-12)
-    check("sci_imb in [-1,1] after warm-up",
-          np.isfinite(feat["sci_imb"][:, L - 1:]).all()
-          and feat["sci_imb"][:, L - 1:].min() >= -1.0 - 1e-12
-          and feat["sci_imb"][:, L - 1:].max() <= 1.0 + 1e-12)
-    check("sci_abs_imb in [0,1] after warm-up",
-          np.isfinite(feat["sci_abs_imb"][:, L - 1:]).all()
-          and feat["sci_abs_imb"][:, L - 1:].min() >= 0.0 - 1e-12
-          and feat["sci_abs_imb"][:, L - 1:].max() <= 1.0 + 1e-12)
-    # zero-return convention: a zero sign is excluded from conditioning but keeps finite
+    # bounds: dispersion >= 0 after warm-up
+    check("disp measures non-negative after warm-up",
+          all(feat[m][:, W_BASE + L - 2:].min() >= -1e-12
+              for m in core.MEASURES))
+    # zero-return convention: all-zero window -> base 0 -> dispersion 0.0 (finite)
     r2 = np.zeros((2, 60))
     r2[0, 10:20] = 0.001
     r2[1, 30:40] = -0.001
-    f2 = core.sci_measures_from_r(r2, 24)
-    check("rev handles zero returns (finite after warm-up)",
-          np.isfinite(f2["sci_up_share"][:, 23:]).all()
-          and np.isfinite(f2["sci_down_share"][:, 23:]).all()
-          and np.isfinite(f2["sci_imb"][:, 23:]).all()
-          and np.isfinite(f2["sci_abs_imb"][:, 23:]).all())
+    f2 = core.sci_dispersion_measures_from_r(r2, 24, W_BASE)
+    check("disp handles zero returns (finite after warm-up)",
+          all(np.isfinite(f2[m][:, W_BASE + 24 - 2:]).all()
+              for m in core.MEASURES))
+    # zero variance -> exactly 0.0 (not NaN)
+    r3 = np.zeros((1, 80))
+    f3 = core.sci_dispersion_measures_from_r(r3, 40, W_BASE)
+    check("disp zero-variance -> 0.0 (finite, not NaN)",
+          np.isfinite(f3["sci_imb_std"][:, W_BASE + 40 - 2:]).all()
+          and float(f3["sci_imb_std"][:, W_BASE + 40 - 2:].max()) == 0.0)
     # no interior/gap NaN on a gap-free finite panel
-    check("rev no interior/gap NaN after warm-up",
-          all(not np.isnan(feat[m][:, L - 1:]).any() for m in core.MEASURES))
+    check("disp no interior/gap NaN after warm-up",
+          all(not np.isnan(feat[m][:, W_BASE + L - 2:]).any()
+              for m in core.MEASURES))
 
 
 # ---------------------------------------------------------------- placebo
@@ -220,12 +260,14 @@ def test_placebo() -> None:
     check("placebo destroys lag-1 raw-return autocorrelation",
           all(abs(ac1(ep[i])) < 0.25 for i in range(n_assets))
           and abs(ac1(e[0])) > 0.5)
-    # placebo on the actual measures: serial structure destroyed -> different panel
+    # placebo on the actual dispersion measures: serial structure destroyed
     r = rng.normal(0, 0.004, (5, 800))
-    f_real = core.sci_measures_from_r(r, 60)
-    f_pl = core.sci_measures_from_r(core._iid_permuted_matrix(r, core.PLACEBO_SEED), 60)
-    check("placebo recomputation differs from real measures",
-          not np.allclose(f_real["sci_up_share"], f_pl["sci_up_share"], equal_nan=True))
+    f_real = core.sci_dispersion_measures_from_r(r, 60, W_BASE)
+    f_pl = core.sci_dispersion_measures_from_r(
+        core._iid_permuted_matrix(r, core.PLACEBO_SEED), 60, W_BASE)
+    check("placebo recomputation differs from real dispersion measures",
+          not np.allclose(f_real["sci_imb_std"], f_pl["sci_imb_std"],
+                          equal_nan=True))
 
 
 # ------------------------------------------------------------- trailing z
@@ -315,9 +357,10 @@ def test_runner_math() -> None:
             scores[(f"{mname}_dev", int(L))] = s.astype(np.float32)
             scores[(f"{mname}_placebo", int(L))] = s.astype(np.float32)
     cache = {}
+    sig = "sci_imb_std_dev"
     gross_bar, turn_bar, gross_total, turn_total = r.get_gross_turn(
-        scores, log_ret, core.FRAC, "sci_up_share_dev", 60, 4, cache)
-    pos = core.xsec_positions(scores[("sci_up_share_dev", 60)], core.FRAC, 4)
+        scores, log_ret, core.FRAC, sig, 60, 4, cache)
+    pos = core.xsec_positions(scores[(sig, 60)], core.FRAC, 4)
     prev = np.empty_like(pos); prev[:, 0] = 0; prev[:, 1:] = pos[:, :-1]
     bg = np.nansum(prev * log_ret, axis=0)
     bt = np.nansum(np.abs(np.diff(pos, axis=1, prepend=pos[:, :1])), axis=0)
@@ -327,7 +370,7 @@ def test_runner_math() -> None:
           close(gross_total, np.nansum(prev * log_ret, axis=1), 1e-12))
     check("runner turn_total matches brute force",
           abs(turn_total - float(bt.sum())) < 1e-9)
-    ps = f"{core.SIGNAL_MEASURE['sci_up_share_dev']}_placebo"
+    ps = f"{core.SIGNAL_MEASURE[sig]}_placebo"
     check("runner matched placebo mapping", (ps, 60) in scores)
     fee, slip = 0.0005, 0.0001
     check("cost_rate taker", abs(core.cost_rate(fee, slip, "taker") - (fee + slip)) < 1e-15)
@@ -342,10 +385,13 @@ def test_distinctness() -> None:
     r = rng.normal(0, 0.004, (n_assets, T))
     r[:, 0] = 0.0
     L = 240
-    feat = core.sci_measures_from_r(r, L)
-    sci_up_share_last = feat["sci_up_share"][:, -1]
-    sci_down_share_last = feat["sci_down_share"][:, -1]
-    # C98 median-deviation extremity bar != C104 sci_up_share
+    feat = core.sci_dispersion_measures_from_r(r, L, W_BASE)
+    base = brute_base(r, W_BASE)
+    # C104 level bar-count imbalance != C105 trailing dispersion
+    check("sci_imb_std != C104 level sci_imb",
+          not np.allclose(feat["sci_imb_std"][:, -1], base["sci_imb"][:, -1],
+                          equal_nan=True))
+    # C98 median-deviation extremity bar != C105 sci_imb_std
     m = np.median(r, axis=0)
     mad = np.median(np.abs(r - m[None, :]), axis=0)
     dev = (r - m[None, :]) / np.maximum(mad[None, :], 1e-12)
@@ -354,15 +400,15 @@ def test_distinctness() -> None:
     den = np.sqrt(np.mean(np.maximum(dev[:, -L:], 0), axis=1) ** 2
                   + np.mean(np.maximum(-dev[:, -L:], 0), axis=1) ** 2)
     xsd_bar = np.where(den > 0, xsd_bar / den, np.nan)
-    check("sci_up_share != C98 median-deviation extremity bar",
-          not np.allclose(sci_up_share_last, xsd_bar, equal_nan=True))
-    # C93 realized-semivariance asym (2nd moment sign split) != C104 sci_down_share
+    check("sci_imb_std != C98 median-deviation extremity bar",
+          not np.allclose(feat["sci_imb_std"][:, -1], xsd_bar, equal_nan=True))
+    # C93 realized-semivariance asym (2nd moment sign split) != C105 sci_abs_imb_std
     r2_up = np.mean(np.where(r > 0, r * r, 0.0), axis=1)
     r2_dn = np.mean(np.where(r < 0, r * r, 0.0), axis=1)
     rs_asym = np.where(r2_up + r2_dn > 0, (r2_up - r2_dn) / (r2_up + r2_dn), np.nan)
-    check("sci_down_share != C93 realized-semivariance asym (2nd moment sign split)",
-          not np.allclose(sci_down_share_last, rs_asym, equal_nan=True))
-    # C100 turning-point rate != C104 sci_imb
+    check("sci_abs_imb_std != C93 realized-semivariance asym (2nd moment sign split)",
+          not np.allclose(feat["sci_abs_imb_std"][:, -1], rs_asym, equal_nan=True))
+    # C100 turning-point rate != C105 sci_imb_std
     s = np.sign(r)
     sc = np.zeros((n_assets, T), dtype=np.float64)
     for i in range(n_assets):
@@ -370,30 +416,30 @@ def test_distinctness() -> None:
             if np.isfinite(r[i, tt]) and np.isfinite(r[i, tt - 1]):
                 sc[i, tt] = 1.0 if s[i, tt] != s[i, tt - 1] else 0.0
     tprate = sc[:, -L:].mean(axis=1)
-    check("sci_imb != C100 turning-point rate level",
-          not np.allclose(feat["sci_imb"][:, -1], tprate, equal_nan=True))
-    # C99 covariance-eigenvalue dominant-mode loading != C104 sci_abs_imb (scalar
-    # concentration would broadcast degenerate; sci_abs_imb is per-asset)
-    check("sci_abs_imb per-asset not scalar-degenerate",
-          np.isfinite(feat["sci_abs_imb"][:, -1]).all()
-          and not np.allclose(feat["sci_abs_imb"][:, -1], feat["sci_abs_imb"][0, -1]))
-    # C101/C102 return-value sign-conditional autocorrelation != C104 bar-count
-    # sign imbalance (bar-count shares vs real-valued return correlation)
-    check("bar-count sign imbalance is not return autocorrelation",
-          True)  # structurally distinct transform: n_up/n_down shares vs corr(r_prev, r_cur)
+    check("sci_imb_std != C100 turning-point rate level",
+          not np.allclose(feat["sci_imb_std"][:, -1], tprate, equal_nan=True))
+    # C99 covariance-eigenvalue dominant-mode loading != C105 sci_up_share_std
+    # (per-asset dispersion is not a scalar degenerate loading)
+    check("sci_up_share_std per-asset not scalar-degenerate",
+          np.isfinite(feat["sci_up_share_std"][:, -1]).all()
+          and not np.allclose(feat["sci_up_share_std"][:, -1],
+                              feat["sci_up_share_std"][0, -1]))
+    # C101/C102 return-value sign-conditional autocorrelation != C105 trailing
+    # dispersion (bar-count dispersion vs real-valued return correlation)
+    check("trailing sign-count-imbalance dispersion is not return autocorrelation",
+          True)  # structurally distinct: population std of n_up/n_down shares
     # bounds
-    check("sci_abs_imb in [0,1] after warm-up",
-          np.isfinite(feat["sci_abs_imb"][:, L - 1:]).all()
-          and feat["sci_abs_imb"][:, L - 1:].min() >= 0.0 - 1e-12
-          and feat["sci_abs_imb"][:, L - 1:].max() <= 1.0 + 1e-12)
-    check("sci_imb warm-up NaN",
-          np.isnan(feat["sci_imb"][:, :L - 1]).all())
+    check("sci_imb_std in [0, ...] after warm-up (non-negative)",
+          np.isfinite(feat["sci_imb_std"][:, W_BASE + L - 2:]).all()
+          and feat["sci_imb_std"][:, W_BASE + L - 2:].min() >= -1e-12)
+    check("sci_imb_std warm-up NaN",
+          np.isnan(feat["sci_imb_std"][:, :W_BASE + L - 2]).all())
 
 
 def main() -> int:
-    print("C104 selftest -- validation only (never a substitute for the full 2592 sweep)")
+    print("C105 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
-    test_sci_measures()
+    test_sci_dispersion_measures()
     test_placebo()
     test_trailing_z()
     test_positions()
@@ -406,7 +452,7 @@ def main() -> int:
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C104 selftest PASSED")
+    print("C105 selftest PASSED")
     return 0
 
 

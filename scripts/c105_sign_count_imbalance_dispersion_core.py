@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-C104 shared statistical core -- PRICE-ONLY CROSS-SECTIONAL RAW-RETURN
-SIGN-COUNT-IMBALANCE SHOCK MEAN REVERSION.
+C105 shared statistical core -- PRICE-ONLY CROSS-SECTIONAL RAW-RETURN
+SIGN-COUNT-IMBALANCE DISPERSION SHOCK MEAN REVERSION.
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C102)
 ------------------------------------------------------------------------
-C104 is a causal, price-only (perp_close), volume-free cross-sectional
+C105 is a causal, price-only (perp_close), volume-free cross-sectional
 mean-reversion family built from raw asset log-returns on the real C70 5m
 USDT-M perp panel.  For each asset i and bar t:
 
@@ -35,7 +35,7 @@ faded as magnitude.
 Per bar: cross-sectional z across the 10 assets, then causal trailing z over
 ZLB=2016 bars; NaN-score bars flat.  Eight DEV signals = 4 measures x {real,
 iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i
-(seed 20261732, per-asset offsets), preserving marginal/NaN pattern and
+(seed 20261733, per-asset offsets), preserving marginal/NaN pattern and
 destroying serial/sign-clustering structure.
 
 Pre-registered grid (exactly 2592 configs):
@@ -53,14 +53,14 @@ covariance-eigenvalue dominant-mode loading extremity; C100 = raw-return
 turning-point / constant-sign run-length extremity; C101 = raw-return
 SIGN-CONDITIONED autocorrelation conditioned on the CURRENT bar's sign s_u
 (Pearson corr of r_{u-1}, r_u); C102 = raw-return SIGN-CONDITIONED autocorrelation
-conditioned on the PREVIOUS bar's sign s_{u-1}.  C104 is NOT autocorrelation of
+conditioned on the PREVIOUS bar's sign s_{u-1}.  C105 is NOT autocorrelation of
 return VALUES at all and NOT a conditional transition probability: it is a
 BAR-COUNT SIGN IMBALANCE (n_up vs n_down over the trailing window), a different
 statistic (unconditional bar-count shares/imbalance vs real-valued return
 correlation or a sign-flip probability).  C61/C141 measure SIGN RUN-LENGTH
-(duration of constant-sign runs); C104 measures a NET BAR-COUNT IMBALANCE over
+(duration of constant-sign runs); C105 measures a NET BAR-COUNT IMBALANCE over
 a window, not a run duration and not a per-step transition probability.  C103
-is the prior sign-REVERSAL (binary Markov transition) PROBABILITY family; C104
+is the prior sign-REVERSAL (binary Markov transition) PROBABILITY family; C105
 is the BAR-COUNT IMBALANCE family and is distinct from it.  C90/C91/C92 are
 beta-neutral residual families; C89 is a scalar return-correlation regime; the
 LEGACY C101 return-moments/extremes family is a stale excluded lineage on the
@@ -103,7 +103,7 @@ FRAC = 1.0 / 3.0
 ALPHA = 0.05
 MIN_PERIODS_BASELINE = 3
 ZLB_BARS = 168 * 12
-PLACEBO_SEED = 20261732
+PLACEBO_SEED = 20261733
 TRAIN_M, TEST_M, ROLL_M = 12, 3, 3
 STABILITY_MIN_SHARPE_CORR = 0.50
 DOMINANT_SHARE_MIN = 0.50
@@ -119,7 +119,7 @@ ASSETS_5M = ("ADAUSDT", "AVAXUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT",
              "DOTUSDT", "ETHUSDT", "LINKUSDT", "SOLUSDT", "XRPUSDT")
 
 # ---- family-specific constants ------------------------------------------
-FAMILY = "price_only_cross_sectional_raw_return_sign_count_imbalance_shock_mean_reversion"
+FAMILY = "price_only_cross_sectional_raw_return_sign_count_imbalance_dispersion_shock_mean_reversion"
 XS_EPS = 1e-12
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -363,15 +363,16 @@ def sci_dispersion_measures_from_r(r: np.ndarray, L: int, W: int = 24,
       sci_up_share_std_L     = population std of sci_up_share_w
       sci_down_share_std_L   = population std of sci_down_share_w
     require >=2 finite base values and nonzero variance, else 0.0.  NaN only
-    for t < W-1+L-1 (no interior/gap NaN).  All keys are f"{m}_L{L}" for the
-    four measures in MEASURES.
+    for t < W-1+L-1 (no interior/gap NaN).  Returns a dict keyed by the four
+    measure names in MEASURES (sci_imb_std etc.) for this lookback L; callers
+    embed L in the panel key f"{m}_L{L}".
     """
     r = np.asarray(r, dtype=np.float64)
     if r.ndim != 2:
         raise ValueError("sci_dispersion_measures_from_r expects a 2-D matrix")
     n_assets, n_bars = r.shape
     base = _sci_base_series_from_r(r, W)
-    out = {f"{m}_L{L}": np.full((n_assets, n_bars), np.nan, dtype=np.float64)
+    out = {m: np.full((n_assets, n_bars), np.nan, dtype=np.float64)
            for m in MEASURES}
     if n_bars < W + L - 1:
         return out
@@ -394,7 +395,8 @@ def sci_dispersion_measures_from_r(r: np.ndarray, L: int, W: int = 24,
         var = np.where(np.isfinite(var), np.maximum(var, 0.0), 0.0)
         std = np.sqrt(var)
         std = np.where(std > 0.0, std, 0.0)
-        out[f"{k}_L{L}"][:, start + L - 1:] = std
+        # base key k (sci_imb etc.) -> dispersion measure key k+"_std"
+        out[k + "_std"][:, start + L - 1:] = std
     return out
 
 

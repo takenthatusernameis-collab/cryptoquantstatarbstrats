@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""C105 feature build -- real USDT-M linear perp price-only SIGN-REVERSAL-
-PROBABILITY SHOCK MEAN REVERSION inputs.
+"""C105 feature build -- real USDT-M linear perp price-only SIGN-COUNT-
+IMBALANCE DISPERSION SHOCK MEAN REVERSION inputs.
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C102)
 ------------------------------------------------------------------------
@@ -24,15 +24,14 @@ denom = n_up+n_down:
     sci_imb = (n_up - n_down) / denom
     sci_abs_imb = |sci_imb|
 
-If denom == 0 (no signed bars in the window), the affected measure is set to
-0.0 so every measure is finite for t>=L-1 with NaN only for t<L-1 (no
-interior/gap NaN).  Higher measure => fade extremity (SHORT high / LONG low,
-dollar-neutral): a strong up-count imbalance (sci_imb>0) is faded SHORT, a
-down-count imbalance faded LONG, and the absolute imbalance (sci_abs_imb) is
-faded as magnitude.  Per bar: cross-sectional z across the 10 assets, then
-causal trailing z over ZLB=2016 bars; NaN-score bars flat.  Eight DEV signals
+If denom == 0 (no signed bars in the window), the affected base measure is set
+to 0.0 so every base measure is finite for t>=W-1 with NaN only for t<W-1 (no
+interior/gap NaN).  Higher dispersion => fade extremity (SHORT high / LONG low,
+dollar-neutral): high trailing dispersion of the sign-count-imbalance base is
+faded.  Per bar: cross-sectional z across the 10 assets, then causal trailing z
+over ZLB=2016 bars; NaN-score bars flat.  Eight DEV signals
 = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid
-permutation of finite r_i (seed 20261732, per-asset offsets), preserving
+permutation of finite r_i (seed 20261733, per-asset offsets), preserving
 marginal/NaN pattern and destroying serial/sign-clustering structure.  The
 runner runs the 2592-config costed OOS grid.  Single-leg dollar-neutral perp
 PnL with costs on turnover.
@@ -73,9 +72,10 @@ and writes one compressed per-asset shard:
         perp_close          float32 real 5m kline close (execution price)
         log_price           float64 log(perp_close) (real, price-only)
         log_return          float32 log(close[t]/close[t-1]), 0 at t=0
-        {sci_up_share,sci_down_share,sci_imb,sci_abs_imb}_L{L}  float32
-            causal sign-count-imbalance measure, NaN for t<L-1, finite
-            for t>=L-1
+        {sci_imb_std,sci_abs_imb_std,sci_up_share_std,sci_down_share_std}_L{L}  float32
+            causal trailing-dispersion of the inner W=24 sign-count-imbalance
+            base series; NaN only for t<W-1+L-1, finite (possibly 0.0) for
+            t>=W-1+L-1
 
 Total cache is under the 400 MB budget and every shard is under the 100 MB
 GitHub push limit.
@@ -155,9 +155,10 @@ def _content_ok(path: Path) -> bool:
                 if arr.shape != (n,):
                     return False
                 L = int(k.rsplit("_L", 1)[1])
-                if not np.isnan(arr[:L - 1]).all():
+                warmup = W_BASE - 1 + L - 1
+                if not np.isnan(arr[:warmup]).all():
                     return False
-                if np.isnan(arr[L - 1:]).any():
+                if np.isnan(arr[warmup:]).any():
                     return False
         return True
     except Exception:  # noqa: BLE001
@@ -290,7 +291,7 @@ def build_panel(force: bool = False) -> dict:
             "built": False,
             "verified": True,
             "note": "C105 panel already present and faithful (SHA/size/content OK); left untouched.",
-            "campaign": 104,
+            "campaign": 105,
             "part": "panel_build",
             "symbols": symbols,
             "n_symbols": len(symbols),
@@ -387,8 +388,9 @@ def build_panel(force: bool = False) -> dict:
             "log_return_nan": int(np.isnan(lr).sum()),
             "feature_nan_total": int(sum(np.isnan(feat_store[s][k]).sum()
                                          for k in FEATURE_KEYS)),
-            "warmup_policy": "{m}_L{L} has NaN for t<L-1 and finite for t>=L-1; no "
-                             "interior/gap NaN on the gap-free panel",
+            "warmup_policy": "{m}_L{L} has NaN for t<W-1+L-1 and finite (possibly "
+                             "0.0) for t>=W-1+L-1; no interior/gap NaN on the "
+                             "gap-free panel",
         }
         print(f"[C105] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
@@ -401,7 +403,7 @@ def build_panel(force: bool = False) -> dict:
 
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 104,
+        "campaign": 105,
         "part": "panel_build",
         "interval": "5m",
         "bar_ms": BAR_MS,
@@ -435,14 +437,14 @@ def build_panel(force: bool = False) -> dict:
             "W_BASE": W_BASE,
             "inner_base_window_bars": W_BASE,
             "dispersion": "trailing population std of the inner W=24 sign-count-"
-                          "imbalance base series (C104 is the level, C105 its "
+                          "imbalance base series (C105 is the level, C105 its "
                           "dispersion)",
             "measure": "price_only_cross_sectional_raw_return_sign_count_imbalance_dispersion_shock_mean_reversion",
             "universe": "per-asset causal raw-return inner W=24 bar-count sign-"
                         "imbalance base (n_up/n_down shares and net imbalance), "
-                        "trailing-dispersed over outer lookbacks L; SHORT high-"
-                        "dispersion / LONG low-dispersion; no beta, no residual, no "
-                        "moment power, no median/MAD deviation, no "
+                        "trailing-dispersed over outer lookbacks L; SHORT high-dispersion "
+                        "extremity / LONG low-dispersion extremity; no beta, no "
+                        "residual, no moment power, no median/MAD deviation, no "
                         "turning-point/run-length statistic, no return-value "
                         "autocorrelation, not a conditional sign-transition probability",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); "
@@ -492,17 +494,18 @@ def build_panel(force: bool = False) -> dict:
             "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); "
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
             "t=0; 24 causal sign-count-imbalance measure arrays (4 measures x 6 "
-            "lookbacks) float32, NaN only for t<L-1; sci_up_share/sci_down_share/sci_imb/sci_abs_imb are "
-            "per-asset causal bar-count sign-imbalance extremity measures "
-            "(n_up/n_down shares and net imbalance over the trailing window, not a "
-            "conditional sign-transition probability and not return-value autocorrelation). "
+            "lookbacks) float32, NaN only for t<W-1+L-1; sci_imb_std/sci_abs_imb_std/"
+            "sci_up_share_std/sci_down_share_std are per-asset causal trailing-dispersion "
+            "(population std over outer lookback L) of the inner W=24 bar-count sign-imbalance "
+            "base (n_up/n_down shares and net imbalance), not a conditional sign-transition "
+            "probability and not return-value autocorrelation). "
             "Runner applies a per-bar cross-sectional z across the 10 assets and a causal "
             "trailing z over ZLB_BARS=2016 (168h at 5m), then builds real + "
-            "iid-permuted-placebo signals (seed 20261732), eight DEV signals, and runs the "
+            "iid-permuted-placebo signals (seed 20261733), eight DEV signals, and runs the "
             "2592-config costed OOS grid. Single-leg dollar-neutral perp PnL with costs on "
             "turnover. Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on "
             "WF 12/3/3 test windows; fail-closed. PRE-REGISTERED NaN policy: measures NaN "
-            "only for t<L-1; runner z NaN where baseline degenerate; NaN-score bars weight 0."
+            "only for t<W-1+L-1; runner z NaN where baseline degenerate; NaN-score bars weight 0."
         ),
         "funding_source": "not_applicable_price_only",
         "network_ingest": False,
@@ -518,7 +521,7 @@ def build_panel(force: bool = False) -> dict:
 
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 104,
+        "campaign": 105,
         "part": "provenance",
         "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
         "note": "C105 features are a read-only derivation of real C70 panel perp_close/log_price "
@@ -529,7 +532,7 @@ def build_panel(force: bool = False) -> dict:
                 "are per-asset causal bar-count sign-imbalance extremity measures "
                 "(n_up/n_down shares and net imbalance over the trailing window); implemented "
                 "literally, not a conditional sign-transition probability. Placebo is runner-side "
-                "recomputation from an iid-permuted raw-return matrix (seed 20261732) with "
+                "recomputation from an iid-permuted raw-return matrix (seed 20261733) with "
                 "per-bar cross-sectional z and the same trailing z.",
         "interval": "5m",
         "bar_ms": BAR_MS,
@@ -551,7 +554,7 @@ def build_panel(force: bool = False) -> dict:
 
     return {
         "built": True,
-        "campaign": 104,
+        "campaign": 105,
         "part": "panel_build",
         "symbols": symbols,
         "n_symbols": len(symbols),

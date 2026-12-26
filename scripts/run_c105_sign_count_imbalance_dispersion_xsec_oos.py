@@ -33,7 +33,7 @@ faded SHORT, a down-count imbalance faded LONG, and the absolute imbalance
 cross-sectionally across the 10 assets, then a causal trailing z over
 ZLB=2016 bars (168h at 5m) forms the signal; NaN-score bars are flat.  Eight
 DEV signals = 4 measures x {real, iid-permuted-placebo}; the placebo is a
-per-asset iid permutation of the finite r_i (seed 20261732, per-asset offsets)
+per-asset iid permutation of the finite r_i (seed 20261733, per-asset offsets)
 preserving each asset's marginal while destroying serial sign/transition
 structure; the runner recomputes the placebo measure panels from the
 iid-permuted raw returns.  Rebalanced every H bars, positions shifted t ->
@@ -126,6 +126,7 @@ BAR_MS = core.BAR_MS
 N_BUCKETS = core.N_BUCKETS
 FAMILY = core.FAMILY
 XS_EPS = core.XS_EPS
+W_BASE = core.W_BASE
 
 
 # ---------------------------------------------------------------- utilities
@@ -265,9 +266,10 @@ def load_panel():
             raise SystemExit(f"FATAL: C105 shard {s} feature key mismatch")
         for k in _FEATURE_KEYS:
             L = int(k.rsplit("_L", 1)[1])
-            if not np.isnan(f[k][:L - 1]).all():
+            warm = W_BASE - 1 + L - 1
+            if not np.isnan(f[k][:warm]).all():
                 raise SystemExit(f"FATAL: C105 {s}:{k} warm-up NaN violation")
-            if np.isnan(f[k][L - 1:]).any():
+            if np.isnan(f[k][warm:]).any():
                 raise SystemExit(f"FATAL: C105 {s}:{k} interior NaN violation")
         log_return[i] = lr
         for k in _FEATURE_KEYS:
@@ -337,7 +339,7 @@ def build_real_scores(feats: dict) -> dict:
 
 def build_placebo_scores(log_return: np.ndarray, n_workers: int = 4) -> dict:
     """Per-asset iid-permuted-placebo sign-count-imbalance scores (24
-    panels), computed from an iid-permuted raw-return matrix (seed 20261732,
+    panels), computed from an iid-permuted raw-return matrix (seed 20261733,
     per-asset offsets): same measure formulas, then causal trailing z per row."""
     del n_workers  # matrix-based; parallelism not applicable
     plr = core._iid_permuted_matrix(log_return, PLACEBO_SEED)
@@ -638,18 +640,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 104, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
+            "campaign": 105, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
             "n_dev_signals": len(REAL_SIGNALS), "n_placebo_signals": len(PLACEBO_SIGNALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None
                            for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 104, "family": FAMILY, "ts": ts,
+            "campaign": 105, "family": FAMILY, "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 104, "family": FAMILY, "ts": ts,
+            "campaign": 105, "family": FAMILY, "ts": ts,
             "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
             "n_survive_both": n_survive_both,
             "dominant_signal": dominant_sig, "dominant_share": float(dominant_share),
@@ -664,12 +666,12 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices": aggregate_slices,
         }),
         ("verdict", {
-            "campaign": 104, "family": FAMILY, "ts": ts, "verdict": verdict,
+            "campaign": 105, "family": FAMILY, "ts": ts, "verdict": verdict,
             "oos_edge_proven": bool(oos_edge_proven),
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 104, "family": FAMILY, "ts": ts,
+            "campaign": 105, "family": FAMILY, "ts": ts,
             "holm": n_survive_holm, "bh": n_survive_bh, "both": n_survive_both,
             "stability_pass": stability_pass, "mde_pass": mde_pass,
             "attribution_ok": attribution_ok, "exposure": bool(any_exposure),
@@ -685,7 +687,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
 
     # ---- consolidated artifact
     artifact = {
-        "campaign": 104,
+        "campaign": 105,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Sign-Count-Imbalance Shock Mean Reversion "
                       "(sci_up_share/sci_down_share/sci_imb/sci_abs_imb: causal bar-count "
@@ -769,7 +771,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         artifact_rel = str(artifact_path)
 
     summary = {
-        "campaign": 104,
+        "campaign": 105,
         "family": FAMILY,
         "ts": ts,
         "verdict": verdict,

@@ -14,7 +14,7 @@ Verifies:
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
   315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C105 params
   record the sign-count-imbalance family (sci_up_share/sci_down_share/sci_imb/sci_abs_imb,
-  24 feature keys, 8 DEV signals, placebo seed 20261732, eps 1e-12, ZLB 2016
+  24 feature keys, 8 DEV signals, placebo seed 20261733, eps 1e-12, ZLB 2016
   bars);
 - explicit REJECTION of stale/legacy lineages (legacy_c100 turning-point-rate,
   run_c100_turning_point_rate_shock_*, campaign290_ohlcv.pkl legacy panel,
@@ -85,6 +85,7 @@ SIGNALS_PLACEBO = core.PLACEBO_SIGNALS
 PLACEBO_SEED = core.PLACEBO_SEED
 ZLB_BARS = core.ZLB_BARS
 XS_EPS = core.XS_EPS
+W_BASE = core.W_BASE
 SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return"]
 EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
 EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
@@ -229,7 +230,7 @@ def _shard_check(args: tuple) -> dict:
                 if arr.shape != (n,):
                     bad_keys.append(f"{k}:shape")
                     continue
-                expected_nan = W_BASE + L - 1
+                expected_nan = W_BASE - 1 + L - 1
                 observed_nan = int((~np.isfinite(arr)).sum())
                 if observed_nan != expected_nan:
                     bad_keys.append(f"{k}:nan_count {observed_nan}!={expected_nan}")
@@ -246,7 +247,7 @@ def _shard_check(args: tuple) -> dict:
                         max_feat_diff = max(max_feat_diff,
                                             float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
                 warmup_report[k] = {
-                    "measure": measure, "lookback": L, "lag": W_BASE + L - 1,
+                    "measure": measure, "lookback": L, "lag": W_BASE - 1 + L - 1,
                     "expected_nan": expected_nan, "observed_nan": observed_nan,
                     "nan_fraction": round(observed_nan / n, 9),
                     "finite_fraction": round(float(np.isfinite(arr).mean()), 9),
@@ -525,7 +526,7 @@ def main() -> int:
         "real_data_only": True,
         "fabricated_data": False,
         "executed_fills": False,
-        "campaign": 104,
+        "campaign": 105,
         "part": "preflight",
         "checks": checks,
         "blocked_reasons": blocked,
