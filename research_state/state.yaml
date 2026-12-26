@@ -14559,3 +14559,141 @@ c107_panel: data/cache/campaign107_magnitude_conditional_flip_asymmetry_5m/
 c107_placebo_seed: 20261735
 c107_status: NOT_STARTED_PRE_SPECIFIED
 c107_next_action: 'C107 PRE-SPECIFIED (magnitude-conditioned sign-reversal asymmetry) BEFORE any OOS result; status NOT_STARTED_PRE_SPECIFIED, c107_grid_arithmetic=2592 written here FIRST. NEXT: build the five-file C107 toolset (build_c107_magnitude_conditional_flip_asymmetry_features.py, c107_magnitude_conditional_flip_asymmetry_core.py, preflight_c107.py, selftest_c107.py, run_c107_magnitude_conditional_flip_asymmetry_xsec_oos.py); py_compile OK; build derived panel (10 shards x 315648 bars, real_data_only=true, fabricated_data=false); preflight ready:true (blocked_reasons=[]); selftest PASS; then full literal 2592-config costed OOS sweep (WF 12/3/3, cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config). Apply fail-closed edge rule; record SHAs + finished_at/verified_at; set latest_campaign_done:C107 next_campaign:C108 oos_edge_proven per rule active_campaign:C108; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. ACTIVE_CAMPAIGN:C107 NEXT_CAMPAIGN:C108 LATEST_CAMPAIGN_DONE:C106.'
+
+c107_family: price_only_cross_sectional_magnitude_conditioned_sign_reversal_asymmetry_dispersion_shock_mean_reversion
+c107_pre_specified: true
+c107_pre_specified_at_utc: '2026-12-26T11:58:00Z'
+c107_grid_arithmetic: 2592
+c107_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c107_verdict: RETRACTED
+c107_edge_proven: false
+c107_oos_edge_proven: false
+c107_n_trials: 2592
+c107_full_literal_sweep: true
+c107_smoke_only: false
+c107_any_exposure: true
+c107_all_costs_positive: false
+c107_beats_bh_rule: false
+c107_binding_constraint: cost_slices
+c107_multiple_testing_binding: multiple_testing
+c107_n_survive_holm: 0
+c107_n_survive_bh: 0
+c107_n_survive_both: 0
+c107_stability_pass: false
+c107_mde_pass: false
+c107_attribution_ok: false
+c107_dominant_signal: mag_flip_high_dev
+c107_dominant_share: -7.113265789746732
+c107_dominant_config: mag_flip_high_dev L240 H12 fee0.0004 slip0 maker_blend sharpe
+  -0.7125129700228714 pnl_total -1.5419745990663734 n_windows_beating_bh 3/8
+c107_cost_slices:
+  fee0_slip0: -0.0003561191264043445
+  fee5_slip5: -2.2712336654227006
+  fee10_slip10: -4.542111211718996
+  fee20_slip20: -9.083866304311588
+  fee40_slip40: -18.167376489496768
+c107_preflight: ready:true (blocked_reasons=[])
+c107_selftest: 119/119 PASSED
+c107_metrics_path: data/cache/campaign107_price_only_cross_sectional_magnitude_conditioned_sign_reversal_asymmetry_dispersion_shock_mean_reversion_metrics.npz
+c107_metrics_sha256: e13dd381d5c51d5b5814f8586fc99741827b359cb2ea6fd4436403015a84ce05
+c107_artifact: reports/real_magnitude_conditional_sign_reversal_asymmetry_dispersion_shock_mean_reversion_mr_costed_oos_20261226T131538Z.json
+c107_artifact_sha256: 595ac7f1b0087aa053442f9399fbb5ec2c4576ec72649920af8fd51f10ca54be
+c107_sweep_runner: scripts/run_c107_magnitude_conditional_flip_asymmetry_xsec_oos.py
+c107_sweep_script_sha256: 5ff9aac17b646e642256da7059adfb6ce7f76c05a5eaa59fc9ab4a381644e44d
+c107_sweep_finished_at_utc: '2026-12-26T13:15:38Z'
+c107_build_script: scripts/build_c107_magnitude_conditional_flip_asymmetry_features.py
+c107_build_script_sha256: 48b46ef068146ca4e2a3cb77d6810689ea47587c57200205ef9801dbef342bbd
+c107_core_script: scripts/c107_magnitude_conditional_flip_asymmetry_core.py
+c107_core_script_sha256: ae13a4504d36857d3bdeb6cf2e8e9ca7ba8b9a5b155b9e7169a752321ded506d
+c107_selftest_script: scripts/selftest_c107.py
+c107_selftest_script_sha256: fa27fc56ed199990808c44ad4d68a486e605c03b8cff45a79028dd517ab2c50b
+c107_preflight_script: scripts/preflight_c107.py
+c107_preflight_script_sha256: 8b32509ab830c2dc9117292aba59c53c79100c168cf5a46e3444f2abecab2944
+c107_reports_sha256:
+  binding_constraint: 010c0aa78154f9662b49dec5f5118547e3742a19863f42999e9b7ea7ce3624a1
+  oos_sweep: 9cacd984617f1ab818faea926a27ad8fb9e3a817047a52c822c04bed250ed786
+  summary: 254341351ccb919276f321c1870f40cc7ef5d358b0b1c16dca641a9d7cf2dfa0
+  tradable_edge_registry: 5d62ca7389ecd4df738f3ae31926a96374fee5ce6353afd3ad33df89ef1c42c8
+  verdict: 6558c499249b54ca83b18835a451a08f23e484f661ee3578a333988de27cf614
+c107_shard_bytes:
+  ADAUSDT: 16004410
+  AVAXUSDT: 16600679
+  BNBUSDT: 16662558
+  BTCUSDT: 17232596
+  DOGEUSDT: 16371374
+  DOTUSDT: 15985142
+  ETHUSDT: 17237251
+  LINKUSDT: 16241707
+  SOLUSDT: 16616411
+  XRPUSDT: 16177892
+c107_shard_sha256:
+  ADAUSDT: 01d475f0977debd6ce824bfae0f2d9ca6d58aa87a718b03c953cbb3ea3113a83
+  AVAXUSDT: a2b1c2987c997a87602d9e19e26bdb0d9675e0ecad4c4a344c2a9ef906d1c690
+  BNBUSDT: 10cd27ae97d359278a75e25e00a7e1c7a242d60fdf936237587d86784904edd6
+  BTCUSDT: 03b3603a883a3aef15c9e7858d11adb3ae6ffa4a14aa7770923e4dcfbb752c0f
+  DOGEUSDT: 48b9a46bb3bbe1c5eb02e26e4082d51aca91ba84eb1bb9c269a40e31507c8825
+  DOTUSDT: 07446cf85745d455affdf36f4df63555f840f1031b6ff7c292c663525b9a3e51
+  ETHUSDT: 328e76520dab5acab36a4f0cfad62d15b301c222288106e130e15b897743d000
+  LINKUSDT: 30737d6b80a14b2f5a5e20242af579a62300218b60e0508f6f0804d2a59db679
+  SOLUSDT: 3d980f6132592101b6424ed933f4f50413498cba7db9009d13c8914baf4ed921
+  XRPUSDT: e3d99a8eefb0af14160be515e1958c95cfa6429a9f71c38289f87f67bd0d511e
+c107_meta_sha256: 3790341f3ffa32c89aac7ecff8f980212df9fb8017aedae3e1789fb5a28aa306
+c107_provenance_sha256: 863321cf9210d0f3d258abd0387fe677a7fc31dfa1d733f05460fdfeab8b485a
+c107_manifest_sha256: 6a64ca86fc30526db0537f967b5f4198a322b6e6fbc1669a9626972129731acc
+c107_total_shard_bytes: 165130020
+c107_max_shard_bytes: 17237251
+c107_verified_at_utc: '2026-12-26T13:16:55Z'
+c107_session_update: 'C107 price_only cross-sectional MAGNITUDE-CONDITIONED SIGN-REVERSAL
+  ASYMMETRY DISPERSION shock mean reversion FULL literal 2592-config costed OOS sweep
+  DONE 2026-12-26T13:15:38Z on the real 10x315648 5m USDT-M perp panel data/cache/campaign70_tailrisk_5m
+  (derived C107 panel data/cache/campaign107_magnitude_conditional_flip_asymmetry_5m/;
+  10 shards x 315648 bars, real_data_only=true, fabricated_data=false). No smoke,
+  no --max-bars, no --no-write, no single-config. n_trials=2592, full_literal_sweep=true,
+  smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false,
+  beats_bh_rule=false, binding_constraint=cost_slices, multiple_testing_binding=multiple_testing,
+  0/0/0 Holm+BH/both, stability/mde/attribution false, dominant mag_flip_high_dev
+  share -7.113265789746732, dominant config mag_flip_high_dev L240 H12 fee0.0004 slip0
+  maker_blend sharpe -0.7125129700228714 pnl_total -1.5419745990663734 3/8 windows
+  beat B&H. Cost slices: 0bps -0.0003561, 5bps -2.2712337, 10bps -4.5421112, 20bps
+  -9.0838663, 40bps -18.1673765 mean OOS net across assets; all negative, so fail-closed
+  rejects. Preflight ready:true (blocked_reasons=[]); selftest 119/119 PASSED. SHAs
+  recorded here (c107_metrics_sha256, c107_artifact_sha256, c107_sweep_script_sha256,
+  c107_build_script_sha256, c107_core_script_sha256, c107_selftest_script_sha256,
+  c107_preflight_script_sha256, c107_reports_sha256, c107_shard_sha256, c107_meta_sha256,
+  c107_provenance_sha256, c107_manifest_sha256). C107 is COMPLETE_FORMAL_NEGATIVE/RETRACTED;
+  latest_campaign_done:C107 next_campaign:C108 oos_edge_proven=false active_campaign:C108.
+  State/AGENTS.md updated locally; NOT committed/pushed (no explicit commit request).'
+c107_next_action: 'C107 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592 sweep
+  DONE 2026-12-26T13:15:38Z, oos_edge_proven=false). NEXT: C108 is next but NOT_PRE_SPECIFIED.
+  Do NOT run any C108 OOS result until a new c108_* pre-spec (mechanic, real 10x315648
+  campaign70 panel, grid arithmetic, cost slices, WF 12/3/3, fail-closed edge rule)
+  is written into research_state/state.yaml BEFORE any OOS result. C108 must be a
+  genuinely new price_only overnight-intraday return-divergence-rank shock-mean-reversion
+  family, distinct from C107 and from legacy_c108_*; do NOT reuse legacy_c108_* state
+  keys or the legacy campaign290_ohlcv.pkl panel. Then build the five-file C108 toolset,
+  py_compile, preflight ready:true, selftest PASS, and run the full literal 2592-config
+  costed OOS sweep (NO smoke/--max-bars/single-config/--no-write). Apply the fail-closed
+  edge rule; record SHAs + finished_at/verified_at; set latest_campaign_done:C108
+  next_campaign:C109 oos_edge_proven per rule active_campaign:C109; refresh AGENTS.md
+  header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins);
+  commit ONLY if explicitly requested -> EXIT SESSION. If C108 cannot be completed,
+  record c108_status=COMPLETE_FORMAL_NEGATIVE, do not claim completion, and exit with
+  the blocker. ACTIVE_CAMPAIGN:C108 NEXT_CAMPAIGN:C109 LATEST_CAMPAIGN_DONE:C107.'
+latest_campaign_done: C107
+next_campaign: C108
+active_campaign: C108
+oos_edge_proven: false
+c108_status: NOT_PRE_SPECIFIED
+c108_next_action: C108 is next but NOT_PRE_SPECIFIED. Do NOT run any C108 OOS result
+  until a new c108_* pre-spec (mechanic, real 10x315648 campaign70 panel, grid arithmetic,
+  cost slices, WF 12/3/3, fail-closed edge rule) is written into research_state/state.yaml
+  BEFORE any OOS result. C108 must be a genuinely new price_only overnight-intraday
+  return-divergence-rank shock-mean-reversion family, distinct from C107 and from
+  legacy_c108_*; do NOT reuse legacy_c108_* state keys or the legacy campaign290_ohlcv.pkl
+  panel. Then build the five-file C108 toolset, py_compile, preflight ready:true,
+  selftest PASS, and run the full literal 2592-config costed OOS sweep (NO smoke/--max-bars/single-config/--no-write).
+  Apply the fail-closed edge rule; record SHAs + finished_at/verified_at; set latest_campaign_done:C108
+  next_campaign:C109 oos_edge_proven per rule active_campaign:C109; refresh AGENTS.md
+  header + INITIAL TASK with fresh UTC; verify state.yaml parses; commit ONLY if explicitly
+  requested -> EXIT SESSION. If C108 cannot be completed, record c108_status=COMPLETE_FORMAL_NEGATIVE,
+  do not claim completion, and exit with the blocker.
