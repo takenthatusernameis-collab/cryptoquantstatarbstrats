@@ -242,8 +242,8 @@ def test_vol_measures() -> None:
           not np.allclose(feat["vr2"][:, 100:], feat["vr16"][:, 100:], equal_nan=True))
     check("vr measures finite for t>=60 (r finite)",
           all(np.isfinite(v[:, 60:]).all() for v in feat.values()))
-    check("measure t<60 NaN warm-up",
-          all(np.isnan(v[:, :60]).all() for v in feat.values()))
+    check("measure NaN warm-up while 60-bar window not full (t<59)",
+          all(np.isnan(v[:, :59]).all() for v in feat.values()))
 
 
 def test_trailing_mean() -> None:

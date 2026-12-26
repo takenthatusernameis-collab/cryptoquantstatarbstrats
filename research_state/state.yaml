@@ -14861,3 +14861,81 @@ latest_campaign_done: "C109"
 next_campaign: "C110"
 oos_edge_proven: false
 active_campaign: "C110"
+
+# ---- C110 PRE-SPECIFICATION (price_only_close_only_cross_sectional_variance_ratio_rank_shock_mean_reversion) — PRE_SPECIFIED, pre-specified BEFORE any C110 OOS result ----
+c110_family: price_only_close_only_cross_sectional_variance_ratio_rank_shock_mean_reversion
+c110_mechanic: 'Causal price-only close-only cross-sectional multi-horizon variance-ratio rank shock mean reversion on the real 10x315648 5m USDT-M perp panel. r_i[t]=log(close_i[t]/close_i[t-1]) with r[0]=0; four per-bar measures vr{h}=var_h_t/(h*var1_t) where var1=causal 60-bar trailing variance of r and var_h=causal 60-bar trailing variance of h-bar cumulative log returns, h in {2,4,8,16} (scale-free variance ratio: 1.0 random walk, <1 mean-reverting, >1 trending). NO beta, NO market hedge, NO residual, NO session boundary, NO volume, NO network/resampling. For each outer lookback L in {60,120,240,480,960,1920}, s_i[t]=causal trailing mean of the measure over [t-L+1,t] (NaN only t<L). Cross-sectional rank_z of s across 10 assets; D(t)=mean(top FRAC=1/3 tercile s)-mean(bottom tercile s); oir_z(t)=causal trailing z of D over ZLB=2016. Fade extremity (short top tercile / long bottom tercile, dollar-neutral relative value) when oir_z>=ENTRY_Z=1.0, flip when oir_z<=-ENTRY_Z, else flat; score=gate_strength*sign*rank_z with gate_strength=max(abs(oir_z)-1,0), sign=-1 on +gate/+1 on -gate. Eight DEV signals = 4 measures x {real, iid-permuted-placebo} (seed 20261735, per-asset permutation preserving marginal/NaN pattern, destroying serial/variance-ratio structure). Genuinely new: distinct from C108 close-only overnight/intraday divergence rank shock MR (session boundary), C109 close-only cross-sectional realized-volatility dispersion rank shock MR (per-bar vol, no multi-bar variance-ratio), C107 magnitude-conditioned sign reversal, legacy_c110 beta-neutral market-model residual rank shock MR, legacy_c109 CUSUM drift, and all C1-C109.'
+c110_pre_specified: 'true'
+c110_pre_specified_at_utc: '2026-12-26T17:48:00Z'
+c110_status: PRE_SPECIFIED
+c110_grid_arithmetic: 2592
+c110_panel: 'data/cache/campaign70_tailrisk_5m/'
+c110_derived_panel: 'data/cache/campaign110_cross_sectional_variance_ratio_rank_shock_mr_5m/'
+c110_lookbacks: '60,120,240,480,960,1920'
+c110_rebalances: '1,4,12'
+c110_fees: '0.0004,0.0007,0.0010'
+c110_slips: '0.0,0.0001,0.0002'
+c110_cost_variants: 'taker,maker_blend'
+c110_cost_slices_bps: '0,5,10,20,40'
+c110_wf: '12/3/3'
+c110_frac: 0.3333333333333333
+c110_zlb_bars: 2016
+c110_entry_z: 1.0
+c110_eps: 1e-12
+c110_placebo_seed: 20261735
+c110_next_action: 'C110 PRE-SPECIFIED before any OOS result (status PRE_SPECIFIED). Build the five-file toolset already present (build_c110_cross_sectional_variance_ratio_features.py, c110_cross_sectional_variance_ratio_rank_core.py, preflight_c110.py, selftest_c110.py, run_c110_cross_sectional_variance_ratio_xsec_oos.py); py_compile OK; build the derived 10x315648 real-data-only panel under data/cache/campaign110_cross_sectional_variance_ratio_rank_shock_mr_5m/ (real_data_only=true, fabricated_data=false, meta/provenance/manifest); preflight ready:true with blocked_reasons=[]; selftest PASS. THEN run the FULL literal 2592-config costed OOS sweep via run_c110_cross_sectional_variance_ratio_xsec_oos.py (WF 12/3/3, cost slices 0/5/10/20/40bps, 4 measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants); NO smoke/--max-bars/--no-write/single-config is ever progress. Apply the fail-closed edge rule (exposure>0 AND ALL cost slices OOS net>0 AND OOS net beats B&H on the same WF windows) else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both. Record all C110 SHAs plus finished_at_utc/verified_at_utc in research_state/state.yaml and set latest_campaign_done:C110 next_campaign:C111 active_campaign:C111. Do NOT re-run or alter C1-C109. Reject legacy_c110 market-model residual lineage (run_c110_market_model_residual_shock_mr_costed_oos.py) — it is NOT the C110 tool.'
+
+# ---- C110 COMPLETION RECORD (price_only_close_only_cross_sectional_variance_ratio_rank_shock_mean_reversion) — FULL LITERAL 2592-CONFIG COSTED OOS SWEEP DONE ----
+c110_status: "COMPLETE_FORMAL_NEGATIVE"
+c110_verdict: "RETRACTED"
+c110_edge_proven: false
+c110_any_exposure: true
+c110_all_costs_positive: false
+c110_beats_bh_rule: false
+c110_binding_constraint: "cost_slices"
+c110_multiple_testing_binding: "multiple_testing"
+c110_n_survive_holm: 0
+c110_n_survive_bh: 0
+c110_n_survive_both: 0
+c110_stability_pass: false
+c110_mde_pass: false
+c110_attribution_ok: false
+c110_dominant_signal: "vr16_dev"
+c110_dominant_share: -2.1863064881399783
+c110_dominant_config: 'vr16_dev L960 H12 fee0.0004 slip0 maker_blend sharpe 0.1356869457846866 pnl_total 0.15446211272759752 n_windows_beating_bh 5 n_wf_test_windows 8'
+c110_n_trials: 2592
+c110_full_literal_sweep: true
+c110_smoke_only: false
+c110_metrics_sha256: "8d6ac5f217918636415502976d27e22afff1d24614aebe105c50745cda8874bf"
+c110_metrics_path: "data/cache/campaign110_cross_sectional_variance_ratio_rank_shock_mr_metrics.npz"
+c110_artifact: "reports/real_cross_sectional_variance_ratio_rank_shock_mean_reversion_mr_costed_oos_20261226T175931Z.json"
+c110_artifact_sha256: "7afaef7addf04e47a321c56423f92e3097ce24455080c45cf606c878110f4cbe"
+c110_sweep_runner: "scripts/run_c110_cross_sectional_variance_ratio_xsec_oos.py"
+c110_sweep_script_sha256: "ae5885edcf5a5af0452c846eb3ada0773d59592d4a40b47c973386a0f4003eb5"
+c110_sweep_finished_at_utc: "2026-12-26T17:59:31Z"
+c110_build_script: "scripts/build_c110_cross_sectional_variance_ratio_features.py"
+c110_build_script_sha256: "5213aae675f1cb5d4986a2b288496b628f7183abfbe49d238dbb8cc57779d585"
+c110_core_script: "scripts/c110_cross_sectional_variance_ratio_rank_core.py"
+c110_core_script_sha256: "8828f481781d3de68b40c99d758f49c70f94da8a61587177a82aaef2af826259"
+c110_selftest_script: "scripts/selftest_c110.py"
+c110_selftest_script_sha256: "7d706604ea5b7faca4aec905448e11af98eae36bc5afba85ecb500bcd66bb52b"
+c110_preflight_script: "scripts/preflight_c110.py"
+c110_preflight_script_sha256: "115d30687bd1c52277d46c23699a96f48ae7fb1f5741ac976a4b275a5971d351"
+c110_reports_sha256: {"oos_sweep": "51200e8fb92fcc18141aef664625641f6ac3477d932f47a77d81c010e24cdb9c", "tradable_edge_registry": "c4a68726c267ce9ec20464a69621ad776365b6df3bd224838fac5ec181e7aa04", "summary": "816fb5fcdf8257d5d7aac37e505a622a7f7d2f8b98a3c2e0673fc3f9c19f3ea8", "verdict": "54e153f41d0215a63b5851b444a98155eee5a24fc1598430d463c3a5fd17976f", "binding_constraint": "157d510bdbaa7e9b0623e89f53b97d2b0e4269ed79f363d1cc609a4f0add44e8"}
+c110_shard_sha256: {"ADAUSDT": "9e5610feb3b740905c433da4ea4d558e198fac6e9e647602c78933ab6d7c4401", "AVAXUSDT": "57655e1633d8a02c78b379357cc4908d98874e3756a79334719e9b08ffbf6bb5", "BNBUSDT": "abd8732ed0e14db6b6431d3d10c8cf8a02f5fac8a1bf5b35d465b44cefa91783", "BTCUSDT": "3bf591a02689827b868f53a21b014a2e56e8f22eb7d041844a13d99a4b3d519a", "DOGEUSDT": "deff27d3369133a5dcdd4666b57c4ea3a77dcc328ed0f3ec8185fdac55df17e8", "DOTUSDT": "8fc28aa788b53bba6586e616d7e31087c36cea08e9439f77514e31499ee95bad", "ETHUSDT": "edf7f063bd240c1a99fa132ecfb00851587a3b3093c7f1530a1b5e546250cfe3", "LINKUSDT": "45949560463bf5280a34652d129f7047f7a46b96adf8ec4a091cb4fc26b5a616", "SOLUSDT": "f543781c7d57b59ec99bcfefe48ec786afb21c7c540c1a6906af6f064e6bfe20", "XRPUSDT": "572f028f6c8ca5b344b71970a63a467d66dd87916ee9d0fbf4d23426384bf296"}
+c110_shard_bytes: {"ADAUSDT": 28277530, "AVAXUSDT": 29214319, "BNBUSDT": 29187110, "BTCUSDT": 29812764, "DOGEUSDT": 28871015, "DOTUSDT": 28272752, "ETHUSDT": 29853000, "LINKUSDT": 28848849, "SOLUSDT": 29300806, "XRPUSDT": 28524953}
+c110_meta_sha256: "e3fbefd6aca70d693f1715ba0be8abf753d26ad14d0ba238a9ca40e66e97d88f"
+c110_provenance_sha256: "88f03277d352eaf4043f32a0d766af4b1aa5b2ff31b008aeb9f57d832d6b8f85"
+c110_manifest_sha256: "0919c9d20b3b94171016afed9a84724c89804c6efac173d9aea564a69ec9f979"
+c110_total_shard_bytes: 290163098
+c110_max_shard_bytes: 29853000
+c110_finished_at_utc: "2026-12-26T17:59:31Z"
+c110_verified_at_utc: "2026-12-26T17:59:31Z"
+c110_session_update: 'C110 close-only cross-sectional multi-horizon variance-ratio rank shock mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-26T17:59:31Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant vr16_dev L960 H12 fee0.0004 slip0 maker_blend sharpe 0.1356869457846866 pnl_total 0.15446211272759752, 5/8 windows beat B&H. Panel built from real C70 (10x315648), preflight ready:true blocked_reasons=[], selftest 84/84 PASSED. All C110 SHAs in research_state/state.yaml. C111 next. Do NOT re-run C1-C110.'
+c110_next_action: 'C110 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both. All C110 SHAs recorded in research_state/state.yaml. ACTIVE_CAMPAIGN:C111 NEXT_CAMPAIGN:C111 LATEST_CAMPAIGN_DONE:C110. NEXT C112 only after C111 status/SHAs recorded. Do NOT re-run C1-C110.'
+
+# ---- top-level campaign pointers (PyYAML last-duplicate-wins overrides earlier values) ----
+latest_campaign_done: "C110"
+next_campaign: "C111"
+oos_edge_proven: false
+active_campaign: "C111"
