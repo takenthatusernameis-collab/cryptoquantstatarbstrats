@@ -1,5 +1,5 @@
-updated_at_utc: '20261226T025015Z'
-handoff_refreshed_at_utc: '20261226T025015Z'
+updated_at_utc: '20261226T041916Z'
+handoff_refreshed_at_utc: '20261226T041916Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C98
-next_campaign: C99
+latest_campaign_done: C99
+next_campaign: C100
 oos_edge_proven: false
-active_campaign: C99
+active_campaign: C100
 
 # ---- C98 completion record (price_only cross-sectional RAW-RETURN MEDIAN-DEVIATION EXTREMITY mean reversion) ----
 c98_status: COMPLETE_FORMAL_NEGATIVE
@@ -13448,10 +13448,10 @@ c91_edge_proven: false
 c91_pre_specified: true
 c91_family: price_only_beta_neutral_residual_vol_risk_reversal_mean_reversion
 c91_next_action: 'C91 pre-specified in AGENTS.md (beta-neutral residual vol risk-reversal, 8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592). NOT started. Build the C91 builder/core/runner/selftest/preflight, verify py_compile/selftest/preflight, then run the full literal 2592-config sweep with NO --max-bars/smoke/--no-write/single-config substitution. Record c91_status/SHAs; if incomplete record c91_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. Do not re-run C1-C90 or use stale campaign290/legacy_c91/C409/C151/C284.'
-# --- C98 result sync: 2026-12-26T02:50:15Z (PyYAML last duplicate top-level key wins; C98 COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding cost_slices, latest C98 / next C99) ---
+# --- C99 result sync: 2026-12-26T04:19:16Z (PyYAML last duplicate top-level key wins; C99 COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding cost_slices, latest C99 / next C100) ---
 oos_edge_proven: false
-updated_at_utc: '20261226T025015Z'
-handoff_refreshed_at_utc: '20261226T025015Z'
+updated_at_utc: '20261226T041916Z'
+handoff_refreshed_at_utc: '20261226T041916Z'
 c91_status: COMPLETE_FORMAL_NEGATIVE
 c91_verdict: RETRACTED / COMPLETE_FORMAL_NEGATIVE
 c91_edge_proven: false
@@ -13790,9 +13790,9 @@ c95_total_shard_bytes: 287936424
 c95_max_shard_bytes: 29451993
 c95_verified_at_utc: '20261225T234600Z'
 c95_session_update: C95 price-only raw-return signed FOURTH-moment kurtosis asymmetry mean reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-25T23:44:51Z; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant k4_ratio_dev share -4.563820750872435, dominant config k4_ratio_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.10011612311188609 pnl -0.13716575066054126, 5/8 windows beat B&H. Panel preflight ready:true; selftest 87/87 PASSED; all C95 SHAs in research_state/state.yaml. C96 next and pre-specified in AGENTS.md initial task message (fractional moment p=1.5, seed 20261724). Do NOT re-run C95.
-latest_campaign_done: C98
-next_campaign: C99
-active_campaign: C99
+latest_campaign_done: C99
+next_campaign: C100
+active_campaign: C100
 c96_status: COMPLETE_FORMAL_NEGATIVE
 c96_verdict: RETRACTED
 c96_edge_proven: false
@@ -13864,3 +13864,82 @@ c96_manifest_sha256: f47cc3d1385f93bdb53728b6548f62000ca36acd49d92f46a4a277359b7
 c96_total_shard_bytes: 314661856
 c96_max_shard_bytes: 32313857
 c96_verified_at_utc: '20261226T004555Z'
+
+# ---- C99 completion record (price_only cross-sectional RAW-RETURN COVARIANCE-EIGENVALUE / DOMINANT-MODE LOADING EXTREMITY mean reversion) ----
+c99_status: COMPLETE_FORMAL_NEGATIVE
+c99_verdict: RETRACTED
+c99_edge_proven: false
+c99_panel: data/cache/campaign99_cross_sectional_raw_return_covariance_eigenvalue_dominant_mode_loading_extremity_5m/
+c99_preflight: ready:true (blocked_reasons=[]; meta/shards/recompute/measure-recompute/per-symbol/provenance/scripts all ok)
+c99_selftest: 88/88 PASSED
+c99_n_trials: 2592
+c99_full_literal_sweep: true
+c99_smoke_only: false
+c99_any_exposure: true
+c99_all_costs_positive: false
+c99_beats_bh_rule: false
+c99_binding_constraint: cost_slices
+c99_multiple_testing_binding: multiple_testing
+c99_n_survive_holm: 0
+c99_n_survive_bh: 0
+c99_n_survive_both: 0
+c99_stability_pass: false
+c99_mde_pass: false
+c99_attribution_ok: false
+c99_dominant_signal: eig_ratio_dev
+c99_dominant_share: 0.0
+c99_dominant_config: 'eig_ratio_dev L60 H1 fee0.0004 slip0.0 taker sharpe NaN pnl_total 0.0 n_windows_beating_bh 4/8 (eig_ratio/eig_pr are per-bar concentration scalars broadcast to all assets -> cross-sectionally degenerate -> flat/no position; eig_load_abs/eig_load_volnorm per-asset loadings had real positions but no OOS edge after costs)'
+c99_grid_arithmetic: 4 measures {eig_ratio,eig_pr,eig_load_abs,eig_load_volnorm} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; single-leg dollar-neutral perp PnL; costs on turnover; positions shifted t->t+1; rebalanced every H bars; eps 1e-12; placebo seed 20261727; raw returns (no beta/residual); eig_ratio/eig_pr = per-bar concentration scalars (lambda_1/total, sum(lambda^2)/total^2) broadcast to all assets (cross-sectionally degenerate -> flat); eig_load_abs/eig_load_volnorm = per-asset leading-eigenvector loading extremities (sign-fixed v_1 cross-sectionally standardized, vol-normalized with rolling std min_periods=1).
+c99_metrics_sha256: a38721510e9dd43f8795cb9a07e4d89d58ea0d22aaf9dd7ae65cf8cbbbe4ef92
+c99_metrics_path: data/cache/campaign99_price_only_cross_sectional_raw_return_covariance_eigenvalue_dominant_mode_loading_extremity_metrics.npz
+c99_artifact: reports/real_price_only_cross_sectional_raw_return_covariance_eigenvalue_dominant_mode_loading_extremity_mr_costed_oos_20261226T041744Z.json
+c99_artifact_sha256: 1d889a67d5d6f7082ed5000129d1b8aa964e79c6cbbe63bb8fea985d4be5818f
+c99_sweep_runner: scripts/run_c99_price_only_cross_sectional_raw_return_covariance_eigenvalue_dominant_mode_loading_extremity_xsec_oos.py
+c99_sweep_script_sha256: 83ed6c228ff6fa9ff90d0bed67ada9a3b6131268095c60a3ff78f1814b0145b2
+c99_sweep_finished_at_utc: '2026-12-26T04:17:44Z'
+c99_build_script: scripts/build_c99_price_only_cross_sectional_raw_return_covariance_eigenvalue_dominant_mode_loading_extremity_features.py
+c99_build_script_sha256: 1d0d1f2be35f7549e6bbca7ad940b44cee08d384f27ba045b1ab808f9abb2cf2
+c99_core_script: scripts/c99_price_only_cross_sectional_raw_return_covariance_eigenvalue_dominant_mode_loading_extremity_core.py
+c99_core_script_sha256: 452442150c3b3eb75761f21c362fed4ea1a13fac4a118ec64f6b94c0f71a51b2
+c99_selftest_script: scripts/selftest_c99.py
+c99_selftest_script_sha256: d9f91b089bf79b2585ee981efcc0837647e9f8b3c5ed21c3da0b44fe84ca5e16
+c99_preflight_script: scripts/preflight_c99.py
+c99_preflight_script_sha256: 26bd12fbe343a08cd15f18c752af9b03ae58042d2be9499c845ffdcaea9d4bf5
+c99_reports_sha256:
+  main_artifact: 1d889a67d5d6f7082ed5000129d1b8aa964e79c6cbbe63bb8fea985d4be5818f
+  oos_sweep: 9cb59ae1ae5e5b1c6ff1d9e0a2718d27d2996cb79816382271247307c071800f
+  tradable_edge_registry: d19d3341f6a2b9a6c58c845f544669d767f48909a08b200ee519fbf43e93f04d
+  summary: 7f7c8feda8318e5a214a8a0661bfdb0458f58ef5431f1b9e58e651da726adc6f
+  verdict: 882f3d3681219b1b7be963758ca47a2a0776101d841416f65f172a475c449634
+  binding_constraint: ba2e746c12f36efd700f477a9cd5722eeed1d9007b7a491fcb5bdbbbf50cfeee
+c99_shard_bytes:
+  ADAUSDT: 29237697
+  AVAXUSDT: 30056910
+  BNBUSDT: 29737128
+  BTCUSDT: 30331685
+  DOGEUSDT: 29806831
+  DOTUSDT: 29268370
+  ETHUSDT: 30645205
+  LINKUSDT: 29758548
+  SOLUSDT: 30259215
+  XRPUSDT: 29436248
+c99_shard_sha256:
+  ADAUSDT: 88a25acf94a79b89756808efc30f9af5058091ed4467a35d32299bd467db6b60
+  AVAXUSDT: 1cf8cfb651b43ff93a2e9522c1c2cb6fc14f3f9e6630f7f7937b1e7d04407bd5
+  BNBUSDT: 70818a4c8795f6bd09b4452612d92b4fbd4a71dd5858d047f3fbdf34333f053b
+  BTCUSDT: 1cda5938c704235eb1ecbc00c8ecb71842525743e0646d624316761fc6ba7169
+  DOGEUSDT: 7beb5d23d12fd07ab7702a795ed11e46c781306c6bb38d9c04654a0f944cf53c
+  DOTUSDT: cdbe770edf7bc2fccf7db52767b13f5ab2a48a8887e9e837594ffc50cc486e58
+  ETHUSDT: b975948161c5b139ad397ba45a017fc091e53fecb74b17a1f26035c6a412a0dc
+  LINKUSDT: 5cde6ad0c11597dcac62b0ff718bddbd8c48fd6b9ef478c5ba24b991a6d2fdea
+  SOLUSDT: 8c76779334919f7650c7cb7475c7fcd48da82e2c8d3e93a3a89e12116e49de9a
+  XRPUSDT: 844370192c4ae6c23595112662769441253750e7acf7d9590dd4f4917489d4fb
+c99_meta_sha256: 143a4f27d0342a1164d6cdf69514f0cd21d625e1a33a262603c6ffd957776724
+c99_provenance_sha256: aedf05a06f4001f331d695faf88dbc19b8dba65137ab6b27bc6262aa3f5f8717
+c99_manifest_sha256: bc456995e778b7f8217bc6ae4229a195c0816bda1195e30bfec7ca93f2f1e1a1
+c99_total_shard_bytes: 298537837
+c99_max_shard_bytes: 30645205
+c99_verified_at_utc: '2026-12-26T04:19:16Z'
+c99_pre_specified: 'C99 FAMILY PRE-SPEC — price_only_cross_sectional_raw_return_covariance_eigenvalue_dominant_mode_loading_extremity_mean_reversion (GENUINELY NEW, DISTINCT FROM C1-C98). Mechanic: r_i[t]=log(close_i[t])-log(close_i[t-1]); r[0]=0; NO beta/no market hedge/no residual (raw returns). Per lookback L in {60,120,240,480,960,1920}, trailing window [t-L+1,t]: 10x10 raw-return covariance Sigma (sample, eps-regularized), eigen-decompose; lambda_1>=...>=lambda_10; total=sum(lambda); eig_ratio=lambda_1/total; eig_pr=(sum(lambda^2))/(total^2) (participation ratio); v_1=leading eigenvector (sign-fixed, max-abs component positive); per-asset loading z_i=v_1[i] cross-sectionally standardized (rank/z) then causal trailing z over ZLB=2016 bars. Four measures {eig_ratio, eig_pr, eig_load_abs, eig_load_volnorm} (the last two use |z_i| / vol-normalized z_i with rolling std min_periods=1, finite for t>=L-1; no interior/gap NaN). eig_ratio/eig_pr are per-bar scalars broadcast to all assets (cross-sectionally degenerate -> flat); eig_load_abs/eig_load_volnorm are per-asset loading extremities. Higher |loading|/eig concentration => fade the dominant-mode extremity (SHORT high-loading / LONG low-loading, dollar-neutral). Per bar: cross-sectional z across 10 assets, then causal trailing z over ZLB=2016 bars; NaN-score bars flat. Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite r_i (seed 20261727, per-asset offsets), preserving marginal/NaN pattern, destroying cross-asset serial/cross-sectional structure. Grid: 4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). WF 12/3/3 by calendar month. FRAC=1/3. Single-leg dollar-neutral perp PnL, costs on turnover, positions shifted t->t+1, rebalanced every H bars. eps 1e-12. Panel: data/cache/campaign70_tailrisk_5m (perp_close; 10 shards, 315648 bars each; fields index_ms, perp_close, log_price, log_return). Distinctness: NOT C89 return-correlation regime (scalar), NOT C104 vol-dispersion IQR, NOT C71/C72 price-level/median deviation, NOT C93-C96 return moment/fractional-moment asymmetry, NOT C68 cointegration, NOT C90-C92 beta-neutral residual, NOT C64 lead-lag, NOT C98 median-deviation extremity, NOT any entropy/vol/autocorr/sign/two-sample JSD-Wasserstein-Fisher/RQA-LZC-path-sig/HFD/corr-dim/OPTE/volume stats/fractal-Hurst-DFA-DMA/copula-tail-dep/realized-semivariance-asymmetry/candlestick range-position lineage.'
+c99_session_update: C99 COMPLETE_FORMAL_NEGATIVE/RETRACTED. Full literal 2592-config costed OOS sweep DONE 2026-12-26T04:17:44Z (no smoke, no --max-bars, no --no-write). n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, any_exposure=true, all_cost_slices_positive=false, beats_bh_rule=false, stability/mde/attribution false, dominant eig_ratio_dev (flat because scalar concentration broadcasts degenerate -> no position) share 0.0, dominant_config sharpe NaN pnl_total 0.0 4/8 windows beat B&H. Panel built from C70 with the fixed core (eig_load_volnorm uses rolling std min_periods=1, finite for t>=L-1, no interior/gap NaN); c99_params now carries xsd_eps. Preflight ready:true (blocked_reasons=[]); selftest 88/88 PASSED. All C99 SHAs in research_state/state.yaml (metrics a3872151..., artifact 1d889a67..., runner 83ed6c22..., build 1d0d1f2b..., core 45244215..., selftest d9f91b08..., preflight 26bd12fb..., 5 report SHAs, shards, meta/prov/manifest). oos_edge_proven=false per fail-closed rule. C99 is RETRACTED; next campaign C100 (do NOT re-run C98 or C99; a NEW price-only family would be required).
+c99_next_action: C99 COMPLETE_FORMAL_NEGATIVE/RETRACTED with n_trials=2592, full_literal_sweep=true, smoke_only=false; oos_edge_proven=false, binding cost_slices, 0/0/0 Holm+BH/both; dominant eig_ratio_dev share 0.0 (scalar concentration degenerate -> flat); metrics SHA a38721510e9dd43f8795cb9a07e4d89d58ea0d22aaf9dd7ae65cf8cbbbe4ef92, artifact SHA 1d889a67d5d6f7082ed5000129d1b8aa964e79c6cbbe63bb8fea985d4be5818f. ACTIVE_CAMPAIGN:C100 NEXT_CAMPAIGN:C100 LATEST_CAMPAIGN_DONE:C99. No c99_pre_specified pre-OOS build issue (pre-specified then built+executed with full literal 2592 sweep). Do NOT re-run or alter completed campaigns C1-C99.
