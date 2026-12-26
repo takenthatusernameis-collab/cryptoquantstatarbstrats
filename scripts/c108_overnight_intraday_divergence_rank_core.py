@@ -237,8 +237,9 @@ def compute_divergence_measures(pc: np.ndarray, index_ms: np.ndarray) -> dict:
 
     pc: (n_assets, n_bars) close prices.  index_ms: (n_bars,) common grid.
     Returns dict keyed by MEASURES, each (n_assets, n_bars) float64, the
-    per-day value broadcast to every bar of the day (NaN for day-1 overnight /
-    divergence since there is no previous day)."""
+    per-day value broadcast to every bar of the day.  Day 0 has no previous
+    day, so overnight/divergence/abs are defined as 0.0 there (neutral) and
+    the trailing means are finite for t >= L; NaN only for t < L."""
     pc = np.asarray(pc, dtype=np.float64)
     if pc.ndim != 2:
         raise ValueError("compute_divergence_measures expects a 2-D matrix")
@@ -252,6 +253,10 @@ def compute_divergence_measures(pc: np.ndarray, index_ms: np.ndarray) -> dict:
     overnight_d = np.log(o_d / cprev_d)                      # NaN on day 0
     intraday_d = np.log(c_d / o_d)
     divergence_d = intraday_d - overnight_d                  # NaN on day 0
+    # Day 0 has no previous close: define overnight/divergence/abs as 0.0
+    # (neutral) so trailing means are finite for t >= L and NaN only for t < L.
+    overnight_d[:, 0] = 0.0
+    divergence_d[:, 0] = 0.0
     abs_divergence_d = np.abs(divergence_d)
     out = {
         "divergence": divergence_d[:, day_id],

@@ -24,8 +24,8 @@ date of index_ms[t] != UTC date of index_ms[t-1].  Per day d per asset i:
     divergence_d  = intraday_d - overnight_d
 
 divergence_d (and |divergence_d|, intraday_d, overnight_d) is assigned to every
-5m bar of day d.  Day 1 has no previous day so overnight/divergence are NaN
-there; intraday is defined every day.
+5m bar of day d.  Day 1 has no previous day, so overnight/divergence/abs are
+defined as 0.0 there (neutral) and intraday is defined every day.
 
 For each outer lookback L in {60,120,240,480,960,1920}:
 
@@ -269,7 +269,7 @@ def build_panel(force: bool = False) -> dict:
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
         for m in MEASURES:
-            s_bar = core._trailing_mean(div_measures[m], int(L), min_periods=1)
+            s_bar = core._trailing_mean(div_measures[m], int(L), min_periods=int(L))
             for i, sym in enumerate(symbols):
                 feat_store[sym][f"{m}_L{L}"] = s_bar[i].astype(np.float32)
         print(f"[C108] computed {len(MEASURES)} measure trailing-means x L={L}", flush=True)
@@ -326,8 +326,8 @@ def build_panel(force: bool = False) -> dict:
                                          for k in FEATURE_KEYS)),
             "warmup_policy": "each {measure}_L{L} is NaN for t<L and finite "
                              "(possibly 0.0) for t>=L; no interior/gap NaN on the "
-                             "gap-free panel; day-1 overnight/divergence NaN (no "
-                             "previous day)",
+                             "gap-free panel; day-1 overnight/divergence/abs defined "
+                             "as 0.0 (no previous day)",
         }
         print(f"[C108] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
@@ -417,7 +417,8 @@ def build_panel(force: bool = False) -> dict:
             "signals, and the 2592-config costed OOS grid.  Single-leg dollar-neutral perp PnL "
             "with costs on turnover.  Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net "
             "beats B&H on WF 12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: "
-            "measures NaN only for t<L; day-1 overnight/divergence NaN; runner z NaN where "
+            "measures NaN only for t<L; day-1 overnight/divergence/abs defined as "
+            "0.0 (no previous day); runner z NaN where "
             "baseline degenerate; NaN-score bars weight 0."
         ),
         "funding_source": "not_applicable_price_only",

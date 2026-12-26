@@ -291,7 +291,7 @@ def build_placebo_scores(log_return: np.ndarray, index_ms: np.ndarray) -> dict:
     out: dict = {}
     for L in LOOKBACKS:
         for m in MEASURES:
-            s_bar = core._trailing_mean(div[m], int(L), min_periods=1)
+            s_bar = core._trailing_mean(div[m], int(L), min_periods=int(L))
             s_bar[:, :L] = np.nan
             rank_z = core._cross_sectional_rank_z(s_bar)
             oir_z = _oir_z_from_s(s_bar)
