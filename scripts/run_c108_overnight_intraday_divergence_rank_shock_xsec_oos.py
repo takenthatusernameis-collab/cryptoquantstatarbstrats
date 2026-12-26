@@ -88,9 +88,9 @@ ROOT = core.ROOT
 reports = ROOT / "reports"
 cache_dir = ROOT / "data" / "cache"
 
-CACHE_DIR = cache_dir / "campaign108_overnight_intraday_divergence_rank_shock_5m"
-CACHE_META = cache_dir / "campaign108_overnight_intraday_divergence_rank_shock_5m.meta.json"
-CACHE_PROV = cache_dir / "campaign108_overnight_intraday_divergence_rank_shock_5m.provenance.json"
+CACHE_DIR = cache_dir / "campaign108_overnight_intraday_divergence_rank_5m"
+CACHE_META = cache_dir / "campaign108_overnight_intraday_divergence_rank_5m.meta.json"
+CACHE_PROV = cache_dir / "campaign108_overnight_intraday_divergence_rank_5m.provenance.json"
 METRICS_CACHE = cache_dir / "campaign108_price_only_overnight_intraday_return_divergence_rank_shock_mean_reversion_metrics.npz"
 
 MEASURES = core.MEASURES
@@ -714,7 +714,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "assets": list(symbols),
             "n_assets": int(n_assets),
             "n_bars": int(n_bars),
-            "panel": "data/cache/campaign108_overnight_intraday_divergence_rank_shock_5m/ (derived from real "
+            "panel": "data/cache/campaign108_overnight_intraday_divergence_rank_5m/ (derived from real "
                      "data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 2023-01-01..2025-12-31, "
                      "315648 bars)",
             "interval": meta.get("interval", "5m"),
