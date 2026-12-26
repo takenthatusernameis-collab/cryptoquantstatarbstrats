@@ -183,7 +183,6 @@ def load_panel():
         trend_measures = core.compute_trend_dev_measures(log_price, int(L))
         for m in MEASURES:
             s_bar = trend_measures[m]
-            s_bar[:, :int(L)] = np.nan
             for i, s in enumerate(symbols):
                 k = f"{m}_L{L}"
                 ref_arr = s_bar[i]
@@ -246,7 +245,6 @@ def build_placebo_scores(log_return: np.ndarray, log_price: np.ndarray,
         pl_measures = core.compute_trend_dev_measures(plp, int(L))
         for m in MEASURES:
             s_bar = pl_measures[m]
-            s_bar[:, :int(L)] = np.nan
             rank_z = core._cross_sectional_rank_z(s_bar)
             oir_z = _oir_z_from_s(s_bar)
             out[(f"{m}_placebo", int(L))] = {"rank_z": rank_z, "oir_z": oir_z}
