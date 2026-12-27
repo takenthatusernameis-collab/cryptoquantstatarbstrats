@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-27T20:30:02Z'
-handoff_refreshed_at_utc: '2026-12-27T20:30:02Z'
+updated_at_utc: '2026-12-27T21:26:41Z'
+handoff_refreshed_at_utc: '2026-12-27T21:26:41Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C131
-next_campaign: C132
+latest_campaign_done: C132
+next_campaign: C133
 oos_edge_proven: false
-active_campaign: C132
+active_campaign: C133
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
 c121_edge_proven: false
@@ -20692,3 +20692,102 @@ c131_fail_closed_rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid s
   (0/0/0 Holm+BH/both).
 c131_grid_arithmetic: 4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances x 3
   fees x 3 slips x 2 cost variants = 2592
+c132_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED (FULL literal 2592-config costed OOS
+  sweep DONE 2026-12-27T21:24:21Z, ts 20261227T212421Z; edge_proven=false,
+  binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding)
+c132_verdict: RETRACTED
+c132_edge_proven: false
+c132_any_exposure: true
+c132_all_cost_slices_positive: false
+c132_beats_bh_rule: false
+c132_binding_constraint: cost_slices
+c132_multiple_testing_binding: multiple_testing
+c132_n_survive_holm: 0
+c132_n_survive_bh: 0
+c132_n_survive_both: 0
+c132_stability_pass: false
+c132_mde_pass: false
+c132_attribution_ok: false
+c132_dominant_signal: rn_return_abs_dev
+c132_dominant_share: -8.460205266596224
+c132_dominant_config: rn_return_abs_dev L1920 H4 fee4bps slip0 maker_blend sharpe
+  -0.8631600476729051 pnl -40.23032547448986 3/8 windows
+c132_grid_arithmetic: 4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances x 3
+  fees x 3 slips x 2 cost variants = 2592
+c132_sweep_finished_at_utc: '2026-12-27T21:24:21Z'
+c132_verified_at_utc: '2026-12-27T21:26:41Z'
+c132_sweep_status: COMPLETE_FULL_2592_CONFIG
+c132_metrics_path: data/cache/campaign132_price_only_close_only_cross_sectional_close_price_range_normalized_return_extremity_mean_reversion_metrics.npz
+c132_metrics_sha256: de51a13acd21d82881d8f37419988a37abed2ba7cf4ef97fa0953637cab8fef2
+c132_artifact: reports/real_close_only_cross_sectional_close_price_range_normalized_return_extremity_mean_reversion_mr_costed_oos_20261227T212421Z.json
+c132_artifact_sha256: bb2ad979e02a0d5206c02203b839e85c53d0d616ecc52592196a97effa9b3be0
+c132_report_binding_constraint_sha256: 040ed8cddec029cde46da355d450c76c7b440aa3590471604fc9d49fa6c6f263
+c132_report_oos_sweep_sha256: 58b7e37d4505d9db1a4792ed931d02d1bc6d79922cc49958168a395256ec2f9b
+c132_report_summary_sha256: 72cacd1d3e478cd9601e696d5aa772899cc62b83e1acee361dec7db344fcfd41
+c132_report_tradable_edge_registry_sha256: 60e5c6cce764e7211c61cc71a73c7779dd13aa82f0d498e956b58a8798b03cb4
+c132_report_verdict_sha256: 42bb8fea71c37ec29b277683e6e0a2edb8267b12ee8d48e84f57dff3a1a93c18
+c132_runner_script_sha256: 37414a1ba4054f58be982fe47a31d704ee681436df2f5d8d73ab28b9a31af73b
+c132_runner_script: scripts/run_c132_price_only_close_only_cross_sectional_close_price_range_normalized_return_extremity_mean_reversion_xsec_oos.py
+c132_build_script_sha256: 3016710ae63e63242b62f77a593cecab8dcd0e6d8b3957333ef445daf7b9a1a1
+c132_build_script: scripts/build_c132_price_only_close_only_cross_sectional_close_price_range_normalized_return_extremity_mean_reversion_features.py
+c132_core_script_sha256: e1f310b8a78930b5fa173d78cab74ba23d731c14b69149ec54797d4f5fedd1e6
+c132_core_script: scripts/c132_price_only_close_only_cross_sectional_close_price_range_normalized_return_extremity_mean_reversion_core.py
+c132_selftest_script_sha256: 45e74ed2fc88ea738d152962515175412d50cbf9615e62602ff632f13e00b67d
+c132_selftest_script: scripts/selftest_c132.py
+c132_selftest_result: 93/93 PASSED
+c132_preflight_script_sha256: 9c2908817fae77da068f6b24cda11d7ab9a8ff2246309e01a1526901c888971d
+c132_preflight_script: scripts/preflight_c132.py
+c132_preflight_result: ready:true blocked_reasons=[]
+c132_toolset_py_compile: true
+c132_panel: data/cache/campaign132_price_only_close_only_cross_sectional_close_price_range_normalized_return_extremity_mean_reversion_5m/
+c132_panel_total_bytes: 254827567
+c132_panel_max_shard_bytes: 26933104
+c132_panel_shard_sha256_first: 0cded2ddeaabd6e96c4241652ef689e2942ce5d9bbac29c9856adf1b49e2767d
+c132_panel_shard_sha256_last: fe1c853dd8826ddcfaecbf30dddac1fcdfe0360b3f279d50f59aeb31267b58fe
+c132_panel_meta_sha256: 967bc6bd7dcd6e52625ad681dd5bf8e28aa3be329947199d882dcf7cdec0cbe6
+c132_panel_provenance_sha256: f97932c7ad121ac9bde4df7d94f22c18bcd45181544ec69ce07b3d010c952825
+c132_panel_manifest_sha256: 84281668e47a8673b46df83e53cd02dba6ce82c7417983d5760b13cb134f282d
+c132_real_data_only: true
+c132_fabricated_data: false
+c132_session_update: C132 COMPLETE_FORMAL_NEGATIVE/RETRACTED. Pre-specified as a NEW
+  price-only close-only cross-sectional CLOSE-PRICE RANGE-NORMALIZED RETURN EXTREMITY
+  mean reversion family (rn_return_signed/abs/up/dn = per-bar close-to-close return
+  divided by the trailing log-close max-min range; distinct from C131 close-price
+  window-LEVEL structure, C130 return SIGN-STREAK, C128 return RANK autocorr, C129
+  cross-asset correlation, C127/C126/C125/C124/C123/C122/C121/C120 and all legacy
+  lineages incl legacy_c131 drawdown-from-peak); panel built from C70 10x315648
+  perp_close/log_price; preflight ready:true; selftest 93/93 PASSED; FULL literal
+  2592-config costed OOS sweep DONE 2026-12-27T21:24:21Z ts 20261227T212421Z;
+  edge_proven=false; binding=cost_slices (all 5 slices negative); 0/0/0 Holm+BH/both;
+  dominant rn_return_abs_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.8632
+  pnl -40.2303 3/8 windows; metrics SHA de51a13acd21d82881d8f37419988a37abed2ba7cf4ef97fa0953637cab8fef2;
+  artifact SHA bb2ad979e02a0d5206c02203b839e85c53d0d616ecc52592196a97effa9b3be0;
+  5 report SHAs and panel shard/meta/prov/manifest SHAs recorded. C132 is FROZEN
+  COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C132. Next mandatory - C133.
+c132_next_action: C132 COMPLETE_FORMAL_NEGATIVE/RETRACTED (FULL literal 2592-config
+  costed OOS sweep DONE 2026-12-27T21:24:21Z, ts 20261227T212421Z, edge_proven=false,
+  binding=cost_slices, 0/0/0 Holm+BH/both); C133 is the next mandatory campaign.
+c132_pre_spec: 'NEW price-only close-only cross-sectional family: per asset i and bar
+  t>=L-1 the causal trailing window [t-L+1,t] of log prices p=log(close) yields
+  rn_return_signed_L = r[t]/(range_L+eps), rn_return_abs_L = |r[t]|/(range_L+eps),
+  rn_return_up_L = max(r[t],0)/(range_L+eps), rn_return_dn_L = min(r[t],0)/(range_L+eps),
+  with r[t]=p[t]-p[t-1], r[0]=0 and range_L = max(p over window)-min(p over window);
+  cross-sectional rank_z; D = top FRAC tercile mean - bottom FRAC tercile mean,
+  FRAC=1/3; ac_z = causal trailing z over ZLB=2016; fade/flip ENTRY_Z=1.0; placebo =
+  per-asset iid permutation of finite p seed 20261756; genuinely distinct from C131
+  close-price window-LEVEL structure, C130 return SIGN-STREAK and C128/C129/C127/C126/
+  C125/C124/C123/C122/C121/C120 and all legacy lineages.'
+c132_fail_closed_rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
+  COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+c133_status: NOT_BUILT_PRE_SPECIFIED_PENDING_BUILD (C133 is the next mandatory
+  campaign; full literal 2592-config costed OOS sweep NOT yet run; do NOT record
+  any C133 result until the build + full sweep complete)
+c133_pre_spec: 'NEW price-only close-only cross-sectional family: price_only_close_only_cross_sectional_close_price_window_distribution_shape_mean_reversion. Per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of LINEAR close prices c (not log) yields four window-LEVEL distribution-shape measures: close_level_skew_L (adjusted Fisher-Pearson skewness), close_level_excess_kurt_L (excess kurtosis), close_level_bowley_skew_L = ((q75+q25)-2*median)/(q75-q25) (quartile/Bowley skewness), and close_level_tail_ratio_L = (max-min)/max(abs(median-min), abs(max-median)) (tail ratio; 0.5 if degenerate). NaN for t<L-1; finite for t>=L-1; degenerate zero-range window -> 0.5 for tail_ratio and 0.0 for the others with the standard degenerate handling. Four measures: close_level_skew, close_level_excess_kurt, close_level_bowley_skew, close_level_tail_ratio. Higher measure => window distribution shape more extreme/asymmetric => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral). Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat. Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat. Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise. Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite c (seed 20261757, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend structure; recompute all four measures from the permuted price path. Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Pre-registered grid (exactly 2592 configs): 4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592. WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261757. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Distinctness (C133 is NOT): NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price window-LEVEL point structure: pct pos / rec high / time above mean / range position), NOT C122 (close-LOG-price LEVEL iqr/cv/skew/kurt), NOT C130 (return SIGN-STREAK), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (quantile-ratio extremity), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak, WF 720/168/168, campaign290 10x26208, frozen legacy), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C133 statistic = LINEAR close-price window-LEVEL DISTRIBUTION SHAPE (moment skewness / excess kurtosis / Bowley quartile skewness / tail ratio), distinct from C132 range-normalized RETURN extremity, C131 window-LEVEL point structure, and C122 LOG-price LEVEL moments. If a reviewer judges C133 not genuinely distinct, STOP and re-pre-specify before running any config.'
+c133_fail_closed_rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices
+  OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
+  COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+c133_next_action: C133 PRE-SPECIFIED ONLY (not built/run). Next mandatory session MUST
+  build the derived 10x315648 panel + 5-file toolset, run preflight/selftest/py_compile,
+  then run the FULL literal 2592-config costed OOS sweep; record SHAs and set
+  latest_campaign_done:C133 next_campaign:C134 active_campaign:C134 only after completion.
