@@ -17,7 +17,7 @@ Verifies:
   315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C128 params
   record the close-price return RANK autocorrelation shock mean reversion family
   (rnk_ac1/rnk_ac2/rnk_ac1_abs/rnk_ac1_sq, 24 feature keys, 8 DEV signals,
-  placebo seed 20261750, eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
+  placebo seed 20261751, eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
 - explicit REJECTION of stale/legacy lineages: C128 must be the close-price
   return RANK autocorrelation shock mean reversion
   (p=log(close[t]); r=p[t]-p[t-1]; at each t>=1 cross-sectionally rank the 10

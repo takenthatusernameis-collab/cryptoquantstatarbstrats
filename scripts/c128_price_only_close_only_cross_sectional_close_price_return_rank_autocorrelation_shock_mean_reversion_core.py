@@ -57,7 +57,7 @@ for t>=1):
   (flip), 0 otherwise.  z_i[t] = cross-sectional z of the measure across the 10
   assets (mean 0 -> exactly dollar-neutral).
   Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo =
-  per-asset iid permutation of finite p (seed 20261750, per-asset offsets),
+   per-asset iid permutation of finite p (seed 20261751, per-asset offsets),
   preserving price marginal/NaN pattern and destroying serial/level/trend
   structure; recompute r and all four rank measures from the permuted price path.
   Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg
@@ -103,7 +103,7 @@ FRAC = 1.0 / 3.0
 ALPHA = 0.05
 MIN_PERIODS_BASELINE = 3
 ZLB_BARS = 168 * 12
-PLACEBO_SEED = 20261750
+PLACEBO_SEED = 20261751
 TRAIN_M, TEST_M, ROLL_M = 12, 3, 3
 STABILITY_MIN_SHARPE_CORR = 0.50
 DOMINANT_SHARE_MIN = 0.50

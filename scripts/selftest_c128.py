@@ -1,30 +1,17 @@
 #!/usr/bin/env python3
 """
 C128 selftest: pre-registered grid arithmetic, causal price-only close-only
-cross-sectional close-price RETURN AUTOCORRELATION SHOCK measures
-(p=log(close[t]); r=p[t]-p[t-1]; trailing window [t-L+1,t] of L returns;
-ret_ac1=lag-1 autocorr of r, ret_ac2=lag-2 autocorr of r,
-ret_ac1_abs=lag-1 autocorr of |r|, ret_ac1_sq=lag-1 autocorr of r^2; degenerate
-constant window -> 0.0; NaN t<L-1, finite t>=L-1), cross-sectional z,
+cross-sectional close-price RETURN-RANK autocorrelation shock measures
+(p=log(close[t]); r=p[t]-p[t-1]; at each t>=1 cross-sectionally rank the 10
+assets (average ties) for r, |r| and r^2 giving rank series R/RA/RQ; trailing
+window [t-L+1,t] of L ranks, rnk_ac1/rnk_ac2 lag-1/lag-2 autocorr of R,
+rnk_ac1_abs lag-1 autocorr of RA, rnk_ac1_sq lag-1 autocorr of RQ; degenerate
+constant window -> 0.0; NaN t<L, finite t>=L), cross-sectional z,
 D=top-bottom tercile spread (FRAC=1/3), ac_z=causal trailing z over ZLB=2016,
 fade/flip positions gate_strength*sign*z_i, walk-forward 12/3/3 splits, cost
 arithmetic, iid-permuted placebo (deterministic, marginal/NaN-preserving,
-serial/level/trend destroying), and transform distinctness (C128 return
-autocorrelation shock MR != C126 linear-trend detrended level autocorrelation
-MR != C125 close-price level rank autocorrelation != C124 close-price level
-autocorrelation != C122 close-log-price LEVEL iqr/cv/skew/kurt != C121
-close-log-price drift t-statistic != C120 trailing peak-drawdown != C119
-trailing median/MAD deviation != C118 rolling range-volatility != C117
-rolling range-position != C116 expanding-median trend deviation != C115
-drawdown depth != C114 trailing-linear-trend deviation != C113 trailing-mean
-spread != C112 close-log-price deviation-from-trailing-mean level reversion !=
-C111 return gain-loss asymmetry != C110 variance ratio != C109 realized-volatility
-dispersion != C108 overnight/intraday divergence != C107 magnitude-conditioned
-sign reversal != C106 sign-transition share != C98 median/MAD deviation of
-RETURNS != C93-C97 return moments != C137 price acceleration (second difference)
-!= legacy CUSUM drift != legacy market-model residual != legacy_c112 Volume
-Fisher Info != legacy_c118 candlestick wick/body OHLC != legacy_c117
-return-volume divergence).
+serial/level/trend destroying, seed 20261751), and transform distinctness from
+all frozen C93-C126 + legacy lineages.
 
 Writes no campaign artifacts.  Validation only -- never campaign progress and
 never a substitute for the full literal 2592-config costed OOS sweep.
@@ -38,10 +25,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c128_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_core as core  # noqa: E402
+import c128_price_only_close_only_cross_sectional_close_price_return_rank_autocorrelation_shock_mean_reversion_core as core  # noqa: E402
 
 FAILURES: list[str] = []
 CHECKS = 0
@@ -64,34 +52,49 @@ def close(a, b, tol=1e-12) -> bool:
 
 
 # ------------------------------------------------------------ brute-force refs
-def brute_ret_ac_measures(r: np.ndarray, L: int, n_assets: int) -> dict:
-    """Brute-force return autocorrelation shock measures for a
-    (n_assets, n_bars) log-return matrix."""
+def brute_rank_ac_measures(r: np.ndarray, L: int) -> dict:
+    """Brute-force cross-sectional return-rank autocorrelation shock measures.
+
+    r: (n_assets, n_bars) log-return matrix.  At each bar t>=1 the returns are
+    cross-sectionally ranked across assets (average ties); R[:,0]=NaN.  Over
+    the causal trailing window [t-L+1,t] of L finite ranks (first finite at
+    t=L): rnk_ac1/rnk_ac2 lag-1/lag-2 autocorr of R; rnk_ac1_abs lag-1
+    autocorr of |R|; rnk_ac1_sq lag-1 autocorr of R^2; zero-variance window
+    -> 0.0.
+    """
     r = np.asarray(r, dtype=float)
-    n_bars = r.shape[1]
-    warmup = L - 1
+    n_assets, T = r.shape
+    L = int(L)
+    R = np.full_like(r, np.nan)
+    RA = np.full_like(r, np.nan)
+    RQ = np.full_like(r, np.nan)
+    for t in range(1, T):
+        R[:, t] = rankdata(r[:, t], method="average")
+        RA[:, t] = rankdata(np.abs(r[:, t]), method="average")
+        RQ[:, t] = rankdata(r[:, t] * r[:, t], method="average")
     out = {m: np.full_like(r, np.nan) for m in core.MEASURES}
     for i in range(n_assets):
-        for t in range(warmup, n_bars):
-            win = r[i, t - L + 1:t + 1]
-            r2 = win * win
-            rd = np.abs(win)
-            den1 = float(np.sum(r2))
-            den_abs = float(np.sum(rd * rd))
-            den_sq = float(np.sum(r2 * r2))
+        for t in range(L, T):
+            w1 = R[i, t - L + 1:t + 1]
+            w2 = RA[i, t - L + 1:t + 1]
+            w3 = RQ[i, t - L + 1:t + 1]
+            series = (("rnk_ac1", w1), ("rnk_ac2", w1),
+                      ("rnk_ac1_abs", w2), ("rnk_ac1_sq", w3))
+            for name, win in series:
+                den = float(np.sum(win * win))
 
-            def safe(num: float, den: float) -> float:
-                return float(num / den) if den > 0 else 0.0
+                def safe(num: float, den: float) -> float:
+                    return float(num / den) if den > 0 else 0.0
 
-            out["ret_ac1"][i, t] = safe(float(np.sum(win[1:] * win[:-1])), den1)
-            out["ret_ac2"][i, t] = safe(float(np.sum(win[2:] * win[:-2])), den1)
-            out["ret_ac1_abs"][i, t] = safe(float(np.sum(rd[1:] * rd[:-1])), den_abs)
-            out["ret_ac1_sq"][i, t] = safe(float(np.sum(r2[1:] * r2[:-1])), den_sq)
+                if name == "rnk_ac2":
+                    num = float(np.sum(win[2:] * win[:-2]))
+                else:
+                    num = float(np.sum(win[1:] * win[:-1]))
+                out[name][i, t] = safe(num, den)
     return out
 
 
 def brute_z(s: np.ndarray) -> np.ndarray:
-    """Cross-sectional z per bar vs brute force."""
     s = np.asarray(s, dtype=float)
     n = len(s)
     finite = np.isfinite(s)
@@ -130,9 +133,9 @@ def brute_positions_z(z: np.ndarray, ac_z: np.ndarray, H: int,
     for t in range(n_bars):
         az = ac_z[t]
         if az >= entry_z:
-            direction = -1.0  # fade: short top / long bottom
+            direction = -1.0
         elif az <= -entry_z:
-            direction = 1.0   # flip: long top / short bottom
+            direction = 1.0
         else:
             continue
         gs = max(abs(az) - entry_z, 0.0)
@@ -146,7 +149,7 @@ def brute_positions_z(z: np.ndarray, ac_z: np.ndarray, H: int,
 
 
 def load_runner():
-    path = ROOT / "scripts" / "run_c128_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_xsec_oos.py"
+    path = ROOT / "scripts" / "run_c128_price_only_close_only_cross_sectional_close_price_return_rank_autocorrelation_shock_mean_reversion_xsec_oos.py"
     spec = importlib.util.spec_from_file_location("c128_runner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -162,8 +165,8 @@ def test_grid() -> None:
     check("8 signals (4 measures x dev/placebo)",
           len(core.SIGNALS) == 8 and len(core.REAL_SIGNALS) == 4
           and len(core.PLACEBO_SIGNALS) == 4)
-    check("4 return autocorrelation shock measures exact",
-          tuple(core.MEASURES) == ("ret_ac1", "ret_ac2", "ret_ac1_abs", "ret_ac1_sq"))
+    check("4 return-rank autocorrelation shock measures exact",
+          tuple(core.MEASURES) == ("rnk_ac1", "rnk_ac2", "rnk_ac1_abs", "rnk_ac1_sq"))
     check("6 lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("3 rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("3 fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -176,7 +179,7 @@ def test_grid() -> None:
     check("entry_z 1.0", abs(core.ENTRY_Z - 1.0) < 1e-12)
     check("FRAC 1/3", abs(core.FRAC - 1.0 / 3.0) < 1e-15)
     check("n_side tercile 3", core.N_SIDE_TERCILE == 3)
-    check("placebo seed 20261750", core.PLACEBO_SEED == 20261750)
+    check("placebo seed 20261751", core.PLACEBO_SEED == 20261751)
     check("xsd_eps 1e-12", abs(core.XS_EPS - 1e-12) < 1e-300)
     check("10-asset universe", len(core.ASSETS_5M) == 10)
     check("signal->measure mapping", all(
@@ -185,115 +188,121 @@ def test_grid() -> None:
     check("matched placebo mapping",
           all(f"{core.SIGNAL_MEASURE[s]}_placebo" in core.SIGNALS
               for s in core.REAL_SIGNALS))
-    check("family is close-price return autocorrelation shock MR",
+    check("family is close-price return-rank autocorrelation shock MR",
           core.FAMILY ==
           "price_only_close_only_cross_sectional_close_price_return_"
-          "autocorrelation_shock_mean_reversion")
+          "rank_autocorrelation_shock_mean_reversion")
     # distinctness vs each frozen family C93-C126 + all legacy lineages
-    check("family is NOT the C126 linear-trend detrended level autocorrelation family",
+    check("family is NOT C127 close-price return autocorrelation shock MR",
+          core.FAMILY !=
+          "price_only_close_only_cross_sectional_close_price_return_"
+          "autocorrelation_shock_mean_reversion")
+    check("family is NOT C126 linear-trend detrended level autocorrelation MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_linear_trend_"
           "detrended_level_autocorrelation_mean_reversion")
-    check("family is NOT the C125 close-price level rank autocorrelation family",
+    check("family is NOT C125 close-price level rank autocorrelation MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "level_rank_autocorrelation_mean_reversion")
-    check("family is NOT the C124 close-price level autocorrelation family",
+    check("family is NOT C124 close-price level autocorrelation MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "level_autocorrelation_mean_reversion")
-    check("family is NOT the C122 close-log-price LEVEL iqr/cv/skew/kurt family",
+    check("family is NOT C122 close-log-price LEVEL iqr/cv/skew/kurt MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "level_interquartile_range_distributional_shape_mean_reversion")
-    check("family is NOT the C121 close-log-price drift t-statistic family",
+    check("family is NOT C121 close-log-price drift t-statistic MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "drift_t_statistic_rank_shock_mean_reversion")
-    check("family is NOT the C120 trailing peak-drawdown family",
+    check("family is NOT C120 trailing peak-drawdown MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "trailing_peak_drawdown_rank_shock_mean_reversion")
-    check("family is NOT the C119 trailing median/MAD deviation family",
+    check("family is NOT C119 trailing median/MAD deviation MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "trailing_median_mad_deviation_rank_shock_mean_reversion")
-    check("family is NOT the C118 rolling range-volatility family",
+    check("family is NOT C118 rolling range-volatility MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "rolling_range_volatility_rank_shock_mean_reversion")
-    check("family is NOT the C117 rolling range-position family",
+    check("family is NOT C117 rolling range-position MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "rolling_range_position_rank_shock_mean_reversion")
-    check("family is NOT the C116 expanding-median trend deviation family",
+    check("family is NOT C116 expanding-median trend deviation MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "expanding_median_trend_deviation_rank_shock_mean_reversion")
-    check("family is NOT the C115 drawdown depth family",
+    check("family is NOT C115 drawdown depth MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_drawdown_"
           "depth_rank_shock_mean_reversion")
-    check("family is NOT the C114 trailing-linear-trend deviation family",
+    check("family is NOT C114 trailing-linear-trend deviation MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "trailing_linear_trend_deviation_rank_shock_mean_reversion")
-    check("family is NOT the C113 trailing-mean spread momentum-decay family",
+    check("family is NOT C113 trailing-mean spread momentum-decay MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "trailing_mean_spread_momentum_decay_rank_shock_mean_reversion")
-    check("family is NOT the C112 close-log-price deviation-from-trailing-mean level reversion",
+    check("family is NOT C112 close-log-price deviation-from-trailing-mean level reversion",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_log_price_"
           "deviation_from_trailing_mean_spread_mean_reversion")
-    check("family is NOT the C111 return gain-loss asymmetry family",
+    check("family is NOT C111 return gain-loss asymmetry MR",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_return_gain_loss_"
           "asymmetry_rank_shock_mean_reversion")
-    check("family is NOT the C110 variance ratio family",
+    check("family is NOT C110 variance ratio MR",
           core.FAMILY != "price_only_cross_sectional_variance_ratio_rank_shock_mean_reversion")
-    check("family is NOT the C109 realized-volatility dispersion family",
+    check("family is NOT C109 realized-volatility dispersion MR",
           core.FAMILY != "price_only_cross_sectional_realized_volatility_dispersion_rank_shock_mean_reversion")
-    check("family is NOT the C108 overnight/intraday divergence family",
+    check("family is NOT C108 overnight/intraday divergence MR",
           core.FAMILY !=
           "price_only_close_only_overnight_intraday_return_divergence_rank_"
           "shock_mean_reversion")
-    check("family is NOT the legacy C109 CUSUM drift rank shock MR",
+    check("family is NOT legacy C109 CUSUM drift rank shock MR",
           core.FAMILY != "price_only_cross_sectional_cusum_drift_rank_shock_mean_reversion")
-    check("family is NOT the legacy C110 market-model residual rank shock MR",
+    check("family is NOT legacy C110 market-model residual rank shock MR",
           core.FAMILY != "price_only_beta_neutral_market_model_residual_rank_shock_mean_reversion")
-    check("family is NOT the legacy_c112 Volume Fisher Info family",
+    check("family is NOT legacy_c112 Volume Fisher Info family",
           core.FAMILY != "close_only_cross_sectional_volume_fisher_information_shock_mean_reversion")
-    check("family is NOT the legacy_c118 candlestick wick/body OHLC family",
+    check("family is NOT legacy_c118 candlestick wick/body OHLC family",
           core.FAMILY != "close_only_cross_sectional_candlestick_wick_body_ohlc_rank_shock_mean_reversion")
-    check("family is NOT the legacy_c117 return-volume divergence family",
+    check("family is NOT legacy_c117 return-volume divergence family",
           core.FAMILY != "close_only_cross_sectional_return_volume_divergence_rank_shock_mean_reversion")
-    check("family is NOT the legacy_c128 OBV divergence family",
+    check("family is NOT legacy_c128 OBV divergence family",
           core.FAMILY != "close_only_cross_sectional_obv_divergence_shock_mean_reversion")
+    check("family is NOT legacy_c128 Kyle price impact family",
+          core.FAMILY != "price_only_close_only_cross_sectional_kyle_price_impact_shock_mean_reversion")
 
 
-# ----------------------------------- return autocorrelation shock measures
-def test_ret_measures() -> None:
+# ----------------------------------- return-rank autocorrelation shock measures
+def test_rank_measures() -> None:
     rng = np.random.default_rng(55)
     n_assets, T = 4, 1200
     r = rng.normal(0.004, 0.004, (n_assets, T))
     for L in (60, 240, 480):
-        feat = core.compute_return_ac_measures(r, L)
-        ref = brute_ret_ac_measures(r, L, n_assets)
+        feat = core.compute_return_rank_ac_measures(r, L)
+        ref = brute_rank_ac_measures(r, L)
         for m in core.MEASURES:
-            check(f"ret measure {m} L={L} matches brute force",
+            check(f"rnk measure {m} L={L} matches brute force",
                   close(feat[m], ref[m], 1e-9))
-    feat60 = core.compute_return_ac_measures(r, 60)
-    check("ret measures finite for t>=L-1 (return finite)",
-          all(np.isfinite(v[:, 59:]).all() for v in feat60.values()))
-    check("ret measures NaN warm-up while window not full (t<59)",
-          all(np.isnan(v[:, :59]).all() for v in feat60.values()))
+    feat60 = core.compute_return_rank_ac_measures(r, 60)
+    check("rnk measures finite for t>=L (need L returns)",
+          all(np.isfinite(v[:, 60:]).all() for v in feat60.values()))
+    check("rnk measures NaN warm-up while window not full (t<L)",
+          all(np.isnan(v[:, :60]).all() for v in feat60.values()))
     # degenerate constant return window -> all four 0.0 finite
     rc = np.full((2, 300), 7.0)
-    featc = core.compute_return_ac_measures(rc, 60)
-    check("constant-return ret_ac1/ret_ac2/ret_ac1_abs/ret_ac1_sq ==0.0 finite for t>=L-1",
-          all(not np.isnan(featc[m][:, 59:]).any() for m in core.MEASURES)
-          and all(float(np.nanmax(np.abs(featc[m][:, 59:]))) < 1e-15
+    featc = core.compute_return_rank_ac_measures(rc, 60)
+    check("constant-return rnk_ac1/rnk_ac2/rnk_ac1_abs/rnk_ac1_sq ==0.0 finite for t>=L",
+          all(not np.isnan(featc[m][:, 60:]).any() for m in core.MEASURES)
+          and all(float(np.nanmax(np.abs(featc[m][:, 60:]))) < 1e-15
                   for m in core.MEASURES))
 
 
@@ -377,9 +386,9 @@ def test_placebo() -> None:
     check("placebo destroys lag-1 price autocorrelation",
           all(abs(lag1_corr(pp[i])) < 0.25 for i in range(n_assets))
           and abs(lag1_corr(p[0])) > 0.1)
-    # placebo price path yields finite return autocorrelation measures (same NaN pattern)
-    a_orig = core.compute_return_ac_measures(np.diff(p, axis=1), 60)
-    a_plc = core.compute_return_ac_measures(np.diff(pp, axis=1), 60)
+    # placebo price path yields finite return-rank measures (same NaN pattern)
+    a_orig = core.compute_return_rank_ac_measures(np.diff(p, axis=1), 60)
+    a_plc = core.compute_return_rank_ac_measures(np.diff(pp, axis=1), 60)
     for m in core.MEASURES:
         check(f"placebo {m} NaN pattern matches original",
               np.array_equal(np.isnan(a_plc[m]), np.isnan(a_orig[m])))
@@ -446,7 +455,7 @@ def test_runner_math() -> None:
     z -= z.mean(axis=0, keepdims=True)
     ac_z = rng.normal(0, 1, T)
     cache = {}
-    sig = "ret_ac1_dev"
+    sig = "rnk_ac1_dev"
     L = 60
     H = 4
     gross_bar, turn_bar, gross_total, turn_total = r.get_gross_turn(
@@ -476,17 +485,17 @@ def test_distinctness() -> None:
     p = np.log(pc)
     r = np.diff(p, axis=1)
     L = 60
-    feat = core.compute_return_ac_measures(np.pad(r, ((0, 0), (1, 0)), constant_values=0.0), L)
-    # return autocorrelation measures are not per-bar absolute return
-    check("ret_ac1 != per-bar absolute return",
-          not np.allclose(feat["ret_ac1"][:, L - 1:],
+    feat = core.compute_return_rank_ac_measures(np.pad(r, ((0, 0), (1, 0)), constant_values=0.0), L)
+    # return-rank autocorrelation measures are not per-bar absolute return
+    check("rnk_ac1 != per-bar absolute return",
+          not np.allclose(feat["rnk_ac1"][:, L - 1:],
                           np.abs(r[:, L - 2:]),
                           equal_nan=True, atol=1e-9))
-    # return autocorrelation measures deterministic
+    # return-rank autocorrelation measures deterministic
     full_r = np.pad(r, ((0, 0), (1, 0)), constant_values=0.0)
-    check("ret-ac measures deterministic",
-          close(core.compute_return_ac_measures(full_r, 60)["ret_ac1"],
-                feat["ret_ac1"], 1e-15))
+    check("rnk-ac measures deterministic",
+          close(core.compute_return_rank_ac_measures(full_r, 60)["rnk_ac1"],
+                feat["rnk_ac1"], 1e-15))
     # positions flat when flat gate
     ac_z_flat = np.zeros(T)
     z_dummy = rng.normal(0, 1, (n_assets, T))
@@ -497,7 +506,7 @@ def test_distinctness() -> None:
 def main() -> int:
     print("C128 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
-    test_ret_measures()
+    test_rank_measures()
     test_z_panel()
     test_D_spread()
     test_positions_z()

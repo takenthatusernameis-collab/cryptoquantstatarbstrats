@@ -11,7 +11,7 @@ x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
 WF 12/3/3 by calendar month; cost slices {0,5,10,20,40}bps; FRAC=1/3;
 ZLB=2016; ENTRY_Z=1.0; eps 1e-12; single-leg dollar-neutral perp PnL;
 costs on turnover; positions shifted t->t+1; rebalanced every H bars.
-Placebo = per-asset iid permutation of finite log_price p (seed 20261750,
+Placebo = per-asset iid permutation of finite log_price p (seed 20261751,
 per-asset offsets): log returns r and all four return-rank autocorrelation shock
 measures are recomputed from the permuted price path, preserving the price
 marginal while destroying serial/level/trend structure.
@@ -252,9 +252,9 @@ def build_real_scores(feats: dict) -> dict:
 
 
 def build_placebo_scores(log_price: np.ndarray) -> dict:
-    """Per-asset iid-permuted-placebo close-price return autocorrelation shock
+    """Per-asset iid-permuted-placebo close-price return-rank autocorrelation shock
     scores (24 panels), computed from an iid-permuted log-price matrix
-    (seed 20261750, per-asset offsets): log returns r and all four measures are
+    (seed 20261751, per-asset offsets): log returns r and all four measures are
     recomputed from the permuted price path."""
     pp = core._iid_permuted_matrix(log_price, PLACEBO_SEED)
     lr_pp = np.empty_like(pp)
@@ -262,7 +262,7 @@ def build_placebo_scores(log_price: np.ndarray) -> dict:
     lr_pp[:, 1:] = pp[:, 1:] - pp[:, :-1]
     out: dict = {}
     for L in LOOKBACKS:
-        pl_measures = core.compute_return_ac_measures(lr_pp, int(L))
+        pl_measures = core.compute_return_rank_ac_measures(lr_pp, int(L))
         for m in MEASURES:
             s_bar = pl_measures[m]
             z = core.cross_sectional_z(s_bar)

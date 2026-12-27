@@ -415,7 +415,7 @@ def build_panel(force: bool = False) -> dict:
             "the gap-free panel.  Runner applies a per-bar cross-sectional z across the 10 "
             "assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a "
             "causal trailing z over ZLB_BARS=2016 (168h at 5m), then real + "
-            "iid-permuted-placebo signals (seed 20261750, per-asset offsets of finite p), "
+            "iid-permuted-placebo signals (seed 20261751, per-asset offsets of finite p), "
             "eight DEV signals, and the 2592-config costed OOS grid.  Single-leg "
             "dollar-neutral perp PnL with costs on turnover.  Gates: cost slices "
             "{0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test "
