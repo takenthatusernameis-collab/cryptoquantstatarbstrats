@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
 C133 selftest: pre-registered grid arithmetic, causal price-only close-only
-close-price range-normalized return-extremity measure correctness, placebo
+close-price window-LEVEL distribution-shape measure correctness, placebo
 properties, and runner config/distinctness.
 
 C133 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
-log prices p_i=log(close_i) yields range_L=max(p)-min(p) and four
-range-normalized return-extremity measures rn_return_signed_L=r[t]/(range_L+eps),
-rn_return_abs_L=|r[t]|/(range_L+eps), rn_return_up_L=max(r[t],0)/(range_L+eps),
-rn_return_dn_L=min(r[t],0)/(range_L+eps), where r[t]=p[t]-p[t-1] (r[0]=0).
-NaN t<L-1, finite t>=L-1, degenerate zero-range window -> 0.0 for all four.
-Price-only close-only from perp_close; no OHLC, no volume, no beta/residual/
-session.  real_data_only=true.
+LINEAR close prices c_i=close_i yields four window-LEVEL distribution-shape
+measures close_level_skew_L (adjusted Fisher-Pearson skewness),
+close_level_excess_kurt_L (excess kurtosis), close_level_bowley_skew_L
+((q75+q25)-2*median)/(q75-q25), and close_level_tail_ratio_L
+((max-min)/max(abs(median-min),abs(max-median))); NaN t<L-1, finite t>=L-1,
+degenerate zero-range window -> 0.5 for bowley/tail_ratio and 0.0 for
+skew/excess_kurt. Price-only close-only from perp_close; no OHLC, no volume, no
+beta/residual/session.  real_data_only=true.
 
 Writes no campaign artifacts.  Validation only -- never a substitute for the
 full literal 2592-config sweep.
@@ -57,27 +58,46 @@ def check(name: str, cond: bool, detail: str = "") -> None:
         print(f"FAIL {name} {detail}")
 
 
-def brute_range_normalized_return(p: np.ndarray, L: int) -> dict:
-    n_assets, n_bars = p.shape
+def brute_distribution_shape(c: np.ndarray, L: int) -> dict:
+    n_assets, n_bars = c.shape
     out = {m: np.full((n_assets, n_bars), np.nan) for m in core.MEASURES}
     eps = core.XS_EPS
     for i in range(n_assets):
-        row = p[i]
-        for t in range(1, n_bars):
-            r_t = row[t] - row[t - 1]
-            if t >= L - 1:
-                w = row[t - L + 1:t + 1]
-                mn = float(np.min(w))
-                mx = float(np.max(w))
-                rng = mx - mn
-                if rng == 0.0:
-                    for m in core.MEASURES:
-                        out[m][i, t] = 0.0
-                else:
-                    out["rn_return_signed"][i, t] = r_t / (rng + eps)
-                    out["rn_return_abs"][i, t] = abs(r_t) / (rng + eps)
-                    out["rn_return_up"][i, t] = max(r_t, 0.0) / (rng + eps)
-                    out["rn_return_dn"][i, t] = min(r_t, 0.0) / (rng + eps)
+        row = c[i]
+        for t in range(L - 1, n_bars):
+            w = row[t - L + 1:t + 1]
+            mn = float(np.min(w))
+            mx = float(np.max(w))
+            mean = float(np.mean(w))
+            d = w - mean
+            m2 = float(np.mean(d * d))
+            m3 = float(np.mean(d * d * d))
+            m4 = float(np.mean(d * d * d * d))
+            n_f = float(L)
+            degenerate = (mx == mn)
+            q = np.percentile(w, [25, 50, 75])
+            q25, q50, q75 = float(q[0]), float(q[1]), float(q[2])
+            if degenerate or L < 3:
+                out["close_level_skew"][i, t] = 0.0
+            else:
+                out["close_level_skew"][i, t] = (
+                    np.sqrt(n_f * (n_f - 1.0)) / (n_f - 2.0) * m3 / (m2 ** 1.5))
+            if degenerate or L < 4:
+                out["close_level_excess_kurt"][i, t] = 0.0
+            else:
+                out["close_level_excess_kurt"][i, t] = (
+                    ((n_f - 1.0) / ((n_f - 2.0) * (n_f - 3.0))) *
+                    ((n_f + 1.0) * (m4 / (m2 ** 2.0)) - 3.0 * (n_f - 1.0)))
+            bden = q75 - q25
+            if bden != 0:
+                out["close_level_bowley_skew"][i, t] = ((q75 + q25) - 2.0 * q50) / bden
+            else:
+                out["close_level_bowley_skew"][i, t] = 0.5
+            tden = max(abs(q50 - mn), abs(mx - q50))
+            if tden != 0:
+                out["close_level_tail_ratio"][i, t] = (mx - mn) / tden
+            else:
+                out["close_level_tail_ratio"][i, t] = 0.5
     return out
 
 
@@ -92,15 +112,15 @@ def main() -> int:
     check("runner measures == core measures", list(runner.MEASURES) == list(core.MEASURES))
     check("runner feature keys == 24",
           len(runner._FEATURE_KEYS) == 24, str(len(runner._FEATURE_KEYS)))
-    check("runner campaign 132 in artifact block",
-          '"campaign": 132' in RUNNER.read_text())
-    check("build campaign 132 in payload",
-          '"campaign": 132' in BUILD.read_text())
-    check("preflight campaign 132",
-          '!= 132' in PREFLIGHT.read_text() and '"campaign": 132' in PREFLIGHT.read_text())
-    check("MEASURES are distribution shape (not range-normalized return extremity/streak/rank/xcorr)",
-          tuple(core.MEASURES) == ("rn_return_signed", "rn_return_abs",
-                                   "rn_return_up", "rn_return_dn"),
+    check("runner campaign 133 in artifact block",
+          '"campaign": 133' in RUNNER.read_text())
+    check("build campaign 133 in payload",
+          '"campaign": 133' in BUILD.read_text())
+    check("preflight campaign 133",
+          '"campaign": 133' in PREFLIGHT.read_text())
+    check("MEASURES are distribution shape (skew/excess_kurt/bowley/tail_ratio)",
+          tuple(core.MEASURES) == ("close_level_skew", "close_level_excess_kurt",
+                                   "close_level_bowley_skew", "close_level_tail_ratio"),
           str(core.MEASURES))
     check("FAMILY is window_distribution_shape_mean_reversion",
           "window_distribution_shape_mean_reversion" in core.FAMILY)
@@ -124,53 +144,51 @@ def main() -> int:
 
     # ---- measure correctness vs brute force (including degenerate zero-range)
     rng = np.random.default_rng(7)
-    p = rng.normal(size=(6, 120))
+    c = rng.normal(size=(6, 120)) + 100.0  # positive linear close prices
     for L in (5, 10, 30):
-        got = core.compute_distribution_shape_measures(p, L)
-        ref = brute_range_normalized_return(p, L)
+        got = core.compute_distribution_shape_measures(c, L)
+        ref = brute_distribution_shape(c, L)
         for m in core.MEASURES:
             check(f"measure {m} L={L} matches brute force",
                   np.allclose(got[m][:, L - 1:], ref[m][:, L - 1:], atol=1e-12,
                               equal_nan=True))
         check(f"warmup NaN L={L}",
-              np.isnan(got["rn_return_signed"][:, :L - 1]).all())
+              np.isnan(got["close_level_skew"][:, :L - 1]).all())
         check(f"finite after warmup L={L}",
-              np.isfinite(got["rn_return_signed"][:, L - 1:]).all())
+              np.isfinite(got["close_level_skew"][:, L - 1:]).all())
         check(f"no interior NaN L={L}",
-              not np.isnan(got["rn_return_signed"][:, L - 1:]).any())
+              not np.isnan(got["close_level_skew"][:, L - 1:]).any())
 
-    # ---- degenerate zero-range window -> 0.0 finite, all four measures
-    pd_ = np.ones((4, 60)) * 0.005  # all equal -> zero variance
-    od = core.compute_distribution_shape_measures(pd_, 12)
-    check("degenerate window finite zero-range all four",
-          np.isfinite(od["rn_return_signed"][:, 11:]).all()
-          and (od["rn_return_signed"][:, 11:] == 0.0).all()
-          and (od["rn_return_abs"][:, 11:] == 0.0).all()
-          and (od["rn_return_up"][:, 11:] == 0.0).all()
-          and (od["rn_return_dn"][:, 11:] == 0.0).all())
-
-    # ---- r[0]=0 convention
-    p2 = rng.normal(size=(3, 40))
-    got2 = core.compute_distribution_shape_measures(p2, 5)
-    # r[0]=0 -> at t=0 (warmup for L>1) NaN; at t=L-1, r=t[L-1]-t[L-2]
-    check("r[0]=0 convention: first return col finite from t=L-1",
-          np.isfinite(got2["rn_return_signed"][:, 4:]).all())
+    # ---- degenerate zero-range window -> finite, standard handling
+    c_deg = np.ones((4, 60)) * 0.005  # all equal -> zero range
+    od = core.compute_distribution_shape_measures(c_deg, 12)
+    check("degenerate skew/excess_kurt zero",
+          (od["close_level_skew"][:, 11:] == 0.0).all()
+          and (od["close_level_excess_kurt"][:, 11:] == 0.0).all())
+    check("degenerate bowley/tail_ratio 0.5",
+          (od["close_level_bowley_skew"][:, 11:] == 0.5).all()
+          and (od["close_level_tail_ratio"][:, 11:] == 0.5).all())
+    check("degenerate all finite",
+          np.isfinite(od["close_level_skew"][:, 11:]).all()
+          and np.isfinite(od["close_level_excess_kurt"][:, 11:]).all()
+          and np.isfinite(od["close_level_bowley_skew"][:, 11:]).all()
+          and np.isfinite(od["close_level_tail_ratio"][:, 11:]).all())
 
     # ---- placebo: iid permutation preserves multiset/finite pattern, changes measures
-    p = np.random.default_rng(123).normal(size=(5, 200))
-    p[0, :5] = np.nan  # interior NaN pattern preservation test
-    pp = core._iid_permuted_matrix(p, core.PLACEBO_SEED)
+    c = np.random.default_rng(123).normal(size=(5, 200)) + 100.0
+    c[0, :5] = np.nan  # interior NaN pattern preservation test
+    pp = core._iid_permuted_matrix(c, core.PLACEBO_SEED)
     check("placebo preserves finite pattern",
-          np.array_equal(np.isfinite(p), np.isfinite(pp)))
+          np.array_equal(np.isfinite(c), np.isfinite(pp)))
     check("placebo preserves per-asset values (multiset)",
-          all(np.array_equal(np.sort(p[i][np.isfinite(p[i])]),
-                            np.sort(pp[i][np.isfinite(pp[i])])) for i in range(p.shape[0])))
-    a = core.compute_distribution_shape_measures(p, 20)
+          all(np.array_equal(np.sort(c[i][np.isfinite(c[i])]),
+                             np.sort(pp[i][np.isfinite(pp[i])])) for i in range(c.shape[0])))
+    a = core.compute_distribution_shape_measures(c, 20)
     b = core.compute_distribution_shape_measures(pp, 20)
     check("placebo destroys measure values",
-          not np.allclose(a["rn_return_abs"], b["rn_return_abs"], equal_nan=True))
+          not np.allclose(a["close_level_skew"], b["close_level_skew"], equal_nan=True))
     check("placebo has same NaN pattern",
-          np.array_equal(np.isnan(a["rn_return_abs"]), np.isnan(b["rn_return_abs"])))
+          np.array_equal(np.isnan(a["close_level_skew"]), np.isnan(b["close_level_skew"])))
 
     # ---- positions / z / D helpers
     z = core.cross_sectional_z(rng.normal(size=(10, 300)))
@@ -189,11 +207,11 @@ def main() -> int:
     _, tz = core.trailing_z(D, 50)
     check("trailing_z finite after warmup", np.isfinite(tz[100:]).all())
 
-    # ---- built panel: warmup + recompute on a prefix
+    # ---- built panel: warmup + recompute on a prefix (LINEAR close c=perp_close)
     panel = ROOT / "data" / "cache" / runner.DST
     meta_p = ROOT / "data" / "cache" / f"{runner.DST}.meta.json"
     meta = json.loads(meta_p.read_text())
-    check("panel meta campaign 132", int(meta.get("campaign") or 0) == 132)
+    check("panel meta campaign 133", int(meta.get("campaign") or 0) == 133)
     check("panel real_data_only / fabricated_data",
           meta.get("real_data_only") is True and meta.get("fabricated_data") is False)
     check("panel 10 symbols x 315648",
@@ -201,15 +219,15 @@ def main() -> int:
           and int(meta.get("n_grid_bars")) == 315648)
     sym = "BTCUSDT"
     with np.load(panel / f"{sym}.npz") as z:
-        lp = np.asarray(z["log_price"], dtype=np.float64)
+        pc = np.asarray(z["perp_close"], dtype=np.float64)
         keys = set(z.files)
     check("shard has base+24 feature keys",
           keys == set(runner._SHARD_BASE) | set(runner._FEATURE_KEYS))
-    n = min(20000, lp.shape[0])
+    n = min(20000, pc.shape[0])
     for L in (60, 240, 1920):
         if n < L:
             continue
-        ref = core.compute_distribution_shape_measures(lp[:n][None, :], int(L))
+        ref = core.compute_distribution_shape_measures(pc[:n][None, :], int(L))
         with np.load(panel / f"{sym}.npz") as z:
             for m in core.MEASURES:
                 arr = np.asarray(z[f"{m}_L{L}"], dtype=np.float64)[:n]

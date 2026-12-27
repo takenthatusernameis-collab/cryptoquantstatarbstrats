@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """C133 preflight: fail-closed verification of the real C133 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE RANGE-NORMALIZED RETURN-EXTREMITY MEAN
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW-LEVEL DISTRIBUTION-SHAPE MEAN
 REVERSION feature cache before the C133 runner sweeps the pre-registered
 2592-config costed OOS grid.
 
@@ -15,27 +15,30 @@ Verifies:
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
   315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C133 params
-  record the close-price RANGE-NORMALIZED RETURN-EXTREMITY mean reversion
-  family (rn_return_signed/rn_return_abs/rn_return_up/rn_return_dn, 24
-  feature keys, 8 DEV signals, placebo seed 20261757, eps 1e-12, ZLB 2016
-  bars, entry_z 1.0, FRAC 1/3);
+  record the close-price WINDOW-LEVEL DISTRIBUTION-SHAPE mean reversion
+  family (close_level_skew/close_level_excess_kurt/close_level_bowley_skew/
+  close_level_tail_ratio, 24 feature keys, 8 DEV signals, placebo seed 20261757,
+  eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
 - explicit REJECTION of stale/legacy lineages: C133 must be the close-price
-  RANGE-NORMALIZED RETURN-EXTREMITY mean reversion (p=log(close[t]), r[t]=p[t]-p[t-1];
-  per asset i the causal trailing window [t-L+1,t] of that asset's log price
-  yields range_L=max(p)-min(p) and four range-normalized return-extremity
-  measures rn_return_signed_L=r[t]/(range_L+eps), rn_return_abs_L=|r[t]|/(range_L+eps),
-  rn_return_up_L=max(r[t],0)/(range_L+eps), rn_return_dn_L=min(r[t],0)/(range_L+eps);
+  WINDOW-LEVEL DISTRIBUTION-SHAPE mean reversion (per asset i the causal
+  trailing window [t-L+1,t] of that asset's LINEAR close c=close[t] yields
+  close_level_skew_L (adjusted Fisher-Pearson skewness),
+  close_level_excess_kurt_L (excess kurtosis),
+  close_level_bowley_skew_L ((q75+q25)-2*median)/(q75-q25), and
+  close_level_tail_ratio_L ((max-min)/max(abs(median-min),abs(max-median)));
   cross-sectional z; D=top-bottom tercile spread; ac_z=trailing z; fade/flip),
-  NOT C131 (close-price window-LEVEL structure: pct pos / rec high / time above
-  mean / range position), NOT C130 (close-price RETURN SIGN-STREAK mean
-  reversion), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset
-  Pearson correlation of returns), NOT C127 (cardinal return autocorrelation),
-  NOT C126 (close-price linear-trend detrended LEVEL residual autocorrelation),
+  NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE --
+  range-normalized return extremity), NOT C131 (close-price window-LEVEL
+  structure: pct pos / rec high / time above mean / range position), NOT C130
+  (close-price RETURN SIGN-STREAK mean reversion), NOT C128 (return RANK
+  autocorrelation), NOT C129 (cross-asset Pearson correlation of returns),
+  NOT C127 (cardinal return autocorrelation), NOT C126 (close-price
+  linear-trend detrended LEVEL residual autocorrelation),
   NOT C125 (close-price LEVEL RANK autocorrelation), NOT C124 (close-price
   LEVEL autocorrelation), NOT C123 (close-price quantile-ratio extremity),
   NOT C122 (close-log-price LEVEL iqr/cv/skew/kurt), NOT C121 close-log-price
   drift t-statistic, NOT C120 trailing peak-drawdown, NOT C119 trailing
-  median/MAD level deviation, NOT C118 rolling range-volatility, NOT C117
+  median/MAD deviation, NOT C118 rolling range-volatility, NOT C117
   rolling range-position, NOT C116 expanding-median trend deviation, NOT C115
   drawdown depth, NOT C114 trailing-linear-trend deviation, NOT C113 trailing-mean
   spread, NOT C112 close-log-price deviation-from-trailing-MEAN level reversion,
@@ -53,14 +56,14 @@ Verifies:
   shaped (n,) with NaN ONLY for t<L-1 and finite for t>=L-1 (no interior/gap
   NaN on the real panel);
 - log_return equals a fresh recomputation from perp_close (max abs diff <= 1e-6);
-- the 24 range-normalized return-extremity measure panels equal a fresh
-  recomputation from log_price via core.compute_range_normalized_return_measures
-  (float32 tolerance 2e-5 abs / 1e-6 rel), and the warm-up NaN count per key
-  equals L-1;
+- the 24 close-price window-distribution-shape measure panels equal a fresh
+  recomputation from the LINEAR close perp_close via
+  core.compute_distribution_shape_measures (float32 tolerance 2e-5 abs /
+  1e-6 rel), and the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
-  C133 source campaign/derivation and the close-price range-normalized
-  return-extremity mean reversion family;
+  C133 source campaign/derivation and the close-price window-distribution-shape
+  mean reversion family;
 - required scripts present: build_c133_price_only_close_only_cross_sectional_
   close_price_window_distribution_shape_mean_reversion_features.py,
   c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_
@@ -364,10 +367,10 @@ def main(argv: list[str] | None = None) -> int:
     if list(params.get("signals_placebo") or []) != list(core.PLACEBO_SIGNALS):
         _fail("meta signals_placebo mismatch")
 
-    # fresh recompute of the 24 close-price range-normalized return-extremity
-    # measure panels from log_price (not log_return): the C133 statistic is a
-    # range-normalized RETURN extremity, unlike C131's price-LEVEL window
-    # structure.
+    # fresh recompute of the 24 close-price window-distribution-shape
+    # measure panels from the LINEAR close pc (not log_price): the C133
+    # statistic is close-price WINDOW-LEVEL DISTRIBUTION SHAPE, unlike C132's
+    # range-normalized RETURN extremity or C131's price-LEVEL window structure.
     lp_full = np.stack([
         np.asarray(np.load(DST_DIR / f"{s}.npz")["log_price"], dtype=np.float64)
         for s in symbols
@@ -434,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
                 _fail(f"forbidden marker '{marker}' found in {path.name}")
 
     summary = {
-        "campaign": 132,
+        "campaign": 133,
         "part": "preflight",
         "ready": True,
         "blocked_reasons": [],
