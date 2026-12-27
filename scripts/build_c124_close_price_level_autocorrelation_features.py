@@ -7,11 +7,12 @@ real C70 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
 Measures (per bar, from p_i[t]=log(close_i[t]), over causal trailing window
-[t-L+1, t]: q90=90th pct, q10=10th pct, q95=95th pct, q05=5th pct):
-    ac1_L   = q90 / q10          (degenerate equal-price -> 1.0)
-    ac2_L   = q95 / q05          (degenerate equal-price -> 1.0)
-    ac1_abs_L = log(q90 / q10)  (degenerate equal-price -> 0.0)
-    ac1_sq_L = log(q95 / q05)  (degenerate equal-price -> 0.0)
+[t-L+1, t]): mu_L = mean(p over window); d = p - mu_L (demeaned level):
+    ac1_L     = lag-1 autocorr of d = sum(d[1:]*d[:-1]) / sum(d*d)
+    ac2_L     = lag-2 autocorr of d = sum(d[2:]*d[:-2]) / sum(d*d)
+    ac1_abs_L = lag-1 autocorr of |d|
+    ac1_sq_L  = lag-1 autocorr of d^2
+    (degenerate constant-price window -> 0.0 for all four)
 NaN for t<L-1, finite (possibly 0.0) for t>=L-1.  No OHLC/open/high/low/volume/funding input;
 price-only close-only from perp_close.
 """
@@ -33,13 +34,13 @@ SRC_DIR = ROOT / "data" / "cache" / "campaign70_tailrisk_5m"
 SRC_META = ROOT / "data" / "cache" / "campaign70_tailrisk_5m.meta.json"
 DST_DIR = (ROOT / "data" / "cache" /
            "campaign124_price_only_close_only_cross_sectional_close_price_"
-           "close_price_level_autocorrelation_mean_reversion_5m")
+           "level_autocorrelation_mean_reversion_5m")
 DST_META = (ROOT / "data" / "cache" /
             "campaign124_price_only_close_only_cross_sectional_close_price_"
-            "close_price_level_autocorrelation_mean_reversion_5m.meta.json")
+            "level_autocorrelation_mean_reversion_5m.meta.json")
 DST_PROV = (ROOT / "data" / "cache" /
             "campaign124_price_only_close_only_cross_sectional_close_price_"
-            "close_price_level_autocorrelation_mean_reversion_5m.provenance.json")
+            "level_autocorrelation_mean_reversion_5m.provenance.json")
 
 PUSH_LIMIT_BYTES = 100_000_000
 CACHE_BUDGET_BYTES = 400_000_000
@@ -237,7 +238,7 @@ def build_panel(force: bool = False) -> dict:
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
         t_measures = core.compute_autocorrelation_measures(
-            log_prices.astype(np.float32).astype(np.float64), int(L))
+            log_prices, int(L))
         for m in MEASURES:
             s_bar = t_measures[m]
             warmup = int(L) - 1
@@ -386,14 +387,15 @@ def build_panel(force: bool = False) -> dict:
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
             "t=0; 24 causal close-only close-price level autocorrelation arrays (4 measures x 6 "
             "lookbacks) float32, NaN only for t<L-1.  Per-bar measures from "
-            "p=log(close[t]): trailing window [t-L+1,t]; q90=90th pct, q10=10th pct, q95=95th pct, "
-            "q05=5th pct of p over window; ac1=q90/q10, ac2=q95/q05, "
-            "ac1_abs=log(q90/q10), ac1_sq=log(q95/q05); degenerate equal-price "
-            "window -> 1.0 ratio / 0.0 log-ratio; NaN for t<L-1, finite (possibly 0.0) for "
+            "p=log(close[t]): trailing window [t-L+1,t]; mu=mean(p); d=p-mu; "
+            "ac1=sum(d[1:]*d[:-1])/sum(d*d); ac2=sum(d[2:]*d[:-2])/sum(d*d); "
+            "ac1_abs=sum(|d|[1:]*|d|[:-1])/sum(|d|*|d|); "
+            "ac1_sq=sum((d^2)[1:]*(d^2)[:-1])/sum((d^2)*(d^2)); degenerate "
+            "constant-price window -> 0.0; NaN for t<L-1, finite (possibly 0.0) for "
             "t>=L-1; no interior/gap NaN on the gap-free panel.  Runner applies a per-bar "
             "cross-sectional rank_z across the 10 assets, D=mean(top FRAC tercile)-mean(bottom "
             "FRAC tercile) with FRAC=1/3, a causal trailing z over ZLB_BARS=2016 (168h at 5m), "
-            "then real + iid-permuted-placebo signals (seed 20261746, per-asset offsets of "
+            "then real + iid-permuted-placebo signals (seed 20261747, per-asset offsets of "
             "finite p), eight DEV signals, and the 2592-config costed OOS grid.  Single-leg "
             "dollar-neutral perp PnL with costs on turnover.  Gates: cost slices "
             "{0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test windows; "

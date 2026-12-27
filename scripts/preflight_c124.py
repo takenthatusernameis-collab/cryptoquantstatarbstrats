@@ -7,7 +7,7 @@ costed OOS grid.
 Verifies:
 - the 10 per-asset float32 .npz shards exist under
   data/cache/campaign124_price_only_close_only_cross_sectional_close_price_
-  close_price_level_autocorrelation_mean_reversion_5m/ and every shard
+  level_autocorrelation_mean_reversion_5m/ and every shard
   SHA256 + byte size matches the meta manifest;
 - each shard is under the 100 MB GitHub push limit and the total cache is under
   the 400 MB budget;
@@ -71,7 +71,7 @@ import c124_close_price_level_autocorrelation_core as core
 
 ROOT = core.ROOT
 DST = ("campaign124_price_only_close_only_cross_sectional_close_price_"
-       "close_price_level_autocorrelation_mean_reversion_5m")
+       "level_autocorrelation_mean_reversion_5m")
 CACHE_DIR = ROOT / "data" / "cache" / DST
 CACHE_META = ROOT / "data" / "cache" / f"{DST}.meta.json"
 CACHE_PROV = ROOT / "data" / "cache" / f"{DST}.provenance.json"

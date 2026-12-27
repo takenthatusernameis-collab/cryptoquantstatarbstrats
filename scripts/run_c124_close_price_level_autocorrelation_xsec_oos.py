@@ -55,7 +55,7 @@ import c124_close_price_level_autocorrelation_core as core  # noqa: E402
 reports = ROOT / "reports"
 cache_dir = ROOT / "data" / "cache"
 DST = ("campaign124_price_only_close_only_cross_sectional_close_price_"
-       "close_price_level_autocorrelation_mean_reversion_5m")
+       "level_autocorrelation_mean_reversion_5m")
 CACHE_DIR = cache_dir / DST
 CACHE_META = cache_dir / f"{DST}.meta.json"
 CACHE_PROV = cache_dir / f"{DST}.provenance.json"
