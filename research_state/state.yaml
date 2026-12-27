@@ -16308,4 +16308,66 @@ next_campaign: C125
 active_campaign: C125
 oos_edge_proven: false
 updated_at_utc: '20261227T122247Z'
+
+# ---- C125 completion record (close-price LEVEL RANK AUTOCORRELATION mean reversion) ----
+c125_status: COMPLETE_FORMAL_NEGATIVE
+c125_verdict: RETRACTED
+c125_edge_proven: false
+c125_full_literal_sweep: true
+c125_smoke_only: false
+c125_n_trials: 2592
+c125_binding_constraint: cost_slices
+c125_multiple_testing_binding: multiple_testing
+c125_n_survive_holm: 0
+c125_n_survive_bh: 0
+c125_n_survive_both: 0
+c125_stability_pass: false
+c125_mde_pass: false
+c125_attribution_ok: false
+c125_any_exposure: true
+c125_all_costs_positive: false
+c125_beats_bh_rule: false
+c125_dominant_signal: rank_ac2_dev
+c125_dominant_config: "rank_ac2_dev L960 H1 fee0.0004 slip0 maker_blend sharpe 0.19862349615975441 pnl_total 3.1377704900192485 n_windows_beating_bh 4/8"
+c125_cost_slices: '{0,5,10,20,40}bps'
+c125_metrics_sha256: 1fb085d6b8169c52a8d854f914a047f085f326a37deed738cbfe264db7f10326
+c125_metrics_path: data/cache/campaign125_price_only_close_only_cross_sectional_close_price_level_rank_autocorrelation_mean_reversion_metrics.npz
+c125_artifact: reports/real_close_only_cross_sectional_close_price_level_rank_autocorrelation_mean_reversion_mr_costed_oos_20261227T130155Z.json
+c125_artifact_sha256: b95a35e2e84f3d8eb7245145553227167f157348cdad073b9e05f66541f90d63
+c125_sweep_runner: scripts/run_c125_close_price_level_rank_autocorrelation_xsec_oos.py
+c125_sweep_script_sha256: 9b7afcb7f74b3023b382cda4742ea4c7f3bc0f9bcdb5be62df6fb6f258956cf4
+c125_build_script: scripts/build_c125_close_price_level_rank_autocorrelation_features.py
+c125_build_script_sha256: 31b155cfb6032c9a0ba3bb65f478dfabd1012b3ed2f85748a4e71dc841ea4b9c
+c125_core_script: scripts/c125_close_price_level_rank_autocorrelation_core.py
+c125_core_script_sha256: 8b2b99d7af29c6253d6c3b0c5ec1b7db776893fbe87d9f27d603470f9360d061
+c125_selftest_script: scripts/selftest_c125.py
+c125_selftest_script_sha256: 48f594cd0a2a3fb89e72a7c9003a22a55faa99d987075a70a4a75a7da77e227c
+c125_preflight_script: scripts/preflight_c125.py
+c125_preflight_script_sha256: f04c9550f06e5091724179d6160ca10f78dae905a8fecd7b15151767a15c3c80
+c125_sweep_finished_at_utc: '2026-12-27T13:01:55Z'
+c125_verified_at_utc: '2026-12-27T13:03:53Z'
+c125_report_oos_sweep_sha256: 437137d4066cb75f9e5981c7469fba4349e44e8f707c9fbfa3f052c706ed6e3c
+c125_report_tradable_edge_registry_sha256: 9b1c85f163089fb2b7ba822e24d716abd6a4b9e3b65dfcf4a46b144f83399e0c
+c125_report_summary_sha256: df39a680e1afc47b3f0724f7c6ab55fce2bf3151b52a439ddd0cee72c66bbc43
+c125_report_verdict_sha256: 38edd73d69a5f280f8a252c5f93c69d5b48fbfb12537e09f934e14c0ab780127
+c125_report_binding_constraint_sha256: 0ce418557017b9af74233df32004d8589cbcfc1b8381790e6e019d2d4debc3fd
+c125_meta_sha256: 9a029069b1849484efd970325c55825f3cf11cd51c3247f53c48ee8e7b8f7ea7
+c125_prov_sha256: cc7efcf13c3cca0a88fe21d3d62fffa68eb4ca1afd3a9a6c04fc06c7196d2eac
+c125_manifest_sha256: 7248f39eec9e67442291027dff773d29a4088913aa9aee70ff78715a08589c7b
+c125_panel: data/cache/campaign125_price_only_close_only_cross_sectional_close_price_level_rank_autocorrelation_mean_reversion_5m/
+c125_panel_bytes: 43036332
+c125_panel_max_shard: 4892688
+c125_family: price_only_close_only_cross_sectional_close_price_level_rank_autocorrelation_mean_reversion
+c125_panel_real_data_only: true
+c125_panel_fabricated_data: false
+c125_preflight: ready:true (blocked_reasons=[])
+c125_selftest: 107/107 PASSED
+c125_session_update: "C125 FULL LITERAL 2592-CONFIG COSTED OOS SWEEP DONE 2026-12-27T13:01:55Z; verdict=RETRACTED, edge_proven=false; dominant rank_ac2_dev L960 H1 fee4bps slip0 maker_blend sharpe 0.19862349615975441 pnl 3.1377704900192485; 4/8 windows beat B&H. 5 report SHAs + shard/meta/prov/manifest SHAs recorded; oos_edge_proven=false, binding cost_slices, multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false."
+
+# ---- top-level pointers advanced to C126 (FINAL; override earlier duplicates; PyYAML last-duplicate-wins) ----
+latest_campaign_done: C125
+next_campaign: C126
+active_campaign: C126
+oos_edge_proven: false
+updated_at_utc: '20261227T130353Z'
 handoff_refreshed_at_utc: '2026-12-27T12:22:47Z'
