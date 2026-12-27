@@ -15860,9 +15860,73 @@ c120_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND all cost-slice O
 c120_status: NOT_STARTED_PRE_SPECIFIED
 c120_next_action: 'C120 pre-specified BEFORE any OOS result (status NOT_STARTED_PRE_SPECIFIED). Mechanic: p_i[t]=log(close_i[t]); causal trailing running peak pk_i[t]=max(p over [t-L+1,t]); drawdown dd_i[t]=pk_i[t]-p_i[t] (>=0); four measures over trailing L: dd_raw=dd, dd_z=trailing z of dd over L, dd_volnorm=dd/trailing std(dd over L)+eps, dd_rel=dd/(trailing mean of dd over L+eps); cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile dd)-mean(bottom FRAC tercile dd), FRAC=1/3; oir_z=causal trailing z of D over ZLB=2016; fade/flip: when oir_z>=ENTRY_Z(1.0) LONG top FRAC (largest drawdown-from-peak = weakest, expect revert up) / SHORT bottom FRAC (smallest drawdown = strongest/near peak, expect revert down); when oir_z<=-ENTRY_Z flip; else flat; per-asset score=gate_strength*sign*rank_z, gate_strength=max(|oir_z|-ENTRY_Z,0), sign=+1 on +gate/-1 on -gate; dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip), positions shifted t->t+1, rebalance every H bars; placebo=iid-permute finite log_price per asset (seed 20261744), preserving marginal, destroying serial/peak structure; 8 DEV signals=4 measures x {dev,placebo}. Grid exactly 2592: 4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 calendar month; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; price-only close log-price LEVEL peak drawdown (NOT returns, distinct from C119 median/MAD deviation and from return-based drawdown C115/C131/C136). Next: write five-file toolset (build_c120_trailing_peak_drawdown_features.py, c120_trailing_peak_drawdown_core.py, preflight_c120.py, selftest_c120.py, run_c120_trailing_peak_drawdown_xsec_oos.py); py_compile OK; build derived panel (10x315648 real_data_only=true fabricated_data=false) from campaign70_tailrisk_5m perp_close; preflight ready:true (blocked_reasons=[]); selftest PASS; then FULL literal 2592-config costed OOS sweep via run_c120_trailing_peak_drawdown_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config — a smoke or single-config result is NOT progress and never substitutes for the full literal sweep); apply fail-closed edge rule; record SHAs (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards, meta/prov/manifest) + finished_at_utc/verified_at_utc in research_state/state.yaml; set latest_campaign_done:C120 next_campaign:C121 oos_edge_proven per fail-closed rule active_campaign:C121; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins; quote scalars with colon-space); commit ONLY if explicitly requested -> EXIT SESSION. HEAVY WORK MANDATORY for C120: the full literal 2592-config costed OOS sweep is required; smoke/--max-bars/single-config runs are validation only, NOT progress, and never substitute for the full sweep. The next agentic session must not skip pre-specification, build, selftest, preflight, or the full sweep.'
 # --- Authoritative top-level pointers (override earlier duplicates; PyYAML last-duplicate-wins) ---
-updated_at_utc: '20261227T051533Z'
-handoff_refreshed_at_utc: '2026-12-27T05:24:33Z'
+updated_at_utc: '20261227T070809Z'
+handoff_refreshed_at_utc: '2026-12-27T07:08:09Z'
 latest_campaign_done: C119
 next_campaign: C120
 active_campaign: C120
+oos_edge_proven: false
+
+# ---- C120 RESULT (recorded from controller handoff 2026-12-27T06:25:33Z; C120 FROZEN, do NOT re-run C1-C120) ----
+c120_status: COMPLETE_FORMAL_NEGATIVE
+c120_verdict: RETRACTED
+c120_edge_proven: false
+c120_full_literal_sweep: true
+c120_smoke_only: false
+c120_n_trials: 2592
+c120_binding: cost_slices
+c120_multiple_testing_binding: multiple_testing
+c120_holm_bh_both: '0/0/0'
+c120_stability_mde_attribution: false
+c120_dominant_config: 'dd_raw_dev L1920 H4 fee4bps slip0 maker_blend'
+c120_dominant_sharpe: -0.8361259425629401
+c120_dominant_pnl: -5.798387335608573
+c120_windows_beat_bh: '2/8'
+c120_finished_at_utc: '2026-12-27T06:23:51Z'
+c120_verified_at_utc: '2026-12-27T06:25:00Z'
+c120_frozen: true
+c120_session_update: 'C120 price_only_close_only_cross_sectional_close_price_trailing_peak_drawdown_rank_shock_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-27T06:23:51Z; verdict=RETRACTED, edge_proven=false, n_trials=2592, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false, dominant dd_raw_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.8361259425629401 pnl -5.798387335608573, 2/8 windows beat B&H. finished_at_utc 2026-12-27T06:23:51Z, verified_at_utc 2026-12-27T06:25:00Z. C120 is frozen COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C1-C120. C121 is NEXT FOCUS CAMPAIGN (pre-specified + built below; full 2592 sweep pending next session).'
+
+# ---- C121 PRE-SPECIFICATION + BUILD (price_only close_only cross_sectional close_price drift t_statistic rank shock mean reversion) — PRE-SPECIFIED BEFORE ANY OOS RESULT; full 2592 sweep PENDING next session ----
+c121_pre_specified: true
+c121_pre_specified_at_utc: '2026-12-27T07:08:09Z'
+c121_family: 'price_only_close_only_cross_sectional_close_price_drift_t_statistic_rank_shock_mean_reversion'
+c121_mechanic: 'close_price_drift_t_statistic_rank_shock_mean_reversion'
+c121_distinct_from: ['c120_trailing_peak_drawdown', 'c119_trailing_median_mad_deviation_close_level', 'c118_rolling_range_volatility', 'c117_rolling_range_position', 'c116_expanding_median_trend_deviation', 'c115_drawdown_depth', 'c114_trailing_linear_trend_deviation', 'c113_trailing_mean_spread', 'c112_trailing_mean_level_reversion', 'c111_first_moment_gain_loss_asymmetry', 'c110_variance_ratio', 'c109_vol_dispersion', 'c108_overnight_intraday_divergence', 'c107_magnitude_conditioned_sign_reversal', 'c106_sign_transition_share', 'c98_median_mad_deviation_returns', 'c93_c97_return_moments', 'c137_price_acceleration_second_difference', 'legacy_c118_candlestick_wick_body_ohlc', 'legacy_c117_return_volume_divergence', 'all_c119_c450_close_only_legacy']
+c121_grid: {n_trials: 2592, measures: [t_raw, t_z, t_volnorm, t_rel], kinds: [dev, placebo], lookbacks: [60, 120, 240, 480, 960, 1920], rebalances: [1, 4, 12], fees: [0.0004, 0.0007, 0.0010], slips: [0.0, 0.0001, 0.0002], cost_variants: [taker, maker_blend], cost_slices_bps: [0, 5, 10, 20, 40], wf: [12, 3, 3], frac: 0.3333333333333333, zlb_bars: 2016, entry_z: 1.0, eps: 1.0e-12, placebo_seed: 20261745}
+c121_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND all cost-slice OOS net>0 AND OOS net beats B&H on WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both)'
+c121_status: BUILT_PRE_SPECIFIED_PENDING_FULL_LITERAL_SWEEP
+c121_build_ready: true
+c121_selftest: 'PASS 104/104'
+c121_preflight: 'ready:true blocked_reasons=[]'
+c121_toolset:
+  build_script: scripts/build_c121_drift_tstat_features.py
+  build_script_sha256: f4c789befc20f71a8ff4457af39a42264841e2bb33740c3c5d4c397cabcf4eee
+  core_script: scripts/c121_drift_tstat_core.py
+  core_script_sha256: 29c22e855fa4ce425afcf06225b0603232e83c30328911f81fbce5981f40adc1
+  runner_script: scripts/run_c121_drift_tstat_xsec_oos.py
+  runner_script_sha256: 247bc86d5482d4e67edff90a02d19316648d97e74681faf6b838ef323d7a9d3d
+  selftest_script: scripts/selftest_c121.py
+  selftest_script_sha256: d37327a38b0a2887530143f94fc59d7d2e5b1ff37c5125b16d982bd8644472d8
+  preflight_script: scripts/preflight_c121.py
+  preflight_script_sha256: 908a33ea70c7482c446d09f5bfe9c75ee17c00efbd20b8576f0073120fd7e3b0
+c121_panel_dir: data/cache/campaign121_price_only_close_only_cross_sectional_close_price_drift_t_statistic_rank_shock_mean_reversion_5m
+c121_panel_meta_sha256: b10a1ad2ec2f919af29dfec2f233357cf641cb9c9e08d899d1ba5066ac5c151a
+c121_panel_provenance_sha256: 4b9c84cb78aa2fbf49797ee5c281cece272e0193a5e288495e1926cb9b7847f2
+c121_panel_manifest_sha256: 83fd91bfdc58c1756229da04fd711cbe1cf0e8eff9eafafe47a966c4624d648a
+c121_panel_shape: '10 symbols x 315648 bars (5m), 24 features (4 measures x 6 lookbacks)'
+c121_panel_total_shard_bytes: 320277013
+c121_panel_max_shard_bytes: 32839596
+c121_panel_real_data_only: true
+c121_panel_fabricated_data: false
+c121_full_literal_sweep_run: false
+c121_next_action: 'RUN the full literal 2592-config costed OOS sweep via python3 scripts/run_c121_drift_tstat_xsec_oos.py (NO --max-bars/--no-write/single-config; WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261745). A smoke/--max-bars/--no-write/single-config result is NOT evidence. Then apply the fail-closed edge rule and record metrics/artifact/5 reports SHAs + finished_at_utc/verified_at_utc here; set latest_campaign_done:C121 next_campaign:C122 active_campaign:C122 oos_edge_proven per rule. C121 is pre-specified and built; the full literal sweep is the mandatory heavy step.'
+c121_session_update: 'C121 pre-specified BEFORE any OOS result and five-file toolset built (build_c121_drift_tstat_features.py, c121_drift_tstat_core.py, preflight_c121.py, selftest_c121.py, run_c121_drift_tstat_xsec_oos.py); py_compile OK; derived 10x315648 real_data_only=true fabricated_data=false panel built from campaign70_tailrisk_5m perp_close only; preflight ready:true blocked_reasons=[]; selftest PASS 104/104. c121_status=BUILT_PRE_SPECIFIED_PENDING_FULL_LITERAL_SWEEP; the full literal 2592-config costed OOS sweep is NOT yet run (no metrics/artifact/reports yet) and is the mandatory next heavy step. Family: close-log-price DRIFT T-STATISTIC (r=log(close ratio); trailing tstat=mean(r)/(std(r,ddof=1)/sqrt(L)+eps), 0.0 if sd<=0; t_raw/t_z/t_volnorm/t_rel), rank_z, D=top-bottom tercile spread FRAC=1/3, oir_z trailing z ZLB=2016, fade/flip ENTRY_Z=1.0, 2592 configs, placebo seed 20261745. Distinct from C120 trailing peak-drawdown, C119 trailing median/MAD level, C114/C116 level/trend deviations, C110 variance ratio, C111 gain/loss asymmetry, C137 second-difference acceleration, and all C1-C120 + C121-C450 legacy lineages. Panel/meta/prov/manifest SHAs recorded above. C121 was pre-specified before any OOS result (2026-12-27T07:08:09Z); do NOT tune thresholds or inspect OOS before the full sweep.'
+
+# --- Authoritative top-level pointers (FINAL; override earlier duplicates; PyYAML last-duplicate-wins) ---
+updated_at_utc: '20261227T070809Z'
+handoff_refreshed_at_utc: '2026-12-27T07:08:09Z'
+latest_campaign_done: C120
+next_campaign: C121
+active_campaign: C121
 oos_edge_proven: false
