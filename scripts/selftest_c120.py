@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""C119 selftest: pre-registered grid arithmetic, causal price-only close-only
-cross-sectional close-price trailing median/MAD deviation measures
-(p=log(close); trailing median med and MAD over [t-L+1,t]; dev_raw=(p-med)/(mad+eps);
-medmad_dev_raw/dev_z/dev_abs/dev_rel; NaN t<L-1, finite t>=L-1), cross-sectional
+"""C120 selftest: pre-registered grid arithmetic, causal price-only close-only
+cross-sectional close-price trailing peak-drawdown measures
+(p=log(close); trailing window peak pk=max(p[t-L+1:t+1]) and drawdown dd=pk-p>=0;
+dd_raw/dd_z/dd_volnorm/dd_rel; NaN t<L-1, finite t>=L-1), cross-sectional
 rank_z, D=top-bottom tercile spread (FRAC=1/3), oir_z=causal trailing z over
 ZLB=2016, fade/flip tercile positions scaled by gate_strength=max(|oir_z|-ENTRY_Z,0),
 walk-forward 12/3/3 splits, cost arithmetic, iid-permuted placebo
-(deterministic, marginal/NaN-preserving, serial/median-mad destroying),
-and transform distinctness (C119 trailing median/MAD deviation rank shock MR !=
-C118 rolling range-volatility != C117 rolling range-position != C116 expanding-median
-trend deviation != C115 drawdown depth != C114 trailing-linear-trend deviation !=
-C113 trailing-mean spread != C112 close-log-price deviation-from-trailing-mean
-level reversion != C111 return gain-loss asymmetry != C109 realized-volatility
-dispersion != C110 variance ratio != C108 overnight/intraday divergence !=
-C107 magnitude-conditioned sign reversal != C106 sign-transition share dispersion
-!= C98 median/MAD deviation of RETURNS != C93-C97 return moments != legacy CUSUM
-drift != legacy market-model residual != legacy_c112 Volume Fisher Info !=
-legacy_c118 candlestick wick/body OHLC != legacy_c117 return-volume divergence).
+(deterministic, marginal/NaN-preserving, serial/peak-drawdown destroying),
+and transform distinctness (C120 trailing peak-drawdown rank shock MR !=
+C119 trailing median/MAD deviation != C118 rolling range-volatility != C117
+rolling range-position != C116 expanding-median trend deviation != C115
+drawdown depth != C114 trailing-linear-trend deviation != C113 trailing-mean
+spread != C112 close-log-price deviation-from-trailing-mean level reversion
+!= C111 return gain-loss asymmetry != C109 realized-volatility dispersion
+!= C110 variance ratio != C108 overnight/intraday divergence != C107
+magnitude-conditioned sign reversal != C106 sign-transition share dispersion
+!= C98 median/MAD deviation of RETURNS != C93-C97 return moments != legacy
+CUSUM drift != legacy market-model residual != legacy_c112 Volume Fisher Info
+!= legacy_c118 candlestick wick/body OHLC != legacy_c117 return-volume
+divergence).
 
 Writes no campaign artifacts.  Validation only -- never campaign progress and
 never a substitute for the full literal 2592-config costed OOS sweep.
@@ -32,7 +34,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c119_trailing_median_mad_deviation_core as core  # noqa: E402
+import c120_trailing_peak_drawdown_core as core  # noqa: E402
 
 FAILURES: list[str] = []
 CHECKS = 0
@@ -55,53 +57,69 @@ def close(a, b, tol=1e-12) -> bool:
 
 
 # ------------------------------------------------------------ brute-force refs
-def brute_median_mad_row(row: np.ndarray, L: int) -> dict:
-    """Brute-force close-price trailing median/MAD deviation measures for one
-    asset row, matching the core convention (population std ddof=0; dev_z via
-    trailing_z_finite -> zero-variance window -> 0.0; dev_rel guarded by dev_abs_mean+eps)."""
+def brute_peak_drawdown_row(row: np.ndarray, L: int) -> dict:
+    """Brute-force close-price trailing peak-drawdown measures for one asset
+    row, matching the core convention (population std ddof=0; dd_z via
+    trailing_z_finite -> zero-variance window -> 0.0; dd_volnorm/dd_rel via
+    trailing std/mean + eps)."""
     row = np.asarray(row, dtype=float)
     n = len(row)
     warmup = L - 1
-    med = np.full(n, np.nan)
-    mad = np.full(n, np.nan)
-    dev_raw = np.full(n, np.nan)
+    pk = np.full(n, np.nan)
+    dd = np.full(n, np.nan)
     eps = core.XS_EPS
     for t in range(warmup, n):
         win = row[t - L + 1:t + 1]
         fin = win[np.isfinite(win)]
-        m = float(np.median(fin))
-        med[t] = m
-        mad[t] = float(np.median(np.abs(fin - m))) + eps
-        dev_raw[t] = (row[t] - m) / mad[t]
-    # trailing mean/std of dev_raw over L (direct window, min_periods=1 like core;
-    # zero-variance window -> z=0, matching trailing_z_finite).
-    dev_z = np.full(n, np.nan)
-    dev_abs_mean = np.full(n, np.nan)
-    dev_abs = np.abs(dev_raw)
+        pk[t] = float(np.max(fin))
+        dd[t] = pk[t] - row[t]
+    # trailing mean/std of dd over L via cumsum, matching core.trailing_mean /
+    # core.trailing_std exactly (population ddof=0; zero-variance -> std 0.0;
+    # c>=1 finite, else nan).
+    dd_z = np.full(n, np.nan)
+    dd_std = np.full(n, np.nan)
+    dd_mean = np.full(n, np.nan)
+    finite_dd = np.isfinite(dd)
+    dd_f = np.where(finite_dd, dd, 0.0)
+    zero = np.zeros(1)
+    cs1 = np.concatenate([zero, np.cumsum(dd_f)])
+    cs2 = np.concatenate([zero, np.cumsum(dd_f * dd_f)])
+    cnt = np.concatenate([zero, np.cumsum(finite_dd.astype(float))])
+    idx = np.arange(1, n + 1)
+    lo = np.maximum(0, idx - L)
+    s1 = cs1[idx] - cs1[lo]
+    s2 = cs2[idx] - cs2[lo]
+    c = cnt[idx] - cnt[lo]
+    mean_all = s1 / np.maximum(c, 1.0)
+    var_all = s2 / np.maximum(c, 1.0) - mean_all * mean_all
+    sd_all = np.sqrt(np.maximum(var_all, 0.0))
+    sd_all = np.where(c >= 1, sd_all, np.nan)
+    mean_all = np.where(c >= 1, mean_all, np.nan)
     for t in range(warmup, n):
-        win = dev_raw[t - L + 1:t + 1]
-        fin = win[np.isfinite(win)]
-        if len(fin) < 1:
+        if not np.isfinite(dd[t]):
             continue
-        mu = float(np.mean(fin))
-        sd = float(np.std(fin, ddof=0))
-        dev_abs_mean[t] = float(np.mean(np.abs(fin)))
-        dev_z[t] = 0.0 if sd <= 0 else (dev_raw[t] - mu) / sd
+        mu = float(mean_all[t]); sd = float(sd_all[t])
+        dd_z[t] = 0.0 if sd <= 0 else (dd[t] - mu) / sd
+        dd_std[t] = sd
+        dd_mean[t] = mu
     full = np.zeros(n, dtype=bool)
     full[warmup:] = True
+    dd_volnorm = dd / (dd_std + eps)
+    dd_rel = dd / (dd_mean + eps)
     return {
-        "medmad_dev_raw": np.where(full, dev_raw, np.nan),
-        "medmad_dev_z": np.where(full, dev_z, np.nan),
-        "medmad_dev_abs": np.where(full, dev_abs, np.nan),
-        "medmad_dev_rel": np.where(full, dev_raw / (dev_abs_mean + eps), np.nan),
+        "dd_raw": np.where(full, dd, np.nan),
+        "dd_z": np.where(full, dd_z, np.nan),
+        "dd_volnorm": np.where(full, dd_volnorm, np.nan),
+        "dd_rel": np.where(full, dd_rel, np.nan),
     }
 
 
-def brute_median_mad_measures(p: np.ndarray, L: int) -> dict:
+def brute_peak_drawdown_measures(p: np.ndarray, L: int) -> dict:
     p = np.asarray(p, dtype=float)
     if p.ndim == 1:
-        return brute_median_mad_row(p, L)
-    return {m: np.column_stack([brute_median_mad_row(p[i], L)[m] for i in range(p.shape[0])]).T
+        return brute_peak_drawdown_row(p, L)
+    return {m: np.column_stack([brute_peak_drawdown_row(p[i], L)[m]
+                                for i in range(p.shape[0])]).T
             for m in core.MEASURES}
 
 
@@ -175,8 +193,8 @@ def brute_positions(s: np.ndarray, oir_z: np.ndarray, H: int,
 
 
 def load_runner():
-    path = ROOT / "scripts" / "run_c119_trailing_median_mad_deviation_xsec_oos.py"
-    spec = importlib.util.spec_from_file_location("c119_runner", path)
+    path = ROOT / "scripts" / "run_c120_trailing_peak_drawdown_xsec_oos.py"
+    spec = importlib.util.spec_from_file_location("c120_runner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -191,8 +209,8 @@ def test_grid() -> None:
     check("8 signals (4 measures x dev/placebo)",
           len(core.SIGNALS) == 8 and len(core.REAL_SIGNALS) == 4
           and len(core.PLACEBO_SIGNALS) == 4)
-    check("4 trailing median/MAD deviation measures exact", tuple(core.MEASURES) ==
-          ("medmad_dev_raw", "medmad_dev_z", "medmad_dev_abs", "medmad_dev_rel"))
+    check("4 trailing peak-drawdown measures exact", tuple(core.MEASURES) ==
+          ("dd_raw", "dd_z", "dd_volnorm", "dd_rel"))
     check("6 lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("3 rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("3 fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -205,7 +223,7 @@ def test_grid() -> None:
     check("entry_z 1.0", abs(core.ENTRY_Z - 1.0) < 1e-12)
     check("FRAC 1/3", abs(core.FRAC - 1.0 / 3.0) < 1e-15)
     check("n_side tercile 3", core.N_SIDE_TERCILE == 3)
-    check("placebo seed 20261743", core.PLACEBO_SEED == 20261743)
+    check("placebo seed 20261744", core.PLACEBO_SEED == 20261744)
     check("xsd_eps 1e-12", abs(core.XS_EPS - 1e-12) < 1e-300)
     check("10-asset universe", len(core.ASSETS_5M) == 10)
     check("signal->measure mapping", all(
@@ -214,8 +232,12 @@ def test_grid() -> None:
     check("matched placebo mapping",
           all(f"{core.SIGNAL_MEASURE[s]}_placebo" in core.SIGNALS
               for s in core.REAL_SIGNALS))
-    check("family is close-only close-price trailing median/MAD deviation rank shock MR",
+    check("family is close-only close-price trailing peak-drawdown rank shock MR",
           core.FAMILY ==
+          "price_only_close_only_cross_sectional_close_price_"
+          "trailing_peak_drawdown_rank_shock_mean_reversion")
+    check("family is NOT the C119 trailing median/MAD deviation family",
+          core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
           "trailing_median_mad_deviation_rank_shock_mean_reversion")
     check("family is NOT the C118 rolling range-volatility family",
@@ -244,7 +266,7 @@ def test_grid() -> None:
           "trailing_mean_spread_momentum_decay_rank_shock_mean_reversion")
     check("family is NOT the C112 close-log-price deviation-from-trailing-mean level reversion",
           core.FAMILY !=
-          "price_only_close_only_cross_sectional_close_log_price_"
+          "price_only_close_only_close_log_price_"
           "deviation_from_trailing_mean_spread_mean_reversion")
     check("family is NOT the C111 return gain-loss asymmetry family",
           core.FAMILY !=
@@ -266,41 +288,39 @@ def test_grid() -> None:
           core.FAMILY != "close_only_cross_sectional_return_volume_divergence_rank_shock_mean_reversion")
 
 
-# --------------------------------------------- trailing median/MAD deviation measures
-def test_trailing_median_mad_measures() -> None:
+# --------------------------------------------- trailing peak-drawdown measures
+def test_trailing_peak_drawdown_measures() -> None:
     rng = np.random.default_rng(55)
     n_assets, T = 4, 1200
     p = np.cumsum(rng.normal(0.0002, 0.004, (n_assets, T)), axis=1) + 10.0
     for L in (60, 240, 480):
-        feat = core.compute_trailing_median_mad_deviation_measures(p, L)
-        ref = brute_median_mad_measures(p, L)
+        feat = core.compute_trailing_peak_drawdown_measures(p, L)
+        ref = brute_peak_drawdown_measures(p, L)
         for m in core.MEASURES:
-            check(f"medmad measure {m} L={L} matches brute force",
+            check(f"dd measure {m} L={L} matches brute force",
                   close(feat[m], ref[m], 1e-9))
-    feat60 = core.compute_trailing_median_mad_deviation_measures(p, 60)
-    check("medmad measures finite for t>=L-1 (p finite)",
+    feat60 = core.compute_trailing_peak_drawdown_measures(p, 60)
+    check("dd measures finite for t>=L-1 (p finite)",
           all(np.isfinite(v[:, 59:]).all() for v in feat60.values()))
-    check("medmad measures NaN warm-up while window not full (t<59)",
+    check("dd measures NaN warm-up while window not full (t<59)",
           all(np.isnan(v[:, :59]).all() for v in feat60.values()))
-    # degenerate constant price window -> med=p, mad=eps, dev_raw=0, dev_z=0,
-    # dev_abs=0; dev_rel is NaN-guarded where dev_abs_mean==0 (no deviation to
-    # normalize), matching core's (dev_abs_mean > 0) mask.
+    # degenerate constant price window -> pk=p, dd=0, dd_z=0, dd_volnorm=0,
+    # dd_rel=0; all four finite for t>=L-1.
     pc = np.full((2, 300), 5.0)
-    featc = core.compute_trailing_median_mad_deviation_measures(pc, 60)
-    check("constant-price dev_raw/dev_z/dev_abs ~0 finite for t>=L-1 (dev_rel NaN-guarded)",
-          all(not np.isnan(featc[m][:, 59:]).any() for m in ("medmad_dev_raw", "medmad_dev_z", "medmad_dev_abs"))
-          and all(float(np.nanmax(np.abs(featc[m][:, 59:]))) < 1e-12 for m in ("medmad_dev_raw", "medmad_dev_z", "medmad_dev_abs"))
-          and np.isnan(featc["medmad_dev_rel"][:, 59:]).all())
+    featc = core.compute_trailing_peak_drawdown_measures(pc, 60)
+    check("constant-price dd_raw/dd_z/dd_volnorm/dd_rel ~0 finite for t>=L-1",
+          all(not np.isnan(featc[m][:, 59:]).any() for m in core.MEASURES)
+          and all(float(np.nanmax(np.abs(featc[m][:, 59:]))) < 1e-12 for m in core.MEASURES))
 
 
 def test_shift_invariance() -> None:
-    # median/MAD deviation measures should be invariant to a constant shift of p
-    # (median shifts by the same constant; MAD unchanged; dev_raw unchanged).
+    # peak-drawdown measures should be invariant to a constant shift of p
+    # (pk shifts by the same constant; dd unchanged).
     rng = np.random.default_rng(31)
     n_assets, T = 3, 600
     p = np.cumsum(rng.normal(0.004, 0.004, (n_assets, T)), axis=1) + 10.0
-    a = core.compute_trailing_median_mad_deviation_measures(p, 120)
-    b = core.compute_trailing_median_mad_deviation_measures(p + 100.0, 120)
+    a = core.compute_trailing_peak_drawdown_measures(p, 120)
+    b = core.compute_trailing_peak_drawdown_measures(p + 100.0, 120)
     for m in core.MEASURES:
         check(f"{m} invariant to constant shift of p", close(a[m], b[m], 1e-9))
 
@@ -382,7 +402,7 @@ def test_placebo() -> None:
           all(close(np.sort(mat[i][np.isfinite(mat[i])]),
                     np.sort(pm[i][np.isfinite(pm[i])]), 0) for i in range(mat.shape[0])))
     # placebo destroys lag-1 autocorrelation of the price path -> destroys
-    # serial / median-mad structure
+    # serial / peak-drawdown structure
     n_assets, T = 6, 600
     eps = rng.normal(0, 0.004, (n_assets, T))
     e = np.zeros_like(eps)
@@ -397,9 +417,9 @@ def test_placebo() -> None:
     check("placebo destroys lag-1 price autocorrelation",
           all(abs(ac1(ep[i])) < 0.25 for i in range(n_assets))
           and abs(ac1(e[0])) > 0.5)
-    # placebo price path yields finite medmad measures (no new NaN pattern)
-    q_orig = core.compute_trailing_median_mad_deviation_measures(e, 60)
-    q_plc = core.compute_trailing_median_mad_deviation_measures(ep, 60)
+    # placebo price path yields finite dd measures (no new NaN pattern)
+    q_orig = core.compute_trailing_peak_drawdown_measures(e, 60)
+    q_plc = core.compute_trailing_peak_drawdown_measures(ep, 60)
     for m in core.MEASURES:
         check(f"placebo {m} NaN pattern matches original",
               np.array_equal(np.isnan(q_plc[m]), np.isnan(q_orig[m])))
@@ -434,7 +454,7 @@ def test_trailing_z_finite() -> None:
     x = np.ones(100)
     z = core.trailing_z_finite(x, 20)
     check("trailing_z_finite constant -> 0 finite", np.all(np.isfinite(z)) and float(np.nanmax(np.abs(z))) == 0.0)
-    x2 = rng_normal_if_needed = np.arange(100, dtype=float)
+    x2 = np.arange(100, dtype=float)
     z2 = core.trailing_z_finite(x2, 20)
     check("trailing_z_finite finite for finite x", np.all(np.isfinite(z2)))
 
@@ -465,7 +485,7 @@ def test_runner_math() -> None:
     s = rng.normal(0, 1, (n_assets, T))
     oir_z = rng.normal(0, 1, T)
     cache = {}
-    sig = "medmad_dev_raw_dev"
+    sig = "dd_raw_dev"
     L = 60
     H = 4
     gross_bar, turn_bar, gross_total, turn_total = r.get_gross_turn(
@@ -494,18 +514,18 @@ def test_distinctness() -> None:
     pc = 100.0 * np.exp(np.cumsum(rng.normal(0, 0.004, (n_assets, T)), axis=1))
     p = np.log(pc)
     L = 60
-    feat = core.compute_trailing_median_mad_deviation_measures(p, L)
-    # medmad_dev_raw != naive absolute return (median/MAD deviation of level, not vol of returns)
+    feat = core.compute_trailing_peak_drawdown_measures(p, L)
+    # dd_raw != naive absolute return (peak-drawdown of level, not vol of returns)
     r = np.empty(T)
     r[0] = 0.0
     r[1:] = np.diff(p[0])
-    check("medmad_dev_raw != per-bar absolute return",
-          not np.allclose(feat["medmad_dev_raw"][0, L - 1:], np.abs(r[L - 1:]),
+    check("dd_raw != per-bar absolute return",
+          not np.allclose(feat["dd_raw"][0, L - 1:], np.abs(r[L - 1:]),
                           equal_nan=True, atol=1e-9))
     # measures depend only on p (deterministic and p-only)
-    check("medmad measures depend only on p (deterministic)",
-          close(core.compute_trailing_median_mad_deviation_measures(p, 60)["medmad_dev_raw"],
-                feat["medmad_dev_raw"], 1e-15))
+    check("dd measures depend only on p (deterministic)",
+          close(core.compute_trailing_peak_drawdown_measures(p, 60)["dd_raw"],
+                feat["dd_raw"], 1e-15))
     # positions flat when flat gate
     oir_z_flat = np.zeros(T)
     s_dummy = rng.normal(0, 1, (n_assets, T))
@@ -514,9 +534,9 @@ def test_distinctness() -> None:
 
 
 def main() -> int:
-    print("C119 selftest -- validation only (never a substitute for the full 2592 sweep)")
+    print("C120 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
-    test_trailing_median_mad_measures()
+    test_trailing_peak_drawdown_measures()
     test_shift_invariance()
     test_rank_z()
     test_D_spread()
@@ -533,7 +553,7 @@ def main() -> int:
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C119 selftest PASSED")
+    print("C120 selftest PASSED")
     return 0
 
 

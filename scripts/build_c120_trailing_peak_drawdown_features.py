@@ -231,7 +231,7 @@ def build_panel(force: bool = False) -> dict:
     lr[:, 0] = 0.0
     lr[:, 1:] = np.log(closes[:, 1:]) - np.log(closes[:, :-1])
     if not np.isfinite(lr).all():
-        raise SystemExit("FATAL: C119 aligned log_return non-finite")
+        raise SystemExit("FATAL: C120 aligned log_return non-finite")
 
     # price-only close-only trailing peak-drawdown measures
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
@@ -343,9 +343,9 @@ def build_panel(force: bool = False) -> dict:
         "under_cache_budget": bool(total < CACHE_BUDGET_BYTES),
         "c120_params": {
             "measure": core.FAMILY,
-            "universe": "per-asset causal price-only close-only close-price trailing peak-drawdown: "
+            "universe": "per-asset causal price-only close-only close-price trailing peak-drawdown deviation: "
                         "p=log(close), trailing window peak pk=max(p over [t-L+1,t]) and drawdown "
-                        "dd=pk-p (>=0); four measures dd_raw=dd, dd_z=trailing z of dd over L, "
+                        "deviation dd=pk-p (>=0); four measures dd_raw=dd, dd_z=trailing z of dd over L, "
                         "dd_volnorm=dd/(trailing std of dd over L+eps), dd_rel=dd/(trailing mean of "
                         "dd over L+eps); r_i[t]=log(close_i[t]/close_i[t-1]), "
                         "r[0]=0; NaN for t<L-1, finite for t>=L-1; cross-sectional rank_z of "
@@ -415,22 +415,22 @@ def build_panel(force: bool = False) -> dict:
 
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 119,
+        "campaign": 120,
         "part": "provenance",
         "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
-        "note": "C119 features are a read-only derivation of real C70 panel "
+        "note": "C120 features are a read-only derivation of real C70 panel "
                 "perp_close/log_price (log_price=log(perp_close); "
                 "log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal "
-                "close-only trailing median/MAD deviation arrays per asset "
+                "close-only trailing peak-drawdown deviation arrays per asset "
                 "(4 measures x 6 lookbacks) using only perp_close (price-only, "
                 "volume-free), no network, no fabrication, no resampling.  Per-bar "
-                "measures from p=log(close[t]): trailing median med and MAD over "
-                "[t-L+1,t], dev_raw=(p-med)/(mad+eps); medmad_dev_raw=dev_raw, "
-                "medmad_dev_z=trailing z of dev_raw over L, medmad_dev_abs=|dev_raw|, "
-                "medmad_dev_rel=dev_raw/(trailing mean of |dev_raw| over L+eps).  Per "
-                "outer lookback L, the measure panel is computed over the trailing "
-                "window, NaN for t<L-1.  Family: price_only_close_only_cross_sectional_"
-                "close_price_trailing_median_mad_deviation_rank_shock_mean_reversion "
+                "measures from p=log(close[t]): trailing window peak pk=max(p over "
+                "[t-L+1,t]), drawdown deviation dd=pk-p (>=0); dd_raw=dd, "
+                "dd_z=trailing z of dd over L, dd_volnorm=dd/(trailing std of dd over "
+                "L+eps), dd_rel=dd/(trailing mean of dd over L+eps).  Per outer "
+                "lookback L, the measure panel is computed over the trailing window, "
+                "NaN for t<L-1.  Family: price_only_close_only_cross_sectional_"
+                "close_price_trailing_peak_drawdown_rank_shock_mean_reversion "
                 "(cross-sectional rank_z, D=top-bottom tercile spread, oir_z=trailing z, "
                 "fade/flip); no CUSUM/statistic-change statistic, no session boundary, "
                 "no beta, no residual, no volume.",
@@ -454,7 +454,7 @@ def build_panel(force: bool = False) -> dict:
 
     return {
         "built": True,
-        "campaign": 119,
+        "campaign": 120,
         "part": "panel_build",
         "symbols": symbols,
         "n_symbols": len(symbols),

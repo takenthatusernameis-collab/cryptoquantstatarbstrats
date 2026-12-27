@@ -1,40 +1,41 @@
 #!/usr/bin/env python3
 """
-C119 runner -- full literal 2592-config costed out-of-sample sweep for
-PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE TRAILING MEDIAN/MAD DEVIATION
+C120 runner -- full literal 2592-config costed out-of-sample sweep for
+PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE TRAILING PEAK-DRAWDOWN
 RANK SHOCK MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
 
-Grid: 4 measures (medmad_dev_raw/medmad_dev_z/medmad_dev_abs/medmad_dev_rel) x
-{dev, placebo} x 6 lookbacks x 3 rebalances {1,4,12} x 3 fees
-{0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
-{taker,maker_blend} = 2592.
+Grid: 4 measures (dd_raw/dd_z/dd_volnorm/dd_rel) x {dev, placebo} x 6 lookbacks
+x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+{0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.
 WF 12/3/3 by calendar month; cost slices {0,5,10,20,40}bps; FRAC=1/3;
 ZLB=2016; ENTRY_Z=1.0; eps 1e-12; single-leg dollar-neutral perp PnL;
 costs on turnover; positions shifted t->t+1; rebalanced every H bars.
-Placebo = per-asset iid permutation of finite log_price p (seed 20261743),
-preserving marginal/NaN pattern and destroying serial/median-mad structure;
-trailing median/MAD deviation measures recomputed from that path.
+Placebo = per-asset iid permutation of finite log_price p (seed 20261744,
+per-asset offsets): all four measures are functions of p, so the placebo
+price path preserves the price marginal while destroying serial / peak-drawdown
+structure; trailing peak-drawdown measures recomputed from that path.
 Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
 slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
 COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
 
+NOT C119 close-price trailing median/MAD deviation (dev_raw=(p-med)/(mad+eps));
 NOT C118 close-price rolling range-volatility (rng/sigma); NOT C117
 close-price rolling range-position (pos=(p-lo)/(hi-lo)); NOT C116
 close-price expanding-median trend deviation (expanding median of p);
-NOT C115 close-price drawdown-depth (p - max(p[0..t])); NOT C114
+NOT C115 close-price drawdown-depth (p - max(p[0..t]) GLOBAL running peak --
+C120 uses a trailing L-window peak, not the global running peak); NOT C114
 close-price trailing-linear-trend deviation (p - trend_at_t); NOT C113
 close-price trailing-mean spread momentum-decay (ma_f(L)-ma_s(2L));
 NOT C112 close-log-price deviation-from-trailing-MEAN level reversion
-(p-ma(L) -- C119 uses the trailing MEDIAN/MAD robust location-scale,
-not the trailing mean); NOT C111 return gain-loss asymmetry (first
-moment of returns); NOT C109 realized-volatility dispersion; NOT C110
-variance-ratio; NOT C108 overnight/intraday divergence; NOT C107
-magnitude-conditioned sign-reversal; NOT C93-C97 own-return moments;
-NOT C98 median/MAD deviation of RETURNS (C119 uses median/MAD of the
-close log-price LEVEL, not returns); NOT legacy CUSUM/CUSUM-drift; NOT
-legacy market-model/beta-neutral residual; NOT legacy_c112 Volume
-Fisher Info; NOT legacy_c118 candlestick wick/body OHLC; NOT
-legacy_c117 return-volume divergence; NOT any C119-C450 close-only
+(p-ma(L) -- C120 uses trailing peak/drawdown, not the trailing mean); NOT
+C111 return gain-loss asymmetry (first moment of returns); NOT C109
+realized-volatility dispersion; NOT C110 variance-ratio; NOT C108
+overnight/intraday divergence; NOT C107 magnitude-conditioned sign-reversal;
+NOT C93-C97 own-return moments; NOT C98 median/MAD deviation of RETURNS
+(C120 uses peak-drawdown of the close log-price LEVEL, not returns); NOT
+legacy CUSUM/CUSUM-drift; NOT legacy market-model/beta-neutral residual;
+NOT legacy_c112 Volume Fisher Info; NOT legacy_c118 candlestick wick/body
+OHLC; NOT legacy_c117 return-volume divergence; NOT any C120-C450 close-only
 legacy lineage. Price-only close-only from perp_close (no OHLC).
 """
 from __future__ import annotations
@@ -50,12 +51,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c119_trailing_median_mad_deviation_core as core  # noqa: E402
+import c120_trailing_peak_drawdown_core as core  # noqa: E402
 
 reports = ROOT / "reports"
 cache_dir = ROOT / "data" / "cache"
-DST = ("campaign119_price_only_close_only_cross_sectional_close_price_"
-       "trailing_median_mad_deviation_rank_shock_mean_reversion_5m")
+DST = ("campaign120_price_only_close_only_cross_sectional_close_price_"
+       "trailing_peak_drawdown_rank_shock_mean_reversion_5m")
 CACHE_DIR = cache_dir / DST
 CACHE_META = cache_dir / f"{DST}.meta.json"
 CACHE_PROV = cache_dir / f"{DST}.provenance.json"
@@ -95,6 +96,14 @@ def _safe_nanmean(vals) -> float:
     return float(np.nanmean(arr))
 
 
+def _feat_close(arr: np.ndarray, ref_arr: np.ndarray) -> bool:
+    finite = np.isfinite(arr) & np.isfinite(ref_arr)
+    if not finite.any():
+        return True
+    a = arr[finite]; r = ref_arr[finite]
+    return bool(np.all(np.abs(a - r) <= np.maximum(2e-5, 1e-6 * np.abs(r))))
+
+
 # ---------------------------------------------------------------- data/score
 _FEATURE_KEYS = tuple(f"{m}_L{L}" for m in MEASURES for L in LOOKBACKS)
 _SHARD_BASE = ("index_ms", "perp_close", "log_price", "log_return")
@@ -103,7 +112,7 @@ _SHARD_BASE = ("index_ms", "perp_close", "log_price", "log_return")
 def _load_one_asset(sym: str):
     path = CACHE_DIR / f"{sym}.npz"
     if not path.exists():
-        raise SystemExit(f"FATAL: C119 shard missing: {path}")
+        raise SystemExit(f"FATAL: C120 shard missing: {path}")
     with np.load(path) as z:
         idx = np.asarray(z["index_ms"], dtype="int64")
         pc = np.asarray(z["perp_close"], dtype=np.float64)
@@ -113,34 +122,26 @@ def _load_one_asset(sym: str):
     return idx, pc, lp, lr, feats
 
 
-def _feat_close(arr: np.ndarray, ref_arr: np.ndarray) -> bool:
-    finite = np.isfinite(arr) & np.isfinite(ref_arr)
-    if not finite.any():
-        return True
-    a = arr[finite]; r = ref_arr[finite]
-    return bool(np.all(np.abs(a - r) <= np.maximum(2e-5, 1e-6 * np.abs(r))))
-
-
 def load_panel():
-    """Load and verify the real C119 panel: recompute log_return from
-    perp_close and the 24 close-only trailing median/MAD deviation measure
-    panels from log_price, then return the score inputs."""
+    """Load and verify the real C120 panel: recompute log_return from
+    perp_close and the 24 close-only trailing peak-drawdown measure panels
+    from log_price, then return the score inputs."""
     if not CACHE_META.exists():
-        raise SystemExit(f"FATAL: C119 panel meta missing: {CACHE_META}")
+        raise SystemExit(f"FATAL: C120 panel meta missing: {CACHE_META}")
     meta = json.loads(CACHE_META.read_text())
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
-        raise SystemExit("FATAL: C119 panel is not real-data-only")
+        raise SystemExit("FATAL: C120 panel is not real-data-only")
     if meta.get("interval") != "5m" or int(meta.get("source_campaign") or 0) != 70:
-        raise SystemExit("FATAL: C119 panel source/interval mismatch")
+        raise SystemExit("FATAL: C120 panel source/interval mismatch")
     if meta.get("source_cache") != "data/cache/campaign70_tailrisk_5m":
-        raise SystemExit("FATAL: C119 panel source cache mismatch")
+        raise SystemExit("FATAL: C120 panel source cache mismatch")
     symbols = list(meta.get("symbols") or [])
     n_bars = int(meta.get("n_grid_bars") or 0)
     if n_bars != N_BARS_EXPECTED or len(symbols) != 10:
-        raise SystemExit(f"FATAL: C119 panel shape unexpected: {len(symbols)}x{n_bars}")
+        raise SystemExit(f"FATAL: C120 panel shape unexpected: {len(symbols)}x{n_bars}")
     manifest = {s: meta["shard_sha256"][s] for s in sorted(meta["shard_sha256"])}
     if core.sha256_bytes(json.dumps(manifest, sort_keys=True).encode()) != meta.get("manifest_sha256"):
-        raise SystemExit("FATAL: C119 shard manifest sha mismatch")
+        raise SystemExit("FATAL: C120 shard manifest sha mismatch")
     expected_keys = set(_SHARD_BASE) | set(_FEATURE_KEYS)
     log_return = np.empty((len(symbols), n_bars), dtype=np.float64)
     log_price = np.empty((len(symbols), n_bars), dtype=np.float64)
@@ -151,32 +152,32 @@ def load_panel():
         if grid_ref is None:
             grid_ref = idx
         elif not np.array_equal(idx, grid_ref):
-            raise SystemExit(f"FATAL: C119 grid mismatch for {s}")
+            raise SystemExit(f"FATAL: C120 grid mismatch for {s}")
         if not (np.isfinite(pc).all() and (pc > 0).all()):
-            raise SystemExit(f"FATAL: C119 perp_close invalid for {s}")
+            raise SystemExit(f"FATAL: C120 perp_close invalid for {s}")
         if not np.isfinite(lp).all():
-            raise SystemExit(f"FATAL: C119 log_price non-finite for {s}")
+            raise SystemExit(f"FATAL: C120 log_price non-finite for {s}")
         if not np.allclose(lp, np.log(pc), rtol=0.0, atol=1e-5):
-            raise SystemExit(f"FATAL: C119 log_price mismatch for {s}")
+            raise SystemExit(f"FATAL: C120 log_price mismatch for {s}")
         if not np.isfinite(lr).all():
-            raise SystemExit(f"FATAL: C119 log_return non-finite for {s}")
+            raise SystemExit(f"FATAL: C120 log_return non-finite for {s}")
         ref_lr = np.empty_like(lr)
         ref_lr[0] = 0.0
         ref_lr[1:] = np.log(pc[1:]) - np.log(pc[:-1])
         if float(np.max(np.abs(lr - ref_lr))) > 1e-6:
-            raise SystemExit(f"FATAL: C119 log_return mismatch for {s}")
+            raise SystemExit(f"FATAL: C120 log_return mismatch for {s}")
         if set(f) != set(_FEATURE_KEYS):
-            raise SystemExit(f"FATAL: C119 shard {s} feature key mismatch")
+            raise SystemExit(f"FATAL: C120 shard {s} feature key mismatch")
         for k in _FEATURE_KEYS:
             L = int(k.rsplit("_L", 1)[1])
             warmup = int(L) - 1
             if not np.isnan(f[k][:warmup]).all():
-                raise SystemExit(f"FATAL: C119 {s}:{k} warm-up NaN violation")
+                raise SystemExit(f"FATAL: C120 {s}:{k} warm-up NaN violation")
             finite = np.isfinite(f[k])
             if finite.any():
                 first_finite = int(np.argmax(finite))
                 if np.isnan(f[k][first_finite:]).any():
-                    raise SystemExit(f"FATAL: C119 {s}:{k} interior NaN violation")
+                    raise SystemExit(f"FATAL: C120 {s}:{k} interior NaN violation")
         log_return[i] = lr
         log_price[i] = lp
         for k in _FEATURE_KEYS:
@@ -190,13 +191,13 @@ def load_panel():
     ref_lr[:, 1:] = np.log(pc_mat[:, 1:]) - np.log(pc_mat[:, :-1])
     lr_diff = float(np.max(np.abs(log_return - ref_lr)))
     if lr_diff > 1e-6:
-        raise SystemExit(f"FATAL: C119 log_return recompute mismatch ({lr_diff:.3e})")
-    # fresh close-only trailing median/MAD deviation panels from log_price
+        raise SystemExit(f"FATAL: C120 log_return recompute mismatch ({lr_diff:.3e})")
+    # fresh close-only trailing peak-drawdown panels from log_price
     max_feat_diff = 0.0
     for L in LOOKBACKS:
-        mm_measures = core.compute_trailing_median_mad_deviation_measures(log_price, int(L))
+        dd_measures = core.compute_trailing_peak_drawdown_measures(log_price, int(L))
         for m in MEASURES:
-            s_bar = mm_measures[m]
+            s_bar = dd_measures[m]
             for i, s in enumerate(symbols):
                 k = f"{m}_L{L}"
                 ref_arr = s_bar[i]
@@ -204,14 +205,14 @@ def load_panel():
                 finite = np.isfinite(arr)
                 if finite.any():
                     if not _feat_close(arr, ref_arr):
-                        raise SystemExit(f"FATAL: C119 {s}:{k} measure recompute mismatch")
+                        raise SystemExit(f"FATAL: C120 {s}:{k} measure recompute mismatch")
                     max_feat_diff = max(max_feat_diff,
                                         float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
                 if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
-                    raise SystemExit(f"FATAL: C119 {s}:{k} NaN pattern mismatch vs recompute")
-    print(f"[C119] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
+                    raise SystemExit(f"FATAL: C120 {s}:{k} NaN pattern mismatch vs recompute")
+    print(f"[C120] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
           f"{meta['grid_start_utc']} .. {meta['grid_end_utc']}", flush=True)
-    print(f"[C119] verified log_return/trailing median/MAD deviation recompute "
+    print(f"[C120] verified log_return/trailing peak-drawdown recompute "
           f"(max diffs {lr_diff:.2e}/{max_feat_diff:.2e})", flush=True)
     return meta, symbols, log_return, log_price, feats
 
@@ -230,7 +231,7 @@ def _oir_z_from_s(s: np.ndarray) -> np.ndarray:
 
 def build_real_scores(feats: dict) -> dict:
     """{(signal, L): (rank_z panel, oir_z series)} for the 4 real trailing
-    median/MAD deviation measures x 6 lookbacks, from the stored panels."""
+    peak-drawdown measures x 6 lookbacks, from the stored panels."""
     scores: dict = {}
     for m in MEASURES:
         for L in LOOKBACKS:
@@ -239,28 +240,28 @@ def build_real_scores(feats: dict) -> dict:
             rank_z = _score_panel(s)
             oir_z = _oir_z_from_s(s)
             scores[(f"{m}_dev", int(L))] = {"rank_z": rank_z, "oir_z": oir_z}
-    print(f"[C119] built {len(scores)} real DEV score panels", flush=True)
+    print(f"[C120] built {len(scores)} real DEV score panels", flush=True)
     return scores
 
 
 def build_placebo_scores(log_return: np.ndarray, log_price: np.ndarray,
                          index_ms: np.ndarray) -> dict:
-    """Per-asset iid-permuted-placebo trailing median/MAD deviation scores
+    """Per-asset iid-permuted-placebo trailing peak-drawdown scores
     (24 panels), computed from an iid-permuted raw log-price matrix (seed
-    20261743, per-asset offsets): all four measures are functions of p, so
+    20261744, per-asset offsets): all four measures are functions of p, so
     the placebo price path preserves the price marginal while destroying
-    serial / median-mad structure."""
+    serial / peak-drawdown structure."""
     plp = core._iid_permuted_matrix(log_price, PLACEBO_SEED)
     out: dict = {}
     for L in LOOKBACKS:
-        pl_measures = core.compute_trailing_median_mad_deviation_measures(plp, int(L))
+        pl_measures = core.compute_trailing_peak_drawdown_measures(plp, int(L))
         for m in MEASURES:
             s_bar = pl_measures[m]
             rank_z = core._cross_sectional_rank_z(s_bar)
             oir_z = _oir_z_from_s(s_bar)
             out[(f"{m}_placebo", int(L))] = {"rank_z": rank_z, "oir_z": oir_z}
-        print(f"[C119] built placebo scores L={L} ({len(out)}/24)", flush=True)
-    print(f"[C119] built {len(out)} placebo score panels", flush=True)
+        print(f"[C120] built placebo scores L={L} ({len(out)}/24)", flush=True)
+    print(f"[C120] built {len(out)} placebo score panels", flush=True)
     return out
 
 
@@ -297,8 +298,8 @@ def get_gross_turn(scores: dict, log_ret: np.ndarray, frac: float, signal: str,
 # -------------------------------------------------------------------- runner
 def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     if max_bars or no_write:
-        out_metrics = Path("/tmp/c119_test_metrics.npz")
-        out_reports = Path("/tmp/c119_test_reports")
+        out_metrics = Path("/tmp/c120_test_metrics.npz")
+        out_reports = Path("/tmp/c120_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
     else:
         out_metrics = METRICS_CACHE
@@ -321,7 +322,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     bh = core.bh_bar(log_ret)
     bh_total = np.nansum(log_ret, axis=1)
     bh_mean = float(np.mean(bh_total))
-    print(f"[C119] n_assets={n_assets} n_bars={n_bars} WF_splits={len(splits)} "
+    print(f"[C120] n_assets={n_assets} n_bars={n_bars} WF_splits={len(splits)} "
           f"trials={N_TRIALS}", flush=True)
 
     gross_cache: dict = {}
@@ -547,21 +548,21 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     )
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    family_slug = DST.replace("campaign119_", "").replace("_5m", "")
+    family_slug = DST.replace("campaign120_", "").replace("_5m", "")
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 119, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
+            "campaign": 120, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
             "n_dev_signals": len(REAL_SIGNALS), "n_placebo_signals": len(PLACEBO_SIGNALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None
                            for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 119, "family": FAMILY, "ts": ts,
+            "campaign": 120, "family": FAMILY, "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 119, "family": FAMILY, "ts": ts,
+            "campaign": 120, "family": FAMILY, "ts": ts,
             "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
             "n_survive_both": n_survive_both,
             "dominant_signal": dominant_sig, "dominant_share": float(dominant_share),
@@ -576,12 +577,12 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices": aggregate_slices,
         }),
         ("verdict", {
-            "campaign": 119, "family": FAMILY, "ts": ts, "verdict": verdict,
+            "campaign": 120, "family": FAMILY, "ts": ts, "verdict": verdict,
             "oos_edge_proven": bool(oos_edge_proven),
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 119, "family": FAMILY, "ts": ts,
+            "campaign": 120, "family": FAMILY, "ts": ts,
             "holm": n_survive_holm, "bh": n_survive_bh, "both": n_survive_both,
             "stability_pass": stability_pass, "mde_pass": mde_pass,
             "attribution_ok": attribution_ok, "exposure": bool(any_exposure),
@@ -592,20 +593,20 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         }),
     ]
     for name, data in reports_to_write:
-        (out_reports / f"campaign119_{family_slug}_{name}_{ts}.json").write_text(
+        (out_reports / f"campaign120_{family_slug}_{name}_{ts}.json").write_text(
             json.dumps(data, indent=2, default=core.jdefault) + "\n")
 
     artifact = {
-        "campaign": 119,
+        "campaign": 120,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Close-Only Cross-Sectional Close-Price Trailing Median/MAD Deviation "
-                      "Rank Shock Mean Reversion (per-bar causal trailing median med and MAD "
-                      "over [t-L+1,t] of log price p=log(close); dev_raw=(p-med)/(mad+eps); "
-                      "four measures medmad_dev_raw/dev_z/dev_abs/dev_rel; rank_z; "
+        "hypothesis": "Close-Only Cross-Sectional Close-Price Trailing Peak-Drawdown "
+                      "Rank Shock Mean Reversion (per-bar causal trailing peak pk=max(p[t-L+1:t+1]) "
+                      "and drawdown dd=pk-p>=0 of log price p=log(close); four measures "
+                      "dd_raw/dd_z/dd_volnorm/dd_rel; rank_z; "
                       "D=top-bottom tercile spread; oir_z=trailing z; fade short-top/"
                       "long-bottom when oir_z>=ENTRY_Z, flip when <=-ENTRY_Z) Mean Reversion",
         "family": FAMILY,
-        "tool": "scripts/run_c119_trailing_median_mad_deviation_xsec_oos.py",
+        "tool": "scripts/run_c120_trailing_peak_drawdown_xsec_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -627,8 +628,8 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C95": "raw returns signed fourth-moment kurtosis asymmetry",
             "C96": "raw returns signed fractional-moment asymmetry p=1.5",
             "C97": "raw returns signed fractional-moment asymmetry p=0.5",
-            "C98": "cross-sectional median/MAD deviation of RAW RETURNS (C119 uses "
-                   "median/MAD of the close log-price LEVEL, not returns)",
+            "C98": "cross-sectional median/MAD deviation of RAW RETURNS (C120 uses "
+                   "peak-drawdown of the close log-price LEVEL, not returns)",
             "C99": "raw returns covariance-eigenvalue dominant-mode loading extremity",
             "C100": "raw returns turning-point / constant-sign run-length extremity",
             "C101": "raw returns SIGN-CONDITIONED autocorrelation conditioned on the CURRENT bar's sign s_u",
@@ -649,56 +650,59 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C116": "close-only cross-sectional close-price expanding-median trend-deviation rank shock MR (p=log(close), causal expanding median m[t]=median(p[0..t]), dev=p-m; expmed_dev_raw/expmed_dev_z/expmed_dev_abs/expmed_dev_rel; rank_z; D=top-bottom tercile spread; oir_z trailing z; fade/flip tercile)",
             "C117": "close-only cross-sectional close-price rolling range-position rank shock MR (p=log(close), rolling hi/lo over [t-L+1,t], rng=hi-lo+eps, pos=(p-lo)/rng in [0,1]; pos_level/pos_dev/pos_hi/pos_lo)",
             "C118": "close-only cross-sectional close-price rolling range-volatility rank shock MR (p=log(close), rolling hi/lo over [t-L+1,t], rng=hi-lo+eps, sigma=trailing std of r over L, rv=rng/(sigma+eps); rv_raw/rv_dev/rv_log/rv_z)",
+            "C119": "close-price trailing median/MAD deviation of the close log-price LEVEL (dev_raw=(p-med)/(mad+eps)) -- C120 uses trailing PEAK-DRAWDOWN dd=pk-p, NOT median/MAD deviation",
             "legacy_c109": "CUSUM/statistic-change drift rank shock MR (not used)",
             "legacy_c110": "beta-neutral market-model residual rank shock MR (not used)",
             "legacy_c111": "OHLC range-vol deviation / quote-volume SVD entropy (campaign290_ohlcv.pkl, not used)",
             "legacy_c112": "Volume Fisher Information shock MR on data/cache/volume_1h_full.pkl (not used)",
             "legacy_c117": "return-volume divergence (not used)",
             "legacy_c118": "candlestick wick/body asymmetry OHLC (not used)",
-            "note": "C119 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional close-price "
-                    "trailing MEDIAN/MAD deviation rank shock mean reversion: p=log(close), "
-                    "trailing median med and MAD over [t-L+1,t], dev_raw=(p-med)/(mad+eps); "
-                    "four measures medmad_dev_raw=dev_raw, medmad_dev_z=trailing z of dev_raw "
-                    "over L, medmad_dev_abs=|dev_raw|, medmad_dev_rel=dev_raw/(trailing mean "
-                    "of |dev_raw| over L+eps); rank_z; D=top-bottom tercile spread FRAC=1/3; "
+            "note": "C120 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional close-price "
+                    "trailing PEAK-DRAWDOWN rank shock mean reversion: p=log(close), "
+                    "trailing window peak pk=max(p[t-L+1:t+1]) and drawdown dd=pk-p>=0; "
+                    "four measures dd_raw=dd, dd_z=trailing z of dd over L (zero-var->0), "
+                    "dd_volnorm=dd/(trailing std of dd over L+eps), dd_rel=dd/(trailing mean "
+                    "of dd over L+eps); rank_z; D=top-bottom tercile spread FRAC=1/3; "
                     "oir_z=trailing z ZLB=2016; fade short-top/long-bottom when "
                     "oir_z>=ENTRY_Z=1.0, flip when <=-ENTRY_Z, else flat; "
                     "score=gate_strength*sign*rank_z, gate_strength=max(|oir_z|-ENTRY_Z,0), "
                     "sign=-1 on +gate/+1 on -gate; dollar-neutral relative-value "
                     "perp PnL, costs on turnover, positions shifted t->t+1; 2592 "
-                    "configs; distinct from C118 (rolling range-volatility), "
-                    "C117 (rolling range-position), C116 (expanding-median trend deviation), "
-                    "C115 (drawdown depth), C114 (trailing-linear-trend deviation), "
-                    "C113 (trailing-mean spread momentum-decay), C112 (trailing-MEAN level "
-                    "reversion p-ma(L) -- C119 uses trailing MEDIAN/MAD robust location-scale), "
-                    "C111 (first-moment gain/loss asymmetry), C109 (per-bar realized-vol "
-                    "dispersion), C110 (multi-horizon variance-ratio), C108 (session boundary), "
-                    "C107 (magnitude-conditioned sign-reversal asymmetry), C93-C97 (own-return "
-                    "moments), C98 (median/MAD deviation of RETURNS -- C119 uses close "
-                    "log-price LEVEL median/MAD), legacy CUSUM/CUSUM-drift, legacy "
-                    "market-model/beta-neutral residual, legacy_c112 Volume Fisher Info, "
-                    "legacy_c118 candlestick wick/body OHLC, legacy_c117 return-volume "
-                    "divergence, and all C119-C450 close-only legacy lineages.",
+                    "configs; distinct from C119 (trailing median/MAD deviation), "
+                    "C118 (rolling range-volatility), C117 (rolling range-position), "
+                    "C116 (expanding-median trend deviation), C115 (drawdown depth -- "
+                    "C120 uses trailing L-window peak, not global running peak), "
+                    "C114 (trailing-linear-trend deviation), C113 (trailing-mean spread), "
+                    "C112 (trailing-MEAN level reversion p-ma(L)), C111 (first-moment "
+                    "gain/loss asymmetry), C109 (per-bar realized-vol dispersion), "
+                    "C110 (multi-horizon variance-ratio), C108 (session boundary), "
+                    "C107 (magnitude-conditioned sign-reversal asymmetry), C93-C97 "
+                    "(own-return moments), C98 (median/MAD deviation of RETURNS -- "
+                    "C120 uses close log-price LEVEL peak-drawdown), legacy CUSUM/"
+                    "CUSUM-drift, legacy market-model/beta-neutral residual, "
+                    "legacy_c112 Volume Fisher Info, legacy_c118 candlestick wick/body "
+                    "OHLC, legacy_c117 return-volume divergence, and all C120-C450 "
+                    "close-only legacy lineages.",
         },
-        "measure_identity": ("medmad_dev_raw/dev_z/dev_abs/dev_rel are four distinct "
-                             "close-price trailing median/MAD deviation normalizations "
-                             "(p=log(close), trailing median med and MAD over [t-L+1,t], "
-                             "dev_raw=(p-med)/(mad+eps)); none is a trailing-MEAN level "
-                             "reversion p-ma(L) (C112), a rolling range-position "
-                             "(C117), a rolling range-volatility (C118), an expanding-"
-                             "median trend deviation (C116), a drawdown depth (C115), a "
-                             "trailing-linear-trend deviation (C114), a trailing-mean "
-                             "spread (C113), a first-moment gain/loss asymmetry of "
-                             "returns (C111), an own-return moment (C93-C97), a "
-                             "median/MAD deviation of RETURNS (C98), a sign-transition "
-                             "share (C106), a magnitude-conditioned sign-reversal "
-                             "probability (C107), a session-boundary overnight/intraday "
-                             "divergence (C108), a per-bar realized-volatility "
-                             "dispersion (C109), a multi-horizon variance-ratio (C110), "
-                             "a CUSUM/statistic-change drift (legacy_c109), a beta-"
-                             "neutral market-model residual (legacy_c110), a Volume "
-                             "Fisher Information measure (legacy_c112), or an OHLC/"
-                             "volume-based measure"),
+        "measure_identity": ("dd_raw/dd_z/dd_volnorm/dd_rel are four distinct "
+                             "close-price trailing peak-drawdown normalizations "
+                             "(p=log(close), trailing window peak pk=max(p[t-L+1:t+1]), "
+                             "dd=pk-p>=0); none is a trailing-MEAN level reversion "
+                             "p-ma(L) (C112), a rolling range-position (C117), a rolling "
+                             "range-volatility (C118), an expanding-median trend deviation "
+                             "(C116), a drawdown depth (C115), a trailing-linear-trend "
+                             "deviation (C114), a trailing-mean spread (C113), a "
+                             "first-moment gain/loss asymmetry of returns (C111), an "
+                             "own-return moment (C93-C97), a median/MAD deviation of "
+                             "RETURNS (C98), a sign-transition share (C106), a "
+                             "magnitude-conditioned sign-reversal probability (C107), "
+                             "a session-boundary overnight/intraday divergence (C108), "
+                             "a per-bar realized-volatility dispersion (C109), a "
+                             "multi-horizon variance-ratio (C110), a trailing median/"
+                             "MAD deviation (C119), a CUSUM/statistic-change drift "
+                             "(legacy_c109), a beta-neutral market-model residual "
+                             "(legacy_c110), a Volume Fisher Information measure "
+                             "(legacy_c112), or an OHLC/volume-based measure"),
         "data": {
             "assets": list(symbols),
             "n_assets": int(n_assets),
@@ -721,7 +725,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         "verdict": verdict,
         "metrics_sha256": core.sha256_file(out_metrics),
     }
-    artifact_path = out_reports / f"real_close_only_cross_sectional_close_price_trailing_median_mad_deviation_rank_shock_mean_reversion_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_close_only_cross_sectional_close_price_trailing_peak_drawdown_rank_shock_mean_reversion_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=core.jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -729,7 +733,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         artifact_rel = str(artifact_path)
 
     summary = {
-        "campaign": 119,
+        "campaign": 120,
         "family": FAMILY,
         "ts": ts,
         "verdict": verdict,
@@ -761,7 +765,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     }
     print(json.dumps(summary, indent=2, default=core.jdefault))
     if no_write:
-        print("[C119] WARNING: --no-write used; this is a test-only in-memory run and "
+        print("[C120] WARNING: --no-write used; this is a test-only in-memory run and "
               "is NOT the full literal 2592-config evidence sweep.", file=sys.stderr)
     return summary
 
@@ -770,13 +774,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--workers", type=int, default=4, help="workers (kept for interface parity)")
     ap.add_argument("--max-bars", type=int, default=0,
-                    help="TEST ONLY: truncate bars; the recorded C119 sweep must use 0")
+                    help="TEST ONLY: truncate bars; the recorded C120 sweep must use 0")
     ap.add_argument("--no-write", action="store_true",
-                    help="TEST ONLY: in-memory, no reports; the recorded C119 sweep must not use it")
+                    help="TEST ONLY: in-memory, no reports; the recorded C120 sweep must not use it")
     args = ap.parse_args(argv)
     if args.max_bars or args.no_write:
-        print("[C119] WARNING: test-only flags detected; this is NOT the full literal "
-              "2592-config costed OOS sweep and must not be recorded as C119 evidence.",
+        print("[C120] WARNING: test-only flags detected; this is NOT the full literal "
+              "2592-config costed OOS sweep and must not be recorded as C120 evidence.",
               file=sys.stderr)
     run(n_workers=args.workers, max_bars=args.max_bars, no_write=args.no_write)
     return 0
