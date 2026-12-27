@@ -95,7 +95,7 @@ import pandas as pd
 from scipy import stats
 
 # ---- pre-registered grid ------------------------------------------------
-MEASURES = ("qr90_10", "qr95_05", "qr_log_90_10", "qr_log_95_05")
+MEASURES = ("ac1", "ac2", "ac1_abs", "ac1_sq")
 LOOKBACKS = (60, 120, 240, 480, 960, 1920)
 SIGNALS = tuple(f"{m}_{kind}" for m in MEASURES for kind in ("dev", "placebo"))
 REAL_SIGNALS = tuple(f"{m}_dev" for m in MEASURES)
