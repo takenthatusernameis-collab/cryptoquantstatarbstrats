@@ -16693,13 +16693,92 @@ c128_shard_sha256:
 c128_next_action: 'C128 FULL 2592-CONFIG COSTED OOS SWEEP COMPLETE 2026-12-27T19:08:29Z; verdict=RETRACTED, edge_proven=false, binding=cost_slices (all_cost_slices_positive=false, beats_bh_rule=false), dominant rnk_ac1_sq_dev L960 H12 fee4bps slip0 maker_blend sharpe -0.37128448514782264 pnl -3.136331229308976 5/8 windows; 0/0/0 Holm+BH/both; multiple_testing binding. SHAs recorded (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards/meta/prov/manifest). latest_campaign_done:C128 next_campaign:C129 oos_edge_proven:false active_campaign:C129. AGENTS.md refreshed. Next agentic session: no C128 re-run (frozen COMPLETE_FORMAL_NEGATIVE). C129 must be pre-specified as a genuinely distinct price-only close-only family (distinct from C128 and all C1-C127/legacy lineages) BEFORE any OOS result; then build/preflight/selftest/FULL literal 2592-config sweep and fail-closed record; never substitute or tune before the full sweep.'
 c128_session_update: 'C128 COMPLETE_FORMAL_NEGATIVE/RETRACTED. Five-file toolset py_compile OK; panel BUILT (float32-consistent, hardened content verifier) 10x315648 real_data_only=true fabricated_data=false, total 272500086 bytes; preflight ready:true blocked_reasons=[]; selftest 108/108 PASSED. Full literal 2592-config costed OOS sweep DONE 2026-12-27T19:08:29Z as a single clean run (ts 20261227T190829Z; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep). Fail-closed rule: oos_edge_proven=false -> RETRACTED. dominant rnk_ac1_sq_dev L960 H12 fee4bps slip0 maker_blend sharpe -0.37128448514782264 pnl_total -3.136331229308976 5/8 windows; any_exposure=true; all_cost_slices_positive=false; beats_bh_rule=false; binding=cost_slices; multiple_testing=multiple_testing; 0/0/0 Holm+BH/both; stability/mde/attribution false. SHAs + finished_at_utc/verified_at_utc recorded. state.yaml pointers: latest_campaign_done:C128 next_campaign:C129 oos_edge_proven:false active_campaign:C129. C128 frozen; do NOT re-run.'
 
+# ---- C129 (cross-asset correlation-regime shock mean reversion) ----
+c129_campaign: 129
+c129_family: price_only_close_only_cross_sectional_close_price_cross_asset_correlation_regime_shock_mean_reversion
+c129_pre_specified_at_utc: '2026-12-27T19:15:39Z'
+c129_pre_spec: 'NEW price-only close-only cross-sectional family, genuinely distinct from C128 (close-price RETURN RANK autocorrelation shock MR), C127 (cardinal return autocorrelation shock MR), C126 (linear-trend detrended LEVEL residual autocorrelation MR), C125 (close-price LEVEL rank autocorrelation MR), C124 (close-price LEVEL autocorrelation MR), C123 (close-price quantile-ratio extremity), C122 (close-log-price LEVEL iqr/cv/skew/kurt), C121 (close-log-price DRIFT T-STATISTIC), C120/C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, entropy C51-C59/C90-C94, fractal/Hurst/DFA C59-C69, and all legacy lineages (legacy_c118/c117/c112, legacy CUSUM/market-model residual, legacy_c122 RDS, legacy_c123 renewal-rate, legacy_c127 OBV divergence, legacy_c126 sign-streak, legacy_c128 kyle price impact 10x26208 OHLCV, and all C121-C450 legacy lineages). Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). Mechanic: per asset i and bar t, the causal trailing window [t-L+1,t] of log returns r_i[t]=log(close_i[t]/close_i[t-1]) with r_i[0]=0 yields Pearson correlations of r_i with each other asset j; four per-asset measures xcorr_mean_L (mean over j!=i), xcorr_min_L (min), xcorr_std_L (population std), xcorr_absmean_L (mean |corr|); NaN for t<L-1, finite (possibly 0.0) for t>=L-1; degenerate zero-variance window -> 0.0. Per bar cross-sectional z of each measure across 10 assets; D=mean(top FRAC=1/3 tercile)-mean(bottom tercile); ac_z=causal trailing z of D over ZLB=2016 bars; fade short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip when <=-ENTRY_Z, else flat; per-asset score s_i=gate_strength*sign*z_i with gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate. Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261751, per-asset offsets), recompute r and all four correlation measures from the permuted price path. Rebalanced every H bars, positions shifted t->t+1, single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Pre-registered grid exactly 2592 configs: 4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261751. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).'
+c129_panel: data/cache/campaign129_price_only_close_only_cross_sectional_close_price_cross_asset_correlation_regime_shock_mean_reversion_5m/
+c129_panel_total_bytes: 292828185
+c129_panel_max_shard_bytes: 29929750
+c129_panel_status: BUILT
+c129_panel_expected: data/cache/campaign129_price_only_close_only_cross_sectional_close_price_cross_asset_correlation_regime_shock_mean_reversion_5m/
+c129_real_data_only: true
+c129_fabricated_data: false
+c129_shard_bytes:
+  ADAUSDT: 28472907
+  AVAXUSDT: 29473471
+  BNBUSDT: 29664237
+  BTCUSDT: 29929750
+  DOGEUSDT: 29174743
+  DOTUSDT: 28435989
+  ETHUSDT: 29861023
+  LINKUSDT: 29133780
+  SOLUSDT: 29625412
+  XRPUSDT: 29056873
+c129_shard_sha256:
+  ADAUSDT: f24d49117e0298ae4e17e2b6cd703c166ba2cc28ea44e5573cf2e6f6b00c232e
+  AVAXUSDT: deb6965160e0b82f6fd70e4fc3b3589dbadb6f04a9381760f3ef7272dda3c14f
+  BNBUSDT: 9e332626c922e0ff755313586b3daa584934026e58cd0993e9e70b1e7179f181
+  BTCUSDT: 60a1efd58315c257ea48b5e9c5e98cd701397ea93e8836079ed802df87322396
+  DOGEUSDT: c255a97c10be1f5b65eb95e7383240451efadc5d1ab11dc057d0d3a4fe68cc83
+  DOTUSDT: b5516b89832c635c2afcca0d6e44e705417c867c74f6cd38a70308e9a7685a6f
+  ETHUSDT: 7a3ae45692270806a4df29cb721a3b3d24987213a218524e4a81e7b3d1c040d5
+  LINKUSDT: 28bffe23ba6dc99bc553b320960049ff1559ec7a7e3c5cc3f9b2fde3b7169a27
+  SOLUSDT: 7df5b8bff1e9b5f4cbb6cfdeffdfef922f47dcec195f023f702ed8354809ed3a
+  XRPUSDT: 42862d83ffcc3d9c18ae657a1d88be910723553a674f4d167059a08ff9f050de
+c129_meta_sha256: 206bcd062e4c897ac1b21b6ea835c8ef6ae00150d5d29b3ba156d05ee287e666
+c129_provenance_sha256: 0ae8901489bcd1e3e1e9e446aa4441f61b7cbbd20262752ed4c5ebcdb97625b6
+c129_manifest_sha256: d22d6dfd9115ba0671a328dbe7d5ed2729ed5b0968cecd3e2075cceb91603500
+c129_build_script: scripts/build_c129_price_only_close_only_cross_sectional_close_price_cross_asset_correlation_regime_shock_mean_reversion_features.py
+c129_build_script_sha256: ad5d5956bae704743d5d9c313f31d42d77756fd1037ee336a95b3aa94aeef205
+c129_core_script: scripts/c129_price_only_close_only_cross_sectional_close_price_cross_asset_correlation_regime_shock_mean_reversion_core.py
+c129_core_script_sha256: b7eebf0e358c092eeff00b9a3eae04c63728d7f7f60e606aed3361a2e73efc88
+c129_runner_sha256: c9ab5774f799827fe2e2453bd0a44cc2285b27292edf129448e97653734ad55b
+c129_selftest_script: scripts/selftest_c129.py
+c129_selftest_script_sha256: c111235218a232622b9fe440034e167f60dbe072028be905892110c449ed6e9b
+c129_preflight_script: scripts/preflight_c129.py
+c129_preflight_script_sha256: ce39ef849d533104237793cbfd18ddfcdd06edde488f2926d3fe1c3af4276ea3
+c129_selftest_result: 89/89 PASSED
+c129_preflight_result: ready:true blocked_reasons=[]
+c129_n_trials: 2592
+c129_binding_constraint: cost_slices
+c129_multiple_testing_binding: multiple_testing
+c129_n_survive_holm: 0
+c129_n_survive_bh: 0
+c129_n_survive_both: 0
+c129_stability_pass: false
+c129_mde_pass: false
+c129_attribution_ok: false
+c129_any_exposure: true
+c129_all_costs_positive: false
+c129_beats_bh_rule: false
+c129_dominant_signal: xcorr_mean_dev
+c129_dominant_config: 'xcorr_mean_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.15507300316568629 pnl_total 2.478608305347475 n_windows_beating_bh 5/8'
+c129_cost_slices: '{0,5,10,20,40}bps'
+c129_sweep_status: COMPLETE_FULL_2592_CONFIG
+c129_sweep_note: 'COMPLETE full literal 2592-config costed OOS sweep ts 20261227T191835Z, single coherent report set; WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261751; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before the full sweep. Deterministic repeated concurrent duplicate invocations produced identical metrics SHA c5dd9dbd... and artifact SHA 7d58ee25... and one coherent report set. Fail-closed rule applied: oos_edge_proven=false (any_exposure=true but all_cost_slices_positive=false and beats_bh_rule=false). verdict=RETRACTED, binding=cost_slices, multiple_testing=multiple_testing, 0/0/0 Holm+BH/both, dominant_share=-1.9260322470183044, stability/mde/attribution false.'
+c129_sweep_finished_at_utc: '2026-12-27T19:18:35Z'
+c129_verified_at_utc: '2026-12-27T19:19:00Z'
+c129_metrics_sha256: c5dd9dbd76af41b3486c2699b65f9968117065fee9528a97f7ec5f38717147f1
+c129_metrics_path: data/cache/campaign129_price_only_close_only_cross_sectional_close_price_cross_asset_correlation_regime_shock_mean_reversion_metrics.npz
+c129_artifact: reports/real_close_only_cross_sectional_close_price_cross_asset_correlation_regime_shock_mean_reversion_mr_costed_oos_20261227T191835Z.json
+c129_artifact_sha256: 7d58ee25953468d1625d69817ac6038ec8f341214938467633f2e7e55a3d411c
+c129_report_oos_sweep_sha256: 787d9f50b819b3e5b0fac022467f4654f96879dc73df7c5236de2c601e3d4e5b
+c129_report_tradable_edge_registry_sha256: b6f9125b07bbcd96067617b23f5ed7ac8c7b8be0315df8e2eb914ca5332e85c3
+c129_report_summary_sha256: 27b5ba2dc7f1510dde839e25c711c93856516e467b9e053eb4dff7fe9eff1c75
+c129_report_verdict_sha256: 72350a43caf821d3c7516d15ee1891241e7ec04765a99aa18d4ad4923bcc04ca
+c129_report_binding_constraint_sha256: 1284fafe77577ff50708335e11df25bd74b053ee506c3e94672d175018b972e2
+c129_next_action: 'C129 COMPLETE_FORMAL_NEGATIVE/RETRACTED (FULL literal 2592-config costed OOS sweep DONE 2026-12-27T19:18:35Z, ts 20261227T191835Z; edge_proven=false; binding=cost_slices; 0/0/0 Holm+BH/both; dominant xcorr_mean_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.15507300316568629 pnl 2.478608305347475 5/8 windows; panel 10x315648 real_data_only=true fabricated_data=false, total 292828185 bytes, max shard 29929750; preflight ready:true; selftest 89/89 PASSED; SHAs recorded). C129 FROZEN - do NOT re-run. Next agentic session: C130 must be pre-specified as a genuinely distinct price-only close-only family BEFORE any OOS result; build/preflight/selftest/FULL literal 2592-config sweep; never substitute or tune before the full sweep.'
+c129_session_update: 'C129 COMPLETE_FORMAL_NEGATIVE/RETRACTED. Pre-specified 2026-12-27T19:15:39Z as a NEW price-only close-only cross-sectional cross-asset correlation-regime shock mean reversion family (4 correlation measures x dev/placebo x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592). Panel BUILT 10x315648 real_data_only=true fabricated_data=false, total 292828185 bytes, max shard 29929750 (rebuilt with clean meta/prov text). preflight ready:true blocked_reasons=[]; selftest 89/89 PASSED. FULL literal 2592-config costed OOS sweep DONE 2026-12-27T19:18:35Z (ts 20261227T191835Z) as a single coherent report set (NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before the full sweep). Fail-closed: oos_edge_proven=false -> RETRACTED. dominant xcorr_mean_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.15507300316568629 pnl_total 2.478608305347475 5/8 windows; any_exposure=true; all_cost_slices_positive=false; beats_bh_rule=false; binding=cost_slices; multiple_testing=multiple_testing; 0/0/0 Holm+BH/both; stability/mde/attribution false. SHAs + finished_at_utc/verified_at_utc recorded. C129 frozen; do NOT re-run. Next: C130.'
+
 # ---- FINAL POINTERS (last-duplicate-wins) ----
-latest_campaign_done: C128
-next_campaign: C129
-active_campaign: C129
+latest_campaign_done: C129
+next_campaign: C130
+active_campaign: C130
 oos_edge_proven: false
-updated_at_utc: '20261227T190910Z'
-handoff_refreshed_at_utc: '2026-12-27T19:09:10Z'
+updated_at_utc: '20261227T191900Z'
+handoff_refreshed_at_utc: '2026-12-27T19:19:00Z'
 queued_next_campaign: null
 bottlenecks_removed: true
-current_scope_note: 'C128 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592-config costed OOS sweep DONE 2026-12-27T19:08:29Z, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both; panel rebuilt float32-consistent and hardened). No C128 re-run. C128 frozen. C129 next: pre-specify a genuinely distinct price-only close-only family on campaign70 10x315648 perp_close BEFORE any OOS result; build/preflight/selftest/FULL 2592-config sweep; never substitute/tune before the full sweep. bottlenecks_removed=true.'
+current_scope_note: 'C129 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592-config costed OOS sweep DONE 2026-12-27T19:18:35Z, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both; panel 10x315648 real_data_only=true fabricated_data=false, total 292828185 bytes, max shard 29929750; preflight ready:true; selftest 89/89 PASSED; SHAs recorded). No C129 re-run. C129 frozen. C130 next: pre-specify a genuinely distinct price-only close-only family on campaign70 10x315648 perp_close BEFORE any OOS result; build/preflight/selftest/FULL 2592-config sweep; never substitute/tune before the full sweep. bottlenecks_removed=true.'
