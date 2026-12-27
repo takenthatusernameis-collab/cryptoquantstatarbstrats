@@ -118,11 +118,16 @@ FORBIDDEN_MARKERS = (
     "c125_close_price_level", "cross_sectional_rank", "rank_ac1",
     "rank_ac2", "rank_ac1_abs", "rank_ac1_sq", "1=cheapest", "10=richest",
     # C124 lineage (within-asset demeaned LEVEL autocorrelation) -- C126 uses
-    # OLS linear-trend detrended residual PATH autocorrelation.
-    "level_autocorrelation", "close_price_level_autocorrelation",
+    # OLS linear-trend detrended residual PATH autocorrelation.  NOTE: bare
+    # "level_autocorrelation" is deliberately NOT a forbidden marker because
+    # C126's own required family name (linear_trend_detrended_level_autocorrelation)
+    # legitimately contains it; C124 is still rejected by the more specific
+    # close_price_level_autocorrelation / c124_ / campaign124_ / build_c124_
+    # markers plus oir_z / level_autocorr.
+    "close_price_level_autocorrelation",
     "compute_autocorrelation_measures", "autocorrelation_measures",
     "c124_", "campaign124_", "build_c124_", "c124_close_price_level",
-    "oir_z", "level_autocorr",
+    "oir_z",
     # legacy / prior close-only families C93-C123 + C137
     "legacy_c100", "run_c100_turning_point_rate_shock", "campaign290_ohlcv",
     "campaign98_raw_return_median_deviation", "campaign97_signed_fractional_moment",
@@ -134,9 +139,16 @@ FORBIDDEN_MARKERS = (
     "legacy_c118", "legacy_c122", "legacy_c123", "legacy_c126",
     "volume_fisher", "cusum", "market_model", "beta-neutral", "ohlc",
     "wick", "body", "renewal", "range-distribution",
-    # C126 must not reference OHLC/volume/beta/residual/session inputs
-    "open_price", "high_price", "low_price", "volume", "quote_volume",
-    "funding", "beta", "residual", "session",
+    # C126 must not reference OHLC/volume/beta/residual/session inputs as
+    # positive features.  NOTE: bare volume/funding/beta/residual/session are
+    # deliberately NOT forbidden markers because C126's required metadata
+    # documents these as ABSENCES ("price-only", "volume-free", "no beta",
+    # "no residual", "no session", funding_source=not_applicable) and defines
+    # the OLS residual e=p-(a+b*x) -- all required by the pre-spec.  The
+    # lineages that USE these inputs are still rejected by their family-specific
+    # markers (volume_fisher, quote_volume, beta-neutral, market_model, cusum,
+    # ohlc, open/high/low_price, legacy_c*, campaign*).
+    "open_price", "high_price", "low_price", "quote_volume",
 )
 REQUIRED_SCRIPTS = (
     "build_c126_linear_trend_detrended_level_autocorrelation_features.py",

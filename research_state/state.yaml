@@ -16369,24 +16369,45 @@ latest_campaign_done: C125
 next_campaign: C126
 active_campaign: C126
 oos_edge_proven: false
-updated_at_utc: '20261227T131200Z'
-handoff_refreshed_at_utc: '2026-12-27T13:12:00Z'
+updated_at_utc: '20261227T141202Z'
+handoff_refreshed_at_utc: '2026-12-27T14:12:02Z'
 
 # ---- C126 PRE-SPECIFICATION (NEW campaign; pre-stated BEFORE any OOS; NOT legacy_c126 sign streak) ----
-c126_status: NOT_STARTED_PRE_SPECIFIED
+c126_status: TOOLSET_WRITTEN_PANEL_BUILT_PREFLIGHT_READY_SELFTEST_PASS_SWEEP_PENDING
 c126_pre_specified: true
 c126_pre_specified_at_utc: '2026-12-27T13:12:00Z'
 c126_family: price_only_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion
-c126_mechanic: 'Per asset i/bar t, p=log(close); causal trailing window [t-L+1,t], x_j=j (0..L-1), OLS p=a+b*x, residual e=p-(a+b*j); ltd_ac1=lag1 autocorr(e), ltd_ac2=lag2 autocorr(e), ltd_ac1_abs=lag1 autocorr(|e|), ltd_ac1_sq=lag1 autocorr(e^2); NaN t<L-1, finite t>=L-1, degenerate -> 0.0, no interior/gap NaN. Four measures x {dev,placebo} x 6 L {60,120,240,480,960,1920} x 3 H {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261749 (per-asset iid permutation of finite p, recompute OLS detrend + measures); 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Fade when ac_z>=1.0, flip when <=-1.0, else flat; score=gate_strength*sign*rank_z; gate_strength=max(|ac_z|-1.0,0). Panel: campaign70_tailrisk_5m perp_close/log_price 10x315648; derived panel data/cache/campaign126_price_only_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion_5m/ (not yet built). real_data_only=true fabricated_data=false.'
+c126_mechanic: 'Per asset i/bar t, p=log(close); causal trailing window [t-L+1,t], x_j=j (0..L-1), OLS p=a+b*x, residual e=p-(a+b*j); ltd_ac1=lag1 autocorr(e), ltd_ac2=lag2 autocorr(e), ltd_ac1_abs=lag1 autocorr(|e|), ltd_ac1_sq=lag1 autocorr(e^2); NaN t<L-1, finite t>=L-1, degenerate -> 0.0, no interior/gap NaN. Four measures x {dev,placebo} x 6 L {60,120,240,480,960,1920} x 3 H {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261749 (per-asset iid permutation of finite p, recompute OLS detrend + measures); 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Fade when ac_z>=1.0, flip when <=-1.0, else flat; score=gate_strength*sign*rank_z; gate_strength=max(|ac_z|-1.0,0). Panel: campaign70_tailrisk_5m perp_close/log_price 10x315648; derived panel data/cache/campaign126_price_only_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion_5m/ (BUILT, 10 shards x 315648 bars, float32, shard/meta/prov/manifest SHAs recorded below). real_data_only=true fabricated_data=false.'
 c126_grid_arithmetic: '4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261749.'
 c126_distinctness: 'NOT C124 (constant-mean demeaned level autocorrelation), NOT C125 (cross-sectional rank autocorrelation), NOT C114 (trailing linear-trend residual LEVEL, not residual autocorrelation), NOT C116/C121/C110/C137/C123/C122/C119/C118/C117/C115/C120/C113/C112/C111/C109/C108/C107/C106/C98/C93-C97, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT volume/OHLC/beta/residual/session/legacy lineages INCLUDING legacy_c126 sign-streak (10x26208 OHLCV, RETRACTED 2026-12-22).'
 c126_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).'
-c126_next_action: 'C126 pre-specified BEFORE any OOS (status NOT_STARTED_PRE_SPECIFIED). Next: write five-file toolset (build_c126_linear_trend_detrended_level_autocorrelation_features.py, c126_linear_trend_detrended_level_autocorrelation_core.py, preflight_c126.py, selftest_c126.py, run_c126_linear_trend_detrended_level_autocorrelation_xsec_oos.py); py_compile OK; build derived 10x315648 real_data_only=true fabricated_data=false panel from campaign70 perp_close/log_price; preflight ready:true (blocked_reasons=[]); selftest PASS; then FULL literal 2592-config costed OOS sweep (NO smoke/--max-bars/--no-write/single-config; never progress, never substitute). Apply fail-closed rule; record SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C126 next_campaign:C127 oos_edge_proven per rule active_campaign:C127; refresh AGENTS.md header + INITIAL TASK fresh UTC; verify state.yaml parses; commit ONLY if explicitly requested -> EXIT SESSION. ACTIVE_CAMPAIGN:C126 NEXT_CAMPAIGN:C127 LATEST_CAMPAIGN_DONE:C125.'
-c126_session_update: 'C126 PRE-SPECIFIED 2026-12-27T13:12:00Z as a NEW campaign distinct from legacy_c126 sign-streak. No OOS result inspected; no toolset/panel/sweep run yet. Next session must execute the mandatory full 2592-config sweep and apply the fail-closed rule. If C126 cannot complete, record c126_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.'
+c126_toolset_py_compile: OK
+c126_panel_built: true
+c126_panel_bars: '10x315648'
+c126_panel_real_data_only: true
+c126_panel_fabricated_data: false
+c126_preflight: 'ready:true'
+c126_preflight_blocked_reasons: []
+c126_selftest: '105/105 PASSED'
+c126_selftest_at_utc: '2026-12-27T14:12:02Z'
+c126_sweep_status: PENDING_FULL_2592_CONFIG
+c126_sweep_note: 'MANDATORY full literal 2592-config costed OOS sweep (WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; NO smoke/--max-bars/--no-write/single-config; never progress, never substitute). Next session MUST run scripts/run_c126_linear_trend_detrended_level_autocorrelation_xsec_oos.py then apply the fail-closed rule.'
+c126_build_sha256: 9aba5d64b7c3c1106c670e7a5ebf4e953fb3ea9be7f7bdd1c169442871b69253
+c126_core_sha256: 0d06fff3baca39dc9450828ac587871c4c20066c3cfa7fa9371b83e145c94f8b
+c126_preflight_sha256: 54c6b08461ded9796d6f929147350f57344ef2796717b0795232a1e9de7cf269
+c126_selftest_sha256: 04130999196c051a039479556b0869b74556845995bb64f6e99108539153b479
+c126_runner_sha256: e0bc72be440d059cf83e705a46f366dc67e283c8893558aa3f3f1fa2ab9184fe
+c126_meta_sha256: 00f728dc8e883506ed00fe07239d314ec967d03cb87383be9b2b117030eac826
+c126_provenance_sha256: 330067b361d102186db6427e366c11b3f5b8dd3fc24d0dc3956619cb471624f5
+c126_manifest_sha256: 94151f4683be6cf6e5bb843aa0bbf11484bdd91a486bd7e191b613fb3b8b6a6d
+c126_panel_total_bytes: 276036109
+c126_panel_max_shard_bytes: 28392643
+c126_next_action: 'Steps 1-3 DONE (toolset py_compile OK; panel BUILT 10x315648 real_data_only=true fabricated_data=false; preflight ready:true blocked_reasons=[]; selftest 105/105 PASSED; SHAs recorded). STEP 4 MANDATORY: run FULL literal 2592-config costed OOS sweep via scripts/run_c126_linear_trend_detrended_level_autocorrelation_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; NO smoke/--max-bars/--no-write/single-config; never progress, never substitute; NO OOS inspection/tuning before full sweep). Then STEP 5 apply fail-closed rule; STEP 6 record metrics/artifact/runner/build/core/selftest/preflight/5-report/shard/meta/prov/manifest SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C126 next_campaign:C127 oos_edge_proven per rule active_campaign:C127; refresh AGENTS.md header + INITIAL TASK fresh UTC; verify state.yaml parses; commit ONLY if explicitly requested -> EXIT SESSION. If C126 cannot complete, record c126_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.'
+c126_session_update: 'C126 STEPS 1-3 DONE 2026-12-27T14:12:02Z as a NEW campaign distinct from legacy_c126 sign-streak. Five-file toolset written + py_compile OK; derived panel BUILT (10 shards x 315648 bars, float32, shard/meta/prov/manifest SHAs recorded); preflight ready:true (blocked_reasons=[]); selftest 105/105 PASSED. No OOS result inspected; no sweep run yet. Next session MUST execute the mandatory full 2592-config costed OOS sweep (scripts/run_c126_linear_trend_detrended_level_autocorrelation_xsec_oos.py; NO smoke/--max-bars/--no-write/single-config; NO OOS inspection/tuning before full sweep) then apply the fail-closed rule. If C126 cannot complete, record c126_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.'
 # ---- CURRENT FOCUS (FINAL; overrides older duplicates/notes; PyYAML last-duplicate-wins) ----
 queued_next_campaign: null
 bottlenecks_removed: true
 bottlenecks_note: 'No stale sweep processes; C1-C125 frozen; C126 pre-specified NEW campaign on campaign70 10x315648 perp_close. legacy_c126 sign-streak (10x26208 OHLCV, RETRACTED 2026-12-22) is FROZEN and NOT C126. Old queued_next_campaign=C160 note is historical/non-blocking.'
 current_scope_note: 'The C281B-C304/COIN-M closure recorded in space_status/reachable_real_data_cross_sectional_stat_arb_space_scope is historical and does NOT block C126; C126 is a new campaign on campaign70 10x315648 perp_close. No C1-C125 re-run; legacy_c126 sign-streak frozen.'
 c126_panel_expected: data/cache/campaign126_price_only_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion_5m/
-c126_panel_status: NOT_YET_BUILT
+c126_panel_status: BUILT
