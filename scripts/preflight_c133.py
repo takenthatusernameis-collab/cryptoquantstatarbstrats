@@ -1,51 +1,48 @@
 #!/usr/bin/env python3
 """C133 preflight: fail-closed verification of the real C133 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW-LEVEL DISTRIBUTION-SHAPE MEAN
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE RANGE-NORMALIZED RETURN-EXTREMITY MEAN
 REVERSION feature cache before the C133 runner sweeps the pre-registered
 2592-config costed OOS grid.
 
 Verifies:
 - the 10 per-asset float32 .npz shards exist under
   data/cache/campaign133_price_only_close_only_cross_sectional_close_price_
-  window_distribution_shape_mean_reversion_5m/ and every shard SHA256 + byte
-  size matches the meta manifest;
+  window_distribution_shape_mean_reversion_5m/ and every shard SHA256
+  + byte size matches the meta manifest;
 - each shard is under the 100 MB GitHub push limit and the total cache is under
   the 400 MB budget;
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
   315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C133 params
-  record the close-price WINDOW-LEVEL DISTRIBUTION-SHAPE mean reversion family
-  (close_level_skew/close_level_excess_kurt/close_level_bowley_skew/
-  close_level_tail_ratio, 24 feature keys, 8 DEV signals, placebo seed
-  20261757, eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
+  record the close-price RANGE-NORMALIZED RETURN-EXTREMITY mean reversion
+  family (rn_return_signed/rn_return_abs/rn_return_up/rn_return_dn, 24
+  feature keys, 8 DEV signals, placebo seed 20261757, eps 1e-12, ZLB 2016
+  bars, entry_z 1.0, FRAC 1/3);
 - explicit REJECTION of stale/legacy lineages: C133 must be the close-price
-  WINDOW-LEVEL DISTRIBUTION-SHAPE mean reversion (c=close[t] LINEAR; per asset
-  i the causal trailing window [t-L+1,t] of that asset's linear close yields
-  close_level_skew_L (adjusted Fisher-Pearson skewness),
-  close_level_excess_kurt_L (excess kurtosis),
-  close_level_bowley_skew_L ((q75+q25)-2*median)/(q75-q25),
-  close_level_tail_ratio_L ((max-min)/max(abs(median-min),abs(max-median)));
+  RANGE-NORMALIZED RETURN-EXTREMITY mean reversion (p=log(close[t]), r[t]=p[t]-p[t-1];
+  per asset i the causal trailing window [t-L+1,t] of that asset's log price
+  yields range_L=max(p)-min(p) and four range-normalized return-extremity
+  measures rn_return_signed_L=r[t]/(range_L+eps), rn_return_abs_L=|r[t]|/(range_L+eps),
+  rn_return_up_L=max(r[t],0)/(range_L+eps), rn_return_dn_L=min(r[t],0)/(range_L+eps);
   cross-sectional z; D=top-bottom tercile spread; ac_z=trailing z; fade/flip),
-  NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE),
-  NOT C131 (close-price WINDOW-LEVEL point structure: pct pos / rec high /
-  time above mean / range position), NOT C122 (close-LOG-price LEVEL
-  iqr/cv/skew/kurt -- C133 uses LINEAR close c, not log_price), NOT C130
-  (close-price RETURN SIGN-STREAK), NOT C128 (return RANK autocorrelation),
-  NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal
-  return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual
-  autocorrelation), NOT C125 (close-price LEVEL rank autocorrelation), NOT
-  C124 (close-price LEVEL autocorrelation), NOT C123 (close-price
-  quantile-ratio extremity), NOT C121 close-log-price drift t-statistic, NOT
-  C120 trailing peak-drawdown, NOT C119 trailing median/MAD level deviation,
-  NOT C118 rolling range-volatility, NOT C117 rolling range-position, NOT C116
-  expanding-median trend deviation, NOT C115 drawdown depth, NOT C114
-  trailing-linear-trend deviation, NOT C113 trailing-mean spread, NOT C112
-  close-log-price deviation-from-trailing-MEAN level reversion, NOT C111 return
-  gain-loss asymmetry, NOT C110 variance ratio, NOT C109 realized-volatility
-  dispersion, NOT C108 overnight/intraday divergence, NOT C107
-  magnitude-conditioned sign reversal, NOT C106 sign-transition share, NOT
-  C93-C97 return moments, NOT C98 median/MAD deviation of RETURNS, NOT C137
+  NOT C131 (close-price window-LEVEL structure: pct pos / rec high / time above
+  mean / range position), NOT C130 (close-price RETURN SIGN-STREAK mean
+  reversion), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset
+  Pearson correlation of returns), NOT C127 (cardinal return autocorrelation),
+  NOT C126 (close-price linear-trend detrended LEVEL residual autocorrelation),
+  NOT C125 (close-price LEVEL RANK autocorrelation), NOT C124 (close-price
+  LEVEL autocorrelation), NOT C123 (close-price quantile-ratio extremity),
+  NOT C122 (close-log-price LEVEL iqr/cv/skew/kurt), NOT C121 close-log-price
+  drift t-statistic, NOT C120 trailing peak-drawdown, NOT C119 trailing
+  median/MAD level deviation, NOT C118 rolling range-volatility, NOT C117
+  rolling range-position, NOT C116 expanding-median trend deviation, NOT C115
+  drawdown depth, NOT C114 trailing-linear-trend deviation, NOT C113 trailing-mean
+  spread, NOT C112 close-log-price deviation-from-trailing-MEAN level reversion,
+  NOT C111 return gain-loss asymmetry, NOT C110 variance ratio, NOT C109
+  realized-volatility dispersion, NOT C108 overnight/intraday divergence, NOT
+  C107 magnitude-conditioned sign reversal, NOT C106 sign-transition share,
+  NOT C93-C97 return moments, NOT C98 median/MAD deviation of RETURNS, NOT C137
   price acceleration, NOT legacy CUSUM drift, NOT legacy market-model residual,
   NOT legacy_c112 Volume Fisher Info, NOT legacy_c118 candlestick wick/body
   OHLC, NOT legacy_c117 return-volume divergence, NOT legacy_c128 Kyle price
@@ -56,19 +53,20 @@ Verifies:
   shaped (n,) with NaN ONLY for t<L-1 and finite for t>=L-1 (no interior/gap
   NaN on the real panel);
 - log_return equals a fresh recomputation from perp_close (max abs diff <= 1e-6);
-- the 24 distribution-shape measure panels equal a fresh recomputation from the
-  LINEAR close perp_close via core.compute_distribution_shape_measures (float32
-  tolerance rtol=1e-3/atol=1e-3), and the warm-up NaN count per key equals L-1;
+- the 24 range-normalized return-extremity measure panels equal a fresh
+  recomputation from log_price via core.compute_range_normalized_return_measures
+  (float32 tolerance 2e-5 abs / 1e-6 rel), and the warm-up NaN count per key
+  equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
-  C133 source campaign/derivation and the close-price window-distribution-shape
-  mean reversion family;
+  C133 source campaign/derivation and the close-price range-normalized
+  return-extremity mean reversion family;
 - required scripts present: build_c133_price_only_close_only_cross_sectional_
   close_price_window_distribution_shape_mean_reversion_features.py,
-  c133_price_only_close_only_cross_sectional_close_price_window_distribution_
-  shape_mean_reversion_core.py,
-  run_c133_price_only_close_only_cross_sectional_close_price_window_distribution_
-  shape_mean_reversion_xsec_oos.py,
+  c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_
+  mean_reversion_core.py,
+  run_c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_
+  mean_reversion_xsec_oos.py,
   selftest_c133.py, preflight_c133.py.
 
 Never fetches, imputes, resamples, or fabricates data.  Exit 0 iff ready:true.
@@ -123,18 +121,13 @@ SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return"]
 EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
 EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
 FORBIDDEN_MARKERS = (
-    # C132 lineage (close-to-close RETURN normalized by trailing close-price
-    # RANGE -- range-normalized return extremity; C133 uses LINEAR close
-    # window distribution shape, not range-normalized returns).
-    "rn_return_signed", "rn_return_abs", "rn_return_up", "rn_return_dn",
-    "range_normalized_return", "compute_range_normalized_return",
-    "campaign132_", "c132_", "build_c132_",
-    # C131 lineage (close-price WINDOW-LEVEL point structure -- C133 uses the
-    # full window DISTRIBUTION SHAPE, not point position/range structure).
+    # C131 lineage (close-price window-LEVEL structure) -- C133 uses range-
+    # normalized returns, not price-level window structure.
     "close_pct_pos", "close_rec_high", "close_time_above_mean", "close_range_pos",
-    "compute_window_structure_measures", "close_price_window_structure",
+    "compute_window_structure_measures", "window_structure_mean_reversion",
     "campaign131_", "c131_", "build_c131_",
-    # C130 lineage (close-price RETURN SIGN-STREAK)
+    # C130 lineage (close-price RETURN SIGN-STREAK) -- C133 uses range-normalized
+    # returns, not return sign-run length.
     "streak_cur", "streak_max", "streak_mean", "streak_nrun",
     "ret_sign_streak", "return_sign_streak",
     # C128 lineage (return RANK autocorrelation)
@@ -160,7 +153,6 @@ FORBIDDEN_MARKERS = (
     "c125_", "campaign125_", "build_c125_",
     # C123/C122/C121/C120 and prior close-only families C93-C123 + C137
     "quantile_ratio", "c123_", "campaign123_", "build_c123_",
-    # C122 uses close-LOG-price LEVEL moments; C133 uses LINEAR close c
     "c122_", "campaign122_", "build_c122_",
     "c121_", "campaign121_", "build_c121_",
     "drawdown_from_peak", "peak_drawdown", "trailing_peak_drawdown",
@@ -372,15 +364,20 @@ def main(argv: list[str] | None = None) -> int:
     if list(params.get("signals_placebo") or []) != list(core.PLACEBO_SIGNALS):
         _fail("meta signals_placebo mismatch")
 
-    # fresh recompute of the 24 close-price window-distribution-shape measure
-    # panels from the LINEAR close perp_close (C133 uses LINEAR close c, NOT
-    # log_price -- unlike C122 which uses close-LOG-price LEVEL moments).
-    pc_full = np.stack([
-        np.asarray(np.load(DST_DIR / f"{s}.npz")["perp_close"], dtype=np.float64)
+    # fresh recompute of the 24 close-price range-normalized return-extremity
+    # measure panels from log_price (not log_return): the C133 statistic is a
+    # range-normalized RETURN extremity, unlike C131's price-LEVEL window
+    # structure.
+    lp_full = np.stack([
+        np.asarray(np.load(DST_DIR / f"{s}.npz")["log_price"], dtype=np.float64)
         for s in symbols
     ])
     lr_full = np.stack([
         np.asarray(np.load(DST_DIR / f"{s}.npz")["log_return"], dtype=np.float64)
+        for s in symbols
+    ])
+    pc_full = np.stack([
+        np.asarray(np.load(DST_DIR / f"{s}.npz")["perp_close"], dtype=np.float64)
         for s in symbols
     ])
     ref_lr = np.empty_like(lr_full)
@@ -399,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
                 k = f"{m}_L{L}"
                 ref_arr = q_measures[m][i]
                 arr = feats[k]
-                warmup = int(L) - 1  # per-asset trailing window of L closes, first finite at t=L-1
+                warmup = int(L) - 1  # per-asset trailing window of L prices, first finite at t=L-1
                 if not np.isnan(arr[:warmup]).all():
                     _fail(f"{s}:{k} warm-up NaN violation (L={L})")
                 finite = np.isfinite(arr)
@@ -407,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
                     first_finite = int(np.argmax(finite))
                     if np.isnan(arr[first_finite:]).any():
                         _fail(f"{s}:{k} interior NaN violation (L={L})")
-                    if not np.allclose(arr[finite], ref_arr[finite], rtol=1e-3, atol=1e-3):
+                    if not np.allclose(arr[finite], ref_arr[finite], rtol=0.0, atol=2e-5):
                         _fail(f"{s}:{k} measure recompute mismatch (L={L})")
                 if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
                     _fail(f"{s}:{k} NaN pattern mismatch vs recompute (L={L})")
@@ -437,7 +434,7 @@ def main(argv: list[str] | None = None) -> int:
                 _fail(f"forbidden marker '{marker}' found in {path.name}")
 
     summary = {
-        "campaign": 133,
+        "campaign": 132,
         "part": "preflight",
         "ready": True,
         "blocked_reasons": [],

@@ -30,7 +30,7 @@ ac_z=trailing z; fade short-top/long-bottom when ac_z>=ENTRY_Z, flip when
 <=-ENTRY_Z, else flat; score=gate_strength*sign*z_i,
 gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate;
 dollar-neutral relative-value perp PnL, costs on turnover, positions shifted
-t->t+1; 2592 configs; distinct from C132 (close-to-close RETURN normalized by
+t->t+1; 2592 configs; distinct from C133 (close-to-close RETURN normalized by
 trailing close-price RANGE -- range-normalized return extremity), C131
 (close-price WINDOW-LEVEL point structure: pct pos / rec high / time above
 mean / range position), C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C133
@@ -636,7 +636,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices_bps": list(COST_SLICES_BPS),
         },
         "distinctness": {
-            "C132": "close-to-close RETURN normalized by trailing close-price RANGE "
+            "C133": "close-to-close RETURN normalized by trailing close-price RANGE "
                     "(range-normalized return extremity; C133 uses LINEAR close window "
                     "distribution shape, not range-normalized returns)",
             "C131": "close-price WINDOW-LEVEL point structure (pct pos / rec high / "
@@ -701,7 +701,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
                 "when <=-ENTRY_Z, else flat; score=gate_strength*sign*z_i, "
                 "gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; "
                 "dollar-neutral relative-value perp PnL, costs on turnover, "
-                "positions shifted t->t+1; 2592 configs; distinct from C132 "
+                "positions shifted t->t+1; 2592 configs; distinct from C133 "
                 "(range-normalized RETURN extremity), C131 (close-price window-LEVEL "
                 "point structure), C122 (close-LOG-price LEVEL moments -- C133 uses "
                 "LINEAR close c), C130 (close-price RETURN SIGN-STREAK), C128 "
@@ -727,7 +727,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
                              "close_level_bowley_skew_L ((q75+q25)-2*median)/(q75-q25), "
                              "and close_level_tail_ratio_L ((max-min)/max(abs("
                              "median-min),abs(max-median)))); none is a range-"
-                             "normalized RETURN extremity measure (C132), a close-"
+                             "normalized RETURN extremity measure (C133), a close-"
                              "price window-LEVEL point position measure (C131), a "
                              "close-LOG-price LEVEL moment measure (C122), a "
                              "return SIGN-STREAK measure (C130), a return RANK "

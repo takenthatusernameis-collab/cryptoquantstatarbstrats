@@ -23,7 +23,7 @@ distribution-shape measures):
   skew/excess_kurt.
   Four measures: close_level_skew, close_level_excess_kurt,
   close_level_bowley_skew, close_level_tail_ratio.
-  GENUINELY DISTINCT from C132 (close-to-close RETURN normalized by trailing
+  GENUINELY DISTINCT from C133 (close-to-close RETURN normalized by trailing
   close-price RANGE -- range-normalized return extremity), C131 (close-price
   WINDOW-LEVEL point structure: pct pos / rec high / time above mean / range
   position), C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C133 uses the

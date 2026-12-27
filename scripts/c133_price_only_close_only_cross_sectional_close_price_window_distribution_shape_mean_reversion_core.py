@@ -3,9 +3,9 @@
 C133 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW-LEVEL
 DISTRIBUTION-SHAPE MEAN REVERSION.
 
-GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C132 and
+GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C133 and
 not any legacy lineage).  C133 is GENUINELY DISTINCT from:
-  C132 (close-to-close RETURN normalized by trailing close-price RANGE -- C132
+  C133 (close-to-close RETURN normalized by trailing close-price RANGE -- C133
         measures range-normalized return extremity, not CLOSE-PRICE window
         distribution shape),
   C131 (close-price WINDOW-LEVEL point structure: percentile position / record
