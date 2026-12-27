@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C122
-next_campaign: C123
+latest_campaign_done: C123
+next_campaign: C124
 oos_edge_proven: false
-active_campaign: C123
+active_campaign: C124
 
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
@@ -16189,3 +16189,54 @@ active_campaign: C123
 oos_edge_proven: false
 updated_at_utc: '20261227T085304Z'
 handoff_refreshed_at_utc: '2026-12-27T08:53:04Z'
+
+# ---- C123 completion record (price_only close-only close-price QUANTILE-RATIO EXTREMITY mean reversion) ----
+c123_status: COMPLETE_FORMAL_NEGATIVE
+c123_verdict: RETRACTED
+c123_edge_proven: false
+c123_full_literal_sweep: true
+c123_smoke_only: false
+c123_n_trials: 2592
+c123_binding_constraint: cost_slices
+c123_multiple_testing_binding: multiple_testing
+c123_n_survive_holm: 0
+c123_n_survive_bh: 0
+c123_n_survive_both: 0
+c123_stability_pass: false
+c123_mde_pass: false
+c123_attribution_ok: false
+c123_any_exposure: true
+c123_all_costs_positive: false
+c123_beats_bh_rule: false
+c123_dominant_signal: qr_log_95_05_dev
+c123_dominant_config: "qr_log_95_05_dev L240 H4 fee4bps slip0 maker_blend sharpe -0.05423546213531988 pnl -0.20647660896906442 n_windows_beating_bh 4/8"
+c123_metrics_sha256: 00f63a8a4cd6b1315b517dcbd9add7bb34c385f62198e04009915fc2d0585cc7
+c123_artifact_sha256: 0b4654317d0d322dd2e122cfc5f858eee09c1def13a341fcb7967e87cff83665
+c123_sweep_finished_at_utc: '2026-12-27T09:35:45Z'
+c123_verified_at_utc: '2026-12-27T09:36:30Z'
+c123_panel: data/cache/campaign123_price_only_close_only_cross_sectional_close_price_quantile_ratio_extremity_mean_reversion_5m/
+c123_preflight: ready:true (blocked_reasons=[])
+c123_selftest: 110/110 PASSED
+c123_sweep_runner: scripts/run_c123_quantile_ratio_extremity_xsec_oos.py
+c123_sweep_script_sha256: b4ae25e12d3bfc9418643f2320a369f5eefcb2cb41725c19326e2fb1e341dfc0
+c123_build_script: scripts/build_c123_quantile_ratio_extremity_features.py
+c123_build_script_sha256: 759501e405247d0b79ae7754535af87e2cad4147ec67f4651c29cb26b1a8375d
+c123_core_script: scripts/c123_quantile_ratio_extremity_core.py
+c123_core_script_sha256: e4352dbf5d6bf6459eda0e7b9326b35a2380b1a99152f60aff25d9b3ae1c19ae
+c123_selftest_script: scripts/selftest_c123.py
+c123_selftest_script_sha256: 6e7d2c50efba1294dc0ef20279285aef4a7f34954bf80afcf4600c814f4de264
+c123_preflight_script: scripts/preflight_c123.py
+c123_preflight_script_sha256: 3e2d3080720e92d5998c10530cce3a8da4ccb2f91bfe1acb248f8978a8194669
+c123_artifact: reports/real_close_only_cross_sectional_close_price_quantile_ratio_extremity_mean_reversion_mr_costed_oos_20261227T093545Z.json
+c123_reports_sha256:
+  oos_sweep: b2454c8a1c8406a48dabf6556dbbca1e16b56319ce6125ff76821830a6da9180
+  tradable_edge_registry: 5c39a30d1217512665a7e2ee56d1f5b283c3a96b27b035829f70fd05777d4e23
+  summary: c54ad810892676750ed817b8822aa8335761b7842800c68d9f02e70b58c0d72c
+  verdict: 4205e717e2b422bd828bee67813229e39b2e4480a2942c9b3f64a89fe063104c
+  binding_constraint: f5b776f944e72c7ab071672f15b04a308592d81c92ae4b4b173590462cb2d7ff
+c123_meta_sha256: e09380f7ce78c7b0d3802434a87b55677e6772ac4e4fd6ae62e7da59bb64ae1d
+c123_provenance_sha256: ffa55693e191cae40bf7e3a704fd5721d3f71bde5ebc34ef2f1013f710bdd0ab
+c123_manifest_sha256: 7aa9feb4f9cbe1cf5d093761f437c21a49926c6fa14a38e0f592893493deac8b
+c123_total_shard_bytes: 133959619
+c123_max_shard_bytes: 17678540
+c123_session_update: "C123 FULL LITERAL 2592-CONFIG COSTED OOS SWEEP DONE 2026-12-27T09:35:45Z; verdict=RETRACTED, edge_proven=false; dominant qr_log_95_05_dev L240 H4 fee4bps slip0 maker_blend sharpe -0.05423546213531988 pnl -0.20647660896906442; 4/8 windows beat B&H. 5 report SHAs + shard/meta/prov/manifest SHAs recorded; oos_edge_proven=false, binding cost_slices, multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false."
