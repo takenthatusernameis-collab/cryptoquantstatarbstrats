@@ -1,0 +1,566 @@
+{
+  "campaign": 122,
+  "generated_at_utc": "2026-12-27T08:50:05.135218+00:00",
+  "hypothesis": "Close-Only Cross-Sectional Close-Price Trailing Peak-Drawdown Rank Shock Mean Reversion (per-bar causal trailing peak pk=max(p[t-L+1:t+1]) and drawdown dd=pk-p>=0 of log price p=log(close); four measures dd_raw/dd_z/dd_volnorm/dd_rel; rank_z; D=top-bottom tercile spread; oir_z=trailing z; fade short-top/long-bottom when oir_z>=ENTRY_Z, flip when <=-ENTRY_Z) Mean Reversion",
+  "family": "price_only_close_only_cross_sectional_close_price_level_interquartile_range_distributional_shape_rank_shock_mean_reversion",
+  "tool": "scripts/run_c120_drift_t_statistic_xsec_oos.py",
+  "fail_closed": true,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "no_proxies_labeled_real": true,
+  "edge_rule_pre_stated": "oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else false.",
+  "config": {
+    "ZLB_BARS": 2016,
+    "FRAC": 0.3333333333333333,
+    "ENTRY_Z": 1.0,
+    "WF_TRAIN_M": 12,
+    "WF_TEST_M": 3,
+    "WF_ROLL_M": 3,
+    "MEASURES": [
+      "iqr_raw",
+      "iqr_cv",
+      "iqr_skew",
+      "iqr_kurt"
+    ],
+    "PLACEBO_SEED": 20261746,
+    "grid": "8 signals x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants = 2592",
+    "cost_slices_bps": [
+      0,
+      5,
+      10,
+      20,
+      40
+    ]
+  },
+  "distinctness": {
+    "C93": "raw returns realized-semivariance asymmetry (2nd own moment)",
+    "C94": "raw returns signed third-moment asymmetry",
+    "C95": "raw returns signed fourth-moment kurtosis asymmetry",
+    "C96": "raw returns signed fractional-moment asymmetry p=1.5",
+    "C97": "raw returns signed fractional-moment asymmetry p=0.5",
+    "C98": "cross-sectional median/MAD deviation of RAW RETURNS (C122 uses drift t-statistic of the close log-price LEVEL, not returns)",
+    "C99": "raw returns covariance-eigenvalue dominant-mode loading extremity",
+    "C100": "raw returns turning-point / constant-sign run-length extremity",
+    "C101": "raw returns SIGN-CONDITIONED autocorrelation conditioned on the CURRENT bar's sign s_u",
+    "C102": "raw returns SIGN-CONDITIONED autocorrelation conditioned on the PREVIOUS bar's sign s_{u-1}",
+    "C103": "sign-REVERSAL (binary Markov transition) PROBABILITY family, unconditional on magnitude",
+    "C104": "level sign-count imbalance",
+    "C105": "trailing dispersion of the C104 level sign-count imbalance",
+    "C106": "trailing dispersion of four UNCONDITIONED sign-transition SHARES (uu/dd/ud/du after-up/after-down)",
+    "C107": "magnitude-conditioned sign-reversal asymmetry (prior-bar |return| regime flip probability difference/logratio/absdiff/high)",
+    "C108": "close-only overnight/intraday return-divergence rank shock MR (session-boundary o_d/c_d/cprev_d from index_ms UTC date)",
+    "C109": "close-only cross-sectional realized-volatility dispersion rank shock MR (per-bar |r|/r^2/log1p|r|/surprise, no multi-bar variance-ratio aggregation)",
+    "C110": "close-only multi-horizon variance-ratio rank shock MR (cumulative-return variance ratios)",
+    "C111": "close-only cross-sectional return gain-loss asymmetry rank shock MR (u=mean positive return, d=mean |negative return| over trailing window L; four first-moment measures)",
+    "C112": "close-only cross-sectional close-log-price deviation-from-trailing-MEAN level reversion (p-ma(L), four normalizations dev_raw/dev_z/dev_abs/dev_rel)",
+    "C113": "close-only cross-sectional close-price trailing-mean spread momentum-decay rank shock MR (p=log(close), ma_f=trailing mean of p over L, ma_s=trailing mean of p over 2L, spread=ma_f-ma_s; spread_raw/spread_z/spread_abs/spread_rel; rank_z; D=top-bottom tercile spread; oir_z trailing z; fade/flip tercile)",
+    "C114": "close-only cross-sectional close-price trailing-linear-trend deviation rank shock MR (p=log(close), OLS linear trend over trailing L, detrend=p-trend_at_t; trend_dev_raw/trend_dev_z/trend_dev_abs/trend_dev_rel; rank_z; D=top-bottom tercile spread; oir_z trailing z; fade/flip tercile)",
+    "C115": "close-only cross-sectional close-price drawdown-depth rank shock MR (p=log(close), causal running peak m[t]=max(p[0..t]), dd=p-m; dd_depth_raw/dd_depth_z/dd_depth_abs/dd_depth_rel; rank_z; D=top-bottom tercile spread; oir_z trailing z; fade/flip tercile)",
+    "C116": "close-only cross-sectional close-price expanding-median trend-deviation rank shock MR (p=log(close), causal expanding median m[t]=median(p[0..t]), dev=p-m; expmed_dev_raw/expmed_dev_z/expmed_dev_abs/expmed_dev_rel; rank_z; D=top-bottom tercile spread; oir_z trailing z; fade/flip tercile)",
+    "C117": "close-only cross-sectional close-price rolling range-position rank shock MR (p=log(close), rolling hi/lo over [t-L+1,t], rng=hi-lo+eps, pos=(p-lo)/rng in [0,1]; pos_level/pos_dev/pos_hi/pos_lo)",
+    "C118": "close-only cross-sectional close-price rolling range-volatility rank shock MR (p=log(close), rolling hi/lo over [t-L+1,t], rng=hi-lo+eps, sigma=trailing std of r over L, rv=rng/(sigma+eps); rv_raw/rv_dev/rv_log/rv_z)",
+    "C119": "close-price trailing median/MAD deviation of the close log-price LEVEL (dev_raw=(p-med)/(mad+eps)) -- C122 uses close-log-price DRIFT T-STATISTIC mu/(sd/sqrt(L)+eps), NOT median/MAD deviation",
+    "legacy_c109": "CUSUM/statistic-change drift rank shock MR (not used)",
+    "legacy_c110": "beta-neutral market-model residual rank shock MR (not used)",
+    "legacy_c111": "OHLC range-vol deviation / quote-volume SVD entropy (campaign290_ohlcv.pkl, not used)",
+    "legacy_c112": "Volume Fisher Information shock MR on data/cache/volume_1h_full.pkl (not used)",
+    "legacy_c117": "return-volume divergence (not used)",
+    "legacy_c118": "candlestick wick/body asymmetry OHLC (not used)",
+    "note": "C122 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional close-log-price DRIFT T-STATISTIC rank shock mean reversion: r=log(close[t]/close[t-1]), trailing window [t-L+1,t]; mu=mean(r), sd=std(r,ddof=1), tstat=mu/(sd/sqrt(L)+eps) (0.0 if sd<=0); four measures t_raw=tstat, t_z=trailing z of tstat over L, t_volnorm=tstat/(trailing std of tstat over L+eps), t_rel=tstat/(trailing mean of |tstat| over L+eps); rank_z; D=top-bottom tercile spread FRAC=1/3; oir_z=trailing z ZLB=2016; fade short-top/long-bottom when oir_z>=ENTRY_Z=1.0, flip when <=-ENTRY_Z, else flat; score=gate_strength*sign*rank_z, gate_strength=max(|oir_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; dollar-neutral relative-value perp PnL, costs on turnover, positions shifted t->t+1; 2592 configs; distinct from C119 (trailing median/MAD deviation), C118 (rolling range-volatility), C117 (rolling range-position), C116 (expanding-median trend deviation), C115 (drawdown depth -- C122 uses mean-return t-stat, not drawdown depth), C114 (trailing-linear-trend LEVEL deviation), C113 (trailing-mean spread), C112 (trailing-MEAN level reversion p-ma(L)), C111 (first-moment gain/loss asymmetry), C109 (per-bar realized-vol dispersion), C110 (multi-horizon variance-ratio), C108 (session boundary), C107 (magnitude-conditioned sign-reversal asymmetry), C93-C97 (own-return moments), C98 (median/MAD deviation of RETURNS -- C122 uses mean-return t-stat), C137 (price acceleration = second difference, not a mean-return t-stat), legacy CUSUM/CUSUM-drift, legacy market-model/beta-neutral residual, legacy_c112 Volume Fisher Info, legacy_c118 candlestick wick/body OHLC, legacy_c117 return-volume divergence, and all C122-C450 close-only legacy lineages."
+  },
+  "measure_identity": "t_raw/t_z/t_volnorm/t_rel are four distinct close-log-price drift t-statistic normalizations (r=log(close[t]/close[t-1]), trailing window [t-L+1,t], tstat=mean(r)/(std(r,ddof=1)/sqrt(L)+eps)); none is a trailing-MEAN level reversion p-ma(L) (C112), a rolling range-position (C117), a rolling range-volatility (C118), an expanding-median trend deviation (C116), a drawdown depth (C115), a trailing-linear-trend LEVEL deviation (C114), a trailing-mean spread (C113), a first-moment gain/loss asymmetry of returns (C111), an own-return moment (C93-C97), a median/MAD deviation of RETURNS (C98), a sign-transition share (C106), a magnitude-conditioned sign-reversal probability (C107), a session-boundary overnight/intraday divergence (C108), a per-bar realized-volatility dispersion (C109), a multi-horizon variance-ratio (C110), a trailing median/MAD deviation (C119), a price acceleration second difference (C137), a CUSUM/statistic-change drift (legacy_c109), a beta-neutral market-model residual (legacy_c110), a Volume Fisher Information measure (legacy_c112), or an OHLC/volume-based measure",
+  "data": {
+    "assets": [
+      "ADAUSDT",
+      "AVAXUSDT",
+      "BNBUSDT",
+      "BTCUSDT",
+      "DOGEUSDT",
+      "DOTUSDT",
+      "ETHUSDT",
+      "LINKUSDT",
+      "SOLUSDT",
+      "XRPUSDT"
+    ],
+    "n_assets": 10,
+    "n_bars": 315648,
+    "panel": "data/cache/campaign122_price_only_close_only_cross_sectional_close_price_level_interquartile_range_distributional_shape_rank_shock_mean_reversion_5m/  (derived from real data/cache/campaign70_tailrisk_5m/ perp_close, 2023-01-01..2025-12-31, 315648 bars)",
+    "interval": "5m",
+    "real_data_only": true,
+    "fabricated_data": false
+  },
+  "dominant_config": {
+    "signal": "iqr_raw_dev",
+    "lookback": 960,
+    "rebalance": 12,
+    "fee": 0.0004,
+    "slip": 0.0,
+    "cost_variant": "maker_blend",
+    "sharpe": -0.024609780676075263,
+    "pnl_total": -0.03838260213237296,
+    "n_wf_test_windows": 8,
+    "n_windows_beating_bh": 4
+  },
+  "per_asset_cost_slices": {
+    "ADAUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": -15.215424158704318,
+        "mean_oos_net": -0.10566266776877999,
+        "mean_frac_beats_bh": 0.4236111111111111,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -131.41515027172903,
+        "mean_oos_net": -0.9126052102203405,
+        "mean_frac_beats_bh": 0.04861111111111111,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -247.61487638475376,
+        "mean_oos_net": -1.7195477526719012,
+        "mean_frac_beats_bh": 0.027777777777777776,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -480.0143286108032,
+        "mean_oos_net": -3.3334328375750224,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -944.813233062902,
+        "mean_oos_net": -6.5612030073812635,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "AVAXUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": -7.156826892687265,
+        "mean_oos_net": -0.049700186754772675,
+        "mean_frac_beats_bh": 0.4236111111111111,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -123.35655300571197,
+        "mean_oos_net": -0.8566427292063331,
+        "mean_frac_beats_bh": 0.020833333333333332,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -239.55627911873668,
+        "mean_oos_net": -1.6635852716578936,
+        "mean_frac_beats_bh": 0.013888888888888888,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -471.95573134478616,
+        "mean_oos_net": -3.277470356561015,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -936.7546357968849,
+        "mean_oos_net": -6.505240526367256,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "BNBUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": 0.30513860067355153,
+        "mean_oos_net": 0.002119018060232997,
+        "mean_frac_beats_bh": 0.5277777777777778,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -115.89458751235117,
+        "mean_oos_net": -0.8048235243913275,
+        "mean_frac_beats_bh": 0.013888888888888888,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -232.09431362537586,
+        "mean_oos_net": -1.611766066842888,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -464.49376585142534,
+        "mean_oos_net": -3.225651151746009,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -929.2926703035241,
+        "mean_oos_net": -6.453421321552251,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "BTCUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": 1.7154115007477497,
+        "mean_oos_net": 0.011912579866303818,
+        "mean_frac_beats_bh": 0.5486111111111112,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -114.48431461227698,
+        "mean_oos_net": -0.7950299625852568,
+        "mean_frac_beats_bh": 0.013888888888888888,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -230.68404072530168,
+        "mean_oos_net": -1.6019725050368172,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -463.0834929513511,
+        "mean_oos_net": -3.2158575899399384,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -927.88239740345,
+        "mean_oos_net": -6.443627759746181,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "DOGEUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": -1.483700682796674,
+        "mean_oos_net": -0.010303476963865792,
+        "mean_frac_beats_bh": 0.4513888888888889,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -117.68342679582139,
+        "mean_oos_net": -0.8172460194154263,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -233.88315290884609,
+        "mean_oos_net": -1.6241885618669867,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -466.2826051348955,
+        "mean_oos_net": -3.2380736467701077,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -931.0815095869943,
+        "mean_oos_net": -6.465843816576349,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "DOTUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": -14.880181011331292,
+        "mean_oos_net": -0.1033345903564673,
+        "mean_frac_beats_bh": 0.4930555555555556,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -131.079907124356,
+        "mean_oos_net": -0.9102771328080278,
+        "mean_frac_beats_bh": 0.041666666666666664,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -247.27963323738072,
+        "mean_oos_net": -1.7172196752595883,
+        "mean_frac_beats_bh": 0.041666666666666664,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -479.67908546343017,
+        "mean_oos_net": -3.3311047601627095,
+        "mean_frac_beats_bh": 0.020833333333333332,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -944.477989915529,
+        "mean_oos_net": -6.558874929968951,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "ETHUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": -1.5725787178109907,
+        "mean_oos_net": -0.010920685540354101,
+        "mean_frac_beats_bh": 0.4513888888888889,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -117.7723048308357,
+        "mean_oos_net": -0.8178632279919146,
+        "mean_frac_beats_bh": 0.034722222222222224,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -233.9720309438604,
+        "mean_oos_net": -1.624805770443475,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -466.3714831699098,
+        "mean_oos_net": -3.238690855346596,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -931.1703876220088,
+        "mean_oos_net": -6.466461025152839,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "LINKUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": -4.64119654876309,
+        "mean_oos_net": -0.032230531588632566,
+        "mean_frac_beats_bh": 0.4583333333333333,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -120.8409226617878,
+        "mean_oos_net": -0.839173074040193,
+        "mean_frac_beats_bh": 0.013888888888888888,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -237.04064877481252,
+        "mean_oos_net": -1.6461156164917536,
+        "mean_frac_beats_bh": 0.013888888888888888,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -469.440101000862,
+        "mean_oos_net": -3.260000701394875,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -934.2390054529608,
+        "mean_oos_net": -6.487770871201117,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "SOLUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": 3.2253378783421316,
+        "mean_oos_net": 0.022398179710709246,
+        "mean_frac_beats_bh": 0.5555555555555556,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -112.97438823468258,
+        "mean_oos_net": -0.7845443627408513,
+        "mean_frac_beats_bh": 0.041666666666666664,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -229.1741143477073,
+        "mean_oos_net": -1.5914869051924119,
+        "mean_frac_beats_bh": 0.013888888888888888,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -461.57356657375675,
+        "mean_oos_net": -3.205371990095533,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -926.3724710258556,
+        "mean_oos_net": -6.433142159901775,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    },
+    "XRPUSDT": {
+      "fee0_slip0": {
+        "oos_net_sum": -7.543733721331666,
+        "mean_oos_net": -0.0523870397314699,
+        "mean_frac_beats_bh": 0.5277777777777778,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.0
+      },
+      "fee5_slip5": {
+        "oos_net_sum": -123.74345983435637,
+        "mean_oos_net": -0.8593295821830303,
+        "mean_frac_beats_bh": 0.034722222222222224,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.001
+      },
+      "fee10_slip10": {
+        "oos_net_sum": -239.9431859473811,
+        "mean_oos_net": -1.6662721246345908,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.002
+      },
+      "fee20_slip20": {
+        "oos_net_sum": -472.3426381734305,
+        "mean_oos_net": -3.2801572095377116,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.004
+      },
+      "fee40_slip40": {
+        "oos_net_sum": -937.1415426255294,
+        "mean_oos_net": -6.507927379343954,
+        "mean_frac_beats_bh": 0.0,
+        "any_exposure": true,
+        "n_configs": 144,
+        "cost_rate": 0.008
+      }
+    }
+  },
+  "aggregate_cost_slices": {
+    "fee0_slip0": {
+      "mean_oos_net_across_assets": -0.03281094010670963,
+      "mean_frac_beats_bh": 0.48611111111111105,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee5_slip5": {
+      "mean_oos_net_across_assets": -0.8397534825582701,
+      "mean_frac_beats_bh": 0.02638888888888889,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee10_slip10": {
+      "mean_oos_net_across_assets": -1.6466960250098306,
+      "mean_frac_beats_bh": 0.01111111111111111,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee20_slip20": {
+      "mean_oos_net_across_assets": -3.260581109912951,
+      "mean_frac_beats_bh": 0.0020833333333333333,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee40_slip40": {
+      "mean_oos_net_across_assets": -6.488351279719194,
+      "mean_frac_beats_bh": 0.0,
+      "any_exposure": true,
+      "n_configs": 144
+    }
+  },
+  "oos_edge_proven": false,
+  "any_exposure": true,
+  "all_cost_slices_positive": false,
+  "beats_bh_rule": false,
+  "binding_constraint": "cost_slices",
+  "multiple_testing_binding": "multiple_testing",
+  "verdict": "RETRACTED",
+  "metrics_sha256": "0fa3031c5a211af6b60ffe582d648859306729b08b9191cb514799165a0b5439"
+}
