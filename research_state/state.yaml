@@ -16782,3 +16782,30 @@ handoff_refreshed_at_utc: '2026-12-27T19:19:00Z'
 queued_next_campaign: null
 bottlenecks_removed: true
 current_scope_note: 'C129 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592-config costed OOS sweep DONE 2026-12-27T19:18:35Z, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both; panel 10x315648 real_data_only=true fabricated_data=false, total 292828185 bytes, max shard 29929750; preflight ready:true; selftest 89/89 PASSED; SHAs recorded). No C129 re-run. C129 frozen. C130 next: pre-specify a genuinely distinct price-only close-only family on campaign70 10x315648 perp_close BEFORE any OOS result; build/preflight/selftest/FULL 2592-config sweep; never substitute/tune before the full sweep. bottlenecks_removed=true.'
+
+# ---- SESSION 3 RECOVERY + C130 PRE-SPEC (2026-12-27T19:33:57Z, last-duplicate-wins) ----
+updated_at_utc: '20261227T193357Z'
+handoff_refreshed_at_utc: '2026-12-27T19:33:57Z'
+latest_campaign_done: C129
+next_campaign: C130
+active_campaign: C130
+oos_edge_proven: false
+c130_status: PENDING_PRE_SPEC_BUILD_SWEEP
+c130_pre_specified_at_utc: '2026-12-27T19:33:57Z'
+c130_family: price_only_close_only_cross_sectional_close_price_return_sign_streak_mean_reversion
+c130_panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price 10x315648 bars real_data_only=true fabricated_data=false
+c130_derived_panel: data/cache/campaign130_price_only_close_only_cross_sectional_close_price_return_sign_streak_mean_reversion_5m/ (10 shards x 315648 bars float32, shard/meta/prov/manifest SHAs)
+c130_mechanic: per asset i bar t p_i[t]=log(close_i[t]) r_i[t]=p_i[t]-p_i[t-1] r_i[0]=0; causal trailing return window [t-L+1,t]; signs s_j=sign(r_j) zeros break a run; four measures ret_sign_streak_cur_L (signed current run length), ret_sign_streak_max_L (max run length unsigned), ret_sign_streak_mean_L (mean run length over runs), ret_sign_streak_nrun_L (number of sign-runs); NaN for t<L-1 finite for t>=L-1 degenerate zero-variance window -> 0.0; longer same-sign streak => fade extremity (SHORT top tercile / LONG bottom tercile of signed streak measure); cross-sectional rank_z per bar; D=mean(top FRAC=1/3)-mean(bottom tercile); ac_z=causal trailing z of D over ZLB=2016 bars; fade when ac_z>=ENTRY_Z=1.0 flip when <=-ENTRY_Z else flat; s_i=gate_strength*sign*rank_z_i gate_strength=max(|ac_z|-ENTRY_Z,0) sign=-1 on +gate +1 on -gate 0 otherwise; eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p seed 20261753 per-asset offsets recompute r/signs/measures; rebalanced every H bars positions shifted t->t+1 single-leg dollar-neutral perp PnL costs on turnover taker=fee+slip maker_blend=0.5*fee+slip
+c130_grid: 4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592
+c130_wf: 12/3/3 by calendar month
+c130_frac: 1/3
+c130_zlb: 2016
+c130_entry_z: 1.0
+c130_eps: 1e-12
+c130_placebo_seed: 20261753
+c130_cost_slices: '{0,5,10,20,40}bps'
+c130_distinctness: NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125 (close-price LEVEL rank autocorrelation), NOT C124 (close-price LEVEL autocorrelation), NOT C123 (close-price quantile-ratio extremity), NOT C122 (close-log-price LEVEL iqr/cv/skew/kurt), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120/C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT volume/OHLC/beta/residual/session/legacy lineages (incl. legacy_c126 sign-streak OHLCV record-rate and legacy_c128 kyle price impact 10x26208 OHLCV); price-only close-only from perp_close. NOT C106 (sign-transition share counts sign CHANGES; C130 measures consecutive same-sign return RUN LENGTH — a different statistic).
+c130_fail_closed_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both)
+push_diagnosis_root_cause: bounded 30s `git push origin main` in .github/workflows/main.yml checkpoint loop insufficient for ~290MB binary shard commit; `git fetch origin` works and remote unchanged; local HEAD 9190473f9a3bbe461bb0a7a5be70629c02f35769 is 1 commit ahead of remote-tracking/origin/main 3ee102018fd90ab82770c11a90f310a78003541b; working tree clean; `git push --dry-run origin main` confirmed auth OK fast-forward `3ee102018..9190473f9 main -> main`
+push_diagnosis_remedy: unbounded 600s `git push origin main` (materially different from bounded 30s controller push); preserve commit 9190473f9a3bbe461bb0a7a5be70629c02f35769 and all existing local commits; do NOT reset/discard/rewrite history without a recovery bundle + rollback plan; claim persistence only when `git ls-remote origin main` == local HEAD
+push_diagnosis_status: PENDING_PUSH_REMEDY
