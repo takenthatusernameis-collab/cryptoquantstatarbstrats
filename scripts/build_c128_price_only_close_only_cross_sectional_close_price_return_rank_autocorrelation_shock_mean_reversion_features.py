@@ -7,22 +7,20 @@ real C70 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
 C128 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]), r_i[t]=p_i[t]-p_i[t-1]
-for t>=1):
-  At each bar t>=1, cross-sectionally rank the 10 assets (average ranks for
-  ties) for r_i[t], |r_i[t]| and r_i[t]^2, giving rank series R_i[t],
-  RA_i[t], RQ_i[t] (t=0 NaN).
-  For a causal trailing window of length L in the rank series [t-L+1, t]
-  (t>=L, need L finite ranks starting at t=1):
-    rnk_ac1_L     = lag-1 autocorr of R   = sum(R[1:]*R[:-1]) / sum(R*R)
-    rnk_ac2_L     = lag-2 autocorr of R   = sum(R[2:]*R[:-2]) / sum(R*R)
-    rnk_ac1_abs_L = lag-1 autocorr of RA  = sum(RA[1:]*RA[:-1]) / sum(RA*RA)
-    rnk_ac1_sq_L  = lag-1 autocorr of RQ  = sum(RQ[1:]*RQ[:-1]) / sum(RQ*RQ)
-  NaN for t<L, finite (possibly 0.0) for t>=L; no interior/gap NaN;
+for t>=1; r_i[0]=0; causal trailing window of L returns [t-L+1,t]):
+  Rank-transform each window's returns to 0-based ranks 0..L-1 (average ties);
+  q_j=rank(r_j).  For t>=L-1:
+    rnk_ac1_L     = lag-1 autocorr of q   = sum(q[1:]*q[:-1]) / sum(q*q)
+    rnk_ac2_L     = lag-2 autocorr of q   = sum(q[2:]*q[:-2]) / sum(q*q)
+    rnk_ac1_abs_L = lag-1 autocorr of |q| = sum(|q|[1:]*|q|[:-1]) / sum(|q|*|q|)
+    rnk_ac1_sq_L  = lag-1 autocorr of q^2 = sum(q^2[1:]*q^2[:-1]) / sum(q^2*q^2)
+  NaN for t<L-1, finite (possibly 0.0) for t>=L-1; no interior/gap NaN;
   degenerate constant (zero-variance) window -> 0.0 for all four.
   Four measures: rnk_ac1, rnk_ac2, rnk_ac1_abs, rnk_ac1_sq.
   GENUINELY DISTINCT from C127 (Pearson lag-1/lag-2 autocorrelation of RETURNS
   r and of |r|/r^2) and C125 (cross-sectional RANK autocorrelation of the
-  close-price LEVEL; C128 ranks RETURNS, not the level).
+  close-price LEVEL; C128 ranks each asset's own trailing RETURN window, not
+  the level).
 No OHLC/open/high/low/volume/funding input; price-only close-only from
 perp_close.
 """
@@ -357,14 +355,14 @@ def build_panel(force: bool = False) -> dict:
             "measure": core.FAMILY,
             "universe": "per-asset causal price-only close-only close-price RETURN "
                         "RANK autocorrelation shock: p_i[t]=log(close_i[t]); "
-                        "r_i[t]=p_i[t]-p_i[t-1]; at each t>=1 cross-sectionally rank "
-                        "the 10 assets (average ties) for r, |r| and r^2 to get rank "
-                        "series R, RA, RQ; trailing window [t-L+1,t] of the rank "
-                        "series (t>=L, need L ranks from t=1); rnk_ac1=lag-1 "
-                        "autocorr of R, rnk_ac2=lag-2 autocorr of R, "
-                        "rnk_ac1_abs=lag-1 autocorr of RA, rnk_ac1_sq=lag-1 "
-                        "autocorr of RQ; degenerate constant-rank window -> 0.0; "
-                        "four measures; NaN for t<L, finite for t>=L; per-bar "
+                        "r_i[t]=p_i[t]-p_i[t-1] with r_i[0]=0; for each asset i "
+                        "and bar t the causal trailing window of L returns "
+                        "[t-L+1,t] is rank-transformed within that window "
+                        "(average ties, 0-based ranks 0..L-1) to get q_j; "
+                        "rnk_ac1=lag-1 autocorr of q, rnk_ac2=lag-2 autocorr of q, "
+                        "rnk_ac1_abs=lag-1 autocorr of |q|, rnk_ac1_sq=lag-1 "
+                        "autocorr of q^2; degenerate constant window -> 0.0; "
+                        "four measures; NaN for t<L-1, finite for t>=L-1; per-bar "
                         "cross-sectional z of each measure across the 10 assets; "
                         "D=mean(top tercile measure)-mean(bottom tercile measure), "
                         "FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; "
@@ -404,14 +402,14 @@ def build_panel(force: bool = False) -> dict:
             "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); "
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
             "t=0; 24 causal close-only close-price RETURN RANK autocorrelation shock arrays "
-            "(4 measures x 6 lookbacks) float32, NaN only for t<L.  At each t>=1 the 10 "
-            "assets are cross-sectionally ranked (average ties) for r, |r| and r^2, giving "
-            "rank series R, RA, RQ; trailing window [t-L+1,t] of the rank series (t>=L, "
-            "L ranks from t=1); rnk_ac1=sum(R[1:]*R[:-1])/sum(R*R); "
-            "rnk_ac2=sum(R[2:]*R[:-2])/sum(R*R); "
-            "rnk_ac1_abs=sum(RA[1:]*RA[:-1])/sum(RA*RA); "
-            "rnk_ac1_sq=sum(RQ[1:]*RQ[:-1])/sum(RQ*RQ); degenerate constant-rank window "
-            "-> 0.0; NaN for t<L, finite (possibly 0.0) for t>=L; no interior/gap NaN on "
+            "(4 measures x 6 lookbacks) float32, NaN only for t<L-1.  For each asset i and "
+            "bar t the causal trailing window [t-L+1,t] of L returns is rank-transformed "
+            "within that window (average ties, 0-based ranks 0..L-1) to get q_j; "
+            "rnk_ac1=sum(q[1:]*q[:-1])/sum(q*q); "
+            "rnk_ac2=sum(q[2:]*q[:-2])/sum(q*q); "
+            "rnk_ac1_abs=sum(|q|[1:]*|q|[:-1])/sum(|q|*|q|); "
+            "rnk_ac1_sq=sum(q^2[1:]*q^2[:-1])/sum(q^2*q^2); degenerate constant window "
+            "-> 0.0; NaN for t<L-1, finite (possibly 0.0) for t>=L-1; no interior/gap NaN on "
             "the gap-free panel.  Runner applies a per-bar cross-sectional z across the 10 "
             "assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a "
             "causal trailing z over ZLB_BARS=2016 (168h at 5m), then real + "
@@ -420,7 +418,7 @@ def build_panel(force: bool = False) -> dict:
             "dollar-neutral perp PnL with costs on turnover.  Gates: cost slices "
             "{0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test "
             "windows; fail-closed.  PRE-REGISTERED NaN policy: measures NaN only "
-            "for t<L and on degenerate windows; runner z NaN where baseline "
+            "for t<L-1 and on degenerate windows; runner z NaN where baseline "
             "degenerate; NaN-score bars weight 0."
         ),
         "funding_source": "not_applicable_price_only",
@@ -446,13 +444,13 @@ def build_panel(force: bool = False) -> dict:
                 "close-only close-price RETURN RANK autocorrelation shock arrays per "
                 "asset (4 measures x 6 lookbacks) using only perp_close "
                 "(price-only, volume-free), no network, no fabrication, no "
-                "resampling.  At each t>=1 the 10 assets are cross-sectionally ranked "
-                "(average ties) for r, |r| and r^2; trailing window [t-L+1,t] of the "
-                "rank series (t>=L, L ranks from t=1); rnk_ac1=sum(R[1:]*R[:-1])/"
-                "sum(R*R); rnk_ac2=sum(R[2:]*R[:-2])/sum(R*R); "
-                "rnk_ac1_abs=sum(RA[1:]*RA[:-1])/sum(RA*RA); "
-                "rnk_ac1_sq=sum(RQ[1:]*RQ[:-1])/sum(RQ*RQ); degenerate "
-                "constant-rank window -> 0.0; NaN for t<L.  Family: "
+                "resampling.  For each asset i and bar t the causal trailing window [t-L+1,t] of L "
+                "returns is rank-transformed within that window (average ties, "
+                "0-based ranks 0..L-1) to get q_j; rnk_ac1=sum(q[1:]*q[:-1])/"
+                "sum(q*q); rnk_ac2=sum(q[2:]*q[:-2])/sum(q*q); "
+                "rnk_ac1_abs=sum(|q|[1:]*|q|[:-1])/sum(|q|*|q|); "
+                "rnk_ac1_sq=sum(q^2[1:]*q^2[:-1])/sum(q^2*q^2); degenerate "
+                "constant window -> 0.0; NaN for t<L-1.  Family: "
                 "price_only_close_only_cross_sectional_close_price_return_"
                 "rank_autocorrelation_shock_mean_reversion (cross-sectional z, "
                 "D=top-bottom tercile spread, ac_z=trailing z, fade/flip); no "

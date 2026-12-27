@@ -19,12 +19,13 @@ Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
 slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
 COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
 
-C128 mechanic (p=log(close[t]); r=p[t]-p[t-1]): at each t>=1 cross-sectionally
-rank the 10 assets (average ties) for r, |r| and r^2 to get rank series R, RA,
-RQ; trailing window of L ranks [t-L+1,t] (t>=L, need L ranks from t=1):
-rnk_ac1=lag-1 autocorr of R; rnk_ac2=lag-2 autocorr of R;
-rnk_ac1_abs=lag-1 autocorr of RA; rnk_ac1_sq=lag-1 autocorr of RQ;
-degenerate zero-variance window -> 0.0; NaN t<L, finite t>=L. Four measures;
+C128 mechanic (p=log(close[t]); r=p[t]-p[t-1] with r[0]=0): per asset i the
+causal trailing window of L returns [t-L+1,t] is rank-transformed within that
+window (average ties, 0-based ranks 0..L-1) to get q_j; trailing window of L
+ranks [t-L+1,t] (t>=L-1):
+rnk_ac1=lag-1 autocorr of q; rnk_ac2=lag-2 autocorr of q;
+rnk_ac1_abs=lag-1 autocorr of |q|; rnk_ac1_sq=lag-1 autocorr of q^2;
+degenerate zero-variance window -> 0.0; NaN t<L-1, finite t>=L-1. Four measures;
 cross-sectional z of each measure across assets; D=top-bottom tercile spread
 FRAC=1/3; ac_z=trailing z ZLB=2016; fade short-top/long-bottom when
 ac_z>=ENTRY_Z=1.0, flip when <=-ENTRY_Z, else flat; score=

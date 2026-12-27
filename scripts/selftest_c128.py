@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 C128 selftest: pre-registered grid arithmetic, causal price-only close-only
-cross-sectional close-price RETURN-RANK autocorrelation shock measures
-(p=log(close[t]); r=p[t]-p[t-1]; at each t>=1 cross-sectionally rank the 10
-assets (average ties) for r, |r| and r^2 giving rank series R/RA/RQ; trailing
-window [t-L+1,t] of L ranks, rnk_ac1/rnk_ac2 lag-1/lag-2 autocorr of R,
-rnk_ac1_abs lag-1 autocorr of RA, rnk_ac1_sq lag-1 autocorr of RQ; degenerate
-constant window -> 0.0; NaN t<L, finite t>=L), cross-sectional z,
+per-asset trailing-window close-price RETURN-RANK autocorrelation shock measures
+(p=log(close[t]); r=p[t]-p[t-1] with r[0]=0; per asset i the causal window of L
+returns [t-L+1,t] is rank-transformed within itself (average ties, 0-based
+ranks 0..L-1); rnk_ac1/rnk_ac2 lag-1/lag-2 autocorr of q,
+rnk_ac1_abs lag-1 autocorr of |q|, rnk_ac1_sq lag-1 autocorr of q^2; degenerate
+constant window -> 0.0; NaN t<L-1, finite t>=L-1), cross-sectional z,
 D=top-bottom tercile spread (FRAC=1/3), ac_z=causal trailing z over ZLB=2016,
 fade/flip positions gate_strength*sign*z_i, walk-forward 12/3/3 splits, cost
 arithmetic, iid-permuted placebo (deterministic, marginal/NaN-preserving,
@@ -53,44 +53,40 @@ def close(a, b, tol=1e-12) -> bool:
 
 # ------------------------------------------------------------ brute-force refs
 def brute_rank_ac_measures(r: np.ndarray, L: int) -> dict:
-    """Brute-force cross-sectional return-rank autocorrelation shock measures.
+    """Brute-force per-asset trailing-window return-rank autocorrelation shock measures.
 
-    r: (n_assets, n_bars) log-return matrix.  At each bar t>=1 the returns are
-    cross-sectionally ranked across assets (average ties); R[:,0]=NaN.  Over
-    the causal trailing window [t-L+1,t] of L finite ranks (first finite at
-    t=L): rnk_ac1/rnk_ac2 lag-1/lag-2 autocorr of R; rnk_ac1_abs lag-1
-    autocorr of |R|; rnk_ac1_sq lag-1 autocorr of R^2; zero-variance window
-    -> 0.0.
+    r: (n_assets, n_bars) log-return matrix, 0 at t=0.  For each asset i and
+    bar t>=L-1 the causal window [t-L+1,t] is rank-transformed within itself
+    (average ties, 0-based ranks 0..L-1); q_j=rank(r_j).  rnk_ac1/rnk_ac2
+    lag-1/lag-2 autocorr of q; rnk_ac1_abs lag-1 autocorr of |q|;
+    rnk_ac1_sq lag-1 autocorr of q^2; zero-variance window -> 0.0.  NaN for
+    t<L-1, finite for t>=L-1.
     """
     r = np.asarray(r, dtype=float)
     n_assets, T = r.shape
     L = int(L)
-    R = np.full_like(r, np.nan)
-    RA = np.full_like(r, np.nan)
-    RQ = np.full_like(r, np.nan)
-    for t in range(1, T):
-        R[:, t] = rankdata(r[:, t], method="average")
-        RA[:, t] = rankdata(np.abs(r[:, t]), method="average")
-        RQ[:, t] = rankdata(r[:, t] * r[:, t], method="average")
     out = {m: np.full_like(r, np.nan) for m in core.MEASURES}
     for i in range(n_assets):
-        for t in range(L, T):
-            w1 = R[i, t - L + 1:t + 1]
-            w2 = RA[i, t - L + 1:t + 1]
-            w3 = RQ[i, t - L + 1:t + 1]
-            series = (("rnk_ac1", w1), ("rnk_ac2", w1),
-                      ("rnk_ac1_abs", w2), ("rnk_ac1_sq", w3))
-            for name, win in series:
-                den = float(np.sum(win * win))
+        for t in range(L - 1, T):
+            w = r[i, t - L + 1:t + 1]
+            q = rankdata(w, method="average") - 1.0
+            q2 = q * q
+            aq = np.abs(q)
 
-                def safe(num: float, den: float) -> float:
-                    return float(num / den) if den > 0 else 0.0
+            def safe(num: float, den: float) -> float:
+                return float(num / den) if den > 0 else 0.0
 
-                if name == "rnk_ac2":
-                    num = float(np.sum(win[2:] * win[:-2]))
-                else:
-                    num = float(np.sum(win[1:] * win[:-1]))
-                out[name][i, t] = safe(num, den)
+            out["rnk_ac1"][i, t] = safe(float(np.sum(q[1:] * q[:-1])),
+                                       float(np.sum(q * q)))
+            out["rnk_ac2"][i, t] = safe(float(np.sum(q[2:] * q[:-2])),
+                                       float(np.sum(q * q)))
+            out["rnk_ac1_abs"][i, t] = safe(float(np.sum(aq[1:] * aq[:-1])),
+                                           float(np.sum(aq * aq)))
+            out["rnk_ac1_sq"][i, t] = safe(float(np.sum(q2[1:] * q2[:-1])),
+                                          float(np.sum(q2 * q2)))
+            if w.max() == w.min():
+                for m in core.MEASURES:
+                    out[m][i, t] = 0.0
     return out
 
 
@@ -293,16 +289,16 @@ def test_rank_measures() -> None:
             check(f"rnk measure {m} L={L} matches brute force",
                   close(feat[m], ref[m], 1e-9))
     feat60 = core.compute_return_rank_ac_measures(r, 60)
-    check("rnk measures finite for t>=L (need L returns)",
-          all(np.isfinite(v[:, 60:]).all() for v in feat60.values()))
-    check("rnk measures NaN warm-up while window not full (t<L)",
-          all(np.isnan(v[:, :60]).all() for v in feat60.values()))
+    check("rnk measures finite for t>=L-1 (need L returns)",
+          all(np.isfinite(v[:, 59:]).all() for v in feat60.values()))
+    check("rnk measures NaN warm-up while window not full (t<L-1)",
+          all(np.isnan(v[:, :59]).all() for v in feat60.values()))
     # degenerate constant return window -> all four 0.0 finite
     rc = np.full((2, 300), 7.0)
     featc = core.compute_return_rank_ac_measures(rc, 60)
-    check("constant-return rnk_ac1/rnk_ac2/rnk_ac1_abs/rnk_ac1_sq ==0.0 finite for t>=L",
-          all(not np.isnan(featc[m][:, 60:]).any() for m in core.MEASURES)
-          and all(float(np.nanmax(np.abs(featc[m][:, 60:]))) < 1e-15
+    check("constant-return rnk_ac1/rnk_ac2/rnk_ac1_abs/rnk_ac1_sq ==0.0 finite for t>=L-1",
+          all(not np.isnan(featc[m][:, 59:]).any() for m in core.MEASURES)
+          and all(float(np.nanmax(np.abs(featc[m][:, 59:]))) < 1e-15
                   for m in core.MEASURES))
 
 

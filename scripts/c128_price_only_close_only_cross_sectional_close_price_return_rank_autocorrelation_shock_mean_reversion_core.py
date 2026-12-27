@@ -435,21 +435,20 @@ def cumulative_beats_bh(net_bar: np.ndarray, bh: np.ndarray,
 
 # - cross-sectional return-rank autocorrelation measures
 def compute_return_rank_ac_measures(r: np.ndarray, L: int) -> dict:
-    """Per-bar cross-sectional return-rank autocorrelation shock measures.
+    """Per-asset causal trailing-window RETURN RANK autocorrelation shock measures.
 
     r: (n_assets, n_bars) log-return matrix r_i[t]=log(close_i[t]/close_i[t-1]),
-    0 at t=0.  At each bar t>=1 the returns are cross-sectionally ranked across
-    assets (average ranks for ties) for r, |r| and r^2, giving rank series
-    R_i[t], RA_i[t], RQ_i[t] (t=0 is NaN).  Over the causal trailing window
-    [t-L+1, t] of the rank series (t>=L, need L finite ranks starting at t=1):
-        rnk_ac1     = lag-1 autocorr of R   = sum(R[1:]*R[:-1]) / sum(R*R)
-        rnk_ac2     = lag-2 autocorr of R   = sum(R[2:]*R[:-2]) / sum(R*R)
-        rnk_ac1_abs = lag-1 autocorr of RA  = sum(RA[1:]*RA[:-1]) / sum(RA*RA)
-        rnk_ac1_sq  = lag-1 autocorr of RQ  = sum(RQ[1:]*RQ[:-1]) / sum(RQ*RQ)
-    NaN for t<L; finite (possibly 0.0) for t>=L.  Degenerate constant
+    0 at t=0.  For each asset i and each bar t the causal trailing window of L
+    returns [t-L+1, t] is rank-transformed WITHIN THAT WINDOW (average ties,
+    0-based ranks 0..L-1); q_j = rank(r_j).  Then:
+        rnk_ac1     = lag-1 autocorr of q   = sum(q_{j+1} q_j) / sum(q_j^2)   (j=0..L-2)
+        rnk_ac2     = lag-2 autocorr of q   = sum(q_{j+2} q_j) / sum(q_j^2)   (j=0..L-3)
+        rnk_ac1_abs = lag-1 autocorr of |q| = sum(|q|_{j+1}|q_j|) / sum(|q_j|^2)
+        rnk_ac1_sq  = lag-1 autocorr of q^2 = sum((q^2)_{j+1}(q^2)_j) / sum((q^2)^2)
+    NaN for t<L-1; finite (possibly 0.0) for t>=L-1.  Degenerate constant
     (zero-variance) window -> 0.0 for all four measures.  No interior/gap NaN
     on the gap-free panel.  Each measure is a per-bar function of the causal
-    cross-sectional RETURN-RANK path only (price-only close-only, no
+    per-asset trailing RETURN-RANK window only (price-only close-only, no
     volume/beta/residual/session).
     """
     r = np.asarray(r, dtype=np.float64)
@@ -463,41 +462,48 @@ def compute_return_rank_ac_measures(r: np.ndarray, L: int) -> dict:
     from scipy.stats import rankdata
     from numpy.lib.stride_tricks import sliding_window_view
 
-    R = np.full_like(r, np.nan)
-    RA = np.full_like(r, np.nan)
-    RQ = np.full_like(r, np.nan)
-    if n_bars > 1:
-        R[:, 1:] = rankdata(r[:, 1:], axis=0)
-        RA[:, 1:] = rankdata(np.abs(r[:, 1:]), axis=0)
-        RQ[:, 1:] = rankdata(r[:, 1:] * r[:, 1:], axis=0)
-
     out = {m: np.full_like(r, np.nan) for m in MEASURES}
-    warmup = L - 1  # first window includes the NaN t=0 rank; out[L-1]=NaN,
-    # out[L:] is the first fully finite window (needs L ranks, t=1..L).
-    series_by_measure = (("rnk_ac1", R), ("rnk_ac2", R),
-                        ("rnk_ac1_abs", RA), ("rnk_ac1_sq", RQ))
+    if n_bars < L:
+        return out
+    chunk = 1024
     for i in range(n_assets):
-        for name, series in series_by_measure:
-            row = series[i]
-            sw = sliding_window_view(row, L)  # (n_bars - L + 1, L)
-            n_win = int(sw.shape[0])
-            res = np.empty(n_win, dtype=np.float64)
-            chunk = 1024
-            for start in range(0, n_win, chunk):
-                stop = min(start + chunk, n_win)
-                wc = np.asarray(sw[start:stop], dtype=np.float64)
-                finite = np.all(np.isfinite(wc), axis=1)
-                denom = np.sum(wc * wc, axis=1)
-                if name == "rnk_ac2":
-                    num = np.sum(wc[:, 2:] * wc[:, :-2], axis=1)
-                else:
-                    num = np.sum(wc[:, 1:] * wc[:, :-1], axis=1)
-                with np.errstate(divide="ignore", invalid="ignore"):
-                    a = np.where(finite & (denom > 0),
-                                 num / np.where(finite & (denom > 0),
-                                                denom, 1.0), 0.0)
-                    zero_var = finite & (wc.max(axis=1) == wc.min(axis=1))
-                    a = np.where(zero_var, 0.0, a)
-                res[start:stop] = np.where(finite, a, np.nan)
-            out[name][i, warmup:] = res
+        row = r[i]
+        sw = sliding_window_view(row, L)  # (n_bars - L + 1, L), window s ends at s+L-1
+        n_win = int(sw.shape[0])
+        res = {m: np.full(n_win, np.nan, dtype=np.float64) for m in MEASURES}
+        for start in range(0, n_win, chunk):
+            stop = min(start + chunk, n_win)
+            wc = np.asarray(sw[start:stop], dtype=np.float64)
+            finite = np.all(np.isfinite(wc), axis=1)
+            wc_fill = np.where(finite[:, None], wc, 0.0)
+            # 0-based average ranks: scipy rankdata returns 1..L, shift down by 1
+            q = rankdata(wc_fill, axis=1).astype(np.float64) - 1.0
+            q = np.where(finite[:, None], q, np.nan)
+            absq = np.abs(q)
+            q2 = q * q
+            den1 = np.sum(q * q, axis=1)
+            den_abs = np.sum(absq * absq, axis=1)
+            den_sq = np.sum(q2 * q2, axis=1)
+            num1 = np.sum(q[:, 1:] * q[:, :-1], axis=1)
+            num2 = np.sum(q[:, 2:] * q[:, :-2], axis=1)
+            num1abs = np.sum(absq[:, 1:] * absq[:, :-1], axis=1)
+            num1sq = np.sum(q2[:, 1:] * q2[:, :-1], axis=1)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                a1 = np.where(den1 > 0, num1 / np.where(den1 > 0, den1, 1.0), 0.0)
+                a2 = np.where(den1 > 0, num2 / np.where(den1 > 0, den1, 1.0), 0.0)
+                a1abs = np.where(den_abs > 0,
+                                 num1abs / np.where(den_abs > 0, den_abs, 1.0), 0.0)
+                a1sq = np.where(den_sq > 0,
+                                num1sq / np.where(den_sq > 0, den_sq, 1.0), 0.0)
+            zero_var = finite & (wc.max(axis=1) == wc.min(axis=1))
+            a1 = np.where(zero_var, 0.0, a1)
+            a2 = np.where(zero_var, 0.0, a2)
+            a1abs = np.where(zero_var, 0.0, a1abs)
+            a1sq = np.where(zero_var, 0.0, a1sq)
+            res["rnk_ac1"][start:stop] = np.where(finite, a1, np.nan)
+            res["rnk_ac2"][start:stop] = np.where(finite, a2, np.nan)
+            res["rnk_ac1_abs"][start:stop] = np.where(finite, a1abs, np.nan)
+            res["rnk_ac1_sq"][start:stop] = np.where(finite, a1sq, np.nan)
+        for m in MEASURES:
+            out[m][i, L - 1:] = res[m]
     return out

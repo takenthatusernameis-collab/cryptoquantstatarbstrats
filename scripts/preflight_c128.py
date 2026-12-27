@@ -20,11 +20,12 @@ Verifies:
   placebo seed 20261751, eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
 - explicit REJECTION of stale/legacy lineages: C128 must be the close-price
   return RANK autocorrelation shock mean reversion
-  (p=log(close[t]); r=p[t]-p[t-1]; at each t>=1 cross-sectionally rank the 10
-  assets for r, |r| and r^2 to get rank series R/RA/RQ; trailing window of L
-  ranks [t-L+1,t] with t>=L and L ranks from t=1; rnk_ac1/rnk_ac2 lag-1/lag-2
-  autocorr of R; rnk_ac1_abs lag-1 autocorr of RA; rnk_ac1_sq lag-1 autocorr
-  of RQ; cross-sectional z; D=top-bottom tercile spread; ac_z trailing z;
+  (p=log(close[t]); r=p[t]-p[t-1] with r[0]=0; per asset i the causal
+  trailing window of L returns [t-L+1,t] is rank-transformed within that
+  window (average ties, 0-based ranks 0..L-1) to get q_j; trailing window of
+  L ranks [t-L+1,t] with t>=L-1; rnk_ac1/rnk_ac2 lag-1/lag-2 autocorr of q;
+  rnk_ac1_abs lag-1 autocorr of |q|; rnk_ac1_sq lag-1 autocorr of q^2;
+  cross-sectional z; D=top-bottom tercile spread; ac_z trailing z;
   fade/flip),
   NOT C127 Pearson lag-1/lag-2 autocorrelation of RETURNS r and of |r|/r^2,
   NOT C126 close-price linear-trend detrended LEVEL residual autocorrelation,
@@ -47,12 +48,12 @@ Verifies:
 - every shard carries index_ms, strictly positive finite perp_close,
   log_price == log(perp_close) (float32 tolerance), finite log_return equal to
   log(close[t]/close[t-1]) with 0 at t=0, and exactly the 24 expected keys
-  shaped (n,) with NaN ONLY for t<L and finite for t>=L (no interior/gap
+  shaped (n,) with NaN ONLY for t<L-1 and finite for t>=L-1 (no interior/gap
   NaN on the real panel);
 - log_return equals a fresh recomputation from perp_close (max abs diff <= 1e-6);
 - the 24 measure panels equal a fresh recomputation from log_return via
   core.compute_return_rank_ac_measures (float32 tolerance 2e-5 abs / 1e-6 rel),
-  and the warm-up NaN count per key equals L;
+  and the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
   C128 source campaign/derivation and the close-price return RANK
@@ -118,7 +119,7 @@ EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
 EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
 FORBIDDEN_MARKERS = (
     # C126 lineage (linear-trend detrended LEVEL residual autocorrelation) --
-    # C128 uses cross-sectional ranks of RETURNS, must not be a C126 re-skin.
+    # C128 uses per-asset trailing RETURN-window ranks, must not be a C126 re-skin.
     "linear_trend_detrended", "ltd_ac", "c126_", "campaign126_",
     "build_c126_", "compute_linear_trend_detrended_ac_measures",
     "c126_linear_trend", "close_price_linear_trend_detrended_level",
@@ -357,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
                 k = f"{m}_L{L}"
                 ref_arr = q_measures[m][i]
                 arr = feats[k]
-                warmup = int(L)  # rank series starts at t=1; first finite at t=L
+                warmup = int(L) - 1  # per-asset trailing window of L ranks, first finite at t=L-1
                 if not np.isnan(arr[:warmup]).all():
                     _fail(f"{s}:{k} warm-up NaN violation (L={L})")
                 finite = np.isfinite(arr)
