@@ -108,6 +108,19 @@ def _content_ok(path: Path) -> bool:
                     first_finite = int(np.argmax(finite_mask))
                     if nan_mask[first_finite:].any():
                         return False  # interior/gap NaN not allowed
+            n_sample = min(n, 8192)
+            for L in LOOKBACKS:
+                ref = core.compute_return_rank_ac_measures(lr[:n_sample][None, :], int(L))
+                for m in MEASURES:
+                    k = f"{m}_L{L}"
+                    arr = np.asarray(z[k], dtype=float)[:n_sample]
+                    ref_arr = ref[m][0]
+                    if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
+                        return False
+                    finite = np.isfinite(arr) & np.isfinite(ref_arr)
+                    if finite.any() and not np.allclose(arr[finite], ref_arr[finite],
+                                                        rtol=0.0, atol=2e-5):
+                        return False
         return True
     except Exception:  # noqa: BLE001
         return False
@@ -241,12 +254,17 @@ def build_panel(force: bool = False) -> dict:
     lr[:, 1:] = np.log(closes[:, 1:]) - np.log(closes[:, :-1])
     if not np.isfinite(lr).all():
         raise SystemExit("FATAL: C128 aligned log_return non-finite")
+    # compute features from the same float32 log_return that is stored in each
+    # shard, so the persisted features and log_return are numerically identical
+    # (avoids float32 quantization of log_return perturbing rank ties)
+    lr32 = lr.astype(np.float32)
+    lr_feat = lr32.astype(np.float64)
 
     # price-only close-only close-price return autocorrelation shock measures
     # from log returns directly (no OLS detrend)
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
-        t_measures = core.compute_return_rank_ac_measures(lr, int(L))
+        t_measures = core.compute_return_rank_ac_measures(lr_feat, int(L))
         for m in MEASURES:
             s_bar = t_measures[m]
             warmup = int(L) - 1
@@ -276,14 +294,14 @@ def build_panel(force: bool = False) -> dict:
         lr_s = np.empty_like(pc)
         lr_s[0] = 0.0
         lr_s[1:] = np.log(pc[1:]) - np.log(pc[:-1])
-        lr32 = lr[i].astype(np.float32)
-        if not np.array_equal(lr32, lr_s.astype(np.float32)):
+        lr_out = lr32[i]
+        if not np.array_equal(lr_out, lr_s.astype(np.float32)):
             raise SystemExit(f"FATAL: C128 aligned log_return mismatch for {s}")
         out = {
             "index_ms": idx.astype(np.int64),
             "perp_close": pc.astype(np.float32),
             "log_price": lp.astype(np.float64),
-            "log_return": lr32,
+            "log_return": lr_out,
             **feat_store[s],
         }
         dst = DST_DIR / f"{s}.npz"

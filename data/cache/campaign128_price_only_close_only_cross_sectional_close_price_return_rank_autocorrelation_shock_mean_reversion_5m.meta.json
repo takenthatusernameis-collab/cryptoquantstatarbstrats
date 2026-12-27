@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "20261227T161646Z",
+  "generated_at_utc": "20261227T175801Z",
   "campaign": 128,
   "part": "panel_build",
   "interval": "5m",
@@ -62,38 +62,38 @@
   "storage": "per_asset_compressed_float32_npz_shards",
   "shard_dir": "data/cache/campaign128_price_only_close_only_cross_sectional_close_price_return_rank_autocorrelation_shock_mean_reversion_5m",
   "shard_sha256": {
-    "ADAUSDT": "51803dfba0f7045859f019146e214f981eb96f1cfbab40ad0be37bb6731c209b",
-    "AVAXUSDT": "e85d232a5f4b407a4ef37bcf81f54c68c36879cc5560f8657b5e206d4322109d",
-    "BNBUSDT": "b73f32ee1f4944b0e238a324e743742fdaee2ae2d553bd2849284b7e416eb7c5",
-    "BTCUSDT": "eb1dd8609ff89047abdac531806bd0497348c9e19bc24620d5934b46b10d538e",
-    "DOGEUSDT": "9bfdb2595127691e57b10c20458168315252c50c82f9f99c8d727c016e2d429d",
-    "DOTUSDT": "2fddc4fee42d3ec0c42c84fda4c237be5f2e31cfd4795f5b9f4a9f4e04121532",
-    "ETHUSDT": "3e7d8ca40536044e600c583f526f88efa83969c945569f941d5c1c957271fe56",
-    "LINKUSDT": "dc16789d713c0b13c3234b8be28f87cf21111dad64d26121142b73e73f115e21",
-    "SOLUSDT": "b91f0b0cbadcbca682c7c92d16d853308c38fcbe136a3bb6360957d3ff28bd76",
-    "XRPUSDT": "fa08a9afb84b9978973b7a02f0facd267de3875057bc9f09eef0a98d91e4c750"
+    "ADAUSDT": "e79cfeea411736030bed7a555a72d32a383f42dc9ec5721a503cf00f8cdf70f5",
+    "AVAXUSDT": "64d399799acdcb3d4d8fe46b1e2c5053c6e4ccad4ab0568c3c3560043ae32f70",
+    "BNBUSDT": "0d3a8e62283a52e9785fba67e1797f8cad4ae6079fd1944f945593735a7e7a3c",
+    "BTCUSDT": "40747ba9ed587cc97cfa24a24de94bb00850caaaaf693087ceb989e622bb47a5",
+    "DOGEUSDT": "8a5580c3c21ff40d67b6e9a2065292158d7e2f0c3d8c875ac74806efb3b8bcfb",
+    "DOTUSDT": "de5836f422786e3f07bdedff657cab15c361f97e9d40e476580af6a4c8ee7c4b",
+    "ETHUSDT": "e266ffe8b480d1dfa6f359b9aebbf4e697dca9fc2be113349e40c50bc3353159",
+    "LINKUSDT": "421efaa32017ce54fbc533a53b25d4509f48862ad1bbb93bd30b895bce32e0e2",
+    "SOLUSDT": "67d027062fd97d97d3e1c109e3b345f40fc9b087ccb1235f2eee5a8c2b5ce899",
+    "XRPUSDT": "96a9be4849dd270b121bcb31b96db7c244a034bd1ef21bdaa8ccf003b8ff3a95"
   },
   "shard_bytes": {
-    "ADAUSDT": 26815468,
-    "AVAXUSDT": 27731087,
-    "BNBUSDT": 27756286,
-    "BTCUSDT": 28220678,
-    "DOGEUSDT": 27434447,
-    "DOTUSDT": 26789942,
-    "ETHUSDT": 28133262,
-    "LINKUSDT": 27366333,
-    "SOLUSDT": 27822432,
-    "XRPUSDT": 27219892
+    "ADAUSDT": 26747062,
+    "AVAXUSDT": 27391988,
+    "BNBUSDT": 27354427,
+    "BTCUSDT": 27783951,
+    "DOGEUSDT": 27185152,
+    "DOTUSDT": 26747862,
+    "ETHUSDT": 27816860,
+    "LINKUSDT": 27137196,
+    "SOLUSDT": 27421238,
+    "XRPUSDT": 26914350
   },
-  "total_shard_bytes": 275289827,
-  "max_shard_bytes": 28220678,
+  "total_shard_bytes": 272500086,
+  "max_shard_bytes": 27816860,
   "cache_budget_bytes": 400000000,
   "push_limit_bytes": 100000000,
   "under_push_limit": true,
   "under_cache_budget": true,
   "c128_params": {
     "measure": "price_only_close_only_cross_sectional_close_price_return_rank_autocorrelation_shock_mean_reversion",
-    "universe": "per-asset causal price-only close-only close-price RETURN RANK autocorrelation shock: p_i[t]=log(close_i[t]); r_i[t]=p_i[t]-p_i[t-1]; at each t>=1 cross-sectionally rank the 10 assets (average ties) for r, |r| and r^2 to get rank series R, RA, RQ; trailing window [t-L+1,t] of the rank series (t>=L, need L ranks from t=1); rnk_ac1=lag-1 autocorr of R, rnk_ac2=lag-2 autocorr of R, rnk_ac1_abs=lag-1 autocorr of RA, rnk_ac1_sq=lag-1 autocorr of RQ; degenerate constant-rank window -> 0.0; four measures; NaN for t<L, finite for t>=L; per-bar cross-sectional z of each measure across the 10 assets; D=mean(top tercile measure)-mean(bottom tercile measure), FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; fade short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat; per-asset score=gate_strength*sign*z_i with gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; no beta, no residual, no volume, no session boundary",
+    "universe": "per-asset causal price-only close-only close-price RETURN RANK autocorrelation shock: p_i[t]=log(close_i[t]); r_i[t]=p_i[t]-p_i[t-1] with r_i[0]=0; for each asset i and bar t the causal trailing window of L returns [t-L+1,t] is rank-transformed within that window (average ties, 0-based ranks 0..L-1) to get q_j; rnk_ac1=lag-1 autocorr of q, rnk_ac2=lag-2 autocorr of q, rnk_ac1_abs=lag-1 autocorr of |q|, rnk_ac1_sq=lag-1 autocorr of q^2; degenerate constant window -> 0.0; four measures; NaN for t<L-1, finite for t>=L-1; per-bar cross-sectional z of each measure across the 10 assets; D=mean(top tercile measure)-mean(bottom tercile measure), FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; fade short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat; per-asset score=gate_strength*sign*z_i with gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; no beta, no residual, no volume, no session boundary",
     "log_price_definition": "log_price_i[t]=log(perp_close_i[t]); real, price-only, volume-free",
     "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); 0 at t=0; real, price-only, volume-free",
     "beta": "none (raw close levels/returns, no market hedge, no residual)",
@@ -158,7 +158,7 @@
       "rnk_ac1_sq_placebo"
     ]
   },
-  "field_definition": "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at t=0; 24 causal close-only close-price RETURN RANK autocorrelation shock arrays (4 measures x 6 lookbacks) float32, NaN only for t<L.  At each t>=1 the 10 assets are cross-sectionally ranked (average ties) for r, |r| and r^2, giving rank series R, RA, RQ; trailing window [t-L+1,t] of the rank series (t>=L, L ranks from t=1); rnk_ac1=sum(R[1:]*R[:-1])/sum(R*R); rnk_ac2=sum(R[2:]*R[:-2])/sum(R*R); rnk_ac1_abs=sum(RA[1:]*RA[:-1])/sum(RA*RA); rnk_ac1_sq=sum(RQ[1:]*RQ[:-1])/sum(RQ*RQ); degenerate constant-rank window -> 0.0; NaN for t<L, finite (possibly 0.0) for t>=L; no interior/gap NaN on the gap-free panel.  Runner applies a per-bar cross-sectional z across the 10 assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal trailing z over ZLB_BARS=2016 (168h at 5m), then real + iid-permuted-placebo signals (seed 20261751, per-asset offsets of finite p), eight DEV signals, and the 2592-config costed OOS grid.  Single-leg dollar-neutral perp PnL with costs on turnover.  Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: measures NaN only for t<L and on degenerate windows; runner z NaN where baseline degenerate; NaN-score bars weight 0.",
+  "field_definition": "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at t=0; 24 causal close-only close-price RETURN RANK autocorrelation shock arrays (4 measures x 6 lookbacks) float32, NaN only for t<L-1.  For each asset i and bar t the causal trailing window [t-L+1,t] of L returns is rank-transformed within that window (average ties, 0-based ranks 0..L-1) to get q_j; rnk_ac1=sum(q[1:]*q[:-1])/sum(q*q); rnk_ac2=sum(q[2:]*q[:-2])/sum(q*q); rnk_ac1_abs=sum(|q|[1:]*|q|[:-1])/sum(|q|*|q|); rnk_ac1_sq=sum(q^2[1:]*q^2[:-1])/sum(q^2*q^2); degenerate constant window -> 0.0; NaN for t<L-1, finite (possibly 0.0) for t>=L-1; no interior/gap NaN on the gap-free panel.  Runner applies a per-bar cross-sectional z across the 10 assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal trailing z over ZLB_BARS=2016 (168h at 5m), then real + iid-permuted-placebo signals (seed 20261751, per-asset offsets of finite p), eight DEV signals, and the 2592-config costed OOS grid.  Single-leg dollar-neutral perp PnL with costs on turnover.  Gates: cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: measures NaN only for t<L-1 and on degenerate windows; runner z NaN where baseline degenerate; NaN-score bars weight 0.",
   "funding_source": "not_applicable_price_only",
   "network_ingest": false,
   "resample": false,
@@ -167,5 +167,5 @@
   "fetch_real_data_only": true,
   "fetch_fabricated_data": false,
   "executed_fills": false,
-  "manifest_sha256": "a488273af1d9054ea117d8a0012b750c67580063611415f9d02115eab283d9ce"
+  "manifest_sha256": "7d1a3b705b6c43012fbb8f15258e3d09bc3bb18e9160e8628da056de43913c8d"
 }
