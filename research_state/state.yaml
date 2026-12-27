@@ -1,5 +1,5 @@
-updated_at_utc: '20261226T231540Z'
-handoff_refreshed_at_utc: '2026-12-27T04:28:12Z'
+updated_at_utc: '20261227T051533Z'
+handoff_refreshed_at_utc: '2026-12-27T05:15:33Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C118
-next_campaign: C119
+latest_campaign_done: C119
+next_campaign: C120
 oos_edge_proven: false
-active_campaign: C119
+active_campaign: C120
 
 # ---- C106 PRE-SPECIFICATION (price_only cross-sectional RAW-RETURN SIGN-PERSISTENCE DISPERSION shock mean reversion) — NOT_STARTED_PRE_SPECIFIED, pre-specified BEFORE any OOS result ----
 c106_family: price_only_cross_sectional_raw_return_sign_persistence_dispersion_shock_mean_reversion
@@ -15758,5 +15758,95 @@ c119_mechanic: 'close_price_trailing_median_mad_deviation_rank_shock_mean_revers
 c119_distinct_from: ['c118_rolling_range_volatility', 'c117_rolling_range_position', 'c116_expanding_median_trend_deviation', 'c115_drawdown_depth', 'c114_trailing_linear_trend_deviation', 'c113_trailing_mean_spread_momentum_decay', 'c112_close_log_price_deviation_from_trailing_mean', 'c111_return_gain_loss_asymmetry', 'c109_realized_vol_dispersion', 'c110_variance_ratio', 'c108_overnight_intraday_divergence', 'c107_magnitude_conditioned_sign_reversal', 'c106_sign_transition_share', 'c98_median_mad_deviation_returns', 'c93_c97_return_moments', 'legacy_cusum_drift', 'legacy_market_model_residual', 'legacy_c112_volume_fisher_info', 'legacy_c118_candlestick_wick_body_ohlc', 'legacy_c117_return_volume_divergence', 'all_c119_c450_close_only_legacy']
 c119_grid: {n_trials: 2592, measures: [medmad_dev_raw, medmad_dev_z, medmad_dev_abs, medmad_dev_rel], kinds: [dev, placebo], lookbacks: [60, 120, 240, 480, 960, 1920], rebalances: [1, 4, 12], fees: [0.0004, 0.0007, 0.0010], slips: [0.0, 0.0001, 0.0002], cost_variants: [taker, maker_blend], cost_slices_bps: [0, 5, 10, 20, 40], wf: [12, 3, 3], frac: 0.3333333333333333, zlb_bars: 2016, entry_z: 1.0, eps: 1.0e-12, placebo_seed: 20261743}
 c119_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND all cost-slice OOS net>0 AND OOS net beats B&H on WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both)'
-c119_status: NOT_STARTED_PRE_SPECIFIED
-c119_next_action: 'python3 scripts/run_c119_trailing_median_mad_deviation_xsec_oos.py --json (full literal 2592-config costed OOS sweep, no --max-bars/--no-write/single-config); then record SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C119 next_campaign:C120 active_campaign:C120 oos_edge_proven per fail-closed rule; refresh AGENTS.md header + INITIAL TASK; commit ONLY if explicitly requested'
+c119_status: COMPLETE_FORMAL_NEGATIVE
+c119_next_action: 'C119 FULL LITERAL 2592-CONFIG COSTED OOS SWEEP DONE 2026-12-27T05:12:37Z; RETRACTED formal negative; oos_edge_proven=false; all C119 SHAs recorded in research_state/state.yaml; ACTIVE_CAMPAIGN:C120 NEXT_CAMPAIGN:C120 LATEST_CAMPAIGN_DONE:C119. C120 pre-specified below (BEFORE any C120 OOS result). Next: write five-file toolset for C120; py_compile OK; build derived panel (10x315648 real_data_only=true fabricated_data=false); preflight ready:true; selftest PASS; then FULL literal 2592-config costed OOS sweep (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config — never progress, never substitute); apply fail-closed edge rule; record SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C120 next_campaign:C121 oos_edge_proven per rule active_campaign:C121; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses; commit ONLY if explicitly requested -> EXIT SESSION.'
+
+c119_verdict: RETRACTED
+c119_edge_proven: false
+c119_any_exposure: true
+c119_all_costs_positive: false
+c119_beats_bh_rule: false
+c119_n_trials: 2592
+c119_full_literal_sweep: true
+c119_smoke_only: false
+c119_binding_constraint: cost_slices
+c119_multiple_testing_binding: multiple_testing
+c119_n_survive_holm: 0
+c119_n_survive_bh: 0
+c119_n_survive_both: 0
+c119_stability_pass: false
+c119_mde_pass: false
+c119_attribution_ok: false
+c119_dominant_signal: medmad_dev_raw_dev
+c119_dominant_share: 0.18608918181890324
+c119_dominant_config: 'medmad_dev_raw_dev L960 H1 fee0.0004 slip0.0 maker_blend sharpe 0.18608918181890324 pnl_total 1.5148859207216077 n_windows_beating_bh 4/8'
+c119_grid_arithmetic: '4 medmad_deviation measures {medmad_dev_raw, medmad_dev_z, medmad_dev_abs, medmad_dev_rel} x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps 1e-12; placebo_seed 20261743; close log-price LEVEL (NOT returns); cross-sectional rank_z; D=top-bottom tercile spread; oir_z causal trailing z over ZLB.'
+c119_metrics_sha256: 7f7faa8d04a57d42d1ee2b633ce57c8a338faa4b62600643576f7ff2c7cbf9d1
+c119_metrics_path: data/cache/campaign119_price_only_close_only_cross_sectional_close_price_trailing_median_mad_deviation_rank_shock_mean_reversion_metrics.npz
+c119_artifact: reports/real_close_only_cross_sectional_close_price_trailing_median_mad_deviation_rank_shock_mean_reversion_mr_costed_oos_20261227T051237Z.json
+c119_artifact_sha256: 5786b0055b9b1315c36079642edfad71f3577c5e7a209a92a730f4cd898661c6
+c119_sweep_runner: scripts/run_c119_trailing_median_mad_deviation_xsec_oos.py
+c119_sweep_script_sha256: d011e27a1210bbc0177fad1a80d3a3005ba283712ee47550cbfb94e1ee31c381
+c119_sweep_finished_at_utc: '2026-12-27T05:12:37Z'
+c119_build_script: scripts/build_c119_trailing_median_mad_deviation_features.py
+c119_build_script_sha256: bffad83f42adc17cc88d6e3a7cbbb7b483196ef130f1e23ac209c6844474ff04
+c119_core_script: scripts/c119_trailing_median_mad_deviation_core.py
+c119_core_script_sha256: 71f1a49e1bc52ccaef31fbfa0821ec007020ef019bcce69aa76f0f5c62808109
+c119_selftest_script: scripts/selftest_c119.py
+c119_selftest_script_sha256: e94f78c7b2edcce76ee7339adde5676c42f3e00c4cec99fb9808355204148941
+c119_preflight_script: scripts/preflight_c119.py
+c119_preflight_script_sha256: 54516d43b5de6ddd0a4967542e8914ba091a4e4feec707c4b61da6823ef5a7a3
+c119_reports_sha256:
+  main_artifact: 5786b0055b9b1315c36079642edfad71f3577c5e7a209a92a730f4cd898661c6
+  oos_sweep: eb34b75d43601134662347acc343288e87d72a4ef3133b1e64b769bcd2bb955c
+  tradable_edge_registry: f0295c55e7f930b6747b71e5fc8bf005ff0164b6a5a36f3ae8c48ee59202e99d
+  summary: 1722bba9fd8cdfe1b5ad0defc4b776ac3f4e4d417e205671aaf4ddf71a0d5389
+  verdict: f8d2de7487ce0f33ab86c5231cb95524ee8e0426ed38fa6d1551c58b0a261de0
+  binding_constraint: 484c4e5c0afad6bebf8c456e6272c1e927f8cd47abeae5532a70f6a2f7752b8e
+c119_shard_sha256:
+  ADAUSDT: 55a9229acb4ec3249ada0f6f0a6b6e07620d255a22ce4884b1830eef893b94cf
+  AVAXUSDT: 33b41d9aed133447d98dc4e980c0c5a6099f7b257e83ff7da86dbaf68d57cd91
+  BNBUSDT: 2233ef5a6218d0f51456b9d34abf87f4252cb2afa79e5faf9a8f6ef040b77547
+  BTCUSDT: 622c142ec7b44856b2a19aef9bf0f60d879ea2fa4106c2565e9f589d8e12dc51
+  DOGEUSDT: 6c284dca2b1045b41e05cb47d4e0a4071fa403931d76a8696913003f9bf82306
+  DOTUSDT: c38dc5bc39bab55bbdf723ad0a4d1fb7a692becad57fcae82d0c22434b666595
+  ETHUSDT: a13d2461e473e13c493fc46dc660b8b852f9fa3fddf41102b4cc42fbceb38a22
+  LINKUSDT: ff7e7e0eda1579f44da43f537ca90878420c81f93efdffd31097e08947fac870
+  SOLUSDT: 530df00c5363e3e9b2e2f09a2e8b30026612700655e10e9163ec3a0302091494
+  XRPUSDT: 93a8d17206019f98a54597021e32f5c3aee3493976902e713055437e324f5338
+c119_shard_bytes:
+  ADAUSDT: 30278118
+  AVAXUSDT: 32012061
+  BNBUSDT: 32040507
+  BTCUSDT: 32747293
+  DOGEUSDT: 31501628
+  DOTUSDT: 30383662
+  ETHUSDT: 32770087
+  LINKUSDT: 31532831
+  SOLUSDT: 32207076
+  XRPUSDT: 30803334
+c119_total_shard_bytes: 316276597
+c119_max_shard_bytes: 32770087
+c119_meta_sha256: ec85d473747d9f58b8012bb8eb0a918889f4c0bd7e8ca2fb6eea2da1b1932993
+c119_provenance_sha256: 542d94ba686ae4373a01ab54214cff088095234509b4aa32674cc0f952f8f431
+c119_manifest_sha256: ecebeffd47260f22d6c5e96687ab4fda40557d60499b8c3c776e7a26d1bed978
+c119_session_update: 'C119 price_only_close_only_cross_sectional_close_price_trailing_median_mad_deviation_rank_shock_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-27T05:12:37Z on real 10x315648 campaign70 perp_close panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant medmad_dev_raw_dev L960 H1 fee4bps slip0 maker_blend sharpe 0.18608918181890324 pnl 1.5148859207216077, 4/8 windows beat B&H. Meta sha ec85d473..., prov sha 542d94ba..., manifest sha ecebeffd...; all C119 SHAs in research_state/state.yaml. C119 is frozen COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C119. C120 next and pre-specified below.'
+c119_verified_at_utc: '2026-12-27T05:15:33Z'
+
+# ---- C120 PRE-SPECIFICATION (price_only close_only cross_sectional close_price trailing peak-drawdown rank shock mean reversion) — NOT_STARTED_PRE_SPECIFIED, pre-specified BEFORE any OOS result ----
+c120_pre_specified: true
+c120_pre_specified_at_utc: '2026-12-27T05:15:33Z'
+c120_family: 'price_only_close_only_cross_sectional_close_price_trailing_peak_drawdown_rank_shock_mean_reversion'
+c120_mechanic: 'close_price_trailing_peak_drawdown_rank_shock_mean_reversion'
+c120_distinct_from: ['c119_trailing_median_mad_deviation_close_level', 'c118_rolling_range_volatility', 'c117_rolling_range_position', 'c116_expanding_median_trend_deviation', 'c115_drawdown_depth', 'c114_trailing_linear_trend_deviation', 'c113_trailing_mean_spread', 'c112_trailing_mean_level_reversion', 'c111_first_moment_gain_loss_asymmetry', 'c109_vol_dispersion', 'c110_variance_ratio', 'c108_overnight_intraday_divergence', 'c107_magnitude_conditioned_sign_reversal', 'c106_sign_transition_share', 'c98_median_mad_deviation_returns', 'c93_c97_return_moments', 'legacy_c118_candlestick_wick_body_ohlc', 'legacy_c117_return_volume_divergence', 'all_c119_c450_close_only_legacy']
+c120_grid: {n_trials: 2592, measures: [dd_raw, dd_z, dd_volnorm, dd_rel], kinds: [dev, placebo], lookbacks: [60, 120, 240, 480, 960, 1920], rebalances: [1, 4, 12], fees: [0.0004, 0.0007, 0.0010], slips: [0.0, 0.0001, 0.0002], cost_variants: [taker, maker_blend], cost_slices_bps: [0, 5, 10, 20, 40], wf: [12, 3, 3], frac: 0.3333333333333333, zlb_bars: 2016, entry_z: 1.0, eps: 1.0e-12, placebo_seed: 20261744}
+c120_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND all cost-slice OOS net>0 AND OOS net beats B&H on WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both)'
+c120_status: NOT_STARTED_PRE_SPECIFIED
+c120_next_action: 'C120 pre-specified BEFORE any OOS result (status NOT_STARTED_PRE_SPECIFIED). Mechanic: p_i[t]=log(close_i[t]); causal trailing running peak pk_i[t]=max(p over [t-L+1,t]); drawdown dd_i[t]=pk_i[t]-p_i[t] (>=0); four measures over trailing L: dd_raw=dd, dd_z=trailing z of dd over L, dd_volnorm=dd/trailing std(dd over L)+eps, dd_rel=dd/(trailing mean of dd over L+eps); cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile dd)-mean(bottom FRAC tercile dd), FRAC=1/3; oir_z=causal trailing z of D over ZLB=2016; fade/flip: when oir_z>=ENTRY_Z(1.0) LONG top FRAC (largest drawdown-from-peak = weakest, expect revert up) / SHORT bottom FRAC (smallest drawdown = strongest/near peak, expect revert down); when oir_z<=-ENTRY_Z flip; else flat; per-asset score=gate_strength*sign*rank_z, gate_strength=max(|oir_z|-ENTRY_Z,0), sign=+1 on +gate/-1 on -gate; dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip), positions shifted t->t+1, rebalance every H bars; placebo=iid-permute finite log_price per asset (seed 20261744), preserving marginal, destroying serial/peak structure; 8 DEV signals=4 measures x {dev,placebo}. Grid exactly 2592: 4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3 calendar month; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; price-only close log-price LEVEL peak drawdown (NOT returns, distinct from C119 median/MAD deviation and from return-based drawdown C115/C131/C136). Next: write five-file toolset (build_c120_trailing_peak_drawdown_features.py, c120_trailing_peak_drawdown_core.py, preflight_c120.py, selftest_c120.py, run_c120_trailing_peak_drawdown_xsec_oos.py); py_compile OK; build derived panel (10x315648 real_data_only=true fabricated_data=false) from campaign70_tailrisk_5m perp_close; preflight ready:true (blocked_reasons=[]); selftest PASS; then FULL literal 2592-config costed OOS sweep via run_c120_trailing_peak_drawdown_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; NO smoke/--max-bars/--no-write/single-config — a smoke or single-config result is NOT progress and never substitutes for the full literal sweep); apply fail-closed edge rule; record SHAs (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards, meta/prov/manifest) + finished_at_utc/verified_at_utc in research_state/state.yaml; set latest_campaign_done:C120 next_campaign:C121 oos_edge_proven per fail-closed rule active_campaign:C121; refresh AGENTS.md header + INITIAL TASK with fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins; quote scalars with colon-space); commit ONLY if explicitly requested -> EXIT SESSION. HEAVY WORK MANDATORY for C120: the full literal 2592-config costed OOS sweep is required; smoke/--max-bars/single-config runs are validation only, NOT progress, and never substitute for the full sweep. The next agentic session must not skip pre-specification, build, selftest, preflight, or the full sweep.'
+# --- Authoritative top-level pointers (override earlier duplicates; PyYAML last-duplicate-wins) ---
+updated_at_utc: '20261227T051533Z'
+handoff_refreshed_at_utc: '2026-12-27T05:15:33Z'
+latest_campaign_done: C119
+next_campaign: C120
+active_campaign: C120
+oos_edge_proven: false
