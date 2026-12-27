@@ -457,6 +457,18 @@ def cumulative_beats_bh(net_bar: np.ndarray, bh: np.ndarray,
 
 
 # ------------------------------------------- close-price trailing median/MAD deviation
+def _median_axis1(x: np.ndarray) -> np.ndarray:
+    """Median along axis 1, numerically identical to np.median(x, axis=1) but
+    computed via np.partition (O(n) per row instead of O(n log n) full sort)."""
+    n = int(x.shape[1])
+    k = n // 2
+    if n % 2 == 1:
+        part = np.partition(x, k, axis=1)
+        return part[:, k]
+    part = np.partition(x, (k - 1, k), axis=1)
+    return 0.5 * (part[:, k - 1] + part[:, k])
+
+
 def compute_trailing_median_mad_deviation_measures(p: np.ndarray, L: int) -> dict:
     """Per-bar close-price trailing median/MAD deviation measures.
 
@@ -481,12 +493,22 @@ def compute_trailing_median_mad_deviation_measures(p: np.ndarray, L: int) -> dic
 
     med = np.full_like(p, np.nan)
     abs_dev = np.full_like(p, np.nan)
+    from numpy.lib.stride_tricks import sliding_window_view
     for i in range(n_assets):
-        s = pd.Series(p[i])
-        med[i] = s.rolling(L, min_periods=L).median().to_numpy()
-        abs_dev[i] = s.rolling(L, min_periods=L).apply(
-            lambda v: float(np.median(np.abs(v - np.median(v)))) if len(v) == L else np.nan,
-            raw=True).to_numpy()
+        row = p[i]
+        sw = sliding_window_view(row, L)  # view, shape (n_bars - L + 1, L)
+        n_win = int(sw.shape[0])
+        med_vals = np.empty(n_win, dtype=np.float64)
+        mad_vals = np.empty(n_win, dtype=np.float64)
+        chunk = 4096
+        for start in range(0, n_win, chunk):
+            stop = min(start + chunk, n_win)
+            wc = np.asarray(sw[start:stop], dtype=np.float64)
+            med_w = _median_axis1(wc)
+            med_vals[start:stop] = med_w
+            mad_vals[start:stop] = _median_axis1(np.abs(wc - med_w[:, None]))
+        med[i, L - 1:] = med_vals
+        abs_dev[i, L - 1:] = mad_vals
 
     mad = abs_dev + XS_EPS
     dev_raw = (p - med) / mad
