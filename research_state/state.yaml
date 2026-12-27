@@ -16498,3 +16498,104 @@ handoff_refreshed_at_utc: '2026-12-27T14:32:00Z'
 queued_next_campaign: null
 bottlenecks_removed: true
 current_scope_note: 'C127 pre-specified 2026-12-27T14:32:00Z, NOT YET BUILT/RUN; next mandatory work is five-file toolset + derived 10x315648 real_data_only=true fabricated_data=false panel + preflight ready:true + selftest PASS + FULL literal 2592-config costed OOS sweep + fail-closed record. C126 frozen; no C126 re-run. No stale sweeps/locks; bottlenecks_removed=true.'
+# ---- C127 COMPLETION RECORD (last-duplicate-wins overrides pre-spec block; FULL literal 2592-config sweep DONE) ----
+c127_status: COMPLETE_FORMAL_NEGATIVE
+c127_verdict: RETRACTED
+c127_edge_proven: false
+c127_pre_specified: true
+c127_pre_specified_at_utc: '2026-12-27T14:32:00Z'
+c127_family: price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion
+c127_mechanic: 'Per asset i/bar t, p=log(close), r=p[t]-p[t-1] (t>=1); causal trailing window of L returns r_j=r[t-L+1+j], j=0..L-1; ret_ac1=lag-1 autocorr of r (j=0..L-2); ret_ac2=lag-2 autocorr of r (j=0..L-3); ret_ac1_abs=lag-1 autocorr(|r|); ret_ac1_sq=lag-1 autocorr(r^2). NaN t<L-1, finite t>=L-1, degenerate zero-variance window -> 0.0, no interior/gap NaN. Four measures: ret_ac1/ret_ac2/ret_ac1_abs/ret_ac1_sq. Higher autocorrelation => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral). Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat. Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat. Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise. Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261750, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend structure; recompute r and all four measures from the permuted price path. Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).'
+c127_grid_arithmetic: '4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261750.'
+c127_distinctness: 'NOT C121 (drift t-stat of RETURNS, not lag-1/lag-2 serial autocorrelation of returns), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125 (cross-sectional rank autocorrelation of the LEVEL), NOT C124 (constant-mean demeaned LEVEL autocorrelation), NOT C107 (magnitude-conditioned sign reversal), NOT C106 (sign-transition share), NOT C98 (median/MAD of RETURNS), NOT C110 (variance ratio), NOT C111 (gain-loss asymmetry), NOT C93-C97 (signed return moments), NOT C137 (second-difference acceleration), NOT C123/C122/C119/C118/C117/C115/C120/C113/C112/C116/C114 (level/trend/drawdown/range/mean deviations), NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT volume/OHLC/beta/residual/session/legacy lineages, INCLUDING legacy_c127 OBV divergence (10x26208 OHLCV, RETRACTED 2026-12-22) and legacy_c126 sign-streak. real_data_only=true; fabricated_data=false.'
+c127_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).'
+c127_toolset_py_compile: OK
+c127_panel_built: true
+c127_panel_bars: '10x315648'
+c127_panel_real_data_only: true
+c127_panel_fabricated_data: false
+c127_preflight: 'ready:true'
+c127_preflight_blocked_reasons: []
+c127_selftest: '106/106 PASSED'
+c127_selftest_at_utc: '2026-12-27T15:17:51Z'
+c127_full_literal_sweep: true
+c127_smoke_only: false
+c127_n_trials: 2592
+c127_binding_constraint: cost_slices
+c127_multiple_testing_binding: multiple_testing
+c127_n_survive_holm: 0
+c127_n_survive_bh: 0
+c127_n_survive_both: 0
+c127_stability_pass: false
+c127_mde_pass: false
+c127_attribution_ok: false
+c127_any_exposure: true
+c127_all_costs_positive: false
+c127_beats_bh_rule: false
+c127_dominant_signal: ret_ac1_abs_dev
+c127_dominant_config: "ret_ac1_abs_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.31817480209569154 pnl_total 30.90474508070733 n_windows_beating_bh 4/8"
+c127_cost_slices: '{0,5,10,20,40}bps'
+c127_sweep_status: COMPLETE_FULL_2592_CONFIG
+c127_sweep_note: 'COMPLETE full literal 2592-config costed OOS sweep run 2026-12-27T15:16:31Z (WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261750; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep). Fail-closed rule applied: oos_edge_proven=false (any_exposure=true but all_cost_slices_positive=false and beats_bh_rule=false). verdict=RETRACTED, binding=cost_slices, multiple_testing=multiple_testing, 0/0/0 Holm+BH/both.'
+c127_sweep_finished_at_utc: '2026-12-27T15:16:31Z'
+c127_verified_at_utc: '2026-12-27T15:17:51Z'
+c127_metrics_sha256: 1d6a600c31bb816378af936350df86483838b519f5766342a4737b139d4b1122
+c127_metrics_path: data/cache/campaign127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_metrics.npz
+c127_artifact: reports/real_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_mr_costed_oos_20261227T151631Z.json
+c127_artifact_sha256: 3db8189775f66e91fd76ae4af3c436a882adf90361c620fc2178160a6db7576f
+c127_report_oos_sweep_sha256: 01cd67eedbf72dfa834badb78800f31636b0a4abcce47b9fac0d28c3a5135c56
+c127_report_tradable_edge_registry_sha256: 851e96839023a4f9fe0741bfb8e46e2ea4ec265ab845db3729d40fbcae40948e
+c127_report_summary_sha256: 2c1ff1031de74b0fa34aa54c959ec09610ef125e3fec045a1e15af94a61b0ec5
+c127_report_verdict_sha256: e3b375257a10dcfd5706189fff4f1e6ded983f4552fd2f54d0250b1942a443bb
+c127_report_binding_constraint_sha256: 2049cf9c7de1112dd6d3f20d110e8c05c0b71ae8850637f16026abac3c0a4a82
+c127_build_script: scripts/build_c127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_features.py
+c127_build_script_sha256: cca5377f1d491582003b1fbf206a2e2d5ef19c9b1a1c42a07475983e06e72a12
+c127_core_script: scripts/c127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_core.py
+c127_core_script_sha256: 7986e43ca22e29868d90483a5701f7ffa0903f49950d84a264bbf0371e44ef97
+c127_runner_sha256: 60ef95e35d83882fc83dbc601e6d0c89b6f6e70c546d9eec3d6735d97add09a1
+c127_selftest_script: scripts/selftest_c127.py
+c127_selftest_script_sha256: b5b14006890d66d899950308e71d65a13519a8b3b7b06dc3e048b71f09a0e110
+c127_preflight_script: scripts/preflight_c127.py
+c127_preflight_script_sha256: e7176de7353a76773c4aa84dba5ec062987aa85ae5451fea835840bd00508e0c
+c127_meta_sha256: 5186a657b4eace483a1f8a17592bfaa0277b5ef3c697842f94f7e1fbd4950328
+c127_provenance_sha256: e7197fb95761c3f0f8f55ed94a44ae55c79785ca40d02f73b027ad890441d5ed
+c127_manifest_sha256: 93a5a654b2023d68e79febc1dbf0602beeb2f5f9431af238d0e23a794b6f4d24
+c127_panel: data/cache/campaign127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_5m/
+c127_panel_total_bytes: 299637115
+c127_panel_max_shard_bytes: 30757265
+c127_panel_expected: data/cache/campaign127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_5m/
+c127_panel_status: BUILT
+c127_shard_bytes:
+  ADAUSDT: 29184685
+  AVAXUSDT: 30230044
+  BNBUSDT: 30189969
+  BTCUSDT: 30713213
+  DOGEUSDT: 29772494
+  DOTUSDT: 29190489
+  ETHUSDT: 30757265
+  LINKUSDT: 29856051
+  SOLUSDT: 30373760
+  XRPUSDT: 29369145
+c127_shard_sha256:
+  ADAUSDT: 4b6678786cb1feaab92313080ab1c36d061eaedc9774a903f7cfda4898b683c6
+  AVAXUSDT: 5f33bd60eecfd0b875d604eee42a6b69d440b44943d7f1532c36508b4915c95c
+  BNBUSDT: d666096f12b785e9579a80e80cf5b8bdf872ffedc6496fa52a0f83b7f866105c
+  BTCUSDT: 984de769e0cc633b17156af1a342b657a99aa46bd9cbd01de8cd95daa78bf67a
+  DOGEUSDT: c83bffba37ba9eec1a1d520db44d81ce8fdc3a9a5a99fcb1ba90261d51ef68
+  DOTUSDT: d21649a8b686dc6b3bbd22248e12c25e79ac29751838181b379d2c0c5eb6e994
+  ETHUSDT: ee7b875c67e021187330a9f38426fb2cbe8708598ca65d99a7bc35d296d910fe
+  LINKUSDT: dca4b781da34f87861dbb381258b88855c6a38f9941bc8ac28a788affee826c1
+  SOLUSDT: 0b83c36adc788e2a00effc07e30005e24023cceff54bf33f338ee656ed89f349
+  XRPUSDT: 2a28c56f0a5441cf53092bb3b011de742112a872e1b44a5028b6fbb7d0461fcc
+c127_next_action: 'C127 FULL 2592-CONFIG COSTED OOS SWEEP COMPLETE 2026-12-27T15:16:31Z; verdict=RETRACTED, edge_proven=false, binding=cost_slices (all_cost_slices_positive=false, beats_bh_rule=false), dominant ret_ac1_abs_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.31817480209569154 pnl 30.90474508070733 4/8 windows beat B&H; 0/0/0 Holm+BH/both. SHAs recorded (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards/meta/prov/manifest). latest_campaign_done:C127 next_campaign:C128 oos_edge_proven:false active_campaign:C128. AGENTS.md to be refreshed. Next agentic session: no C127 re-run (frozen COMPLETE_FORMAL_NEGATIVE). If starting C128, pre-specify a genuinely distinct price-only close-only family on the campaign70 10x315648 perp_close panel before any OOS run; run the full literal 2592-config sweep; never substitute/tune before the full sweep.'
+c127_session_update: 'C127 FULL 2592-CONFIG COSTED OOS SWEEP COMPLETE 2026-12-27T15:16:31Z as a NEW campaign distinct from legacy_c127 OBV divergence and C126/C125/C124/C121. Five-file toolset (py_compile OK); panel BUILT 10x315648 real_data_only=true fabricated_data=false; preflight ready:true; selftest 106/106 PASSED. Sweep ran with NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep. Fail-closed rule applied: oos_edge_proven=false -> COMPLETE_FORMAL_NEGATIVE/RETRACTED. dominant ret_ac1_abs_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.31817480209569154 pnl_total 30.90474508070733 n_windows_beating_bh 4/8; any_exposure=true; all_cost_slices_positive=false; beats_bh_rule=false; binding=cost_slices; multiple_testing=multiple_testing; n_survive_holm/bh/both=0/0/0; stability_pass=false; mde_pass=false; attribution_ok=false. SHAs + finished_at_utc/verified_at_utc recorded. state.yaml pointers: latest_campaign_done:C127 next_campaign:C128 oos_edge_proven:false active_campaign:C128. C127 frozen; do NOT re-run.'
+# ---- FINAL POINTERS (last-duplicate-wins) ----
+latest_campaign_done: C127
+next_campaign: C128
+active_campaign: C128
+oos_edge_proven: false
+updated_at_utc: '20261227T151751Z'
+handoff_refreshed_at_utc: '2026-12-27T15:17:51Z'
+queued_next_campaign: null
+bottlenecks_removed: true
+current_scope_note: 'C127 COMPLETE_FORMAL_NEGATIVE/RETRACTED (full literal 2592-config costed OOS sweep DONE 2026-12-27T15:16:31Z, edge_proven=false, binding=cost_slices). No C126/C127 re-run. C127 frozen. If starting C128, pre-specify a genuinely distinct price-only close-only family on campaign70 10x315648 perp_close before any OOS result; run full literal 2592-config sweep; never avoid heavy work. bottlenecks_removed=true.'

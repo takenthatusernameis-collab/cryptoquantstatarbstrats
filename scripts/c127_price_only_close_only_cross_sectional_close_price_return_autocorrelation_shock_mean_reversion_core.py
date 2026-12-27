@@ -486,6 +486,11 @@ def compute_return_ac_measures(r: np.ndarray, L: int) -> dict:
                               num_abs / np.where(denom_abs > 0, denom_abs, 1.0), 0.0)
                 sq = np.where(denom_sq > 0,
                               num_sq / np.where(denom_sq > 0, denom_sq, 1.0), 0.0)
+                zero_var = (wc.max(axis=1) == wc.min(axis=1))
+                a1 = np.where(zero_var, 0.0, a1)
+                a2 = np.where(zero_var, 0.0, a2)
+                ab = np.where(zero_var, 0.0, ab)
+                sq = np.where(zero_var, 0.0, sq)
             ac1[start:stop] = np.where(np.isfinite(a1), a1, 0.0)
             ac2[start:stop] = np.where(np.isfinite(a2), a2, 0.0)
             ac1_abs[start:stop] = np.where(np.isfinite(ab), ab, 0.0)
