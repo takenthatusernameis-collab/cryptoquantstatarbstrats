@@ -15719,3 +15719,44 @@ latest_campaign_done: "C118"
 next_campaign: "C119"
 oos_edge_proven: false
 active_campaign: "C119"
+
+# ==== C119 PRE-SPEC (price_only_close_only_cross_sectional_close_price_trailing_median_mad_deviation_rank_shock_mean_reversion) ====
+# Pre-specified BEFORE any C119 OOS result (fresh UTC 2026-12-27T02:24:27Z).
+# Family: price_only_close_only_cross_sectional_close_price_trailing_median_mad_deviation_rank_shock_mean_reversion
+# GENUINELY DISTINCT from C118 (close-price rolling range-volatility rv_raw/rv_dev/rv_log/rv_z),
+# C117 (close-price rolling range-position pos_level/pos_dev/pos_hi/pos_lo),
+# C116 (close-price expanding-median trend deviation expmed_dev_*), C115 (close-price drawdown
+# depth dd_depth_*), C114 (close-price trailing-linear-trend deviation trend_dev_*),
+# C113 (close-price trailing-mean spread momentum-decay spread_*), C112 (close-log-price
+# deviation-from-trailing-MEAN level reversion dev_*), C111 (return gain-loss asymmetry gla_*),
+# C109 (realized-volatility dispersion), C110 (variance ratio), C108 (overnight/intraday divergence),
+# C107 (magnitude-conditioned sign reversal), C106 (sign-transition share dispersion),
+# C98 (median/MAD deviation of RETURNS -- C119 uses median/MAD of the close log-price LEVEL,
+# not returns), C93-C97 (return moments), legacy CUSUM/CUSUM-drift, legacy market-model/beta-neutral
+# residual, legacy_c112 Volume Fisher Info, legacy_c118 candlestick wick/body OHLC,
+# legacy_c117 return-volume divergence, and all C119-C450 close-only legacy lineages.
+# Mechanic: p=log(close); r=log(close[t]/close[t-1]), r[0]=0; over causal trailing [t-L+1,t]:
+# med=trailing median of p, mad=trailing median of |p-med| (+eps=1e-12), dev_raw=(p-med)/(mad+eps).
+# 4 measures: medmad_dev_raw=dev_raw, medmad_dev_z=trailing z of dev_raw over L,
+# medmad_dev_abs=|dev_raw|, medmad_dev_rel=dev_raw/(trailing mean of |dev_raw| over L+eps).
+# NaN t<L-1, finite t>=L-1. Cross-sectional rank_z across 10 assets; D=mean(top FRAC tercile)-mean(bottom
+# FRAC tercile), FRAC=1/3; oir_z=causal trailing z of D over ZLB=2016 bars; fade short-top/long-bottom
+# when oir_z>=ENTRY_Z=1.0, flip when oir_z<=-ENTRY_Z, else flat; score=gate_strength*sign*rank_z,
+# gate_strength=max(|oir_z|-ENTRY_Z,0), sign=-1/+1; dollar-neutral perp PnL, costs on turnover
+# (taker=fee+slip; maker_blend=0.5*fee+slip); positions shifted t->t+1.
+# Grid (exactly 2592): 4 measures x {dev, iid-permuted-placebo seed 20261743} x 6 lookbacks
+# {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips
+# {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 12/3/3 calendar month; FRAC=1/3;
+# ZLB=2016; ENTRY_Z=1.0; cost slices {0,5,10,20,40}bps.
+# Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid slices OOS net>0 AND
+# OOS net beats B&H on the same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED
+# (0/0/0 Holm+BH/both). Never smoke/--max-bars/--no-write/single-config; full literal sweep only.
+c119_pre_specified: true
+c119_pre_specified_at_utc: '2026-12-27T02:24:27Z'
+c119_family: 'price_only_close_only_cross_sectional_close_price_trailing_median_mad_deviation_rank_shock_mean_reversion'
+c119_mechanic: 'close_price_trailing_median_mad_deviation_rank_shock_mean_reversion'
+c119_distinct_from: ['c118_rolling_range_volatility', 'c117_rolling_range_position', 'c116_expanding_median_trend_deviation', 'c115_drawdown_depth', 'c114_trailing_linear_trend_deviation', 'c113_trailing_mean_spread_momentum_decay', 'c112_close_log_price_deviation_from_trailing_mean', 'c111_return_gain_loss_asymmetry', 'c109_realized_vol_dispersion', 'c110_variance_ratio', 'c108_overnight_intraday_divergence', 'c107_magnitude_conditioned_sign_reversal', 'c106_sign_transition_share', 'c98_median_mad_deviation_returns', 'c93_c97_return_moments', 'legacy_cusum_drift', 'legacy_market_model_residual', 'legacy_c112_volume_fisher_info', 'legacy_c118_candlestick_wick_body_ohlc', 'legacy_c117_return_volume_divergence', 'all_c119_c450_close_only_legacy']
+c119_grid: {n_trials: 2592, measures: [medmad_dev_raw, medmad_dev_z, medmad_dev_abs, medmad_dev_rel], kinds: [dev, placebo], lookbacks: [60, 120, 240, 480, 960, 1920], rebalances: [1, 4, 12], fees: [0.0004, 0.0007, 0.0010], slips: [0.0, 0.0001, 0.0002], cost_variants: [taker, maker_blend], cost_slices_bps: [0, 5, 10, 20, 40], wf: [12, 3, 3], frac: 0.3333333333333333, zlb_bars: 2016, entry_z: 1.0, eps: 1.0e-12, placebo_seed: 20261743}
+c119_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND all cost-slice OOS net>0 AND OOS net beats B&H on WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both)'
+c119_status: NOT_STARTED_PRE_SPECIFIED
+c119_next_action: 'python3 scripts/run_c119_trailing_median_mad_deviation_xsec_oos.py --json (full literal 2592-config costed OOS sweep, no --max-bars/--no-write/single-config); then record SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C119 next_campaign:C120 active_campaign:C120 oos_edge_proven per fail-closed rule; refresh AGENTS.md header + INITIAL TASK; commit ONLY if explicitly requested'

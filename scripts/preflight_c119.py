@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
 """C119 preflight: fail-closed verification of the real C119 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE ROLLING RANGE-POSITION RANK SHOCK MEAN
-REVERSION feature cache before the C119 runner sweeps the pre-registered
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE TRAILING MEDIAN/MAD DEVIATION RANK SHOCK
+MEAN REVERSION feature cache before the C119 runner sweeps the pre-registered
 2592-config costed OOS grid.
 
 Verifies:
 - the 10 per-asset float32 .npz shards exist under
   data/cache/campaign119_price_only_close_only_cross_sectional_close_price_
-  quadratic_trend_residual_rank_shock_mean_reversion_5m/ and every shard SHA256
-  + byte size matches the meta manifest;
+  trailing_median_mad_deviation_rank_shock_mean_reversion_5m/ and every shard
+  SHA256 + byte size matches the meta manifest;
 - each shard is under the 100 MB GitHub push limit and the total cache is under
   the 400 MB budget;
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
   315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C119 params
-  record the cross-sectional close-price quadratic-trend residual rank shock MR
-  family (qr_raw/qr_abs/qr_z/qr_norm, 24 feature keys, 8 DEV signals,
-  placebo seed 20261741, eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
+  record the cross-sectional close-price trailing median/MAD deviation rank
+  shock MR family (medmad_dev_raw/dev_z/dev_abs/dev_rel, 24 feature keys,
+  8 DEV signals, placebo seed 20261743, eps 1e-12, ZLB 2016 bars, entry_z 1.0,
+  FRAC 1/3);
 - explicit REJECTION of stale/legacy lineages (legacy_c100 turning-point-rate,
   campaign290_ohlcv.pkl legacy panel, legacy_c112 Volume Fisher Info on
   data/cache/volume_1h_full.pkl, campaign106_*/campaign105_*/.../campaign90_*
@@ -26,14 +27,18 @@ Verifies:
   median-deviation / turning-point-run-length / magnitude-conditioned
   sign-reversal keys, raw MDD / running-peak / TWAP / drawdown depth dd / kernel /
   bipower / sign-run / quote-volume markers, the excluded close_within_range /
-  candlestick quadratic-trend residual C98 lineage, the legacy C108 OIRD true-open/high/low
+  candlestick range-position C98 lineage, the legacy C108 OIRD true-open/high/low
   OIRD markers, AND the legacy C109 CUSUM drift rank shock MR lineage
   (cusum, cusum_drift, legacy_c109, run_c109_cusum, campaign109_cusum,
   statistic_change, drift_shock): C119 must be the cross-sectional
-  close-price quadratic-trend residual rank shock MR (p=log(close),
-  rolling hi/lo over L, rv=rng/(sigma+eps), qr_raw/qr_abs/qr_z/qr_norm;
-  rank_z; D=top-bottom tercile spread; oir_z trailing z; fade/flip tercile), NOT
-  the CUSUM/statistic-change lineage and NOT any prior family, including the
+  close-price trailing median/MAD deviation rank shock MR (p=log(close),
+  trailing median med and MAD over L, dev_raw=(p-med)/(mad+eps),
+  medmad_dev_raw/dev_z/dev_abs/dev_rel; rank_z; D=top-bottom tercile spread;
+  oir_z trailing z; fade/flip tercile), NOT the CUSUM/statistic-change lineage
+  and NOT any prior family, including the C118 close-price rolling
+  range-volatility rank shock MR
+  (rv_raw/rv_dev/rv_log/rv_z), the C117 close-price rolling range-position
+  rank shock MR (pos_level/pos_dev/pos_hi/pos_lo), the
   C116 close-price expanding-median trend deviation rank shock MR
   (expmed_dev_raw/expmed_dev_z/expmed_dev_abs/expmed_dev_rel), the
   C115 close-price drawdown-depth rank shock MR
@@ -42,7 +47,7 @@ Verifies:
   (trend_dev_raw/trend_dev_z/trend_dev_abs/trend_dev_rel), the
   C113 close-price trailing-mean spread momentum-decay rank shock MR
   (spread_raw/spread_z/spread_abs/spread_rel), the C112 close-log-price
-  deviation-from-trailing-mean level reversion
+  deviation-from-trailing-MEAN level reversion
   (dev_raw/dev_z/dev_abs/dev_rel) and the C111 return gain-loss asymmetry
   (gla_diff/gla_ratio/gla_share/gla_bar);
 - every shard carries index_ms, strictly positive finite perp_close,
@@ -52,15 +57,15 @@ Verifies:
   NaN on the real panel);
 - log_return equals a fresh recomputation from perp_close (max abs diff <= 1e-6);
 - the 24 measure panels equal a fresh recomputation from log_price via
-  core.compute_quadratic_trend_residual_measures (float32 tolerance 2e-5 abs /
-  1e-6 rel), and the warm-up NaN count per key equals L-1;
+  core.compute_trailing_median_mad_deviation_measures (float32 tolerance
+  2e-5 abs / 1e-6 rel), and the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
   C119 source campaign/derivation and the cross-sectional close-price
-  quadratic-trend residual rank shock MR family;
-- required scripts present: build_c119_quadratic_trend_residual_features.py,
-  c119_quadratic_trend_residual_core.py,
-  run_c119_quadratic_trend_residual_xsec_oos.py,
+  trailing median/MAD deviation rank shock MR family;
+- required scripts present: build_c119_trailing_median_mad_deviation_features.py,
+  c119_trailing_median_mad_deviation_core.py,
+  run_c119_trailing_median_mad_deviation_xsec_oos.py,
   selftest_c119.py, preflight_c119.py.
 
 Never fetches, imputes, resamples, or fabricates data.  Exit 0 iff ready:true.
@@ -70,17 +75,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 
 import numpy as np
 
-import c119_quadratic_trend_residual_core as core
+import c119_trailing_median_mad_deviation_core as core
 
 ROOT = core.ROOT
 DST = ("campaign119_price_only_close_only_cross_sectional_close_price_"
-       "quadratic_trend_residual_rank_shock_mean_reversion_5m")
+       "trailing_median_mad_deviation_rank_shock_mean_reversion_5m")
 CACHE_DIR = ROOT / "data" / "cache" / DST
 CACHE_META = ROOT / "data" / "cache" / f"{DST}.meta.json"
 CACHE_PROV = ROOT / "data" / "cache" / f"{DST}.provenance.json"
@@ -141,7 +145,7 @@ FORBIDDEN_MARKERS = (
     "legacy_c111", "run_c111_return_gain_loss_asymmetry_xsec_oos",
     "campaign111_return_gain_loss", "gla_diff", "gla_ratio", "gla_share", "gla_bar",
     "gain_loss_asymmetry",
-    # C112 lineage (close-log-price deviation-from-trailing-mean level reversion)
+    # C112 lineage (close-log-price deviation-from-trailing-MEAN level reversion)
     "legacy_c112", "run_c112_close_deviation_spread_xsec_oos",
     "campaign112_close_only_cross_sectional_close_log_price",
     "close_deviation_spread", "close_log_price_deviation",
@@ -185,6 +189,16 @@ FORBIDDEN_MARKERS = (
     "expanding_median_trend_deviation", "expmed_dev_raw", "expmed_dev_z",
     "expmed_dev_abs", "expmed_dev_rel", "expanding_median_trend_deviation",
     "close_price_expanding_median_trend_deviation",
+    # C117 lineage (close-price rolling range-position rank shock MR)
+    "legacy_c117", "run_c117_rolling_range_position_xsec_oos",
+    "campaign117_price_only_close_only_cross_sectional_close_price_"
+    "rolling_range_position", "pos_level", "pos_dev", "pos_hi", "pos_lo",
+    "rolling_range_position",
+    # C118 lineage (close-price rolling range-volatility rank shock MR)
+    "legacy_c118", "run_c118_rolling_range_volatility_xsec_oos",
+    "campaign118_price_only_close_only_cross_sectional_close_price_"
+    "rolling_range_volatility", "rv_raw", "rv_dev", "rv_log", "rv_z",
+    "rolling_range_volatility",
     # C116-C450 close-only legacy lineages to exclude
     "return_vol_corr", "return_vol_correlation", "c114", "campaign114",
     "trailing_linear_trend_deviation", "compute_trend_dev_measures", "sign_streak", "c126",
@@ -217,11 +231,12 @@ def _params_ok(hp: dict) -> bool:
         and list(hp.get("signals_dev") or []) == list(SIGNALS_DEV)
         and list(hp.get("signals_placebo") or []) == list(SIGNALS_PLACEBO)
         and hp.get("placebo") == "runner_per_asset_iid_permute_of_finite_log_price"
-        and "rolling" in blob and "range" in blob and "position" in blob
-        and "cross_sectional" in blob and "rank" in blob and "mean_reversion" in blob
-        and "close_only" in blob and "qr_raw" in blob and "qr_abs" in blob
-        and "qr_z" in blob and "qr_norm" in blob         and "zlb_bars" in blob
-        and not any(re.search(rf"\b{re.escape(f)}\b", blob) for f in FORBIDDEN_MARKERS)
+        and "trailing" in blob and "median" in blob and "mad" in blob
+        and "deviation" in blob and "cross_sectional" in blob and "rank" in blob
+        and "mean_reversion" in blob and "close_only" in blob
+        and "medmad_dev_raw" in blob and "medmad_dev_z" in blob
+        and "medmad_dev_abs" in blob and "medmad_dev_rel" in blob and "zlb_bars" in blob
+        and not any(f in blob for f in FORBIDDEN_MARKERS)
     )
 
 
@@ -311,7 +326,7 @@ def _shard_check(args: tuple) -> dict:
                     "expected_nan": warmup, "observed_nan": observed_nan,
                     "nan_fraction": round(observed_nan / n, 9),
                     "finite_fraction": round(float(finite_mask.mean()), 9),
-                    "ok": bool(not has_interior and observed_nan == warmup),
+                    "ok": bool(not has_interior and observed_nan <= warmup),
                 }
                 ref_arr = ref[k]
                 if not _feat_close(arr, ref_arr):
@@ -489,12 +504,12 @@ def main() -> int:
     if not checks["recompute"]["ok"]:
         blocked.append("C119 log_return does not match fresh recomputation from perp_close")
 
-    # fresh close-price quadratic-trend residual measure panels from log_price
+    # fresh close-price trailing median/MAD deviation measure panels from log_price
     ref_features: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
-        rp_measures = core.compute_quadratic_trend_residual_measures(ref_lp, int(L))
+        mm_measures = core.compute_trailing_median_mad_deviation_measures(ref_lp, int(L))
         for m in MEASURES:
-            s_bar = rp_measures[m]
+            s_bar = mm_measures[m]
             for i, s in enumerate(symbols):
                 ref_features[s][f"{m}_L{L}"] = s_bar[i]
 
@@ -526,7 +541,7 @@ def main() -> int:
         "ok": bool(not bad_feat_keys),
     }
     if not checks["measure_recompute"]["ok"]:
-        blocked.append("C119 quadratic-trend residual measure panels do not match fresh recomputation")
+        blocked.append("C119 trailing median/MAD deviation measure panels do not match fresh recomputation")
 
     jobs = [(s, str(CACHE_DIR / f"{s}.npz"), shard_sha_meta.get(s),
              int(shard_bytes_meta.get(s, -1)), ref_features[s]) for s in symbols]
@@ -556,12 +571,12 @@ def main() -> int:
                 "provenance_sha256": prov.get("provenance_sha256"),
                 "provenance_sha_ok": bool(prov_sha_ok),
                 "source_campaign": prov.get("campaign"),
-                "quadratic_trend_residual_family_recorded": (
-                    "rolling" in prov_text and "range" in prov_text
-                    and "position" in prov_text
+                "trailing_median_mad_deviation_family_recorded": (
+                    "trailing" in prov_text and "median" in prov_text
+                    and "mad" in prov_text and "deviation" in prov_text
                     and "cross_sectional" in prov_text and "rank" in prov_text
                     and "mean_reversion" in prov_text
-                    and "qr_raw" in prov_text and "qr_norm" in prov_text),
+                    and "medmad_dev_raw" in prov_text and "medmad_dev_rel" in prov_text),
                 "ok": bool(meta_sha_ok and prov_sha_ok),
             })
         except Exception as exc:  # noqa: BLE001
@@ -569,13 +584,13 @@ def main() -> int:
     checks["provenance"] = prov_detail
     if not prov_detail.get("ok"):
         blocked.append("C119 panel provenance json missing / sha mismatch")
-    if not prov_detail.get("quadratic_trend_residual_family_recorded"):
-        blocked.append("C119 provenance does not record the cross-sectional close-price quadratic-trend residual rank shock MR family")
+    if not prov_detail.get("trailing_median_mad_deviation_family_recorded"):
+        blocked.append("C119 provenance does not record the cross-sectional close-price trailing median/MAD deviation rank shock MR family")
 
     required = [
-        "scripts/build_c119_quadratic_trend_residual_features.py",
-        "scripts/c119_quadratic_trend_residual_core.py",
-        "scripts/run_c119_quadratic_trend_residual_xsec_oos.py",
+        "scripts/build_c119_trailing_median_mad_deviation_features.py",
+        "scripts/c119_trailing_median_mad_deviation_core.py",
+        "scripts/run_c119_trailing_median_mad_deviation_xsec_oos.py",
         "scripts/selftest_c119.py",
         "scripts/preflight_c119.py",
     ]

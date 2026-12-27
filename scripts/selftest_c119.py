@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """C119 selftest: pre-registered grid arithmetic, causal price-only close-only
-cross-sectional close-price trailing quadratic-trend residual (curvature)
-measures (p=log(close); trailing OLS quadratic fit on design [1,x,x^2] over
-[t-L+1,t], x=0..L-1; e_L[t]=p[t]-quad_fit_at_t via fixed FIR kernel;
-qr_raw=e, qr_abs=|e|, qr_z=e/std_e, qr_norm=e/std_p; NaN t<L-1, finite
-t>=L-1, 0.0 at t=L-1 for the ratios), cross-sectional rank_z,
-D=top-bottom tercile spread (FRAC=1/3), oir_z=causal trailing z over ZLB=2016,
-fade/flip tercile positions scaled by gate_strength=max(|oir_z|-ENTRY_Z,0),
+cross-sectional close-price trailing median/MAD deviation measures
+(p=log(close); trailing median med and MAD over [t-L+1,t]; dev_raw=(p-med)/(mad+eps);
+medmad_dev_raw/dev_z/dev_abs/dev_rel; NaN t<L-1, finite t>=L-1), cross-sectional
+rank_z, D=top-bottom tercile spread (FRAC=1/3), oir_z=causal trailing z over
+ZLB=2016, fade/flip tercile positions scaled by gate_strength=max(|oir_z|-ENTRY_Z,0),
 walk-forward 12/3/3 splits, cost arithmetic, iid-permuted placebo
-(deterministic, marginal/NaN-preserving, serial destroying),
-and transform distinctness (C119 quadratic-trend residual != C114
-trailing-linear-trend deviation != C116 expanding-median trend deviation !=
-C137 raw second-difference acceleration (campaign290 OHLC) != legacy C119
-range-expansion (campaign290 OHLCV) != C115 drawdown depth != C113
-trailing-mean spread != C112 level reversion != C111 gain/loss asymmetry !=
-C109 realized-vol dispersion != C110 variance ratio != C108 overnight/intraday
-divergence != C107 magnitude-conditioned sign reversal != C106 sign-transition
-share dispersion != C98 median/MAD deviation != C93-C97 return moments).
+(deterministic, marginal/NaN-preserving, serial/median-mad destroying),
+and transform distinctness (C119 trailing median/MAD deviation rank shock MR !=
+C118 rolling range-volatility != C117 rolling range-position != C116 expanding-median
+trend deviation != C115 drawdown depth != C114 trailing-linear-trend deviation !=
+C113 trailing-mean spread != C112 close-log-price deviation-from-trailing-mean
+level reversion != C111 return gain-loss asymmetry != C109 realized-volatility
+dispersion != C110 variance ratio != C108 overnight/intraday divergence !=
+C107 magnitude-conditioned sign reversal != C106 sign-transition share dispersion
+!= C98 median/MAD deviation of RETURNS != C93-C97 return moments != legacy CUSUM
+drift != legacy market-model residual != legacy_c112 Volume Fisher Info !=
+legacy_c118 candlestick wick/body OHLC != legacy_c117 return-volume divergence).
 
 Writes no campaign artifacts.  Validation only -- never campaign progress and
 never a substitute for the full literal 2592-config costed OOS sweep.
@@ -32,7 +32,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c119_quadratic_trend_residual_core as core  # noqa: E402
+import c119_trailing_median_mad_deviation_core as core  # noqa: E402
 
 FAILURES: list[str] = []
 CHECKS = 0
@@ -55,8 +55,58 @@ def close(a, b, tol=1e-12) -> bool:
 
 
 # ------------------------------------------------------------ brute-force refs
+def brute_median_mad_row(row: np.ndarray, L: int) -> dict:
+    """Brute-force close-price trailing median/MAD deviation measures for one
+    asset row, matching the core convention (population std ddof=0; dev_z via
+    trailing_z_finite -> zero-variance window -> 0.0; dev_rel guarded by dev_abs_mean+eps)."""
+    row = np.asarray(row, dtype=float)
+    n = len(row)
+    warmup = L - 1
+    med = np.full(n, np.nan)
+    mad = np.full(n, np.nan)
+    dev_raw = np.full(n, np.nan)
+    eps = core.XS_EPS
+    for t in range(warmup, n):
+        win = row[t - L + 1:t + 1]
+        fin = win[np.isfinite(win)]
+        m = float(np.median(fin))
+        med[t] = m
+        mad[t] = float(np.median(np.abs(fin - m))) + eps
+        dev_raw[t] = (row[t] - m) / mad[t]
+    # trailing mean/std of dev_raw over L (direct window, min_periods=1 like core;
+    # zero-variance window -> z=0, matching trailing_z_finite).
+    dev_z = np.full(n, np.nan)
+    dev_abs_mean = np.full(n, np.nan)
+    dev_abs = np.abs(dev_raw)
+    for t in range(warmup, n):
+        win = dev_raw[t - L + 1:t + 1]
+        fin = win[np.isfinite(win)]
+        if len(fin) < 1:
+            continue
+        mu = float(np.mean(fin))
+        sd = float(np.std(fin, ddof=0))
+        dev_abs_mean[t] = float(np.mean(np.abs(fin)))
+        dev_z[t] = 0.0 if sd <= 0 else (dev_raw[t] - mu) / sd
+    full = np.zeros(n, dtype=bool)
+    full[warmup:] = True
+    return {
+        "medmad_dev_raw": np.where(full, dev_raw, np.nan),
+        "medmad_dev_z": np.where(full, dev_z, np.nan),
+        "medmad_dev_abs": np.where(full, dev_abs, np.nan),
+        "medmad_dev_rel": np.where(full, dev_raw / (dev_abs_mean + eps), np.nan),
+    }
+
+
+def brute_median_mad_measures(p: np.ndarray, L: int) -> dict:
+    p = np.asarray(p, dtype=float)
+    if p.ndim == 1:
+        return brute_median_mad_row(p, L)
+    return {m: np.column_stack([brute_median_mad_row(p[i], L)[m] for i in range(p.shape[0])]).T
+            for m in core.MEASURES}
+
+
 def brute_rank_z(s: np.ndarray) -> np.ndarray:
-    s = np.asarray(s, dtype=np.float64)
+    s = np.asarray(s, dtype=float)
     n = len(s)
     finite = np.isfinite(s)
     out = np.full(n, np.nan)
@@ -71,7 +121,7 @@ def brute_rank_z(s: np.ndarray) -> np.ndarray:
 
 
 def brute_D_2d(s: np.ndarray, frac: float = core.FRAC) -> np.ndarray:
-    s = np.asarray(s, dtype=np.float64)
+    s = np.asarray(s, dtype=float)
     n_assets, n_bars = s.shape
     n_side = max(1, int(round(frac * n_assets)))
     out = np.full(n_bars, np.nan)
@@ -90,7 +140,7 @@ def brute_D_2d(s: np.ndarray, frac: float = core.FRAC) -> np.ndarray:
 
 def brute_positions(s: np.ndarray, oir_z: np.ndarray, H: int,
                     entry_z: float = core.ENTRY_Z) -> np.ndarray:
-    s = np.asarray(s, dtype=np.float64)
+    s = np.asarray(s, dtype=float)
     oir_z = np.asarray(oir_z, dtype=float)
     n_assets, n_bars = s.shape
     n_side = core.N_SIDE_TERCILE
@@ -124,55 +174,8 @@ def brute_positions(s: np.ndarray, oir_z: np.ndarray, H: int,
     return pos_held
 
 
-def brute_quadratic_row(row: np.ndarray, L: int) -> dict:
-    """Brute-force trailing OLS quadratic residual and the four measures for one
-    asset row, matching the core convention (std ddof=1, min_periods=2, and
-    0.0 at t=L-1 for the z/norm ratios)."""
-    row = np.asarray(row, dtype=float)
-    n = len(row)
-    warmup = L - 1
-    e = np.full(n, np.nan)
-    for t in range(warmup, n):
-        win = row[t - L + 1:t + 1]
-        x = np.arange(L, dtype=float)
-        X = np.column_stack([np.ones(L), x, x * x])
-        beta, *_ = np.linalg.lstsq(X, win, rcond=None)
-        e[t] = win[-1] - X[-1] @ beta
-    e_std = np.full(n, np.nan)
-    p_std = np.full(n, np.nan)
-    # trailing std of e and of p over L (ddof=1, min_periods=2)
-    e_s = pd.Series(e)
-    p_s = pd.Series(row)
-    e_std[:] = e_s.rolling(L, min_periods=2).std().to_numpy()
-    p_std[:] = p_s.rolling(L, min_periods=2).std().to_numpy()
-    qr_raw = e.copy()
-    qr_abs = np.abs(e)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        qr_z = e / (e_std + core.XS_EPS)
-        qr_norm = e / (p_std + core.XS_EPS)
-    if n > warmup:
-        qr_z[warmup] = 0.0
-        qr_norm[warmup] = 0.0
-    full = np.zeros(n, dtype=bool)
-    full[warmup:] = True
-    return {
-        "qr_raw": np.where(full, qr_raw, np.nan),
-        "qr_abs": np.where(full, qr_abs, np.nan),
-        "qr_z": np.where(full, qr_z, np.nan),
-        "qr_norm": np.where(full, qr_norm, np.nan),
-    }
-
-
-def brute_quadratic_measures(p: np.ndarray, L: int) -> dict:
-    p = np.asarray(p, dtype=float)
-    if p.ndim == 1:
-        return brute_quadratic_row(p, L)
-    return {m: np.column_stack([brute_quadratic_row(p[i], L)[m] for i in range(p.shape[0])]).T
-            for m in core.MEASURES}
-
-
 def load_runner():
-    path = ROOT / "scripts" / "run_c119_quadratic_trend_residual_xsec_oos.py"
+    path = ROOT / "scripts" / "run_c119_trailing_median_mad_deviation_xsec_oos.py"
     spec = importlib.util.spec_from_file_location("c119_runner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -188,8 +191,8 @@ def test_grid() -> None:
     check("8 signals (4 measures x dev/placebo)",
           len(core.SIGNALS) == 8 and len(core.REAL_SIGNALS) == 4
           and len(core.PLACEBO_SIGNALS) == 4)
-    check("4 quadratic-trend residual measures exact", tuple(core.MEASURES) ==
-          ("qr_raw", "qr_abs", "qr_z", "qr_norm"))
+    check("4 trailing median/MAD deviation measures exact", tuple(core.MEASURES) ==
+          ("medmad_dev_raw", "medmad_dev_z", "medmad_dev_abs", "medmad_dev_rel"))
     check("6 lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("3 rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("3 fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -202,7 +205,7 @@ def test_grid() -> None:
     check("entry_z 1.0", abs(core.ENTRY_Z - 1.0) < 1e-12)
     check("FRAC 1/3", abs(core.FRAC - 1.0 / 3.0) < 1e-15)
     check("n_side tercile 3", core.N_SIDE_TERCILE == 3)
-    check("placebo seed 20261742", core.PLACEBO_SEED == 20261742)
+    check("placebo seed 20261743", core.PLACEBO_SEED == 20261743)
     check("xsd_eps 1e-12", abs(core.XS_EPS - 1e-12) < 1e-300)
     check("10-asset universe", len(core.ASSETS_5M) == 10)
     check("signal->measure mapping", all(
@@ -211,16 +214,18 @@ def test_grid() -> None:
     check("matched placebo mapping",
           all(f"{core.SIGNAL_MEASURE[s]}_placebo" in core.SIGNALS
               for s in core.REAL_SIGNALS))
-    check("family is close-only close-price quadratic-trend residual curvature shock MR",
+    check("family is close-only close-price trailing median/MAD deviation rank shock MR",
           core.FAMILY ==
           "price_only_close_only_cross_sectional_close_price_"
-          "quadratic_trend_residual_shock_mean_reversion")
-    check("family contains quadratic_trend_residual",
-          "quadratic_trend_residual" in core.FAMILY)
-    check("family is NOT the C114 trailing-linear-trend deviation family",
+          "trailing_median_mad_deviation_rank_shock_mean_reversion")
+    check("family is NOT the C118 rolling range-volatility family",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
-          "trailing_linear_trend_deviation_rank_shock_mean_reversion")
+          "rolling_range_volatility_rank_shock_mean_reversion")
+    check("family is NOT the C117 rolling range-position family",
+          core.FAMILY !=
+          "price_only_close_only_cross_sectional_close_price_"
+          "rolling_range_position_rank_shock_mean_reversion")
     check("family is NOT the C116 expanding-median trend deviation family",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
@@ -229,6 +234,10 @@ def test_grid() -> None:
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_drawdown_"
           "depth_rank_shock_mean_reversion")
+    check("family is NOT the C114 trailing-linear-trend deviation family",
+          core.FAMILY !=
+          "price_only_close_only_cross_sectional_close_price_"
+          "trailing_linear_trend_deviation_rank_shock_mean_reversion")
     check("family is NOT the C113 trailing-mean spread momentum-decay family",
           core.FAMILY !=
           "price_only_close_only_cross_sectional_close_price_"
@@ -241,139 +250,62 @@ def test_grid() -> None:
           core.FAMILY !=
           "price_only_close_only_cross_sectional_return_gain_loss_"
           "asymmetry_rank_shock_mean_reversion")
-    check("family is NOT the C110 variance-ratio family",
-          core.FAMILY !=
-          "price_only_close_only_cross_sectional_variance_ratio_"
-          "rank_shock_mean_reversion")
-    check("family is NOT the C109 realized-vol dispersion family",
-          core.FAMILY !=
-          "price_only_close_only_cross_sectional_realized_vol_dispersion_rank_"
-          "shock_mean_reversion")
     check("family is NOT the C108 overnight/intraday divergence family",
           core.FAMILY !=
           "price_only_close_only_overnight_intraday_return_divergence_rank_"
           "shock_mean_reversion")
-    check("family is NOT the legacy C137 raw price-acceleration family",
-          core.FAMILY !=
-          "price_only_cross_sectional_price_acceleration_shock_mean_reversion")
-    check("family is NOT the legacy C119 range-expansion family",
-          core.FAMILY !=
-          "price_only_cross_sectional_intraday_range_expansion_shock_mean_reversion")
-    check("family is NOT the legacy C117 return-volume divergence family",
-          core.FAMILY !=
-          "close_only_cross_sectional_return_volume_divergence_rank_shock_mean_reversion")
+    check("family is NOT the legacy C109 CUSUM drift rank shock MR",
+          core.FAMILY != "price_only_cross_sectional_cusum_drift_rank_shock_mean_reversion")
+    check("family is NOT the legacy C110 market-model residual rank shock MR",
+          core.FAMILY != "price_only_beta_neutral_market_model_residual_rank_shock_mean_reversion")
+    check("family is NOT the legacy_c112 Volume Fisher Info family",
+          core.FAMILY != "close_only_cross_sectional_volume_fisher_information_shock_mean_reversion")
+    check("family is NOT the legacy_c118 candlestick wick/body OHLC family",
+          core.FAMILY != "close_only_cross_sectional_candlestick_wick_body_ohlc_rank_shock_mean_reversion")
+    check("family is NOT the legacy_c117 return-volume divergence family",
+          core.FAMILY != "close_only_cross_sectional_return_volume_divergence_rank_shock_mean_reversion")
 
 
-# --------------------------------------------- quadratic-trend residual measures
-def test_quadratic_measures() -> None:
+# --------------------------------------------- trailing median/MAD deviation measures
+def test_trailing_median_mad_measures() -> None:
     rng = np.random.default_rng(55)
     n_assets, T = 4, 1200
-    # log price random walk with drift (levels), meaningful curvature structure
     p = np.cumsum(rng.normal(0.0002, 0.004, (n_assets, T)), axis=1) + 10.0
     for L in (60, 240, 480):
-        feat = core.compute_quadratic_trend_residual_measures(p, L)
-        ref = brute_quadratic_measures(p, L)
-        # qr_raw/qr_abs are the raw residual/magnitude: compare exactly to brute
-        check(f"qr measure qr_raw L={L} matches brute force",
-              close(feat["qr_raw"], ref["qr_raw"], 1e-9))
-        check(f"qr measure qr_abs L={L} matches brute force",
-              close(feat["qr_abs"], ref["qr_abs"], 1e-9))
-        # qr_z/qr_norm are e/std with the core trailing-std convention (ddof=1,
-        # min_periods=2, 0.0 at t=L-1); rebuild the reference from core qr_raw
-        # and brute-force trailing stds to avoid dividing amplified lstsq noise.
-        e_core = feat["qr_raw"]
-        e_std = np.full_like(e_core, np.nan)
-        p_std = np.full_like(e_core, np.nan)
-        for i in range(n_assets):
-            e_std[i] = pd.Series(e_core[i]).rolling(L, min_periods=2).std().to_numpy()
-            p_std[i] = pd.Series(p[i]).rolling(L, min_periods=2).std().to_numpy()
-        with np.errstate(divide="ignore", invalid="ignore"):
-            ref_z = e_core / (e_std + core.XS_EPS)
-            ref_norm = e_core / (p_std + core.XS_EPS)
-        ref_z[:, L - 1] = 0.0
-        ref_norm[:, L - 1] = 0.0
-        check(f"qr measure qr_z L={L} matches e/std_e convention",
-              close(feat["qr_z"], ref_z, 1e-9))
-        check(f"qr measure qr_norm L={L} matches e/std_p convention",
-              close(feat["qr_norm"], ref_norm, 1e-9))
-    # NaN only t<L-1 (prefix), finite t>=L-1, ratios 0.0 at t=L-1
-    feat60 = core.compute_quadratic_trend_residual_measures(p, 60)
-    check("qr_raw finite for t>=L-1 (p finite)",
-          np.isfinite(feat60["qr_raw"][:, 59:]).all())
-    check("qr_raw NaN warm-up while window not full (t<59)",
-          np.isnan(feat60["qr_raw"][:, :59]).all())
-    check("qr_z/qr_norm are 0.0 at t=L-1 (finite warmup)",
-          float(feat60["qr_z"][0, 59]) == 0.0 and float(feat60["qr_norm"][0, 59]) == 0.0)
-    check("qr_z/qr_norm NaN only t<L-1",
-          np.array_equal(np.isnan(feat60["qr_z"]), np.isnan(feat60["qr_raw"]))
-          and np.array_equal(np.isnan(feat60["qr_norm"]), np.isnan(feat60["qr_raw"])))
-    # degenerate constant price window -> e=0, qr_raw/qr_abs=0, ratios 0
+        feat = core.compute_trailing_median_mad_deviation_measures(p, L)
+        ref = brute_median_mad_measures(p, L)
+        for m in core.MEASURES:
+            check(f"medmad measure {m} L={L} matches brute force",
+                  close(feat[m], ref[m], 1e-9))
+    feat60 = core.compute_trailing_median_mad_deviation_measures(p, 60)
+    check("medmad measures finite for t>=L-1 (p finite)",
+          all(np.isfinite(v[:, 59:]).all() for v in feat60.values()))
+    check("medmad measures NaN warm-up while window not full (t<59)",
+          all(np.isnan(v[:, :59]).all() for v in feat60.values()))
+    # degenerate constant price window -> med=p, mad=eps, dev_raw=0, dev_z=0,
+    # dev_abs=0; dev_rel is NaN-guarded where dev_abs_mean==0 (no deviation to
+    # normalize), matching core's (dev_abs_mean > 0) mask.
     pc = np.full((2, 300), 5.0)
-    featc = core.compute_quadratic_trend_residual_measures(pc, 60)
-    check("constant-price qr_raw/qr_abs ~0 finite for t>=L-1",
-          not np.isnan(featc["qr_raw"][:, 59:]).any()
-          and float(np.nanmax(np.abs(featc["qr_raw"][:, 59:]))) < 1e-12
-          and float(np.nanmax(np.abs(featc["qr_abs"][:, 59:]))) < 1e-12)
+    featc = core.compute_trailing_median_mad_deviation_measures(pc, 60)
+    check("constant-price dev_raw/dev_z/dev_abs ~0 finite for t>=L-1 (dev_rel NaN-guarded)",
+          all(not np.isnan(featc[m][:, 59:]).any() for m in ("medmad_dev_raw", "medmad_dev_z", "medmad_dev_abs"))
+          and all(float(np.nanmax(np.abs(featc[m][:, 59:]))) < 1e-12 for m in ("medmad_dev_raw", "medmad_dev_z", "medmad_dev_abs"))
+          and np.isnan(featc["medmad_dev_rel"][:, 59:]).all())
 
 
-def test_warmup_invariance() -> None:
+def test_shift_invariance() -> None:
+    # median/MAD deviation measures should be invariant to a constant shift of p
+    # (median shifts by the same constant; MAD unchanged; dev_raw unchanged).
     rng = np.random.default_rng(31)
     n_assets, T = 3, 600
-    p = np.cumsum(rng.normal(0, 0.004, (n_assets, T)), axis=1) + 10.0
-    a = core.compute_quadratic_trend_residual_measures(p, 120)
-    b = core.compute_quadratic_trend_residual_measures(p + 100.0, 120)
-    c = core.compute_quadratic_trend_residual_measures(2.0 * p, 120)
-    # All four measures are invariant to a constant shift of p (the quadratic
-    # fit absorbs the constant; std is shift-invariant).  qr_raw/qr_abs are
-    # scale-variant (they scale with p); qr_z/qr_norm are scale-invariant
-    # (ratios of e to a scale of p).
-    check("qr_raw invariant to constant shift of p", close(a["qr_raw"], b["qr_raw"], 1e-9))
-    check("qr_abs invariant to constant shift of p", close(a["qr_abs"], b["qr_abs"], 1e-9))
-    check("qr_z invariant to constant shift of p", close(a["qr_z"], b["qr_z"], 1e-9))
-    check("qr_norm invariant to constant shift of p", close(a["qr_norm"], b["qr_norm"], 1e-9))
-    check("qr_raw scale-variant (p*2 != p)",
-          not close(a["qr_raw"], c["qr_raw"], 1e-9))
-    check("qr_abs scale-variant (p*2 != p)",
-          not close(a["qr_abs"], c["qr_abs"], 1e-9))
-    check("qr_z scale-invariant (p*2 == p)", _scale_inv(a["qr_z"], c["qr_z"], a["qr_raw"], 120))
-    check("qr_norm scale-invariant (p*2 == p)", _scale_inv(a["qr_norm"], c["qr_norm"], a["qr_raw"], 120))
+    p = np.cumsum(rng.normal(0.004, 0.004, (n_assets, T)), axis=1) + 10.0
+    a = core.compute_trailing_median_mad_deviation_measures(p, 120)
+    b = core.compute_trailing_median_mad_deviation_measures(p + 100.0, 120)
+    for m in core.MEASURES:
+        check(f"{m} invariant to constant shift of p", close(a[m], b[m], 1e-9))
 
 
-def _scale_inv(x2: np.ndarray, x1: np.ndarray, e_ref: np.ndarray, L: int,
-               tol: float = 1e-6) -> bool:
-    """Scale-invariance check masked to bars with non-degenerate residual scale
-    (std of e over the lookback > tol), where the numerical eps guard does not
-    dominate; the t=L-1 zeros and tiny-std bars are excluded."""
-    e_std = np.full_like(e_ref, np.nan)
-    for i in range(e_ref.shape[0]):
-        e_std[i] = pd.Series(e_ref[i]).rolling(L, min_periods=2).std().to_numpy()
-    m = np.isfinite(x1) & np.isfinite(x2) & (e_std > 1e-6)
-    if not m.any():
-        return False
-    return bool(np.allclose(x1[m], x2[m], rtol=tol, atol=1e-12, equal_nan=True))
-
-
-def test_kernel() -> None:
-    # fixed FIR kernel reproduces the naive last-bar quadratic residual
-    rng = np.random.default_rng(41)
-    p = rng.normal(0, 1, (2, 300))
-    for L in (60, 240):
-        w = core._quadratic_residual_kernel(L)
-        check(f"kernel length L={L}", len(w) == L)
-        conv = np.convolve(p[0], w[::-1], mode="valid")
-        e = np.full(300, np.nan)
-        e[L - 1:] = conv
-        # naive
-        en = np.full(300, np.nan)
-        for t in range(L - 1, 300):
-            win = p[0, t - L + 1:t + 1]
-            x = np.arange(L, dtype=float)
-            X = np.column_stack([np.ones(L), x, x * x])
-            beta, *_ = np.linalg.lstsq(X, win, rcond=None)
-            en[t] = win[-1] - X[-1] @ beta
-        check(f"kernel == naive quadratic residual L={L}", close(e, en, 1e-10))
-
-
+# --------------------------------------------- rank_z / D / positions
 def test_rank_z() -> None:
     rng = np.random.default_rng(17)
     s = rng.normal(0, 1, (10, 400))
@@ -401,7 +333,7 @@ def test_positions() -> None:
     s = rng.normal(0, 1, (n_assets, T))
     s[0] += 100
     s[9] -= 100
-    oir_z = np.full(T, 2.0)
+    oir_z = np.full(T, 2.0)  # +gate -> fade: short top / long bottom
     pos = core._positions_from(s, oir_z, 4)
     check("positions shape", pos.shape == (n_assets, T))
     check("positions first bar flat (lag)", np.all(pos[:, 0] == 0))
@@ -450,7 +382,7 @@ def test_placebo() -> None:
           all(close(np.sort(mat[i][np.isfinite(mat[i])]),
                     np.sort(pm[i][np.isfinite(pm[i])]), 0) for i in range(mat.shape[0])))
     # placebo destroys lag-1 autocorrelation of the price path -> destroys
-    # quadratic-trend / serial structure
+    # serial / median-mad structure
     n_assets, T = 6, 600
     eps = rng.normal(0, 0.004, (n_assets, T))
     e = np.zeros_like(eps)
@@ -465,11 +397,12 @@ def test_placebo() -> None:
     check("placebo destroys lag-1 price autocorrelation",
           all(abs(ac1(ep[i])) < 0.25 for i in range(n_assets))
           and abs(ac1(e[0])) > 0.5)
-    # placebo price path yields finite qr measures (no new NaN pattern)
-    q_orig = core.compute_quadratic_trend_residual_measures(e, 60)
-    q_plc = core.compute_quadratic_trend_residual_measures(ep, 60)
-    check("placebo qr_raw NaN pattern matches original",
-          np.array_equal(np.isnan(q_plc["qr_raw"]), np.isnan(q_orig["qr_raw"])))
+    # placebo price path yields finite medmad measures (no new NaN pattern)
+    q_orig = core.compute_trailing_median_mad_deviation_measures(e, 60)
+    q_plc = core.compute_trailing_median_mad_deviation_measures(ep, 60)
+    for m in core.MEASURES:
+        check(f"placebo {m} NaN pattern matches original",
+              np.array_equal(np.isnan(q_plc[m]), np.isnan(q_orig[m])))
 
 
 def test_trailing_z() -> None:
@@ -494,6 +427,16 @@ def test_trailing_z() -> None:
     c = np.ones(100)
     _, zc = core.trailing_z(c, 20)
     check("trailing_z zero-std -> NaN", np.isnan(zc[19:]).all())
+
+
+def test_trailing_z_finite() -> None:
+    # trailing_z_finite is finite wherever x is finite (zero-var -> 0).
+    x = np.ones(100)
+    z = core.trailing_z_finite(x, 20)
+    check("trailing_z_finite constant -> 0 finite", np.all(np.isfinite(z)) and float(np.nanmax(np.abs(z))) == 0.0)
+    x2 = rng_normal_if_needed = np.arange(100, dtype=float)
+    z2 = core.trailing_z_finite(x2, 20)
+    check("trailing_z_finite finite for finite x", np.all(np.isfinite(z2)))
 
 
 def test_wf() -> None:
@@ -522,7 +465,7 @@ def test_runner_math() -> None:
     s = rng.normal(0, 1, (n_assets, T))
     oir_z = rng.normal(0, 1, T)
     cache = {}
-    sig = "qr_raw_dev"
+    sig = "medmad_dev_raw_dev"
     L = 60
     H = 4
     gross_bar, turn_bar, gross_total, turn_total = r.get_gross_turn(
@@ -551,27 +494,18 @@ def test_distinctness() -> None:
     pc = 100.0 * np.exp(np.cumsum(rng.normal(0, 0.004, (n_assets, T)), axis=1))
     p = np.log(pc)
     L = 60
-    feat = core.compute_quadratic_trend_residual_measures(p, L)
-    # qr_raw != naive linear-trend residual (C114): linear detrend differs from quadratic
-    e_lin = np.full(T, np.nan)
-    for t in range(L - 1, T):
-        win = p[0, t - L + 1:t + 1]
-        x = np.arange(L, dtype=float)
-        X = np.column_stack([np.ones(L), x])
-        beta, *_ = np.linalg.lstsq(X, win, rcond=None)
-        e_lin[t] = win[-1] - X[-1] @ beta
-    check("qr_raw != linear-trend residual (C114)",
-          not np.allclose(feat["qr_raw"][0, L - 1:], e_lin[L - 1:], equal_nan=True, atol=1e-9))
-    # qr_raw != naive second difference (C137 raw acceleration) at aligned bars
-    e2 = np.full(T, np.nan)
-    d = np.diff(p[0])
-    e2[2:] = np.diff(d)
-    check("qr_raw != raw second difference (C137)",
-          not np.allclose(feat["qr_raw"][0, 2:], e2[2:], equal_nan=True, atol=1e-9))
-    # measures depend only on p (recompute is deterministic and p-only)
-    check("qr measures depend only on p (deterministic)",
-          close(core.compute_quadratic_trend_residual_measures(p, 60)["qr_raw"],
-                feat["qr_raw"], 1e-15))
+    feat = core.compute_trailing_median_mad_deviation_measures(p, L)
+    # medmad_dev_raw != naive absolute return (median/MAD deviation of level, not vol of returns)
+    r = np.empty(T)
+    r[0] = 0.0
+    r[1:] = np.diff(p[0])
+    check("medmad_dev_raw != per-bar absolute return",
+          not np.allclose(feat["medmad_dev_raw"][0, L - 1:], np.abs(r[L - 1:]),
+                          equal_nan=True, atol=1e-9))
+    # measures depend only on p (deterministic and p-only)
+    check("medmad measures depend only on p (deterministic)",
+          close(core.compute_trailing_median_mad_deviation_measures(p, 60)["medmad_dev_raw"],
+                feat["medmad_dev_raw"], 1e-15))
     # positions flat when flat gate
     oir_z_flat = np.zeros(T)
     s_dummy = rng.normal(0, 1, (n_assets, T))
@@ -582,14 +516,14 @@ def test_distinctness() -> None:
 def main() -> int:
     print("C119 selftest -- validation only (never a substitute for the full 2592 sweep)")
     test_grid()
-    test_quadratic_measures()
-    test_warmup_invariance()
-    test_kernel()
+    test_trailing_median_mad_measures()
+    test_shift_invariance()
     test_rank_z()
     test_D_spread()
     test_positions()
     test_placebo()
     test_trailing_z()
+    test_trailing_z_finite()
     test_wf()
     test_runner_math()
     test_distinctness()
