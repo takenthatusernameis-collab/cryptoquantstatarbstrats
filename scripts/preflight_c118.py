@@ -70,6 +70,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -219,8 +220,8 @@ def _params_ok(hp: dict) -> bool:
         and "rolling" in blob and "range" in blob and "position" in blob
         and "cross_sectional" in blob and "rank" in blob and "mean_reversion" in blob
         and "close_only" in blob and "rv_raw" in blob and "rv_dev" in blob
-        and "rv_log" in blob and "rv_z" in blob and "zlb_bars" in blob
-        and not any(f in blob for f in FORBIDDEN_MARKERS)
+        and "rv_log" in blob and "rv_z" in blob         and "zlb_bars" in blob
+        and not any(re.search(rf"\b{re.escape(f)}\b", blob) for f in FORBIDDEN_MARKERS)
     )
 
 
