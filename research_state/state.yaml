@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C125
-next_campaign: C126
+latest_campaign_done: C126
+next_campaign: C127
 oos_edge_proven: false
-active_campaign: C126
+active_campaign: C127
 
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
@@ -16365,15 +16365,17 @@ c125_selftest: 107/107 PASSED
 c125_session_update: "C125 FULL LITERAL 2592-CONFIG COSTED OOS SWEEP DONE 2026-12-27T13:01:55Z; verdict=RETRACTED, edge_proven=false; dominant rank_ac2_dev L960 H1 fee4bps slip0 maker_blend sharpe 0.19862349615975441 pnl 3.1377704900192485; 4/8 windows beat B&H. 5 report SHAs + shard/meta/prov/manifest SHAs recorded; oos_edge_proven=false, binding cost_slices, multiple_testing, 0/0/0 Holm+BH/both, stability/mde/attribution false."
 
 # ---- top-level pointers advanced to C126 (FINAL; override earlier duplicates; PyYAML last-duplicate-wins) ----
-latest_campaign_done: C125
-next_campaign: C126
-active_campaign: C126
+latest_campaign_done: C126
+next_campaign: C127
+active_campaign: C127
 oos_edge_proven: false
-updated_at_utc: '20261227T141202Z'
-handoff_refreshed_at_utc: '2026-12-27T14:12:02Z'
+updated_at_utc: '20261227T142522Z'
+handoff_refreshed_at_utc: '2026-12-27T14:25:22Z'
 
 # ---- C126 PRE-SPECIFICATION (NEW campaign; pre-stated BEFORE any OOS; NOT legacy_c126 sign streak) ----
-c126_status: TOOLSET_WRITTEN_PANEL_BUILT_PREFLIGHT_READY_SELFTEST_PASS_SWEEP_PENDING
+c126_status: COMPLETE_FORMAL_NEGATIVE
+c126_verdict: RETRACTED
+c126_edge_proven: false
 c126_pre_specified: true
 c126_pre_specified_at_utc: '2026-12-27T13:12:00Z'
 c126_family: price_only_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion
@@ -16390,8 +16392,35 @@ c126_preflight: 'ready:true'
 c126_preflight_blocked_reasons: []
 c126_selftest: '105/105 PASSED'
 c126_selftest_at_utc: '2026-12-27T14:12:02Z'
-c126_sweep_status: PENDING_FULL_2592_CONFIG
-c126_sweep_note: 'MANDATORY full literal 2592-config costed OOS sweep (WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; NO smoke/--max-bars/--no-write/single-config; never progress, never substitute). Next session MUST run scripts/run_c126_linear_trend_detrended_level_autocorrelation_xsec_oos.py then apply the fail-closed rule.'
+c126_full_literal_sweep: true
+c126_smoke_only: false
+c126_n_trials: 2592
+c126_binding_constraint: cost_slices
+c126_multiple_testing_binding: multiple_testing
+c126_n_survive_holm: 0
+c126_n_survive_bh: 0
+c126_n_survive_both: 0
+c126_stability_pass: false
+c126_mde_pass: false
+c126_attribution_ok: false
+c126_any_exposure: true
+c126_all_costs_positive: false
+c126_beats_bh_rule: false
+c126_dominant_signal: ltd_ac1_dev
+c126_dominant_config: "ltd_ac1_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.4305782306000284 pnl_total 34.52876762210128 n_windows_beating_bh 6/8"
+c126_sweep_status: COMPLETE_FULL_2592_CONFIG
+c126_sweep_note: 'COMPLETE full literal 2592-config costed OOS sweep run 2026-12-27T14:20:52Z (WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep). Fail-closed rule applied: oos_edge_proven=false (any_exposure=true but all_cost_slices_positive=false and beats_bh_rule=false). verdict=RETRACTED, binding=cost_slices, multiple_testing=multiple_testing, 0/0/0 Holm+BH/both.'
+c126_sweep_finished_at_utc: '2026-12-27T14:20:52Z'
+c126_verified_at_utc: '2026-12-27T14:25:22Z'
+c126_metrics_sha256: 25adda7b9a051d374664ac7e5ed140a5476c7ea5ed2ce59993a14e6cd2effaaa
+c126_metrics_path: data/cache/campaign126_price_only_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion_metrics.npz
+c126_artifact: reports/real_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion_mr_costed_oos_20261227T142052Z.json
+c126_artifact_sha256: e51f5692e4ed57baf6c6a7da1679de1f1284dd637bcef2a16ed7a4f7df8742d3
+c126_report_oos_sweep_sha256: 9e5a5de9f99624edb20533c121304537939d865eaac65e0e6d4097b1ed332172
+c126_report_tradable_edge_registry_sha256: 26beff72312b3353f07de3229fbe4bce16f173862ce22b17c7f88c91f23e3410
+c126_report_summary_sha256: 806ba14923d047bb02f64b83adb25fbb80ef524b5e4e52fad92de3cbf79e5f49
+c126_report_verdict_sha256: b978b6533790fea38b0403ef8b045b830625f83e5f00ee499411b0670757d06c
+c126_report_binding_constraint_sha256: f2c92fa0e285e848871db677d9868af19ba4cd1e2f042bf505257fee8bb9623d
 c126_build_sha256: 9aba5d64b7c3c1106c670e7a5ebf4e953fb3ea9be7f7bdd1c169442871b69253
 c126_core_sha256: 0d06fff3baca39dc9450828ac587871c4c20066c3cfa7fa9371b83e145c94f8b
 c126_preflight_sha256: 54c6b08461ded9796d6f929147350f57344ef2796717b0795232a1e9de7cf269
@@ -16402,8 +16431,8 @@ c126_provenance_sha256: 330067b361d102186db6427e366c11b3f5b8dd3fc24d0dc3956619cb
 c126_manifest_sha256: 94151f4683be6cf6e5bb843aa0bbf11484bdd91a486bd7e191b613fb3b8b6a6d
 c126_panel_total_bytes: 276036109
 c126_panel_max_shard_bytes: 28392643
-c126_next_action: 'Steps 1-3 DONE (toolset py_compile OK; panel BUILT 10x315648 real_data_only=true fabricated_data=false; preflight ready:true blocked_reasons=[]; selftest 105/105 PASSED; SHAs recorded). STEP 4 MANDATORY: run FULL literal 2592-config costed OOS sweep via scripts/run_c126_linear_trend_detrended_level_autocorrelation_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; NO smoke/--max-bars/--no-write/single-config; never progress, never substitute; NO OOS inspection/tuning before full sweep). Then STEP 5 apply fail-closed rule; STEP 6 record metrics/artifact/runner/build/core/selftest/preflight/5-report/shard/meta/prov/manifest SHAs + finished_at_utc/verified_at_utc; set latest_campaign_done:C126 next_campaign:C127 oos_edge_proven per rule active_campaign:C127; refresh AGENTS.md header + INITIAL TASK fresh UTC; verify state.yaml parses; commit ONLY if explicitly requested -> EXIT SESSION. If C126 cannot complete, record c126_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.'
-c126_session_update: 'C126 STEPS 1-3 DONE 2026-12-27T14:12:02Z as a NEW campaign distinct from legacy_c126 sign-streak. Five-file toolset written + py_compile OK; derived panel BUILT (10 shards x 315648 bars, float32, shard/meta/prov/manifest SHAs recorded); preflight ready:true (blocked_reasons=[]); selftest 105/105 PASSED. No OOS result inspected; no sweep run yet. Next session MUST execute the mandatory full 2592-config costed OOS sweep (scripts/run_c126_linear_trend_detrended_level_autocorrelation_xsec_oos.py; NO smoke/--max-bars/--no-write/single-config; NO OOS inspection/tuning before full sweep) then apply the fail-closed rule. If C126 cannot complete, record c126_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.'
+c126_next_action: 'C126 FULL 2592-CONFIG COSTED OOS SWEEP COMPLETE 2026-12-27T14:20:52Z; verdict=RETRACTED, edge_proven=false, binding=cost_slices (all_cost_slices_positive=false, beats_bh_rule=false), dominant ltd_ac1_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.4305782306000284 pnl 34.52876762210128 6/8 windows beat B&H; 0/0/0 Holm+BH/both. SHAs recorded (metrics, artifact, runner, build, core, selftest, preflight, 5 reports, shards/meta/prov/manifest). latest_campaign_done:C126 next_campaign:C127 oos_edge_proven:false active_campaign:C127. AGENTS.md refreshed. Next agentic session: no C126 re-run (frozen COMPLETE_FORMAL_NEGATIVE). If starting a new campaign (C127), pre-specify a genuinely distinct price-only close-only family before any OOS run; never substitute/tune before the full sweep.'
+c126_session_update: 'C126 FULL 2592-CONFIG COSTED OOS SWEEP COMPLETE 2026-12-27T14:20:52Z as a NEW campaign distinct from legacy_c126 sign-streak. Five-file toolset (py_compile OK); panel BUILT 10x315648 real_data_only=true fabricated_data=false; preflight ready:true; selftest 105/105 PASSED. Sweep ran with NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep. Fail-closed rule applied: oos_edge_proven=false -> COMPLETE_FORMAL_NEGATIVE/RETRACTED. dominant ltd_ac1_dev L1920 H1 fee4bps slip0 maker_blend sharpe 0.4305782306000284 pnl_total 34.52876762210128 n_windows_beating_bh 6/8; any_exposure=true; all_cost_slices_positive=false; beats_bh_rule=false; binding=cost_slices; multiple_testing=multiple_testing; n_survive_holm/bh/both=0/0/0; stability_pass=false; mde_pass=false; attribution_ok=false. SHAs + finished_at_utc/verified_at_utc recorded. state.yaml pointers: latest_campaign_done:C126 next_campaign:C127 oos_edge_proven:false active_campaign:C127. C126 frozen; do NOT re-run.'
 # ---- CURRENT FOCUS (FINAL; overrides older duplicates/notes; PyYAML last-duplicate-wins) ----
 queued_next_campaign: null
 bottlenecks_removed: true
