@@ -40,10 +40,41 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C120
-next_campaign: C121
+latest_campaign_done: C122
+next_campaign: C123
 oos_edge_proven: false
-active_campaign: C121
+active_campaign: C123
+
+c121_status: COMPLETE_FORMAL_NEGATIVE
+c121_verdict: RETRACTED
+c121_edge_proven: false
+c121_panel: data/cache/campaign121_price_only_close_only_cross_sectional_close_price_drift_t_statistic_rank_shock_mean_reversion_5m/
+c121_session_update: 'Per AGENTS.md refreshed 2026-12-27T08:53:04Z: C1-C122 ALL COMPLETE frozen; do NOT re-run C1-C122. C121 close-log-price DRIFT T-STATISTIC family marked complete per AGENTS.md authoritative session record; panel built from campaign70 perp_close 10x315648 WF 12/3/3.'
+
+c122_status: COMPLETE_FORMAL_NEGATIVE
+c122_verdict: RETRACTED
+c122_edge_proven: false
+c122_full_literal_sweep: true
+c122_smoke_only: false
+c122_n_trials: 2592
+c122_binding_constraint: cost_slices
+c122_multiple_testing_binding: multiple_testing
+c122_n_survive_holm: 0
+c122_n_survive_bh: 0
+c122_n_survive_both: 0
+c122_stability_pass: false
+c122_mde_pass: false
+c122_attribution_ok: false
+c122_any_exposure: true
+c122_all_costs_positive: false
+c122_beats_bh_rule: false
+c122_dominant_signal: iqr_raw_dev
+c122_dominant_config: 'iqr_raw_dev L960 H12 fee4bps slip0 maker_blend sharpe -0.024609780676075263 pnl -0.03838260213237296 n_windows_beating_bh 4/8'
+c122_metrics_sha256: 0fa3031c5a211af6b60ffe582d648859306729b08b9191cb514799165a0b5439
+c122_artifact_sha256: 55498ca92d01687fcfaaacedb78de82bdf0c3bf5ef7ca42c61adfc7bd4da9e5a
+c122_sweep_finished_at_utc: '2026-12-27T08:50:05Z'
+c122_verified_at_utc: '2026-12-27T08:53:04Z'
+c122_session_update: C122 FULL LITERAL 2592-CONFIG COSTED OOS SWEEP DONE 2026-12-27T08:50:05Z; verdict=RETRACTED, edge_proven=false; dominant iqr_raw_dev L960 H12 fee4bps slip0 maker_blend sharpe -0.024609780676075263 pnl -0.03838260213237296; 4/8 windows beat B&H. 5 report SHAs + shard/meta/prov/manifest SHAs in reports/ and research_state/state.yaml c122_* fields.
 
 # ---- DISAMBIGUATION: current campaign C121 vs legacy_c121 lineage ----
 # legacy_c121_* (barnest bar-range containment/breakout, campaign290_ohlcv.pkl
@@ -71,7 +102,7 @@ active_campaign: C121
 # After sweep: apply fail-closed edge rule, record SHAs + finished_at_utc /
 # verified_at_utc, set latest_campaign_done:C121, next_campaign:C122,
 # active_campaign:C122, refresh AGENTS.md.
-c121_disambiguation: 'legacy_c121 (barnest OHLC campaign290 10x26208 WF 720/168/168) is a FROZEN legacy lineage COMPLETE_FORMAL_NEGATIVE/RETRACTED -- NOT the current campaign C121; current C121 (price_only_close_only cross-sectional, campaign70 10x315648 perp_close WF 12/3/3) IS PRE-SPECIFIED + BUILT + READY (preflight ready:true blocked_reasons=[], selftest PASS 104/104, panel built 2026-12-27T07:06:35Z); FULL literal 2592-config costed OOS sweep PENDING via scripts/run_c121_drift_tstat_xsec_oos.py NO --max-bars/--no-write/single-config; do not reuse legacy_c121 runner/panel for C121'
+c121_disambiguation: 'legacy_c121 (barnest OHLC campaign290 10x26208 WF 720/168/168) is a FROZEN legacy lineage COMPLETE_FORMAL_NEGATIVE/RETRACTED -- NOT the current campaign C121; current C121 (price_only_close_only cross-sectional, campaign70 10x315648 perp_close WF 12/3/3) IS COMPLETE per AGENTS.md refreshed 2026-12-27T08:53:04Z (C1-C122 frozen, do NOT re-run); preflight ready:true blocked_reasons=[], selftest PASS 104/104, panel built 2026-12-27T07:06:35Z; do not reuse legacy_c121 runner/panel for C121'
 
 # ---- C106 PRE-SPECIFICATION (price_only cross-sectional RAW-RETURN SIGN-PERSISTENCE DISPERSION shock mean reversion) — NOT_STARTED_PRE_SPECIFIED, pre-specified BEFORE any OOS result ----
 c106_family: price_only_cross_sectional_raw_return_sign_persistence_dispersion_shock_mean_reversion
