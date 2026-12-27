@@ -16440,3 +16440,61 @@ bottlenecks_note: 'No stale sweep processes; C1-C125 frozen; C126 pre-specified 
 current_scope_note: 'The C281B-C304/COIN-M closure recorded in space_status/reachable_real_data_cross_sectional_stat_arb_space_scope is historical and does NOT block C126; C126 is a new campaign on campaign70 10x315648 perp_close. No C1-C125 re-run; legacy_c126 sign-streak frozen.'
 c126_panel_expected: data/cache/campaign126_price_only_close_only_cross_sectional_close_price_linear_trend_detrended_level_autocorrelation_mean_reversion_5m/
 c126_panel_status: BUILT
+
+# ---- C127 PRE-SPECIFICATION + CURRENT FOCUS (FINAL; overrides older duplicates/notes; PyYAML last-duplicate-wins) ----
+c127_status: PRE_SPECIFIED_NOT_YET_BUILT
+c127_verdict: NONE
+c127_edge_proven: false
+c127_pre_specified: true
+c127_pre_specified_at_utc: '2026-12-27T14:32:00Z'
+c127_family: price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion
+c127_mechanic: 'Per asset i/bar t, p=log(close), r=p[t]-p[t-1] (t>=1); causal trailing window of L returns r_j=r[t-L+1+j], j=0..L-1; ac1=sum(r_{j+1}r_j)/sum(r_j^2) (j=0..L-2); ac2=sum(r_{j+2}r_j)/sum(r_j^2) (j=0..L-3); ac1_abs=lag1 autocorr(|r|); ac1_sq=lag1 autocorr(r^2). NaN t<L, finite t>=L-1, degenerate zero-variance -> 0.0, no interior/gap NaN. Four measures x {dev,placebo} x 6 L {60,120,240,480,960,1920} x 3 H {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261750 (per-asset iid permutation of finite p, recompute r + all four measures); 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Fade when ac_z>=1.0, flip when <=-1.0, else flat; score=gate_strength*sign*rank_z_i; gate_strength=max(|ac_z|-1.0,0); sign=-1 on +gate/+1 on -gate; positions shifted t->t+1, rebalanced every H, single-leg dollar-neutral perp PnL, costs on turnover. Higher autocorrelation => fade extremity (SHORT top tercile / LONG bottom tercile).'
+c127_grid_arithmetic: '4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5 cost slices {0,5,10,20,40}bps; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261750.'
+c127_distinctness: 'NOT C121 (drift t-stat of RETURNS, not lag-1/lag-2 serial autocorrelation of returns), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125 (cross-sectional rank autocorrelation of the LEVEL), NOT C124 (constant-mean demeaned LEVEL autocorrelation), NOT C107 (magnitude-conditioned sign reversal), NOT C106 (sign-transition share), NOT C98 (median/MAD of RETURNS), NOT C110 (variance ratio), NOT C111 (gain-loss asymmetry), NOT C93-C97 (signed return moments), NOT C137 (second-difference acceleration), NOT C123/C122/C119/C118/C117/C115/C120/C113/C112/C116/C114 (level/trend/drawdown/range/mean deviations), NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT volume/OHLC/beta/residual/session/legacy lineages, INCLUDING legacy_c127 OBV divergence (10x26208 OHLCV, RETRACTED 2026-12-22) and legacy_c126 sign-streak. real_data_only=true; fabricated_data=false.'
+c127_fail_closed_rule: 'oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).'
+c127_toolset_py_compile: NOT_YET
+c127_panel_built: false
+c127_panel_expected: data/cache/campaign127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_5m/
+c127_panel_bars: '10x315648'
+c127_panel_real_data_only: true
+c127_panel_fabricated_data: false
+c127_preflight: NOT_YET
+c127_selftest: NOT_YET
+c127_full_literal_sweep: false
+c127_smoke_only: null
+c127_binding_constraint: null
+c127_multiple_testing_binding: null
+c127_n_survive_holm: 0
+c127_n_survive_bh: 0
+c127_n_survive_both: 0
+c127_stability_pass: false
+c127_mde_pass: false
+c127_attribution_ok: false
+c127_any_exposure: null
+c127_all_costs_positive: null
+c127_beats_bh_rule: null
+c127_dominant_signal: null
+c127_dominant_config: null
+c127_next_action: 'C127 PRE-SPECIFIED 2026-12-27T14:32:00Z BEFORE any OOS result; NOT YET BUILT/RUN (no C127 panel/toolset/metrics/reports). Next agentic session MUST: (1) write the five-file C127 toolset (build_c127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_features.py, c127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_core.py, preflight_c127.py, selftest_c127.py, run_c127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_xsec_oos.py) and py_compile OK all five; (2) BUILD derived 10x315648 real_data_only=true fabricated_data=false panel from campaign70 perp_close/log_price with meta/prov/manifest + shard SHAs; (3) RUN preflight_c127.py ready:true (blocked_reasons=[]) and selftest_c127.py PASS; (4) RUN the FULL literal 2592-config costed OOS sweep via scripts/run_c127_price_only_close_only_cross_sectional_close_price_return_autocorrelation_shock_mean_reversion_xsec_oos.py (WF 12/3/3; cost slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261750; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before the full sweep) — a smoke or single-config result is NOT evidence; (5) APPLY the fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND all 5 slices OOS net>0 AND beats B&H, else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both); (6) RECORD SHAs + finished_at_utc/verified_at_utc in research_state/state.yaml; set latest_campaign_done:C127 next_campaign:C128 oos_edge_proven per rule active_campaign:C128; refresh AGENTS.md header + INITIAL TASK fresh UTC; verify state.yaml parses (PyYAML last-duplicate-wins); commit ONLY if explicitly requested -> EXIT SESSION. HEAVY WORK MANDATORY: build + full literal 2592-config sweep are both mandatory; smoke/--max-bars/single-config are validation only, NOT progress, never substitute. If C127 cannot complete, record c127_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. If a reviewer judges C127 not genuinely distinct from C126/legacy, STOP and re-pre-specify before running any config. C126 is FROZEN/COMPLETE_FORMAL_NEGATIVE/RETRACTED — do NOT re-run. Do NOT tune thresholds or inspect OOS before the full sweep.'
+c127_session_update: 'C127 pre-specified 2026-12-27T14:32:00Z as a NEW price-only close-only family (return autocorrelation lag-1/2/abs/sq), genuinely distinct from C126/C125/C124/C121 and legacy_c127 OBV divergence. C127 is NOT YET BUILT/RUN. No C127 panel/toolset/metrics/reports exist. C126 frozen; no C126 re-run.'
+latest_campaign_done: C126
+next_campaign: C127
+active_campaign: C127
+oos_edge_proven: false
+updated_at_utc: '20261227T143200Z'
+handoff_refreshed_at_utc: '2026-12-27T14:32:00Z'
+queued_next_campaign: null
+bottlenecks_removed: true
+bottlenecks_note: 'No stale sweep processes; C1-C126 frozen (C126 FULL 2592 SWEEP DONE 2026-12-27T14:20:52Z, RETRACTED, edge_proven=false); C127 pre-specified NEW campaign on campaign70 10x315648 perp_close, NOT YET BUILT/RUN. legacy_c127 OBV divergence (10x26208 OHLCV, RETRACTED 2026-12-22) is FROZEN and NOT the new C127. Old queued_next_campaign=C160 note is historical/non-blocking.'
+current_scope_note: 'C127 is the active campaign; it is pre-specified but not built/run. No C1-C126 re-run; legacy_c127 OBV divergence and legacy_c126 sign-streak are FROZEN and NOT the new C127. Next mandatory work: five-file C127 toolset + derived panel + preflight + selftest + FULL literal 2592-config sweep + fail-closed record.'
+
+# ---- FINAL POINTERS (last-duplicate-wins) ----
+latest_campaign_done: C126
+next_campaign: C127
+active_campaign: C127
+oos_edge_proven: false
+updated_at_utc: '20261227T143200Z'
+handoff_refreshed_at_utc: '2026-12-27T14:32:00Z'
+queued_next_campaign: null
+bottlenecks_removed: true
+current_scope_note: 'C127 pre-specified 2026-12-27T14:32:00Z, NOT YET BUILT/RUN; next mandatory work is five-file toolset + derived 10x315648 real_data_only=true fabricated_data=false panel + preflight ready:true + selftest PASS + FULL literal 2592-config costed OOS sweep + fail-closed record. C126 frozen; no C126 re-run. No stale sweeps/locks; bottlenecks_removed=true.'
