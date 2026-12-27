@@ -16808,4 +16808,8 @@ c130_distinctness: NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset
 c130_fail_closed_edge_rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both)
 push_diagnosis_root_cause: bounded 30s `git push origin main` in .github/workflows/main.yml checkpoint loop insufficient for ~290MB binary shard commit; `git fetch origin` works and remote unchanged; local HEAD 9190473f9a3bbe461bb0a7a5be70629c02f35769 is 1 commit ahead of remote-tracking/origin/main 3ee102018fd90ab82770c11a90f310a78003541b; working tree clean; `git push --dry-run origin main` confirmed auth OK fast-forward `3ee102018..9190473f9 main -> main`
 push_diagnosis_remedy: unbounded 600s `git push origin main` (materially different from bounded 30s controller push); preserve commit 9190473f9a3bbe461bb0a7a5be70629c02f35769 and all existing local commits; do NOT reset/discard/rewrite history without a recovery bundle + rollback plan; claim persistence only when `git ls-remote origin main` == local HEAD
-push_diagnosis_status: PENDING_PUSH_REMEDY
+push_diagnosis_status: RESOLVED
+push_diagnosis_resolved_at_utc: '2026-12-27T19:33:57Z'
+push_diagnosis_remote_sha: d7d7f9f73700be74ba82a436db4cef75de59424b
+push_diagnosis_local_sha: d7d7f9f73700be74ba82a436db4cef75de59424b
+push_diagnosis_note: bounded 30s controller push insufficient for ~290MB binary shard commit; unbounded 600s `git push origin main` succeeded (3ee102018..d7d7f9f73 main -> main); no history rewrite; all local commits preserved; persistence claimed because `git ls-remote origin main` == local HEAD d7d7f9f73700be74ba82a436db4cef75de59424b
