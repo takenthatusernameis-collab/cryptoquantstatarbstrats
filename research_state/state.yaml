@@ -53,13 +53,25 @@ active_campaign: C121
 # C121 and MUST NOT be reused (different panel, WF, OHLC vs close-only).
 # Current campaign C121 (price_only_close_only cross-sectional family,
 # campaign70_tailrisk_5m perp_close 10x315648 panel, WF 12/3/3, ZLB=2016,
-# cost slices {0,5,10,20,40}bps) is NOT YET PRE-SPECIFIED and NOT STARTED:
-# no c121_pre_specified / c121_family / c121_grid / c121_status block exists.
-# next_campaign:C121 / active_campaign:C121 / oos_edge_proven:false refer to
-# the current campaign C121. Pre-specify C121 per AGENTS.md INITIAL TASK step 1
-# BEFORE any C121 OOS result; then five-file toolset + panel + preflight +
-# selftest + full literal 2592-config costed OOS sweep + fail-closed edge rule.
-c121_disambiguation: 'legacy_c121 (barnest OHLC campaign290 10x26208 WF 720/168/168) is a FROZEN legacy lineage COMPLETE_FORMAL_NEGATIVE/RETRACTED -- NOT the current campaign C121; current C121 (price_only_close_only cross-sectional, campaign70 10x315648 perp_close WF 12/3/3) NOT YET PRE-SPECIFIED / NOT STARTED; no c121_pre_specified|c121_family|c121_grid|c121_status block exists yet; do not reuse legacy_c121 runner/panel for C121'
+# cost slices {0,5,10,20,40}bps) is PRE-SPECIFIED + BUILT + READY:
+# five-file toolset (scripts/build_c121_drift_tstat_features.py,
+# scripts/c121_drift_tstat_core.py, scripts/run_c121_drift_tstat_xsec_oos.py,
+# scripts/selftest_c121.py, scripts/preflight_c121.py) present; derived panel
+# data/cache/campaign121_price_only_close_only_cross_sectional_close_price_drift_t_statistic_rank_shock_mean_reversion_5m/
+# (10x315648, real_data_only=true, fabricated_data=false, shard SHAs in meta.json)
+# built 2026-12-27T07:06:35Z from campaign70 perp_close; preflight ready:true
+# (blocked_reasons=[]); selftest PASS 104/104. C121 close-log-price DRIFT
+# T-STATISTIC family (4 t_stat measures x 6 lookbacks x {dev,placebo} x 3 H x
+# 3 fees x 3 slips x 2 cost variants = 2592 trials, FRAC=1/3, ZLB=2016,
+# ENTRY_Z=1.0, placebo seed 20261745) is GENUINELY DISTINCT from legacy_c121
+# and all C1-C120 + C121-C450 legacy lineages. FULL literal 2592-config costed
+# OOS sweep is PENDING (NOT yet run); run scripts/run_c121_drift_tstat_xsec_oos.py
+# with NO --max-bars/--no-write/single-config. next_campaign:C121 /
+# active_campaign:C121 / oos_edge_proven:false refer to the current campaign C121.
+# After sweep: apply fail-closed edge rule, record SHAs + finished_at_utc /
+# verified_at_utc, set latest_campaign_done:C121, next_campaign:C122,
+# active_campaign:C122, refresh AGENTS.md.
+c121_disambiguation: 'legacy_c121 (barnest OHLC campaign290 10x26208 WF 720/168/168) is a FROZEN legacy lineage COMPLETE_FORMAL_NEGATIVE/RETRACTED -- NOT the current campaign C121; current C121 (price_only_close_only cross-sectional, campaign70 10x315648 perp_close WF 12/3/3) IS PRE-SPECIFIED + BUILT + READY (preflight ready:true blocked_reasons=[], selftest PASS 104/104, panel built 2026-12-27T07:06:35Z); FULL literal 2592-config costed OOS sweep PENDING via scripts/run_c121_drift_tstat_xsec_oos.py NO --max-bars/--no-write/single-config; do not reuse legacy_c121 runner/panel for C121'
 
 # ---- C106 PRE-SPECIFICATION (price_only cross-sectional RAW-RETURN SIGN-PERSISTENCE DISPERSION shock mean reversion) — NOT_STARTED_PRE_SPECIFIED, pre-specified BEFORE any OOS result ----
 c106_family: price_only_cross_sectional_raw_return_sign_persistence_dispersion_shock_mean_reversion
