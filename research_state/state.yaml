@@ -1,5 +1,9 @@
-updated_at_utc: '2026-12-28T14:30:00Z'
-handoff_refreshed_at_utc: '2026-12-28T14:30:00Z'
+updated_at_utc: '2026-12-28T17:06:00Z'
+handoff_refreshed_at_utc: '2026-12-28T17:06:00Z'
+latest_campaign_done: C147
+next_campaign: C148
+active_campaign: C148
+oos_edge_proven: false
 c139_build_status: 'BUILD COMPLETE 2026-12-28T08:24:00Z: panel data/cache/campaign139_price_only_close_only_cross_sectional_close_price_directional_choppiness_mean_reversion_5m/
   (10 shards x 315648, total 131,363,677 bytes, max shard 13,681,211; real_data_only=true
   fabricated_data=false); preflight_c139.py ready:true blocked_reasons=[]; selftest_c139.py
@@ -22137,6 +22141,46 @@ c147_real_data_only: true
 c147_fabricated_data: false
 c147_preflight: ready:true blocked_reasons=[]
 c147_selftest: 111/111 PASSED
-c147_sweep_status: RUNNING (background pid 28570, bgp_2bd6adba5001xqQl92qZcvbifG, workers 8, full literal 2592, no smoke/--max-bars/--no-write)
-c147_sweep_started_at_utc: '2026-12-28T16:12:00Z'
+c147_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c147_sweep_status: COMPLETE (full literal 2592-config costed OOS sweep, no smoke/--max-bars/--no-write/single-config; re-run after the prior orphan process died; deterministic: same dominant config and metrics SHA as the 16:13 orphan outputs)
+c147_sweep_finished_at_utc: '2026-12-28T17:05:01Z'
+c147_sweep_ts: 20261228T170501Z
+c147_metrics_sha256: fdc78d27acd1719933aa201d8d8395c73fb5e718b6ddc70eaa07d2a4b8496dbe
+c147_artifact: reports/real_close_only_cross_sectional_close_price_window_oscillation_crossing_mean_reversion_mr_costed_oos_20261228T170501Z.json
+c147_artifact_sha256: 8bcd7dd1fa05250617335f740a4723f605e56784f451078e21759408e7e74810
+c147_report_sha256:
+  oos_sweep: 88f5a4fa8f7788fc0292c5ea7a79509b094e11109f741480b43ba8a48fdf18a9
+  tradable_edge_registry: 6bc5e97529b13a181f1013751bac4ce922c20b570d48d88f8038389e6f5b9f04
+  summary: 4466d66cff16107974ebba8087b574def3ab01bf762c1585288618ea06353e12
+  verdict: 9cc26127e66e34079e9efe0013c4a3e72120087a4705b34554f1cec4fd4ad574
+  binding_constraint: 6844b17f12596c2c181b992334f19926c5ea51229ffe002ca4a56cf8f19e5138
+c147_tool_sha256:
+  core: 542abb1c11a7a1ab7b3ad1c60a83685bdd3087d4361e8540c80764af9cd706b1
+  build: b534cc3fa4eeb8f289be7a23888f1a37f06a2260e898f79112f32b1a61edd94a
+  preflight: fae3b4fe06dca463da240c7a593a11f41fffb2b64b09cfe8fc7d725190860f73
+  selftest: 30490b8e0f743c2d64a758487cc193f52978b5f71e2ca16920ed73988b323fcd
+  runner: f7233e1ef303b9f681dead85e6185d0f8833a59ea32c56854e69fc5ed3538f2d
+c147_dominant_signal: close_z_from_window_mean_dev
+c147_dominant_config: 'L1920 H4 fee4bps slip0 maker_blend'
+c147_dominant_sharpe: -0.056788307154021264
+c147_dominant_pnl_total: -1.7169016525818614
+c147_dominant_n_windows_beating_bh: 2
+c147_n_survive_holm: 0
+c147_n_survive_bh: 0
+c147_n_survive_both: 0
+c147_binding_constraint: cost_slices
+c147_multiple_testing_binding: multiple_testing
+c147_any_exposure: true
+c147_all_cost_slices_positive: false
+c147_beats_bh_rule: false
+c147_stability_pass: false
+c147_mde_pass: false
+c147_attribution_ok: false
+c147_cost_slices_mean_oos_net:
+  fee0_slip0: 0.06808931059035421
+  fee5_slip5: -13.884814589181854
+  fee10_slip10: -27.83771848895406
+  fee20_slip20: -55.74352628849848
+  fee40_slip40: -111.5551418875873
+c147_session_update: 'C147 price_only_close_only_cross_sectional_close_price_window_oscillation_crossing_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T17:05:01Z ts 20261228T170501Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices (fee0 +0.06808931059035421 but 5bps+ negative -> all_cost_slices_positive=false), multiple_testing binding, 0/0/0 Holm+BH/both, exposure=true, beats_bh=false, stability/mde/attribution false; dominant close_z_from_window_mean_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.056788307154021264 pnl_total -1.7169016525818614 2/8 windows; metrics sha fdc78d27acd1719933aa201d8d8395c73fb5e718b6ddc70eaa07d2a4b8496dbe; artifact sha 8bcd7dd1fa05250617335f740a4723f605e56784f451078e21759408e7e74810; 5 report SHAs + tool SHAs recorded above; panel meta/prov/manifest and 10 shard SHAs above; c147_status=COMPLETE_FORMAL_NEGATIVE/RETRACTED. Preflight ready:true blocked_reasons=[]; selftest 111/111 PASSED; py_compile OK; real_data_only=true fabricated_data=false. C147 is FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C147. Next mandatory: C148 NEW campaign (pre-spec fixed below in this block; build panel + 5-file toolset, py_compile OK, preflight ready:true, selftest PASS, then FULL literal 2592-config costed OOS sweep, no smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep; apply same fail-closed rule). The legacy_c147_pre_specified/legacy_c147_status block (volatility-of-volatility shock, campaign290 OHLCV WF 720/168/168) is a DIFFERENT frozen legacy campaign and is NOT this close-only C147; do NOT reuse run_c147_volatility_of_volatility_shock_mr_costed_oos.py or the legacy panel.'
 c147_next_campaign: C148
