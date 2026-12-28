@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 C134 runner -- full literal 2592-config costed out-of-sample sweep for
-PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY /
-VARIATION-CONCENTRATION MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
+PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY / VARIATION-
+CONCENTRATION MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
 
 Grid: 4 measures (path_recency_quarter/path_recency_third/path_recency_half/
 path_max_quarter) x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x
@@ -11,33 +11,33 @@ path_max_quarter) x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x
 WF 12/3/3 by calendar month; cost slices {0,5,10,20,40}bps; FRAC=1/3;
 ZLB=2016; ENTRY_Z=1.0; eps 1e-12; single-leg dollar-neutral perp PnL; costs on
 turnover; positions shifted t->t+1; rebalanced every H bars.
-Placebo = per-asset iid permutation of finite LOG price p (seed 20261758,
+Placebo = per-asset iid permutation of finite log close p (seed 20261758,
 per-asset offsets): all four close-price path-recency / variation-concentration
-measures are recomputed from the permuted log-price path, preserving the log
-price marginal while destroying serial/level/trend/path structure.
+measures are recomputed from the permuted log-close path, preserving the close
+marginal while destroying serial/level/trend/path structure.
 Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
 slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
 COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
 
-C134 mechanic (p=log(close[t]) LOG price; per asset i and bar t>=L-1 the causal
-trailing window [t-L+1,t] of that asset's log price yields path_recency_quarter_L
-(share of trailing absolute log-return variation in the most recent quarter
-block), path_recency_third_L (most recent third block), path_recency_half_L
-(most recent half block), and path_max_quarter_L (largest share across the four
-quarters); cross-sectional rank_z of each measure across assets; D=top-bottom
-tercile spread; ac_z=trailing z; fade short-top/long-bottom when ac_z>=ENTRY_Z,
-flip when <=-ENTRY_Z, else flat; score=gate_strength*sign*z_i,
+C134 mechanic (p=log(close[t]); per asset i and bar t>=L-1 the causal
+trailing window [t-L+1,t] of that asset's log close yields path_recency_quarter_L
+(share of |d| in most recent L/4 first-differences of total |d| over the
+window), path_recency_third_L (most recent L/3), path_recency_half_L (most
+recent L/2), and path_max_quarter_L (max share across the 4 quarters of the
+window); cross-sectional z of each measure across assets; D=top-bottom tercile
+spread; ac_z=trailing z; fade short-top/long-bottom when ac_z>=ENTRY_Z, flip
+when <=-ENTRY_Z, else flat; score=gate_strength*sign*z_i,
 gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate;
 dollar-neutral relative-value perp PnL, costs on turnover, positions shifted
 t->t+1; 2592 configs; distinct from C133 (close-price window-LEVEL DISTRIBUTION
-SHAPE: moment skew/excess kurtosis/Bowley/tail ratio of the level), C132
-(single close-to-close RETURN normalized by trailing close-price RANGE --
-range-normalized return extremity; C134 measures shares of trailing absolute
-log-return variation concentrated in recent sub-windows), C131 (close-price
-WINDOW-LEVEL POINT structure: pct pos / rec high / time above mean / range
-position), C122 (close-LOG-price LEVEL iqr/cv/skew/kurt), C130 (close-price
-RETURN SIGN-STREAK mean reversion), C128 (return RANK autocorrelation),
-C129 (cross-asset Pearson correlation of returns), C127 (cardinal return
+SHAPE of the LINEAR close level: skewness / excess kurtosis / Bowley / tail
+ratio), C132 (close-to-close RETURN normalized by trailing close-price RANGE --
+range-normalized return extremity), C131 (close-price WINDOW-LEVEL point
+structure: pct pos / rec high / time above mean / range position), C122
+(close-LOG-price LEVEL iqr/cv/skew/kurt -- C134 uses shares of absolute
+first-difference variation, not log-price level moments), C130 (close-price
+RETURN SIGN-STREAK mean reversion), C128 (return RANK autocorrelation), C129
+(cross-asset Pearson correlation of returns), C127 (cardinal return
 autocorrelation), C126 (linear-trend detrended LEVEL residual autocorrelation),
 C125 (close-price LEVEL rank autocorrelation), C124 (close-price LEVEL
 autocorrelation), C123 (close-price quantile-ratio extremity), C121
@@ -46,9 +46,9 @@ drawdown-from-peak), C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/
 C108/C107/C106/C98/C93-C97/C137, entropy/fractal/Hurst/DFA, and all legacy
 lineages INCLUDING legacy_c131 drawdown-from-peak (spot OHLCV WF 720/168/168,
 campaign290 10x26208 -- C134 uses the price-only close-only campaign70
-10x315648 perp_close/log_price panel and a close-price PATH-RECENCY /
-VARIATION-CONCENTRATION statistic) and legacy_c126/legacy_c128.
-Price-only close-only from perp_close (no OHLC, no volume).
+10x315648 perp_close/log_price panel and a different close-price PATH-RECENCY /
+VARIATION-CONCENTRATION statistic) and legacy_c126/legacy_c128. Price-only
+close-only from perp_close (no OHLC, no volume).
 """
 from __future__ import annotations
 
@@ -136,8 +136,9 @@ def _load_one_asset(sym: str):
 
 def load_panel():
     """Load and verify the real C134 panel: recompute log_return from
-    perp_close and the 24 close-price window-distribution-shape measure panels
-    from the LINEAR close perp_close, then return the score inputs."""
+    perp_close and the 24 close-price path-recency / variation-concentration
+    measure panels from the log close p=log(perp_close), then return the
+    score inputs."""
     if not CACHE_META.exists():
         raise SystemExit(f"FATAL: C134 panel meta missing: {CACHE_META}")
     meta = json.loads(CACHE_META.read_text())
@@ -156,8 +157,8 @@ def load_panel():
         raise SystemExit("FATAL: C134 shard manifest sha mismatch")
     expected_keys = set(_SHARD_BASE) | set(_FEATURE_KEYS)
     log_return = np.empty((len(symbols), n_bars), dtype=np.float64)
-    close = np.empty((len(symbols), n_bars), dtype=np.float64)  # LINEAR close c (retained for reference; measures use log price p)
-    lp_full = np.empty((len(symbols), n_bars), dtype=np.float64)  # LOG price p for path-recency measures
+    close = np.empty((len(symbols), n_bars), dtype=np.float64)  # LINEAR close c
+    log_price = np.empty((len(symbols), n_bars), dtype=np.float64)  # p = log(close)
     feats = {k: np.empty((len(symbols), n_bars), dtype=np.float32) for k in _FEATURE_KEYS}
     grid_ref = None
     for i, s in enumerate(symbols):
@@ -192,8 +193,8 @@ def load_panel():
                 if np.isnan(f[k][first_finite:]).any():
                     raise SystemExit(f"FATAL: C134 {s}:{k} interior NaN violation")
         log_return[i] = lr
-        close[i] = pc  # LINEAR close c (reference only)
-        lp_full[i] = lp  # LOG price p for path-recency measures
+        close[i] = pc  # LINEAR close c
+        log_price[i] = lp  # p = log(close) for path-recency measures
         for k in _FEATURE_KEYS:
             feats[k][i] = f[k]
     pc_mat = np.empty_like(log_return)
@@ -206,10 +207,11 @@ def load_panel():
     lr_diff = float(np.max(np.abs(log_return - ref_lr)))
     if lr_diff > 1e-6:
         raise SystemExit(f"FATAL: C134 log_return recompute mismatch ({lr_diff:.3e})")
-    # fresh close-only close-price path-recency / variation-concentration panels from LOG price p
+    # fresh close-only close-price path-recency / variation-concentration
+    # panels from the log close p=log(perp_close)
     max_feat_diff = 0.0
     for L in LOOKBACKS:
-        q_measures = core.compute_path_recency_measures(lp_full, int(L))
+        q_measures = core.compute_path_recency_measures(log_price, int(L))
         for m in MEASURES:
             s_bar = q_measures[m]
             for i, s in enumerate(symbols):
@@ -228,7 +230,7 @@ def load_panel():
           f"{meta['grid_start_utc']} .. {meta['grid_end_utc']}", flush=True)
     print(f"[C134] verified log_return/path-recency recompute "
           f"(max diffs {lr_diff:.2e}/{max_feat_diff:.2e})", flush=True)
-    return meta, symbols, log_return, close, lp_full, feats
+    return meta, symbols, log_return, close, log_price, feats
 
 
 def _z_panel(s: np.ndarray) -> np.ndarray:
@@ -244,8 +246,8 @@ def _ac_z_from_s(s: np.ndarray) -> np.ndarray:
 
 
 def build_real_scores(feats: dict) -> dict:
-    """{(signal, L): (z panel, ac_z series)} for the 4 real path-recency /
-    variation-concentration measures x 6 lookbacks, from the stored panels."""
+    """{(signal, L): (z panel, ac_z series)} for the 4 real path-recency
+    measures x 6 lookbacks, from the stored panels."""
     scores: dict = {}
     for m in MEASURES:
         for L in LOOKBACKS:
@@ -259,11 +261,11 @@ def build_real_scores(feats: dict) -> dict:
 
 
 def build_placebo_scores(log_price: np.ndarray) -> dict:
-    """Per-asset iid-permuted-placebo path-recency scores (24 panels),
-    computed from an iid-permuted LOG price matrix (seed 20261758,
-    per-asset offsets): all four close-price path-recency /
+    """Per-asset iid-permuted-placebo path-recency / variation-concentration
+    scores (24 panels), computed from an iid-permuted log close matrix
+    (seed 20261758, per-asset offsets): all four close-price path-recency /
     variation-concentration measures are recomputed from the permuted
-    log-price path."""
+    log-close path."""
     pp = core._iid_permuted_matrix(log_price, PLACEBO_SEED)
     out: dict = {}
     for L in LOOKBACKS:
@@ -278,7 +280,7 @@ def build_placebo_scores(log_price: np.ndarray) -> dict:
     return out
 
 
-def build_scores(log_price: np.ndarray, feats: dict,
+def build_scores(log_price: np.ndarray, log_return: np.ndarray, feats: dict,
                  index_ms: np.ndarray) -> dict:
     real = build_real_scores(feats)
     plc = build_placebo_scores(log_price)
@@ -317,18 +319,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     else:
         out_metrics = METRICS_CACHE
         out_reports = reports
-    meta, symbols, log_return, close, lp_full, feats = load_panel()
+    meta, symbols, log_return, close, log_price, feats = load_panel()
     index_ms = np.load(CACHE_DIR / f"{symbols[0]}.npz")["index_ms"]
     if max_bars and max_bars > 0:
         log_return = log_return[:, :max_bars]
         close = close[:, :max_bars]
-        lp_full = lp_full[:, :max_bars]
+        log_price = log_price[:, :max_bars]
         feats = {k: v[:, :max_bars] for k, v in feats.items()}
         index_ms = index_ms[:max_bars]
     n_assets, n_bars = log_return.shape
     log_ret = log_return.astype(np.float64)
 
-    scores = build_scores(lp_full, feats, index_ms)
+    scores = build_scores(log_price, log_return, feats, index_ms)
     idx = pd.to_datetime(index_ms, unit="ms", utc=True)
     if max_bars and max_bars > 0:
         idx = idx[:max_bars]
@@ -616,14 +618,13 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         "hypothesis": "Close-Only Cross-Sectional Close-Price PATH-RECENCY / "
                       "VARIATION-CONCENTRATION Mean Reversion (per asset i and "
                       "bar t>=L-1 the causal trailing window [t-L+1,t] of that "
-                      "asset's LOG price p=log(close[i]) yields four "
-                      "close-only close-price path-recency / variation-"
-                      "concentration measures: path_recency_quarter_L (share of "
-                      "the trailing absolute log-return variation in the most "
-                      "recent quarter block), path_recency_third_L (most recent "
-                      "third block), path_recency_half_L (most recent half "
-                      "block), and path_max_quarter_L (largest share across the "
-                      "four quarters); cross-sectional z of each measure across "
+                      "asset's log close p=log(close[i]) yields "
+                      "path_recency_quarter_L (share of |d| in most recent "
+                      "L/4 first-differences of total |d| over the window), "
+                      "path_recency_third_L (most recent L/3), "
+                      "path_recency_half_L (most recent L/2), and "
+                      "path_max_quarter_L (max share across the 4 quarters of "
+                      "the window); cross-sectional z of each measure across "
                       "the 10 assets per bar; D=top-bottom tercile spread; "
                       "ac_z=trailing z; fade short-top/long-bottom when "
                       "ac_z>=ENTRY_Z, flip when <=-ENTRY_Z) Mean Reversion",
@@ -645,36 +646,42 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices_bps": list(COST_SLICES_BPS),
         },
         "distinctness": {
-            "C133": "close-price window-LEVEL DISTRIBUTION SHAPE (moment "
-                    "skew/excess kurtosis/Bowley/tail ratio of the level; "
-                    "C134 measures shares of trailing absolute log-return "
-                    "variation concentrated in recent sub-windows -- "
-                    "path-recency/concentration, not level distribution shape)",
-            "C132": "close-to-close RETURN normalized by trailing close-price RANGE "
-                    "(range-normalized return extremity; C134 measures shares of "
-                    "trailing absolute log-return variation concentrated in recent "
-                    "sub-windows)",
-            "C131": "close-price WINDOW-LEVEL POINT structure (pct pos / rec high / "
-                    "time above mean / range position)",
-            "C122": "close-LOG-price LEVEL iqr/cv/skew/kurt (C134 uses trailing "
-                    "absolute log-return variation shares, not level moments)",
+            "C133": "close-price window-LEVEL DISTRIBUTION SHAPE of the LINEAR "
+                    "close level (skewness / excess kurtosis / Bowley quartile "
+                    "skewness / tail ratio; C134 uses scale-free shares of "
+                    "absolute first-difference variation, not level distribution "
+                    "shape)",
+            "C132": "close-to-close RETURN normalized by trailing close-price "
+                    "RANGE (range-normalized return extremity; C134 uses shares "
+                    "of absolute first-difference variation, no range "
+                    "normalization, no single return)",
+            "C131": "close-price WINDOW-LEVEL point structure (pct pos / rec "
+                    "high / time above mean / range position; C134 uses path "
+                    "variation concentration, not point-in-window position)",
+            "C122": "close-LOG-price LEVEL iqr/cv/skew/kurt (C134 uses shares of "
+                    "absolute log-return variation, not log-price level moments)",
             "C130": "close-price RETURN SIGN-STREAK mean reversion (consecutive "
-                    "same-sign RETURN run lengths)",
-            "C128": "return RANK autocorrelation",
+                    "same-sign RETURN run lengths; C134 uses path-recency "
+                    "variation-concentration shares)",
+            "C128": "return RANK autocorrelation (C134 uses path-recency "
+                    "variation-concentration shares, not rank autocorrelation)",
             "C129": "cross-asset Pearson correlation of returns with peers "
-                    "(C134 is a per-asset close-price path-recency statistic, no "
-                    "cross-asset correlation)",
+                    "(C134 is a per-asset close-price path-recency statistic, "
+                    "no cross-asset correlation)",
             "C127": "cardinal autocorrelation of RETURNS",
-            "C126": "linear-trend detrended close-price LEVEL residual autocorrelation "
-                    "(C134 uses path-recency/variation-concentration shares, not trend residual)",
-            "C125": "close-price LEVEL RANK autocorrelation (C134 uses path-recency "
-                    "variation-concentration shares, not level rank autocorr)",
+            "C126": "linear-trend detrended close-price LEVEL residual "
+                    "autocorrelation (C134 uses path-recency variation-"
+                    "concentration shares, not trend residual)",
+            "C125": "close-price LEVEL RANK autocorrelation (C134 uses path-"
+                    "recency variation-concentration shares, not level rank "
+                    "autocorr)",
             "C124": "close-price LEVEL autocorrelation (C134 uses path-recency "
                     "variation-concentration shares)",
             "C123": "close-price quantile-ratio extremity",
             "C121": "close-log-price DRIFT T-STATISTIC of returns",
             "C120": "trailing peak-drawdown / drawdown-from-peak (C134 uses "
-                    "trailing path-recency shares, not peak drawdown)",
+                    "trailing window path-recency variation-concentration, not "
+                    "peak drawdown)",
             "C114": "trailing-linear-trend close-price residual LEVEL deviation",
             "C112": "deviation from trailing MEAN level reversion p-ma(L)",
             "C113": "trailing-mean spread momentum-decay",
@@ -692,91 +699,92 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "legacy_c131": "drawdown-from-peak (spot OHLCV WF 720/168/168, "
                            "campaign290 10x26208, RETRACTED; C134 uses the "
                            "price-only close-only campaign70 10x315648 "
-                           "perp_close/log_price panel and a close-price "
-                           "PATH-RECENCY / VARIATION-CONCENTRATION statistic)",
+                           "perp_close/log_price panel and a different "
+                           "close-price PATH-RECENCY / VARIATION-CONCENTRATION "
+                           "statistic)",
             "legacy_c126": "sign-streak (OHLCV record-rate, 10x26208, RETRACTED; "
-                           "C134 uses close-only 5m path-recency variation shares, "
+                           "C134 uses close-only 5m price-window path-recency, "
                            "not OHLCV record rate)",
             "legacy_c128": "Kyle price impact (10x26208 OHLCV, RETRACTED)",
         },
         "note": "C134 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
                 "close-price PATH-RECENCY / VARIATION-CONCENTRATION mean "
-                "reversion: p=log(close[t]) LOG price; per asset i and bar "
-                "t>=L-1 the causal trailing window [t-L+1,t] of that asset's "
-                "log price yields path_recency_quarter_L (share of trailing "
-                "absolute log-return variation in the most recent quarter "
-                "block), path_recency_third_L (most recent third block), "
-                "path_recency_half_L (most recent half block), and "
-                "path_max_quarter_L (largest share across the four quarters); "
-                "cross-sectional z of each measure across the 10 assets; "
-                "D=top-bottom tercile spread FRAC=1/3; ac_z=trailing z "
-                "ZLB=2016; fade short-top/long-bottom when ac_z>=ENTRY_Z=1.0, "
-                "flip when <=-ENTRY_Z, else flat; score=gate_strength*sign*z_i, "
-                "gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; "
-                "dollar-neutral relative-value perp PnL, costs on turnover, "
-                "positions shifted t->t+1; 2592 configs; distinct from C133 "
-                "(close-price window-LEVEL DISTRIBUTION SHAPE), C132 "
-                "(range-normalized RETURN extremity), C131 (close-price "
-                "window-LEVEL POINT structure), C122 (close-LOG-price LEVEL "
-                "moments -- C134 uses path-recency shares), C130 (close-price "
-                "RETURN SIGN-STREAK), C128 (return RANK autocorrelation), C129 "
-                "(cross-asset Pearson correlation of returns), C127 (cardinal "
-                "return autocorrelation), C126 (linear-trend detrended LEVEL "
-                "residual autocorrelation), C125 (close-price LEVEL RANK "
-                "autocorrelation), C124 (close-price LEVEL autocorrelation), "
-                "C123 (close-price quantile-ratio extremity), C121 "
-                "(close-log-price DRIFT T-STATISTIC), C120/C119/C118/C117/"
-                "C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/"
-                "C93-C97/C137, entropy/fractal/Hurst/DFA, and all legacy "
-                "lineages INCLUDING legacy_c131 drawdown-from-peak "
-                "(spot OHLCV WF 720/168/168) and legacy_c126/legacy_c128. "
-                "Price-only close-only from perp_close (no OHLC, no volume).",
+                "reversion: p=log(close[t]); per asset i and bar t>=L-1 the "
+                "causal trailing window [t-L+1,t] of that asset's log close "
+                "yields path_recency_quarter_L (share of |d| in most recent "
+                "L/4 first-differences of total |d| over the window), "
+                "path_recency_third_L (most recent L/3), path_recency_half_L "
+                "(most recent L/2), and path_max_quarter_L (max share across "
+                "the 4 quarters of the window); four measures; cross-sectional "
+                "z of each measure across the 10 assets; D=top-bottom tercile "
+                "spread FRAC=1/3; ac_z=trailing z ZLB=2016; fade "
+                "short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip when "
+                "<=-ENTRY_Z, else flat; score=gate_strength*sign*z_i, "
+                "gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on "
+                "-gate; dollar-neutral relative-value perp PnL, costs on "
+                "turnover, positions shifted t->t+1; 2592 configs; distinct "
+                "from C133 (close-price window-LEVEL DISTRIBUTION SHAPE of "
+                "the LINEAR close level), C132 (range-normalized RETURN "
+                "extremity), C131 (close-price window-LEVEL point structure), "
+                "C122 (close-LOG-price LEVEL moments -- C134 uses shares of "
+                "absolute first-difference variation), C130 (close-price "
+                "RETURN SIGN-STREAK), C128 (return RANK autocorrelation), "
+                "C129 (cross-asset Pearson correlation of returns), C127 "
+                "(cardinal return autocorrelation), C126 (linear-trend "
+                "detrended LEVEL residual autocorrelation), C125 (close-price "
+                "LEVEL RANK autocorrelation), C124 (close-price LEVEL "
+                "autocorrelation), C123 (close-price quantile-ratio extremity), "
+                "C121 (close-log-price DRIFT T-STATISTIC), C120/C119/C118/"
+                "C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/"
+                "C98/C93-C97/C137, entropy/fractal/Hurst/DFA, and all legacy "
+                "lineages INCLUDING legacy_c131 drawdown-from-peak (spot OHLCV "
+                "WF 720/168/168) and legacy_c126/legacy_c128. Price-only "
+                "close-only from perp_close (no OHLC, no volume).",
         "measure_identity": ("path_recency_quarter/path_recency_third/"
                              "path_recency_half/path_max_quarter are four "
-                             "distinct close-price PATH-RECENCY / "
-                             "VARIATION-CONCENTRATION measures (p=log(close[t]) "
-                             "LOG price; per asset i and bar t>=L-1 the causal "
-                             "trailing window [t-L+1,t] of that asset's log "
-                             "price yields path_recency_quarter_L (share of "
-                             "trailing absolute log-return variation in the "
-                             "most recent quarter block), "
-                             "path_recency_third_L (most recent third block), "
-                             "path_recency_half_L (most recent half block), "
-                             "and path_max_quarter_L (largest share across the "
-                             "four quarters)); none is a close-price window-"
-                             "LEVEL DISTRIBUTION-SHAPE measure (C133), a "
-                             "range-normalized RETURN extremity measure "
-                             "(C132), a close-price window-LEVEL point position "
-                             "measure (C131), a close-LOG-price LEVEL moment "
-                             "measure (C122), a return SIGN-STREAK measure "
-                             "(C130), a return RANK autocorrelation (C128), "
-                             "a cross-asset Pearson correlation of returns "
-                             "(C129), a cardinal return autocorrelation "
-                             "(C127), a linear-trend detrended LEVEL residual "
-                             "autocorrelation (C126), a close-price LEVEL RANK "
-                             "autocorrelation (C125), a close-price LEVEL "
-                             "autocorrelation (C124), a close-price "
-                             "quantile-ratio extremity (C123), a "
-                             "close-log-price LEVEL iqr/cv/skew/kurt (C122), "
-                             "a close-log-price DRIFT T-STATISTIC (C121), a "
-                             "trailing peak-drawdown (C120), a trailing "
-                             "median/MAD deviation (C119), a rolling "
-                             "range-volatility (C118), a rolling "
-                             "range-position (C117), an expanding-median trend "
-                             "deviation (C116), a drawdown depth (C115), a "
+                             "distinct close-price PATH-RECENCY / VARIATION-"
+                             "CONCENTRATION measures (p=log(close[t]); per "
+                             "asset i and bar t>=L-1 the causal trailing "
+                             "window [t-L+1,t] of that asset's log close "
+                             "yields path_recency_quarter_L (share of |d| in "
+                             "most recent L/4 first-differences of total |d| "
+                             "over the window), path_recency_third_L (most "
+                             "recent L/3), path_recency_half_L (most recent "
+                             "L/2), and path_max_quarter_L (max share across "
+                             "the 4 quarters of the window)); none is a "
+                             "window-LEVEL distribution-shape measure of the "
+                             "LINEAR close level (C133), a range-normalized "
+                             "RETURN extremity measure (C132), a close-price "
+                             "window-LEVEL point-position measure (C131), a "
+                             "close-LOG-price LEVEL moment measure (C122), a "
+                             "return SIGN-STREAK measure (C130), a return RANK "
+                             "autocorrelation (C128), a cross-asset Pearson "
+                             "correlation of returns (C129), a cardinal "
+                             "return autocorrelation (C127), a linear-trend "
+                             "detrended LEVEL residual autocorrelation "
+                             "(C126), a close-price LEVEL RANK autocorrelation "
+                             "(C125), a close-price LEVEL autocorrelation "
+                             "(C124), a close-price quantile-ratio extremity "
+                             "(C123), a close-LOG-price LEVEL iqr/cv/skew/kurt "
+                             "(C122), a close-log-price DRIFT T-STATISTIC "
+                             "(C121), a trailing peak-drawdown (C120), a "
+                             "trailing median/MAD deviation (C119), a rolling "
+                             "range-volatility (C118), a rolling range-position "
+                             "(C117), an expanding-median trend deviation "
+                             "(C116), a drawdown depth (C115), a "
                              "trailing-linear-trend residual LEVEL deviation "
                              "(C114), a trailing-mean spread (C113), a "
                              "deviation-from-trailing-MEAN level reversion "
-                             "(C112), a gain/loss asymmetry of returns (C111), "
-                             "an own-return moment (C93-C97), a median/MAD "
-                             "deviation of RETURNS (C98), a sign-transition "
-                             "share (C106), a magnitude-conditioned "
-                             "sign-reversal probability (C107), a "
-                             "session-boundary overnight/intraday divergence "
-                             "(C108), a per-bar realized-volatility dispersion "
-                             "(C109), a multi-horizon variance-ratio (C110), "
-                             "a price acceleration second difference (C137), "
-                             "an entropy measure (C51-C59/C90-C94), a "
+                             "(C112), a gain/loss asymmetry of returns "
+                             "(C111), an own-return moment (C93-C97), a "
+                             "median/MAD deviation of RETURNS (C98), a "
+                             "sign-transition share (C106), a "
+                             "magnitude-conditioned sign-reversal probability "
+                             "(C107), a session-boundary overnight/intraday "
+                             "divergence (C108), a per-bar realized-volatility "
+                             "dispersion (C109), a multi-horizon variance-ratio "
+                             "(C110), a price acceleration second difference "
+                             "(C137), an entropy measure (C51-C59/C90-C94), a "
                              "fractal/Hurst/DFA measure (C59-C69), a CUSUM/"
                              "statistic-change drift (legacy), a beta-neutral "
                              "market-model residual (legacy), a Volume Fisher "

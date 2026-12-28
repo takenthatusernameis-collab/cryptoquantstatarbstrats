@@ -5,16 +5,20 @@ VARIATION-CONCENTRATION MEAN REVERSION.
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C134 and
 not any legacy lineage).  C134 is GENUINELY DISTINCT from:
-  C133 (close-price window-LEVEL DISTRIBUTION SHAPE: moment skew/excess
-        kurtosis/Bowley/tail ratio of the level),
-  C132 (single close-to-close RETURN normalized by trailing close-price RANGE --
-        range-normalized return extremity; C134 measures shares of trailing
-        absolute log-return variation concentrated in recent sub-windows),
-  C131 (close-price WINDOW-LEVEL POINT structure: percentile position / record
-        high count / time above mean / range position -- C134 measures
-        PATH-RECENCY / VARIATION-CONCENTRATION, not window-LEVEL point structure),
-  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C134 uses trailing absolute
-        log-return variation shares, not level moments),
+  C133 (close-price window-LEVEL DISTRIBUTION SHAPE: moment skew / excess
+        kurtosis / Bowley quartile skewness / tail ratio of the LINEAR close
+        level -- C134 measures SHARE of trailing absolute log-return variation
+        concentrated in the most recent sub-window, not window distribution
+        shape of the level),
+  C132 (close-to-close RETURN normalized by trailing close-price RANGE --
+        range-normalized return extremity; C134 uses scale-free shares of
+        absolute first-difference variation, no range normalization, no single
+        return),
+  C131 (close-price WINDOW-LEVEL point structure: pct pos / rec high / time
+        above mean / range position -- C134 uses path variation concentration,
+        not point-in-window position),
+  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C134 uses shares of absolute
+        log-return variation, not log-price level moments),
   C130 (close-price RETURN SIGN-STREAK mean reversion), C128 (return RANK
   autocorrelation), C129 (cross-asset Pearson correlation of returns),
   C127 (cardinal return autocorrelation), C126 (linear-trend detrended LEVEL
@@ -26,52 +30,49 @@ not any legacy lineage).  C134 is GENUINELY DISTINCT from:
   fractal/Hurst/DFA C59-C69, and all legacy lineages INCLUDING legacy_c131
   drawdown-from-peak (spot OHLCV WF 720/168/168, campaign290 10x26208 -- C134
   uses the price-only close-only campaign70 10x315648 perp_close/log_price
-  panel and a close-price PATH-RECENCY / VARIATION-CONCENTRATION statistic).
-  Price-only close-only from perp_close (no OHLC, no volume, no beta/
-  residual/session). real_data_only=true; fabricated_data=false.
+  panel and a completely different close-price PATH-RECENCY / VARIATION-
+  CONCENTRATION statistic). Price-only close-only from perp_close (no OHLC, no
+  volume, no beta/residual/session). real_data_only=true; fabricated_data=false.
 
-Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]) LOG price;
-  d_i[j]=p_i[j]-p_i[j-1] with d_i[0]=0; causal trailing window of log prices
-  [t-L+1,t], so the window's first differences are d_i[j] for j in
-  [t-L+2,t]; four close-only close-price PATH-RECENCY / VARIATION-
-  CONCENTRATION measures (scale-free shares of total absolute first-difference
-  variation in the window; no range normalization, no levels, no moments, no
-  autocorrelation)):
-    path_recency_quarter_L = sum_{j=t-L/4+1..t}|d_i[j]| /
-                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
-    path_recency_third_L   = sum_{j=t-L/3+1..t}|d_i[j]| /
-                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
-    path_recency_half_L    = sum_{j=t-L/2+1..t}|d_i[j]| /
-                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
-    path_max_quarter_L     = max_{q=1..4} sum_{j in quarter q}|d_i[j]| /
-                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
-  where L is divisible by 12 (all lookbacks {60,120,240,480,960,1920} are),
-  the quarter/third/half sub-windows are the most recent contiguous blocks of
-  the window (L/4, L/3, L/2 differences), the four quarters partition
-  [t-L+2,t] (first quarter L/4-1 differences, others L/4), eps=1e-12, and a
-  zero-total-variation window yields 0.0 for all four (no interior/gap NaN;
-  NaN for t<L-1 as the window needs L prices).
-  Four measures: path_recency_quarter, path_recency_third, path_recency_half,
-  path_max_quarter.
-  Higher measure => recent absolute log-price variation is concentrated in a
-  short recent sub-window relative to the asset's own trailing path => recent
-  overextension/intensification => fade extremity (SHORT top tercile / LONG
-  bottom tercile, dollar-neutral).
-  Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top
-  FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of
-  D over ZLB=2016 bars; NaN-score bars flat.
-  Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat.
-  Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0;
-  gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate
-  (flip), 0 otherwise.
-  Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo =
-  per-asset iid permutation of finite p (seed 20261758, per-asset offsets),
-  preserving price marginal/NaN pattern and destroying serial/level/trend/path
-  structure; recompute all first differences and all four measures from the
-  permuted log-price path.
-  Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg
-  dollar-neutral perp PnL, costs on turnover (taker=fee+slip;
-  maker_blend=0.5*fee+slip).
+Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
+with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's
+first differences are d_i[j] for j in [t-L+2,t]; four close-only close-price
+PATH-RECENCY / VARIATION-CONCENTRATION measures, all scale-free shares of total
+absolute first-difference variation in the window; no range normalization, no
+levels, no moments, no autocorrelation):
+
+  path_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
+  path_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
+  path_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
+  path_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]|)
+                             / (sum_{j=t-L+2..t}|d[j]|+eps)
+
+where L is divisible by 12 (all lookbacks {60,120,240,480,960,1920} are),
+quarter/third/half sub-windows are the most recent contiguous blocks of the
+window, eps=1e-12, and a zero-total-variation window yields 0.0 for all four
+(no interior/gap NaN; NaN for t<L-1 as the window needs L prices).
+
+Four measures: path_recency_quarter, path_recency_third, path_recency_half,
+path_max_quarter.
+Higher measure => recent absolute price variation is concentrated in a short
+recent sub-window relative to the asset's own trailing path => recent
+overextension/intensification => fade extremity (SHORT top tercile / LONG
+bottom tercile, dollar-neutral).
+Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top
+FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D
+over ZLB=2016 bars; NaN-score bars flat.
+Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat.
+Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0;
+gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate
+(flip), 0 otherwise.
+Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo =
+per-asset iid permutation of finite p (seed 20261758, per-asset offsets),
+preserving price marginal/NaN pattern and destroying serial/level/trend/path
+structure; recompute all first differences and all four measures from the
+permuted price path.
+Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg
+dollar-neutral perp PnL, costs on turnover (taker=fee+slip;
+maker_blend=0.5*fee+slip).
 
 Pre-registered grid (exactly 2592 configs):
   4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3
@@ -136,7 +137,7 @@ FAMILY = ("price_only_close_only_cross_sectional_close_price_path_"
           "recency_concentration_mean_reversion")
 XS_EPS = 1e-12
 WARMUP_OFFSET = 1  # NaN for t < L-1, finite for t >= L-1
-PCT_CHUNK = 512  # rows per chunk in the exact window scan
+PCT_CHUNK = 512  # rows per chunk (kept for interface parity)
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT / "data" / "cache"
@@ -449,97 +450,67 @@ def cumulative_beats_bh(net_bar: np.ndarray, bh: np.ndarray,
 
 
 # ------------------------------------------------ close-price path recency
-def _path_recency_sums(row: np.ndarray, L: int):
-    """Exact per-bar trailing path-recency / variation-concentration measures
-    for one asset and lookback.  Returns four length-n_bars arrays (NaN for
-    t<L-1): quarter, third, half recent absolute-variation shares and the
-    max-quarter share.  p is the log-price row; d[j]=p[j]-p[j-1] with d[0]=0;
-    the window's first differences are d[t-L+2..t] and
-    V=sum_{j=t-L+2..t}|d[j]|.  Quarter/third/half sub-windows are the most
-    recent contiguous blocks of the window (L/4, L/3, L/2 differences); the
-    max-quarter is the largest of the four contiguous quarters partitioning
-    [t-L+2, t] (first quarter L/4-1 differences, others L/4).  A zero-total-
-    variation window yields 0.0 for all four.  O(n) per (asset, lookback)."""
-    n = int(row.shape[0])
-    q = np.full(n, np.nan, dtype=float)
-    th = np.full(n, np.nan, dtype=float)
-    h = np.full(n, np.nan, dtype=float)
-    mq = np.full(n, np.nan, dtype=float)
-    if n < L:
-        return q, th, h, mq
-    d = np.empty(n, dtype=np.float64)
-    d[0] = 0.0
-    d[1:] = row[1:] - row[:-1]
-    S = np.empty(n + 1, dtype=np.float64)
-    S[0] = 0.0
-    np.cumsum(np.abs(d), out=S[1:])
-    t = np.arange(L - 1, n, dtype=np.int64)
-    Lq, Lt, Lh = L // 4, L // 3, L // 2
-    V = S[t + 1] - S[t - L + 2]
-    qsum = S[t + 1] - S[t - Lq + 1]
-    thsum = S[t + 1] - S[t - Lt + 1]
-    hsum = S[t + 1] - S[t - Lh + 1]
-    qs = np.column_stack([t - L + 2,
-                          t - 3 * Lq + 1,
-                          t - Lh + 1,
-                          t - Lq + 1])
-    qe = np.column_stack([t - 3 * Lq,
-                          t - Lh,
-                          t - Lq,
-                          t])
-    qsums = S[qe + 1] - S[qs]
-    qmax = qsums.max(axis=1)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        denom = V + XS_EPS
-        qv = qsum / denom
-        thv = thsum / denom
-        hv = hsum / denom
-        mq_v = qmax / denom
-    zero = V <= 0
-    qv[zero] = 0.0
-    thv[zero] = 0.0
-    hv[zero] = 0.0
-    mq_v[zero] = 0.0
-    q[t] = qv
-    th[t] = thv
-    h[t] = hv
-    mq[t] = mq_v
-    return q, th, h, mq
-
-
 def compute_path_recency_measures(p: np.ndarray, L: int) -> dict:
-    """Per-asset causal trailing-window CLOSE-PRICE PATH-RECENCY / VARIATION-
-    CONCENTRATION measures.
+    """Per-asset causal trailing-window CLOSE-PRICE PATH-RECENCY /
+    VARIATION-CONCENTRATION measures.
 
-    p: (n_assets, n_bars) LOG price p_i[t]=log(close_i[t]).  For each asset i
-    and bar t>=L-1 the causal trailing window of log prices [t-L+1,t] yields
-    four close-only close-price path-recency / variation-concentration measures
-    (scale-free shares of the total absolute log-return variation in the window,
-    eps 1e-12; zero-total-variation window -> 0.0):
-      path_recency_quarter_L = sum_{j=t-L/4+1..t}|d[j]| / (V+eps)
-      path_recency_third_L   = sum_{j=t-L/3+1..t}|d[j]| / (V+eps)
-      path_recency_half_L    = sum_{j=t-L/2+1..t}|d[j]| / (V+eps)
-      path_max_quarter_L     = max_{q=1..4} sum_{j in quarter q}|d[j]| / (V+eps)
-    where d[j]=p[j]-p[j-1] (d[0]=0), V=sum_{j=t-L+2..t}|d[j]|, and the four
-    quarters partition [t-L+2,t] (first quarter L/4-1 differences, others L/4).
-    NaN for t<L-1; finite for t>=L-1; no interior/gap NaN.  Price-only
-    close-only (no OHLC, no volume, no beta/residual/session); uses LOG price
-    p, not the linear close and not a level distribution shape.
+    p: (n_assets, n_bars) log close p=log(close[t]).  d[j]=p[j]-p[j-1],
+    d[0]=0.  For each asset i and bar t>=L-1 the causal trailing window of
+    prices [t-L+1,t] has first differences d[t-L+2..t] (L-1 differences) and
+    four scale-free shares of total absolute first-difference variation:
+      path_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| / (total+eps)
+      path_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| / (total+eps)
+      path_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| / (total+eps)
+      path_max_quarter_L       = max over 4 quarters of (sum |d| in quarter)/(total+eps)
+    total = sum_{j=t-L+2..t}|d[j]|; eps=1e-12.
+    NaN for t<L-1; finite for t>=L-1; zero-total-variation window -> 0.0 for
+    all four (no interior/gap NaN).  Price-only close-only (no OHLC, no
+    volume, no beta/residual/session).  Uses log(close), not the LINEAR close.
     """
     p = np.asarray(p, dtype=np.float64)
     if p.ndim != 2:
         raise ValueError("compute_path_recency_measures expects a 2-D matrix")
     n_assets, n_bars = p.shape
     L = int(L)
-    if L < 2:
-        raise ValueError("window lookback must be >= 2")
-    if L % 12 != 0:
-        raise ValueError("C134 lookback must be divisible by 12")
+    if L < 4:
+        raise ValueError("window lookback must be >= 4")
     out = {m: np.full_like(p, np.nan) for m in MEASURES}
     if n_bars < L:
         return out
-    for i in range(n_assets):
-        out["path_recency_quarter"][i], out["path_recency_third"][i], \
-            out["path_recency_half"][i], out["path_max_quarter"][i] = \
-            _path_recency_sums(p[i], L)
+    d = np.empty_like(p)
+    d[:, 0] = 0.0
+    d[:, 1:] = p[:, 1:] - p[:, :-1]
+    cv = np.abs(d)
+    # C[k] = sum_{j=0}^{k-1} cv[j]; sum_{j=a..b} cv[j] = C[b+1]-C[a]
+    C = np.concatenate([np.zeros((n_assets, 1)), np.cumsum(cv, axis=1)], axis=1)
+    ts = np.arange(L - 1, n_bars)
+    q4 = L // 4
+    q3 = L // 3
+    q2 = L // 2
+    three_q4 = 3 * q4
+    # total variation over the window: j in [t-L+2, t] -> C[t+1]-C[t-L+2]
+    total = C[:, ts + 1] - C[:, ts - L + 2]
+    # most-recent contiguous blocks: j in [t-k+1, t] -> C[t+1]-C[t-k+1]
+    quarter = C[:, ts + 1] - C[:, ts - q4 + 1]
+    third = C[:, ts + 1] - C[:, ts - q3 + 1]
+    half = C[:, ts + 1] - C[:, ts - q2 + 1]
+    # four price-window quarters (partition of the L-1 differences):
+    # Q4 newest: j in [t-L/4+1, t]
+    # Q3: j in [t-L/2+1, t-L/4]
+    # Q2: j in [t-3L/4+1, t-L/2]
+    # Q1 oldest: j in [t-L+2, t-3L/4]
+    q4_sum = C[:, ts + 1] - C[:, ts - q4 + 1]
+    q3_sum = C[:, ts - q4 + 1] - C[:, ts - q2 + 1]
+    q2_sum = C[:, ts - q2 + 1] - C[:, ts - three_q4 + 1]
+    q1_sum = C[:, ts - three_q4 + 1] - C[:, ts - L + 2]
+    max_q = np.maximum.reduce([q1_sum, q2_sum, q3_sum, q4_sum])
+    denom = total + XS_EPS
+    zero_var = total <= 0.0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pr_quarter = np.where(zero_var, 0.0, quarter / denom)
+        pr_third = np.where(zero_var, 0.0, third / denom)
+        pr_half = np.where(zero_var, 0.0, half / denom)
+        max_quarter = np.where(zero_var, 0.0, max_q / denom)
+    for m, arr in zip(MEASURES, (pr_quarter, pr_third, pr_half, max_quarter)):
+        out[m][:, ts] = arr
     return out

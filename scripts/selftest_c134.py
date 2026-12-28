@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-C133 selftest: pre-registered grid arithmetic, causal price-only close-only
-close-price window-LEVEL distribution-shape measure correctness, placebo
+C134 selftest: pre-registered grid arithmetic, causal price-only close-only
+close-price path-recency / variation-concentration measure correctness, placebo
 properties, and runner config/distinctness.
 
-C133 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
-LINEAR close prices c_i=close_i yields four window-LEVEL distribution-shape
-measures close_level_skew_L (adjusted Fisher-Pearson skewness),
-close_level_excess_kurt_L (excess kurtosis), close_level_bowley_skew_L
-((q75+q25)-2*median)/(q75-q25), and close_level_tail_ratio_L
-((max-min)/max(abs(median-min),abs(max-median))); NaN t<L-1, finite t>=L-1,
-degenerate zero-range window -> 0.5 for bowley/tail_ratio and 0.0 for
-skew/excess_kurt. Price-only close-only from perp_close; no OHLC, no volume, no
-beta/residual/session.  real_data_only=true.
+C134 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
+log close prices p_i=log(close_i) yields four path-recency / variation-
+concentration measures, all scale-free shares of total absolute first-difference
+variation d_i[j]=p_i[j]-p_i[j-1] in the window:
+  path_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
+  path_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| / (same+eps)
+  path_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| / (same+eps)
+  path_max_quarter_L       = max over 4 quarters of (sum |d| in quarter)/(same+eps)
+NaN t<L-1, finite t>=L-1, zero-total-variation window -> 0.0 for all four.
+Price-only close-only from perp_close; no OHLC, no volume, no beta/residual/
+session.  real_data_only=true.
 
 Writes no campaign artifacts.  Validation only -- never a substitute for the
 full literal 2592-config sweep.
@@ -42,9 +44,9 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c133_core", CORE)
-runner = _load("c133_runner", RUNNER)
-build = _load("c133_build", BUILD)
+core = _load("c134_core", CORE)
+runner = _load("c134_runner", RUNNER)
+build = _load("c134_build", BUILD)
 
 FAILURES: list[str] = []
 CHECKS = 0
@@ -62,36 +64,36 @@ def brute_path_recency(p: np.ndarray, L: int) -> dict:
     n_assets, n_bars = p.shape
     out = {m: np.full((n_assets, n_bars), np.nan) for m in core.MEASURES}
     eps = core.XS_EPS
+    q4 = L // 4
+    q3 = L // 3
+    q2 = L // 2
+    three_q4 = 3 * q4
     for i in range(n_assets):
         row = p[i]
-        d = np.empty(n_bars, dtype=np.float64)
+        d = np.empty_like(row)
         d[0] = 0.0
         d[1:] = row[1:] - row[:-1]
-        S = np.zeros(n_bars + 1, dtype=np.float64)
-        S[1:] = np.cumsum(np.abs(d))
+        cv = np.abs(d)
         for t in range(L - 1, n_bars):
-            V = S[t + 1] - S[t - L + 2]
-            Lq, Lt, Lh = L // 4, L // 3, L // 2
-            qsum = S[t + 1] - S[t - Lq + 1]
-            thsum = S[t + 1] - S[t - Lt + 1]
-            hsum = S[t + 1] - S[t - Lh + 1]
-            qs = [t - L + 2, t - 3 * Lq + 1, t - Lh + 1, t - Lq + 1]
-            qe = [t - 3 * Lq, t - Lh, t - Lq, t]
-            qmax = 0.0
-            for q in range(4):
-                ssum = S[qe[q] + 1] - S[qs[q]]
-                qmax = max(qmax, ssum)
-            denom = V + eps
-            if V <= 0:
+            total = float(cv[t - L + 2:t + 1].sum())
+            quarter = float(cv[t - q4 + 1:t + 1].sum())
+            third = float(cv[t - q3 + 1:t + 1].sum())
+            half = float(cv[t - q2 + 1:t + 1].sum())
+            s_q1 = float(cv[t - L + 2:t - three_q4 + 1].sum())
+            s_q2 = float(cv[t - three_q4 + 1:t - q2 + 1].sum())
+            s_q3 = float(cv[t - q2 + 1:t - q4 + 1].sum())
+            s_q4 = float(cv[t - q4 + 1:t + 1].sum())
+            max_q = max(s_q1, s_q2, s_q3, s_q4)
+            if total <= 0.0:
                 out["path_recency_quarter"][i, t] = 0.0
                 out["path_recency_third"][i, t] = 0.0
                 out["path_recency_half"][i, t] = 0.0
                 out["path_max_quarter"][i, t] = 0.0
             else:
-                out["path_recency_quarter"][i, t] = qsum / denom
-                out["path_recency_third"][i, t] = thsum / denom
-                out["path_recency_half"][i, t] = hsum / denom
-                out["path_max_quarter"][i, t] = qmax / denom
+                out["path_recency_quarter"][i, t] = quarter / (total + eps)
+                out["path_recency_third"][i, t] = third / (total + eps)
+                out["path_recency_half"][i, t] = half / (total + eps)
+                out["path_max_quarter"][i, t] = max_q / (total + eps)
     return out
 
 
@@ -112,12 +114,16 @@ def main() -> int:
           '"campaign": 134' in BUILD.read_text())
     check("preflight campaign 134",
           '"campaign": 134' in PREFLIGHT.read_text())
-    check("MEASURES are path recency (quarter/third/half/max_quarter)",
+    check("MEASURES are path-recency / variation-concentration",
           tuple(core.MEASURES) == ("path_recency_quarter", "path_recency_third",
-                                  "path_recency_half", "path_max_quarter"),
+                                   "path_recency_half", "path_max_quarter"),
           str(core.MEASURES))
     check("FAMILY is path_recency_concentration_mean_reversion",
           "path_recency_concentration_mean_reversion" in core.FAMILY)
+    check("FAMILY is not C133 window-distribution-shape family",
+          "window_distribution_shape" not in core.FAMILY)
+    check("FAMILY is not C132 range-normalized-return family",
+          "range_normalized_return" not in core.FAMILY)
     check("FAMILY is not C131 window-structure family",
           "window_structure_mean_reversion" not in core.FAMILY)
     check("FAMILY is not C130 return-sign-streak family",
@@ -134,11 +140,11 @@ def main() -> int:
     check("ZLB/ENTRY_Z/FRAC/seed/eps",
           core.ZLB_BARS == 2016 and core.ENTRY_Z == 1.0
           and abs(core.FRAC - 1 / 3) < 1e-15
-           and core.PLACEBO_SEED == 20261758 and core.XS_EPS == 1e-12)
+          and core.PLACEBO_SEED == 20261758 and core.XS_EPS == 1e-12)
 
-    # ---- measure correctness vs brute force
+    # ---- measure correctness vs brute force (including degenerate zero-total-variation)
     rng = np.random.default_rng(7)
-    p = rng.normal(size=(6, 120))  # log prices
+    p = rng.normal(size=(6, 120)) + 5.0  # positive log closes
     for L in (12, 24, 60):
         got = core.compute_path_recency_measures(p, L)
         ref = brute_path_recency(p, L)
@@ -153,10 +159,10 @@ def main() -> int:
         check(f"no interior NaN L={L}",
               not np.isnan(got["path_recency_quarter"][:, L - 1:]).any())
 
-    # ---- degenerate zero-variation window -> 0.0 for all four
-    p_deg = np.ones((4, 60)) * 0.005  # constant -> zero variation
+    # ---- degenerate zero-total-variation window -> 0.0 for all four
+    p_deg = np.ones((4, 60)) * 0.005  # all equal -> zero variation
     od = core.compute_path_recency_measures(p_deg, 12)
-    check("degenerate all zero",
+    check("degenerate all four zero",
           (od["path_recency_quarter"][:, 11:] == 0.0).all()
           and (od["path_recency_third"][:, 11:] == 0.0).all()
           and (od["path_recency_half"][:, 11:] == 0.0).all()
@@ -166,9 +172,14 @@ def main() -> int:
           and np.isfinite(od["path_recency_third"][:, 11:]).all()
           and np.isfinite(od["path_recency_half"][:, 11:]).all()
           and np.isfinite(od["path_max_quarter"][:, 11:]).all())
+    check("degenerate values in [0,1]",
+          (od["path_recency_quarter"][:, 11:] >= 0).all()
+          and (od["path_recency_quarter"][:, 11:] <= 1).all()
+          and (od["path_max_quarter"][:, 11:] >= 0).all()
+          and (od["path_max_quarter"][:, 11:] <= 1).all())
 
     # ---- placebo: iid permutation preserves multiset/finite pattern, changes measures
-    p = np.random.default_rng(123).normal(size=(5, 200))
+    p = np.random.default_rng(123).normal(size=(5, 200)) + 5.0
     p[0, :5] = np.nan  # interior NaN pattern preservation test
     pp = core._iid_permuted_matrix(p, core.PLACEBO_SEED)
     check("placebo preserves finite pattern",
@@ -176,8 +187,8 @@ def main() -> int:
     check("placebo preserves per-asset values (multiset)",
           all(np.array_equal(np.sort(p[i][np.isfinite(p[i])]),
                              np.sort(pp[i][np.isfinite(pp[i])])) for i in range(p.shape[0])))
-    a = core.compute_path_recency_measures(p, 24)
-    b = core.compute_path_recency_measures(pp, 24)
+    a = core.compute_path_recency_measures(p, 20)
+    b = core.compute_path_recency_measures(pp, 20)
     check("placebo destroys measure values",
           not np.allclose(a["path_recency_quarter"], b["path_recency_quarter"], equal_nan=True))
     check("placebo has same NaN pattern",
@@ -200,7 +211,7 @@ def main() -> int:
     _, tz = core.trailing_z(D, 50)
     check("trailing_z finite after warmup", np.isfinite(tz[100:]).all())
 
-    # ---- built panel: warmup + recompute on a prefix (LINEAR close c=perp_close)
+    # ---- built panel: warmup + recompute on a prefix (log close p=log(perp_close))
     panel = ROOT / "data" / "cache" / runner.DST
     meta_p = ROOT / "data" / "cache" / f"{runner.DST}.meta.json"
     meta = json.loads(meta_p.read_text())
@@ -213,15 +224,15 @@ def main() -> int:
     sym = "BTCUSDT"
     with np.load(panel / f"{sym}.npz") as z:
         pc = np.asarray(z["perp_close"], dtype=np.float64)
-        lp = np.asarray(z["log_price"], dtype=np.float64)
         keys = set(z.files)
     check("shard has base+24 feature keys",
           keys == set(runner._SHARD_BASE) | set(runner._FEATURE_KEYS))
-    n = min(20000, pc.shape[0])
+    p_log = np.log(pc)
+    n = min(20000, p_log.shape[0])
     for L in (60, 240, 1920):
         if n < L:
             continue
-        ref = core.compute_path_recency_measures(lp[:n][None, :], int(L))
+        ref = core.compute_path_recency_measures(p_log[:n][None, :], int(L))
         with np.load(panel / f"{sym}.npz") as z:
             for m in core.MEASURES:
                 arr = np.asarray(z[f"{m}_L{L}"], dtype=np.float64)[:n]

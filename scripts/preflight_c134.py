@@ -1,34 +1,33 @@
 #!/usr/bin/env python3
-"""C133 preflight: fail-closed verification of the real C133 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW-LEVEL DISTRIBUTION-SHAPE MEAN
-REVERSION feature cache before the C133 runner sweeps the pre-registered
+"""C134 preflight: fail-closed verification of the real C134 USDT-M price-only
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY / VARIATION-CONCENTRATION
+MEAN REVERSION feature cache before the C134 runner sweeps the pre-registered
 2592-config costed OOS grid.
 
 Verifies:
 - the 10 per-asset float32 .npz shards exist under
-  data/cache/campaign133_price_only_close_only_cross_sectional_close_price_
-  window_distribution_shape_mean_reversion_5m/ and every shard SHA256
+  data/cache/campaign134_price_only_close_only_cross_sectional_close_price_
+  path_recency_concentration_mean_reversion_5m/ and every shard SHA256
   + byte size matches the meta manifest;
 - each shard is under the 100 MB GitHub push limit and the total cache is under
   the 400 MB budget;
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
-  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C133 params
-  record the close-price WINDOW-LEVEL DISTRIBUTION-SHAPE mean reversion
-  family (close_level_skew/close_level_excess_kurt/close_level_bowley_skew/
-  close_level_tail_ratio, 24 feature keys, 8 DEV signals, placebo seed 20261757,
+  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C134 params
+  record the close-price PATH-RECENCY / VARIATION-CONCENTRATION mean reversion
+  family (path_recency_quarter/path_recency_third/path_recency_half/
+  path_max_quarter, 24 feature keys, 8 DEV signals, placebo seed 20261758,
   eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
-- explicit REJECTION of stale/legacy lineages: C133 must be the close-price
-  WINDOW-LEVEL DISTRIBUTION-SHAPE mean reversion (per asset i the causal
-  trailing window [t-L+1,t] of that asset's LINEAR close c=close[t] yields
-  close_level_skew_L (adjusted Fisher-Pearson skewness),
-  close_level_excess_kurt_L (excess kurtosis),
-  close_level_bowley_skew_L ((q75+q25)-2*median)/(q75-q25), and
-  close_level_tail_ratio_L ((max-min)/max(abs(median-min),abs(max-median)));
-  cross-sectional z; D=top-bottom tercile spread; ac_z=trailing z; fade/flip),
+- explicit REJECTION of stale/legacy lineages: C134 must be the close-price
+  PATH-RECENCY / VARIATION-CONCENTRATION mean reversion (per asset i the causal
+  trailing window [t-L+1,t] of that asset's log close p=log(close[t]) yields
+  path_recency_quarter_L / path_recency_third_L / path_recency_half_L /
+  path_max_quarter_L; cross-sectional z; D=top-bottom tercile spread; ac_z=
+  trailing z; fade/flip), NOT C133 (close-price window-LEVEL DISTRIBUTION SHAPE
+  of the LINEAR close level: skewness / excess kurtosis / Bowley / tail ratio),
   NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE --
-  range-normalized return extremity), NOT C131 (close-price window-LEVEL
+  range-normalized return extremity), NOT C131 (close-price window-LEVEL point
   structure: pct pos / rec high / time above mean / range position), NOT C130
   (close-price RETURN SIGN-STREAK mean reversion), NOT C128 (return RANK
   autocorrelation), NOT C129 (cross-asset Pearson correlation of returns),
@@ -56,21 +55,21 @@ Verifies:
   shaped (n,) with NaN ONLY for t<L-1 and finite for t>=L-1 (no interior/gap
   NaN on the real panel);
 - log_return equals a fresh recomputation from perp_close (max abs diff <= 1e-6);
-- the 24 close-price window-distribution-shape measure panels equal a fresh
-  recomputation from the LINEAR close perp_close via
-  core.compute_distribution_shape_measures (float32 tolerance 2e-5 abs /
-  1e-6 rel), and the warm-up NaN count per key equals L-1;
+- the 24 close-price path-recency / variation-concentration measure panels equal
+  a fresh recomputation from the log close p=log(perp_close) via
+  core.compute_path_recency_measures (float32 tolerance 2e-5 abs / 1e-6 rel),
+  and the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
-  C133 source campaign/derivation and the close-price window-distribution-shape
-  mean reversion family;
-- required scripts present: build_c133_price_only_close_only_cross_sectional_
-  close_price_window_distribution_shape_mean_reversion_features.py,
-  c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_
+  C134 source campaign/derivation and the close-price path-recency /
+  variation-concentration mean reversion family;
+- required scripts present: build_c134_price_only_close_only_cross_sectional_
+  close_price_path_recency_concentration_mean_reversion_features.py,
+  c134_price_only_close_only_cross_sectional_close_price_path_recency_concentration_
   mean_reversion_core.py,
-  run_c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_
+  run_c134_price_only_close_only_cross_sectional_close_price_path_recency_concentration_
   mean_reversion_xsec_oos.py,
-  selftest_c133.py, preflight_c133.py.
+  selftest_c134.py, preflight_c134.py.
 
 Never fetches, imputes, resamples, or fabricates data.  Exit 0 iff ready:true.
 """
@@ -125,17 +124,20 @@ EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
 EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
 FORBIDDEN_MARKERS = (
     # C133 lineage (close-price window-LEVEL DISTRIBUTION SHAPE) -- C134 uses
-    # path-recency variation shares, not distribution shape of the level.
+    # path-recency / variation-concentration shares, not level distribution shape.
     "close_level_skew", "close_level_excess_kurt", "close_level_bowley_skew",
-    "close_level_tail_ratio", "compute_distribution_shape_measures",
-    "window_distribution_shape", "campaign133_", "c133_", "build_c133_",
-    # C131 lineage (close-price window-LEVEL structure) -- C133 uses range-
-    # normalized returns, not price-level window structure.
+    "close_level_tail_ratio",
+    "compute_distribution_shape_measures", "window_distribution_shape",
+    "campaign133_", "c133_", "build_c133_",
+    # C132 lineage (close-to-close RETURN normalized by trailing close-price RANGE)
+    "rn_return", "rn_return_signed", "rn_return_abs", "rn_return_up",
+    "rn_return_dn", "compute_range_normalized_return", "range_normalized_return",
+    "campaign132_", "c132_", "build_c132_",
+    # C131 lineage (close-price window-LEVEL structure)
     "close_pct_pos", "close_rec_high", "close_time_above_mean", "close_range_pos",
     "compute_window_structure_measures", "window_structure_mean_reversion",
     "campaign131_", "c131_", "build_c131_",
-    # C130 lineage (close-price RETURN SIGN-STREAK) -- C133 uses range-normalized
-    # returns, not return sign-run length.
+    # C130 lineage (close-price RETURN SIGN-STREAK)
     "streak_cur", "streak_max", "streak_mean", "streak_nrun",
     "ret_sign_streak", "return_sign_streak",
     # C128 lineage (return RANK autocorrelation)
@@ -176,7 +178,7 @@ FORBIDDEN_MARKERS = (
     "legacy_c127", "legacy_c128", "legacy_c131",
     "volume_fisher", "cusum", "market_model", "beta-neutral", "ohlc",
     "wick", "body", "renewal", "range-distribution",
-    # C133 must not reference OHLC/volume/beta/residual/session inputs as
+    # C134 must not reference OHLC/volume/beta/residual/session inputs as
     # positive features.
     "open_price", "high_price", "low_price", "quote_volume",
 )
@@ -337,9 +339,9 @@ def main(argv: list[str] | None = None) -> int:
         _fail(f"common grid {len(grid)} != C70 n_grid_bars {src.get('n_grid_bars')}")
 
     if not DST_DIR.exists():
-        _fail(f"C133 panel dir missing: {DST_DIR}")
+        _fail(f"C134 panel dir missing: {DST_DIR}")
     if not _verify_panel(symbols):
-        _fail("C133 panel verification failed (SHA/size/content)")
+        _fail("C134 panel verification failed (SHA/size/content)")
 
     meta = json.loads(DST_META.read_text())
     total = int(meta.get("total_shard_bytes") or 0)
@@ -352,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
     # family params recorded in meta
     params = meta.get("c134_params") or {}
     if params.get("measure") != core.FAMILY:
-        _fail(f"meta c133_params.measure mismatch: {params.get('measure')}")
+        _fail(f"meta c134_params.measure mismatch: {params.get('measure')}")
     if params.get("placebo_seed") != PLACEBO_SEED:
         _fail(f"meta placebo_seed mismatch: {params.get('placebo_seed')}")
     if params.get("xsd_eps") != XS_EPS:
@@ -372,10 +374,11 @@ def main(argv: list[str] | None = None) -> int:
     if list(params.get("signals_placebo") or []) != list(core.PLACEBO_SIGNALS):
         _fail("meta signals_placebo mismatch")
 
-    # fresh recompute of the 24 close-price window-distribution-shape
-    # measure panels from the LINEAR close pc (not log_price): the C133
-    # statistic is close-price WINDOW-LEVEL DISTRIBUTION SHAPE, unlike C132's
-    # range-normalized RETURN extremity or C131's price-LEVEL window structure.
+    # fresh recompute of the 24 close-price path-recency / variation-concentration
+    # measure panels from the log close p=log(perp_close) (not the LINEAR close):
+    # the C134 statistic is PATH-RECENCY / VARIATION-CONCENTRATION shares of
+    # absolute first-difference variation, unlike C133's window-LEVEL distribution
+    # shape or C132's range-normalized RETURN extremity.
     lp_full = np.stack([
         np.asarray(np.load(DST_DIR / f"{s}.npz")["log_price"], dtype=np.float64)
         for s in symbols
@@ -393,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
     ref_lr[:, 1:] = np.log(pc_full[:, 1:]) - np.log(pc_full[:, :-1])
     lr_diff = float(np.max(np.abs(lr_full - ref_lr)))
     if lr_diff > 1e-6:
-        _fail(f"C133 log_return recompute mismatch ({lr_diff:.3e})")
+        _fail(f"C134 log_return recompute mismatch ({lr_diff:.3e})")
     for L in LOOKBACKS:
         q_measures = core.compute_path_recency_measures(lp_full, int(L))
         for i, s in enumerate(symbols):

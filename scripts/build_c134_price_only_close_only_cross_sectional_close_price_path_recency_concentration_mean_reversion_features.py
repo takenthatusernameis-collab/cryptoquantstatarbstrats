@@ -1,48 +1,41 @@
 #!/usr/bin/env python3
 """
 Build the derived C134 feature cache: per-asset float32 .npz shards holding the
-24 causal close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION trailing
-panel arrays (4 measures x 6 lookbacks) derived ONLY from the real
-C70 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
+24 causal close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION mean
+reversion trailing-panel arrays (4 measures x 6 outer lookbacks) derived ONLY
+from the real C70 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
-C134 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]) LOG price;
-d_i[j]=p_i[j]-p_i[j-1] with d_i[0]=0; causal trailing window of log prices
-[t-L+1,t], so the window's first differences are d_i[j] for j in [t-L+2,t];
-four close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION measures
-(scale-free shares of the total absolute first-difference variation in the
-window; no range normalization, no levels, no moments, no autocorrelation)):
-  path_recency_quarter_L = sum_{j=t-L/4+1..t}|d_i[j]| / (V+eps)
-  path_recency_third_L   = sum_{j=t-L/3+1..t}|d_i[j]| / (V+eps)
-  path_recency_half_L    = sum_{j=t-L/2+1..t}|d_i[j]| / (V+eps)
-  path_max_quarter_L     = max_{q=1..4} sum_{j in quarter q}|d_i[j]| / (V+eps)
-where L is divisible by 12 (all lookbacks {60,120,240,480,960,1920} are),
-V=sum_{j=t-L+2..t}|d_i[j]|, the quarter/third/half sub-windows are the most
-recent contiguous blocks of the window, eps=1e-12, and a zero-total-variation
-window yields 0.0 for all four (no interior/gap NaN; NaN for t<L-1 as the
-window needs L prices).
+C134 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
+with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's
+first differences are d_i[j] for j in [t-L+2,t]; four close-only close-price
+PATH-RECENCY / VARIATION-CONCENTRATION measures, all scale-free shares of total
+absolute first-difference variation in the window; no range normalization, no
+levels, no moments, no autocorrelation):
+  path_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
+  path_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
+  path_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
+  path_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]|)
+                             / (sum_{j=t-L+2..t}|d[j]|+eps)
+NaN for t<L-1; finite for t>=L-1; zero-total-variation window -> 0.0 for all
+four; no interior/gap NaN.
 Four measures: path_recency_quarter, path_recency_third, path_recency_half,
 path_max_quarter.
-Higher measure => recent absolute log-price variation is concentrated in a
-short recent sub-window relative to the asset's own trailing path => recent
-overextension/intensification => fade extremity (SHORT top tercile / LONG
-bottom tercile, dollar-neutral).
-GENUINELY DISTINCT from C133 (close-price window-LEVEL DISTRIBUTION SHAPE:
-moment skew/excess kurtosis/Bowley/tail ratio of the level), C132 (single
-close-to-close RETURN normalized by trailing close-price RANGE),
-C131 (close-price window-LEVEL POINT structure: pct pos / rec high / time
-above mean / range position), C122 (close-LOG-price LEVEL iqr/cv/skew/kurt),
-C130 (return SIGN-STREAK run length), C128 (return RANK autocorrelation),
-C129 (cross-asset Pearson correlation of returns), C127 (cardinal return
+GENUINELY DISTINCT from C133 (close-price window-LEVEL DISTRIBUTION SHAPE of the
+LINEAR close level), C132 (close-to-close RETURN normalized by trailing
+close-price RANGE -- range-normalized return extremity), C131 (close-price
+WINDOW-LEVEL point structure), C122 (close-LOG-price LEVEL moments), C130
+(close-price RETURN SIGN-STREAK), C128 (return RANK autocorrelation), C129
+(cross-asset Pearson correlation of returns), C127 (cardinal return
 autocorrelation), C126 (linear-trend detrended LEVEL residual autocorrelation),
-C125/C124 (close-price LEVEL rank/level autocorrelation), C123 (quantile-ratio
-extremity), C121 (close-log-price DRIFT T-STATISTIC), C120 (trailing
-peak-drawdown), C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/
-C107/C106/C98/C93-C97/C137, entropy C51-C59/C90-C94, fractal/Hurst/DFA
-C59-C69, legacy_c131 (spot OHLCV drawdown-from-peak, WF 720/168/168,
-campaign290 10x26208), and all legacy lineages. Price-only close-only from
-perp_close (no OHLC, no volume, no beta/residual/session). real_data_only=true;
-fabricated_data=false.
+C125 (close-price LEVEL rank autocorrelation), C124 (close-price LEVEL
+autocorrelation), C123 (close-price quantile-ratio extremity), C121
+(close-log-price DRIFT T-STATISTIC), C120 (trailing peak-drawdown), and all
+prior/legacy lineages INCLUDING legacy_c131 drawdown-from-peak (spot OHLCV WF
+720/168/168, campaign290 10x26208 -- C134 uses the price-only close-only
+campaign70 10x315648 perp_close/log_price panel and a different close-price
+PATH-RECENCY / VARIATION-CONCENTRATION statistic). No OHLC/open/high/low/
+volume/funding input; price-only close-only from perp_close.
 """
 from __future__ import annotations
 
@@ -262,19 +255,18 @@ def build_panel(force: bool = False) -> dict:
     if not np.isfinite(lr).all():
         raise SystemExit("FATAL: C134 aligned log_return non-finite")
     lr32 = lr.astype(np.float32)
-    lp_feat = log_prices.astype(np.float64)
 
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
-        t_measures = core.compute_path_recency_measures(lp_feat, int(L))
+        t_measures = core.compute_path_recency_measures(log_prices, int(L))
         for m in MEASURES:
             s_bar = t_measures[m]
             warmup = int(L) - 1
             s_bar[:, :int(warmup)] = np.nan
             for i, sym in enumerate(symbols):
                 feat_store[sym][f"{m}_L{L}"] = s_bar[i].astype(np.float32)
-        print(f"[C134] computed {len(MEASURES)} close-price path-recency / variation-concentration "
-              f"measure panels x L={L}", flush=True)
+        print(f"[C134] computed {len(MEASURES)} close-price path-recency / "
+              f"variation-concentration measure panels x L={L}", flush=True)
 
     DST_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -327,13 +319,14 @@ def build_panel(force: bool = False) -> dict:
             "feature_nan_total": int(sum(np.isnan(feat_store[s][k]).sum()
                                          for k in FEATURE_KEYS)),
             "warmup_policy": "each {measure}_L{L} is NaN for t<L-1 and finite "
-                             "(0.0 for a degenerate zero-total-variation window) "
-                             "for t>=L-1; no interior/gap NaN on the gap-free "
-                             "panel; measures are close-price trailing "
-                             "path-recency / variation-concentration functions of "
-                             "the LOG price p=log(close[t]) "
-                             "(path_recency_quarter / path_recency_third / "
-                             "path_recency_half / path_max_quarter)",
+                             "(0.0 for a degenerate zero-total-variation "
+                             "window) for t>=L-1; no interior/gap NaN on the "
+                             "gap-free panel; measures are close-price "
+                             "trailing window PATH-RECENCY / VARIATION-"
+                             "CONCENTRATION shares of total absolute "
+                             "first-difference variation (path_recency_quarter "
+                             "/ path_recency_third / path_recency_half / "
+                             "path_max_quarter) of p=log(close)",
         }
         print(f"[C134] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
@@ -378,26 +371,26 @@ def build_panel(force: bool = False) -> dict:
         "c134_params": {
             "measure": core.FAMILY,
             "universe": "per-asset causal price-only close-only close-price "
-                        "path-recency / variation-concentration mean reversion: "
-                        "p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]; for each "
-                        "asset i and bar t>=L-1 the causal trailing window "
-                        "[t-L+1,t] of that asset's log price yields "
-                        "path_recency_quarter_L (share of trailing absolute "
-                        "log-return variation in the most recent quarter block), "
-                        "path_recency_third_L (share in most recent third block), "
-                        "path_recency_half_L (share in most recent half block), "
-                        "and path_max_quarter_L (largest share across the four "
-                        "quarters); NaN for t<L-1, finite for t>=L-1; per-bar "
-                        "cross-sectional z of each measure across the 10 assets; "
-                        "D=mean(top tercile measure)-mean(bottom tercile measure), "
-                        "FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; "
-                        "fade short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip "
-                        "when ac_z<=-ENTRY_Z, else flat; per-asset score="
-                        "gate_strength*sign*z_i with gate_strength="
-                        "max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; "
-                        "no beta, no residual, no volume, no session boundary",
+                        "PATH-RECENCY / VARIATION-CONCENTRATION mean reversion: "
+                        "p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]; for "
+                        "each asset i and bar t>=L-1 the causal trailing window "
+                        "[t-L+1,t] yields path_recency_quarter_L "
+                        "(share of |d| in most recent L/4 differences of total "
+                        "|d| over the window), path_recency_third_L (most recent "
+                        "L/3), path_recency_half_L (most recent L/2), and "
+                        "path_max_quarter_L (max share across the 4 quarters of "
+                        "the window); NaN for t<L-1, finite for t>=L-1; "
+                        "per-bar cross-sectional z of each measure across the "
+                        "10 assets; D=mean(top tercile measure)-mean(bottom "
+                        "tercile measure), FRAC=1/3; ac_z=causal trailing z of "
+                        "D over ZLB=2016 bars; fade short-top/long-bottom when "
+                        "ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat; "
+                        "per-asset score=gate_strength*sign*z_i with "
+                        "gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/"
+                        "+1 on -gate; no beta, no residual, no volume, no "
+                        "session boundary",
             "close_definition": "close_i[t]=perp_close_i[t] LINEAR real price-only, volume-free",
-            "log_price_definition": "log_price_i[t]=log(perp_close_i[t]); real, price-only, volume-free",
+            "log_price_definition": "p_i[t]=log_price_i[t]=log(perp_close_i[t]); real, price-only, volume-free",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]); 0 at t=0; real, price-only, volume-free",
             "beta": "none (raw close levels, no market hedge, no residual)",
             "lookbacks": list(LOOKBACKS),
@@ -405,12 +398,12 @@ def build_panel(force: bool = False) -> dict:
             "feature_keys": list(FEATURE_KEYS),
             "placebo_seed": PLACEBO_SEED,
             "xsd_eps": XS_EPS,
-            "placebo": "runner_per_asset_iid_permute_of_finite_log_price",
+            "placebo": "runner_per_asset_iid_permute_of_finite_log_close",
             "standardization": "runner per-bar cross-sectional z of each "
-                               "close-price path-recency / variation-concentration measure "
-                               "across the 10 assets, then D=top-bottom tercile "
-                               "spread, then causal trailing z over "
-                               "ZLB_BARS=2016 (168h at 5m); eight DEV signals "
+                               "close-price path-recency measure across the "
+                               "10 assets, then D=top-bottom tercile spread, "
+                               "then causal trailing z over ZLB_BARS=2016 "
+                               "(168h at 5m); eight DEV signals "
                                "(4 measures x dev/placebo); gate ac_z vs "
                                "ENTRY_Z=1.0; fade/flip positions "
                                "gate_strength*sign*z_i with "
@@ -427,23 +420,25 @@ def build_panel(force: bool = False) -> dict:
         "field_definition": (
             "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); "
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
-            "t=0; 24 causal close-only close-price path-recency / variation-concentration arrays "
-            "(4 measures x 6 lookbacks) float32, NaN only for t<L-1.  For each asset i and "
-            "bar t>=L-1 the causal trailing window [t-L+1,t] of that asset's LOG price "
-            "yields path_recency_quarter_L (sum of |d| over the most recent quarter block "
-            "/ total), path_recency_third_L (most recent third block), path_recency_half_L "
-            "(most recent half block), and path_max_quarter_L (largest of the four "
-            "quarter shares); NaN for t<L-1, finite for t>=L-1; no interior/gap NaN on "
-            "the gap-free panel.  Runner applies a per-bar cross-sectional z across the "
-            "10 assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, "
-            "a causal trailing z over ZLB_BARS=2016 (168h at 5m), then real + "
-            "iid-permuted-placebo signals (seed 20261758, per-asset offsets of finite "
-            "log price p), eight DEV signals, and the 2592-config costed OOS grid.  "
-            "Single-leg dollar-neutral perp PnL with costs on turnover.  Gates: cost "
-            "slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF 12/3/3 test "
-            "windows; fail-closed.  PRE-REGISTERED NaN policy: measures NaN only for "
-            "t<L-1 and on zero-total-variation windows; runner z NaN where baseline "
-            "degenerate; NaN-score bars weight 0."
+            "t=0; 24 causal close-only close-price PATH-RECENCY / VARIATION-"
+            "CONCENTRATION arrays (4 measures x 6 lookbacks) float32, NaN only for t<L-1.  "
+            "For each asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of "
+            "that asset's log close p=log(close) yields path_recency_quarter_L "
+            "(share of trailing absolute first-difference variation in the most "
+            "recent L/4 differences), path_recency_third_L (most recent L/3), "
+            "path_recency_half_L (most recent L/2), and path_max_quarter_L "
+            "(max share across the 4 quarters of the window); NaN for t<L-1, "
+            "finite for t>=L-1; no interior/gap NaN on the gap-free panel.  Runner "
+            "applies a per-bar cross-sectional z across the 10 assets, D=mean(top "
+            "FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal "
+            "trailing z over ZLB_BARS=2016 (168h at 5m), then real + "
+            "iid-permuted-placebo signals (seed 20261758, per-asset offsets of "
+            "finite p), eight DEV signals, and the 2592-config costed OOS grid.  "
+            "Single-leg dollar-neutral perp PnL with costs on turnover.  Gates: "
+            "cost slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF "
+            "12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: "
+            "measures NaN only for t<L-1 and on degenerate windows; runner z NaN "
+            "where baseline degenerate; NaN-score bars weight 0."
         ),
         "funding_source": "not_applicable_price_only",
         "network_ingest": False,
@@ -465,13 +460,16 @@ def build_panel(force: bool = False) -> dict:
         "note": "C134 features are a read-only derivation of real C70 panel "
                 "perp_close/log_price (log_price=log(perp_close); "
                 "log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal "
-                "close-only close-price path-recency / variation-concentration arrays per "
-                "asset (4 measures x 6 lookbacks) using only perp_close (price-only, "
-                "volume-free), no network, no fabrication, no resampling.  For each "
-                "asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of that "
-                "asset's LOG price yields path_recency_quarter_L, "
-                "path_recency_third_L, path_recency_half_L, and path_max_quarter_L; "
-                "NaN for t<L-1.  Family: "
+                "close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION "
+                "arrays per asset (4 measures x 6 lookbacks) using only perp_close "
+                "(price-only, volume-free), no network, no fabrication, no "
+                "resampling.  For each asset i and bar t>=L-1 the causal trailing "
+                "window [t-L+1,t] of that asset's log close p=log(close) yields "
+                "path_recency_quarter_L (share of |d| in most recent L/4 "
+                "differences of total |d| over the window), path_recency_third_L "
+                "(most recent L/3), path_recency_half_L (most recent L/2), and "
+                "path_max_quarter_L (max share across the 4 quarters of the "
+                "window); NaN for t<L-1.  Family: "
                 "price_only_close_only_cross_sectional_close_price_"
                 "path_recency_concentration_mean_reversion (cross-sectional z, "
                 "D=top-bottom tercile spread, ac_z=trailing z, fade/flip); no "
