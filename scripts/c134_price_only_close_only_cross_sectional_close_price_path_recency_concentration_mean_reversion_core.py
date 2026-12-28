@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-C134 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW-LEVEL
-DISTRIBUTION-SHAPE MEAN REVERSION.
+C134 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY /
+VARIATION-CONCENTRATION MEAN REVERSION.
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C134 and
 not any legacy lineage).  C134 is GENUINELY DISTINCT from:
-  C134 (close-to-close RETURN normalized by trailing close-price RANGE -- C134
-        measures range-normalized return extremity, not CLOSE-PRICE window
-        distribution shape),
-  C131 (close-price WINDOW-LEVEL point structure: percentile position / record
-        high count / time above mean / range position -- C134 measures the
-        window's full DISTRIBUTION SHAPE: skewness, excess kurtosis, Bowley
-        quartile skewness, tail ratio),
-  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C134 uses the LINEAR close
-        price c=close[t], not log_price, and a distribution-shape statistic
-        including Bowley quartile skewness and tail ratio),
+  C133 (close-price window-LEVEL DISTRIBUTION SHAPE: moment skew/excess
+        kurtosis/Bowley/tail ratio of the level),
+  C132 (single close-to-close RETURN normalized by trailing close-price RANGE --
+        range-normalized return extremity; C134 measures shares of trailing
+        absolute log-return variation concentrated in recent sub-windows),
+  C131 (close-price WINDOW-LEVEL POINT structure: percentile position / record
+        high count / time above mean / range position -- C134 measures
+        PATH-RECENCY / VARIATION-CONCENTRATION, not window-LEVEL point structure),
+  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C134 uses trailing absolute
+        log-return variation shares, not level moments),
   C130 (close-price RETURN SIGN-STREAK mean reversion), C128 (return RANK
   autocorrelation), C129 (cross-asset Pearson correlation of returns),
   C127 (cardinal return autocorrelation), C126 (linear-trend detrended LEVEL
@@ -26,26 +26,31 @@ not any legacy lineage).  C134 is GENUINELY DISTINCT from:
   fractal/Hurst/DFA C59-C69, and all legacy lineages INCLUDING legacy_c131
   drawdown-from-peak (spot OHLCV WF 720/168/168, campaign290 10x26208 -- C134
   uses the price-only close-only campaign70 10x315648 perp_close/log_price
-  panel and a completely different close-price PATH-RECENCY / VARIATION-
-  CONCENTRATION statistic). Price-only close-only from perp_close (no OHLC, no volume, no
-  beta/residual/session). real_data_only=true; fabricated_data=false.
+  panel and a close-price PATH-RECENCY / VARIATION-CONCENTRATION statistic).
+  Price-only close-only from perp_close (no OHLC, no volume, no beta/
+  residual/session). real_data_only=true; fabricated_data=false.
 
-Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]) LOG price; d_i[j]=p_i[j]-p_i[j-1]
-  with d_i[0]=0; causal trailing window of log prices [t-L+1,t], so the window's
-  first differences are d_i[j] for j in [t-L+2,t]; four close-only close-price
-  PATH-RECENCY / VARIATION-CONCENTRATION measures (scale-free shares of total
-  absolute first-difference variation in the window; no range normalization, no
-  levels, no moments, no autocorrelation)):
-    path_recency_quarter_L = sum_{j=t-L/4+1..t} |d_i[j]| / (sum_{j=t-L+2..t} |d_i[j]| + eps)
-    path_recency_third_L   = sum_{j=t-L/3+1..t} |d_i[j]| / (sum_{j=t-L+2..t} |d_i[j]| + eps)
-    path_recency_half_L    = sum_{j=t-L/2+1..t} |d_i[j]| / (sum_{j=t-L+2..t} |d_i[j]| + eps)
-    path_max_quarter_L     = max_{q=1..4} sum_{j in quarter q} |d_i[j]| / (sum_{j=t-L+2..t} |d_i[j]| + eps)
-  where L is divisible by 12 (all lookbacks {60,120,240,480,960,1920} are), the
-  quarter/third/half sub-windows are the most recent contiguous blocks of the
-  window (L/4, L/3, L/2 differences), the four quarters partition [t-L+2,t]
-  (first quarter L/4-1 differences, others L/4), eps=1e-12, and a zero-total-
-  variation window yields 0.0 for all four (no interior/gap NaN; NaN for
-  t<L-1 as the window needs L prices).
+Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]) LOG price;
+  d_i[j]=p_i[j]-p_i[j-1] with d_i[0]=0; causal trailing window of log prices
+  [t-L+1,t], so the window's first differences are d_i[j] for j in
+  [t-L+2,t]; four close-only close-price PATH-RECENCY / VARIATION-
+  CONCENTRATION measures (scale-free shares of total absolute first-difference
+  variation in the window; no range normalization, no levels, no moments, no
+  autocorrelation)):
+    path_recency_quarter_L = sum_{j=t-L/4+1..t}|d_i[j]| /
+                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
+    path_recency_third_L   = sum_{j=t-L/3+1..t}|d_i[j]| /
+                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
+    path_recency_half_L    = sum_{j=t-L/2+1..t}|d_i[j]| /
+                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
+    path_max_quarter_L     = max_{q=1..4} sum_{j in quarter q}|d_i[j]| /
+                              (sum_{j=t-L+2..t}|d_i[j]| + eps)
+  where L is divisible by 12 (all lookbacks {60,120,240,480,960,1920} are),
+  the quarter/third/half sub-windows are the most recent contiguous blocks of
+  the window (L/4, L/3, L/2 differences), the four quarters partition
+  [t-L+2,t] (first quarter L/4-1 differences, others L/4), eps=1e-12, and a
+  zero-total-variation window yields 0.0 for all four (no interior/gap NaN;
+  NaN for t<L-1 as the window needs L prices).
   Four measures: path_recency_quarter, path_recency_third, path_recency_half,
   path_max_quarter.
   Higher measure => recent absolute log-price variation is concentrated in a

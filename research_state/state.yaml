@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C133
-next_campaign: C134
+latest_campaign_done: C134
+next_campaign: C135
 oos_edge_proven: false
-active_campaign: C134
+active_campaign: C135
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
 c121_edge_proven: false
@@ -20847,3 +20847,34 @@ c134_panel_source: "data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 
 c134_panel_derived_expected: "data/cache/campaign134_price_only_close_only_cross_sectional_close_price_path_recency_concentration_mean_reversion_5m/ (10 shards x 315648, float32)"
 updated_at_utc: "2026-12-28T00:27:30Z"
 handoff_refreshed_at_utc: "2026-12-28T00:27:30Z"
+
+c134_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c134_finished_at_utc: "2026-12-28T03:19:58Z"
+c134_verified_at_utc: "2026-12-28T03:19:58Z"
+c134_edge_proven: false
+c134_binding_constraint: cost_slices
+c134_multiple_testing_binding: multiple_testing
+c134_n_survive_holm: 0
+c134_n_survive_bh: 0
+c134_n_survive_both: 0
+c134_dominant_signal: "path_recency_quarter_dev"
+c134_dominant_config: "path_recency_quarter_dev L1920 H12 fee0.0004 slip0.0 maker_blend"
+c134_dominant_sharpe: -0.2771126992904844
+c134_dominant_pnl: -2.490832208139678
+c134_n_windows_beating_bh: 4
+c134_any_exposure: true
+c134_all_cost_slices_positive: false
+c134_beats_bh_rule: false
+c134_verdict: RETRACTED
+c134_metrics_sha256: "c47c19c96f98eef31f4ebfaf2115333d4fc153504adb3470566d03e28e357d0e"
+c134_artifact_sha256: "dc8e339524bfc8155a430e3fd99d561bf76365abca1b297f6cd174e1df3d4ac7"
+c134_panel_total_bytes: 297466925
+c134_panel_max_shard_bytes: 30654574
+c134_panel_n_bars: 315648
+c134_panel_n_symbols: 10
+c134_preflight_ready: true
+c134_selftest: "93/93 PASSED"
+c134_py_compile: "OK"
+c134_real_data_only: true
+c134_fabricated_data: false
+c134_next_campaign: C135
