@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C134
-next_campaign: C135
+latest_campaign_done: C135
+next_campaign: C136
 oos_edge_proven: false
-active_campaign: C135
+active_campaign: C136
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
 c121_edge_proven: false
@@ -20924,3 +20924,79 @@ c134_cost_slices:
   fee20_slip20: -39.18844846095563
   fee40_slip40: -78.02458444031254
 c134_session_update: "C134 price_only_close_only_cross_sectional_close_price_return_skewness_path_concentration_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T03:19:58Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices (all 5 slices negative), multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant path_recency_quarter_dev L1920 H12 fee4bps slip0 maker_blend sharpe -0.2771126992904844 pnl -2.490832208139678 4/8 windows; panel total 297,466,925 bytes max shard 30,654,574; preflight ready:true; selftest 96/96 PASSED; py_compile OK; metrics SHA c47c19c96f98eef31f4ebfaf2115333d4fc153504adb3470566d03e28e357d0e; artifact SHA dc8e339524bfc8155a430e3fd99d561bf76365abca1b297f6cd174e1df3d4ac7; 5 report SHAs recorded. C134 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C134."
+c135_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c135_finished_at_utc: "2026-12-28T04:42:28Z"
+c135_verified_at_utc: "2026-12-28T04:42:28Z"
+c135_edge_proven: false
+c135_binding_constraint: cost_slices
+c135_multiple_testing_binding: multiple_testing
+c135_n_survive_holm: 0
+c135_n_survive_bh: 0
+c135_n_survive_both: 0
+c135_dominant_signal: "cubed_recency_half_dev"
+c135_dominant_config: "cubed_recency_half_dev L960 H1 fee0.0004 slip0.0 maker_blend"
+c135_dominant_sharpe: -0.0024218858402010194
+c135_dominant_pnl: -0.026788651599077173
+c135_n_windows_beating_bh: 4
+c135_any_exposure: true
+c135_all_cost_slices_positive: false
+c135_beats_bh_rule: false
+c135_verdict: RETRACTED
+c135_metrics_sha256: "25d8329fcbe1d3c580113d4694e3fce398e4d4915b9a1d5b3e3987bded5f38ff"
+c135_artifact_sha256: "d9318f2d5bcb651b5224af0ec269deec7b82750cbd788abb23e07864e389f9af"
+c135_panel_total_bytes: 304725714
+c135_panel_max_shard_bytes: 31295834
+c135_panel_n_bars: 315648
+c135_panel_n_symbols: 10
+c135_preflight_ready: true
+c135_selftest: "96/96 PASSED"
+c135_py_compile: "OK"
+c135_real_data_only: true
+c135_fabricated_data: false
+c135_next_campaign: C136
+c135_stability_pass: false
+c135_mde_pass: false
+c135_attribution_ok: false
+c135_report_sha256:
+  oos_sweep: "78d5883f7855cf17ea25f2562801fe8c4a3ec5f4b142263581c2d40e3fbd118d"
+  tradable_edge_registry: "ccd37f55850d64c32576885a1d5537ebbc84957c50981f5186b626a9283d8234"
+  summary: "7492858857df50de56bc83234bc231c921c41e745dd3c8a688358b61cf56e3c6"
+  verdict: "44c87750c38bd0a6f378316a8af55d2be5cfacdc017b56af7baaae769e21435d"
+  binding_constraint: "0efd459e869c82f3b753995e4a5f0b7c18d05e6c85662c0648a9cbd542e9e01c"
+c135_build_script_sha256: "9c404c512f3f8aa4bc60adc5ee1b4f08357fd68ac92d0280837529a05fa5a5cc"
+c135_core_script_sha256: "ba730c0ffd5c5f4e36b96d49cc7af0796fedc8ed0b5cf1c13fb6d7ff18eec6e3"
+c135_preflight_script_sha256: "1838f0b7800b24f20320d51cc3b58a49165118174520971d534ba160c09a6f34"
+c135_selftest_script_sha256: "91c821fbbd7cfc8f98322594c2d634106e7c2b385347e6422791507ab573c8c1"
+c135_runner_script_sha256: "9bec472ff659502209d8c3fe54f2a582a0442f387fa2fdd218eea5e360669c12"
+c135_meta_sha256: "7356b7f7346778a013609de06d2711159c4cf0931cd8e8101de2e71226849527"
+c135_provenance_sha256: "419b751622798e6517445f5c8a5ce06b28fec608e4c40e83fbd795a58d858c5e"
+c135_manifest_sha256: "a37945c8881ec0bbaf23dd0178cb9ad3c23a253e957c225ec0440c5186fb9de3"
+c135_shard_sha256:
+  ADAUSDT: "04cae3e2bda81fe40fe23d9a176605d5bf56743a4e3cd749a5a0ea9d500c6287"
+  AVAXUSDT: "c46a9abb841ba0dcc6f86157ed2685b8c4f18518d7fc0d1516760682d990bbeb"
+  BNBUSDT: "a7ab7004de74b8b0515bb0c42cde664e887a4b852f4e631d4ae90d7aabc8a572"
+  BTCUSDT: "61786d83f527dc13a5b36701acda32bd99a104fdd1c216eea2da9cb4cd57d4d3"
+  DOGEUSDT: "8d58910868be3b48373cbdae72c74312aa7480ff7c69805030516748f8ca939a"
+  DOTUSDT: "6d63f17237b0807e92c49c317893795e02721670ce8ebce96b59efc6782af02b"
+  ETHUSDT: "c36313b71e13f79621397a496281d025d80ece76156e42f5e0f356e347c126d4"
+  LINKUSDT: "074ee414935775499db43b0a19987277429440cfb01dade558d0f7d20b195bf0"
+  SOLUSDT: "e3b376af99a918f577c9222c6292f8175c65f8106cad8be1e012768b18797895"
+  XRPUSDT: "42b8d6c44c3de65d73887661799d2bca795b83d66f74ba3d5ebbbccb7ba35626"
+c135_shard_bytes:
+  ADAUSDT: 29716917
+  AVAXUSDT: 30671670
+  BNBUSDT: 30676880
+  BTCUSDT: 31295834
+  DOGEUSDT: 30301306
+  DOTUSDT: 29696351
+  ETHUSDT: 31255793
+  LINKUSDT: 30336939
+  SOLUSDT: 30848646
+  XRPUSDT: 29925378
+c135_cost_slices:
+  fee0_slip0: 0.126108444150275
+  fee5_slip5: -8.360158112803164
+  fee10_slip10: -16.84642466975661
+  fee20_slip20: -33.818957783663485
+  fee40_slip40: -67.76402401147726
+c135_session_update: "C135 price_only_close_only_cross_sectional_close_price_return_skewness_path_concentration_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T04:42:28Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices (all 5 slices negative), multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant cubed_recency_half_dev L960 H1 fee4bps slip0 maker_blend sharpe -0.0024218858402010194 pnl -0.026788651599077173 4/8 windows; panel total 304,725,714 bytes max shard 31,295,834; preflight ready:true; selftest 96/96 PASSED; py_compile OK; metrics SHA 25d8329fcbe1d3c580113d4694e3fce398e4d4915b9a1d5b3e3987bded5f38ff; artifact SHA d9318f2d5bcb651b5224af0ec269deec7b82750cbd788abb23e07864e389f9af; 5 report SHAs recorded. C135 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C135."

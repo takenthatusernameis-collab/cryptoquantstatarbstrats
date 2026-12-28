@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-C134 selftest: pre-registered grid arithmetic, causal price-only close-only
+C135 selftest: pre-registered grid arithmetic, causal price-only close-only
 close-price path-recency / variation-concentration measure correctness, placebo
 properties, and runner config/distinctness.
 
-C134 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
+C135 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
 log close prices p_i=log(close_i) yields four path-recency / variation-
 concentration measures, all scale-free shares of total absolute first-difference
 variation d_i[j]=p_i[j]-p_i[j-1] in the window:
@@ -108,12 +108,12 @@ def main() -> int:
     check("runner measures == core measures", list(runner.MEASURES) == list(core.MEASURES))
     check("runner feature keys == 24",
           len(runner._FEATURE_KEYS) == 24, str(len(runner._FEATURE_KEYS)))
-    check("runner campaign 134 in artifact block",
-          '"campaign": 134' in RUNNER.read_text())
-    check("build campaign 134 in payload",
-          '"campaign": 134' in BUILD.read_text())
-    check("preflight campaign 134",
-          '"campaign": 134' in PREFLIGHT.read_text())
+    check("runner campaign 135 in artifact block",
+          '"campaign": 135' in RUNNER.read_text())
+    check("build campaign 135 in payload",
+          '"campaign": 135' in BUILD.read_text())
+    check("preflight campaign 135",
+          '"campaign": 135' in PREFLIGHT.read_text())
     check("MEASURES are path-recency / variation-concentration",
           tuple(core.MEASURES) == ("cubed_recency_quarter", "cubed_recency_third",
                                    "cubed_recency_half", "cubed_max_quarter"),
@@ -215,7 +215,7 @@ def main() -> int:
     panel = ROOT / "data" / "cache" / runner.DST
     meta_p = ROOT / "data" / "cache" / f"{runner.DST}.meta.json"
     meta = json.loads(meta_p.read_text())
-    check("panel meta campaign 134", int(meta.get("campaign") or 0) == 134)
+    check("panel meta campaign 135", int(meta.get("campaign") or 0) == 135)
     check("panel real_data_only / fabricated_data",
           meta.get("real_data_only") is True and meta.get("fabricated_data") is False)
     check("panel 10 symbols x 315648",
@@ -244,13 +244,13 @@ def main() -> int:
                 check(f"{sym}:{m}_L{L} matches recompute",
                       np.allclose(arr[fin], ref[m][0][fin], atol=2e-5))
 
-    print(f"\nC134 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+    print(f"\nC135 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
-        print("C134 selftest FAILED")
+        print("C135 selftest FAILED")
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C134 selftest PASSED")
+    print("C135 selftest PASSED")
     return 0
 
 

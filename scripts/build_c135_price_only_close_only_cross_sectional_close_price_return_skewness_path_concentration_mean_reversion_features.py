@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Build the derived C134 feature cache: per-asset float32 .npz shards holding the
+Build the derived C135 feature cache: per-asset float32 .npz shards holding the
 24 causal close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION mean
 reversion trailing-panel arrays (4 measures x 6 outer lookbacks) derived ONLY
 from the real C70 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
-C134 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
+C135 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
 with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's
 first differences are d_i[j] for j in [t-L+2,t]; four close-only close-price
 PATH-RECENCY / VARIATION-CONCENTRATION measures, all scale-free shares of total
@@ -32,7 +32,7 @@ C125 (close-price LEVEL rank autocorrelation), C124 (close-price LEVEL
 autocorrelation), C123 (close-price quantile-ratio extremity), C121
 (close-log-price DRIFT T-STATISTIC), C120 (trailing peak-drawdown), and all
 prior/legacy lineages INCLUDING legacy_c131 drawdown-from-peak (spot OHLCV WF
-720/168/168, campaign290 10x26208 -- C134 uses the price-only close-only
+720/168/168, campaign290 10x26208 -- C135 uses the price-only close-only
 campaign70 10x315648 perp_close/log_price panel and a different close-price
 PATH-RECENCY / VARIATION-CONCENTRATION statistic). No OHLC/open/high/low/
 volume/funding input; price-only close-only from perp_close.
@@ -133,7 +133,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 134:
+    if int(meta.get("campaign") or 0) != 135:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -218,8 +218,8 @@ def build_panel(force: bool = False) -> dict:
         return {
             "built": False,
             "verified": True,
-            "note": "C134 panel already present and faithful (SHA/size/content OK); left untouched.",
-            "campaign": 134,
+            "note": "C135 panel already present and faithful (SHA/size/content OK); left untouched.",
+            "campaign": 135,
             "part": "panel_build",
             "symbols": symbols,
             "n_symbols": len(symbols),
@@ -253,7 +253,7 @@ def build_panel(force: bool = False) -> dict:
     lr[:, 0] = 0.0
     lr[:, 1:] = np.log(closes[:, 1:]) - np.log(closes[:, :-1])
     if not np.isfinite(lr).all():
-        raise SystemExit("FATAL: C134 aligned log_return non-finite")
+        raise SystemExit("FATAL: C135 aligned log_return non-finite")
     lr32 = lr.astype(np.float32)
 
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
@@ -265,7 +265,7 @@ def build_panel(force: bool = False) -> dict:
             s_bar[:, :int(warmup)] = np.nan
             for i, sym in enumerate(symbols):
                 feat_store[sym][f"{m}_L{L}"] = s_bar[i].astype(np.float32)
-        print(f"[C134] computed {len(MEASURES)} close-price path-recency / "
+        print(f"[C135] computed {len(MEASURES)} close-price path-recency / "
               f"variation-concentration measure panels x L={L}", flush=True)
 
     DST_DIR.mkdir(parents=True, exist_ok=True)
@@ -290,7 +290,7 @@ def build_panel(force: bool = False) -> dict:
         lr_s[1:] = np.log(pc[1:]) - np.log(pc[:-1])
         lr_out = lr32[i]
         if not np.array_equal(lr_out, lr_s.astype(np.float32)):
-            raise SystemExit(f"FATAL: C134 aligned log_return mismatch for {s}")
+            raise SystemExit(f"FATAL: C135 aligned log_return mismatch for {s}")
         out = {
             "index_ms": idx.astype(np.int64),
             "perp_close": pc.astype(np.float32),
@@ -328,10 +328,10 @@ def build_panel(force: bool = False) -> dict:
                              "/ cubed_recency_third / cubed_recency_half / "
                              "cubed_max_quarter) of p=log(close)",
         }
-        print(f"[C134] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
+        print(f"[C135] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
     if max_shard >= PUSH_LIMIT_BYTES or total >= CACHE_BUDGET_BYTES:
-        raise SystemExit(f"FATAL: C134 cache budget exceeded (max {max_shard} / "
+        raise SystemExit(f"FATAL: C135 cache budget exceeded (max {max_shard} / "
                          f"total {total} bytes)")
 
     manifest = {s: shard_sha256[s] for s in sorted(shard_sha256)}
@@ -339,7 +339,7 @@ def build_panel(force: bool = False) -> dict:
 
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 134,
+        "campaign": 135,
         "part": "panel_build",
         "interval": "5m",
         "bar_ms": BAR_MS,
@@ -454,10 +454,10 @@ def build_panel(force: bool = False) -> dict:
 
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 134,
+        "campaign": 135,
         "part": "provenance",
         "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
-        "note": "C134 features are a read-only derivation of real C70 panel "
+        "note": "C135 features are a read-only derivation of real C70 panel "
                 "perp_close/log_price (log_price=log(perp_close); "
                 "log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal "
                 "close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION "
@@ -495,7 +495,7 @@ def build_panel(force: bool = False) -> dict:
 
     return {
         "built": True,
-        "campaign": 134,
+        "campaign": 135,
         "part": "panel_build",
         "symbols": symbols,
         "n_symbols": len(symbols),

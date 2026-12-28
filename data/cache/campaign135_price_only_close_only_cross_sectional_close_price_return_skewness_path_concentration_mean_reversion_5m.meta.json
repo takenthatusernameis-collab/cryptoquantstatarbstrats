@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "20261228T041607Z",
-  "campaign": 134,
+  "generated_at_utc": "20261228T044029Z",
+  "campaign": 135,
   "part": "panel_build",
   "interval": "5m",
   "bar_ms": 300000,
@@ -60,7 +60,7 @@
     "cubed_max_quarter_L1920"
   ],
   "storage": "per_asset_compressed_float32_npz_shards",
-  "shard_dir": "data/cache/campaign134_price_only_close_only_cross_sectional_close_price_return_skewness_path_concentration_mean_reversion_5m",
+  "shard_dir": "data/cache/campaign135_price_only_close_only_cross_sectional_close_price_return_skewness_path_concentration_mean_reversion_5m",
   "shard_sha256": {
     "ADAUSDT": "04cae3e2bda81fe40fe23d9a176605d5bf56743a4e3cd749a5a0ea9d500c6287",
     "AVAXUSDT": "c46a9abb841ba0dcc6f86157ed2685b8c4f18518d7fc0d1516760682d990bbeb",
@@ -92,7 +92,7 @@
   "under_push_limit": true,
   "under_cache_budget": true,
   "c135_params": {
-    "measure": "price_only_close_only_cross_sectional_close_price_path_recency_concentration_mean_reversion",
+    "measure": "price_only_close_only_cross_sectional_close_price_return_skewness_path_concentration_mean_reversion",
     "universe": "per-asset causal price-only close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION mean reversion: p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]; for each asset i and bar t>=L-1 the causal trailing window [t-L+1,t] yields cubed_recency_quarter_L (share of |d| in most recent L/4 differences of total |d| over the window), cubed_recency_third_L (most recent L/3), cubed_recency_half_L (most recent L/2), and cubed_max_quarter_L (max share across the 4 quarters of the window); NaN for t<L-1, finite for t>=L-1; per-bar cross-sectional z of each measure across the 10 assets; D=mean(top tercile measure)-mean(bottom tercile measure), FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; fade short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat; per-asset score=gate_strength*sign*z_i with gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; no beta, no residual, no volume, no session boundary",
     "close_definition": "close_i[t]=perp_close_i[t] LINEAR real price-only, volume-free",
     "log_price_definition": "p_i[t]=log_price_i[t]=log(perp_close_i[t]); real, price-only, volume-free",

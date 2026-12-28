@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """
-C134 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY /
+C135 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY /
 VARIATION-CONCENTRATION MEAN REVERSION.
 
-GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C134 and
-not any legacy lineage).  C134 is GENUINELY DISTINCT from:
+GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C135 and
+not any legacy lineage).  C135 is GENUINELY DISTINCT from:
   C133 (close-price window-LEVEL DISTRIBUTION SHAPE: moment skew / excess
         kurtosis / Bowley quartile skewness / tail ratio of the LINEAR close
-        level -- C134 measures SHARE of trailing absolute log-return variation
+        level -- C135 measures SHARE of trailing absolute log-return variation
         concentrated in the most recent sub-window, not window distribution
         shape of the level),
   C132 (close-to-close RETURN normalized by trailing close-price RANGE --
-        range-normalized return extremity; C134 uses scale-free shares of
+        range-normalized return extremity; C135 uses scale-free shares of
         absolute first-difference variation, no range normalization, no single
         return),
   C131 (close-price WINDOW-LEVEL point structure: pct pos / rec high / time
-        above mean / range position -- C134 uses path variation concentration,
+        above mean / range position -- C135 uses path variation concentration,
         not point-in-window position),
-  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C134 uses shares of absolute
+  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C135 uses shares of absolute
         log-return variation, not log-price level moments),
   C130 (close-price RETURN SIGN-STREAK mean reversion), C128 (return RANK
   autocorrelation), C129 (cross-asset Pearson correlation of returns),
@@ -28,7 +28,7 @@ not any legacy lineage).  C134 is GENUINELY DISTINCT from:
   peak-drawdown / drawdown-from-peak), C119/C118/C117/C116/C115/C114/C113/
   C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, entropy C51-C59/C90-C94,
   fractal/Hurst/DFA C59-C69, and all legacy lineages INCLUDING legacy_c131
-  drawdown-from-peak (spot OHLCV WF 720/168/168, campaign290 10x26208 -- C134
+  drawdown-from-peak (spot OHLCV WF 720/168/168, campaign290 10x26208 -- C135
   uses the price-only close-only campaign70 10x315648 perp_close/log_price
   panel and a completely different close-price PATH-RECENCY / VARIATION-
   CONCENTRATION statistic). Price-only close-only from perp_close (no OHLC, no

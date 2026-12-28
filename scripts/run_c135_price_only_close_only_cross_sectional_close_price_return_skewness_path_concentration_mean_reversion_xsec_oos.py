@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-C134 runner -- full literal 2592-config costed out-of-sample sweep for
+C135 runner -- full literal 2592-config costed out-of-sample sweep for
 PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY / VARIATION-
 CONCENTRATION MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
 
@@ -19,7 +19,7 @@ Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
 slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
 COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
 
-C134 mechanic (p=log(close[t]); per asset i and bar t>=L-1 the causal
+C135 mechanic (p=log(close[t]); per asset i and bar t>=L-1 the causal
 trailing window [t-L+1,t] of that asset's log close yields cubed_recency_quarter_L
 (share of |d| in most recent L/4 first-differences of total |d| over the
 window), cubed_recency_third_L (most recent L/3), cubed_recency_half_L (most
@@ -34,7 +34,7 @@ SHAPE of the LINEAR close level: skewness / excess kurtosis / Bowley / tail
 ratio), C132 (close-to-close RETURN normalized by trailing close-price RANGE --
 range-normalized return extremity), C131 (close-price WINDOW-LEVEL point
 structure: pct pos / rec high / time above mean / range position), C122
-(close-LOG-price LEVEL iqr/cv/skew/kurt -- C134 uses shares of absolute
+(close-LOG-price LEVEL iqr/cv/skew/kurt -- C135 uses shares of absolute
 first-difference variation, not log-price level moments), C130 (close-price
 RETURN SIGN-STREAK mean reversion), C128 (return RANK autocorrelation), C129
 (cross-asset Pearson correlation of returns), C127 (cardinal return
@@ -45,7 +45,7 @@ autocorrelation), C123 (close-price quantile-ratio extremity), C121
 drawdown-from-peak), C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/
 C108/C107/C106/C98/C93-C97/C137, entropy/fractal/Hurst/DFA, and all legacy
 lineages INCLUDING legacy_c131 drawdown-from-peak (spot OHLCV WF 720/168/168,
-campaign290 10x26208 -- C134 uses the price-only close-only campaign70
+campaign290 10x26208 -- C135 uses the price-only close-only campaign70
 10x315648 perp_close/log_price panel and a different close-price PATH-RECENCY /
 VARIATION-CONCENTRATION statistic) and legacy_c126/legacy_c128. Price-only
 close-only from perp_close (no OHLC, no volume).
@@ -124,7 +124,7 @@ _SHARD_BASE = ("index_ms", "perp_close", "log_price", "log_return")
 def _load_one_asset(sym: str):
     path = CACHE_DIR / f"{sym}.npz"
     if not path.exists():
-        raise SystemExit(f"FATAL: C134 shard missing: {path}")
+        raise SystemExit(f"FATAL: C135 shard missing: {path}")
     with np.load(path) as z:
         idx = np.asarray(z["index_ms"], dtype="int64")
         pc = np.asarray(z["perp_close"], dtype=np.float64)
@@ -135,26 +135,26 @@ def _load_one_asset(sym: str):
 
 
 def load_panel():
-    """Load and verify the real C134 panel: recompute log_return from
+    """Load and verify the real C135 panel: recompute log_return from
     perp_close and the 24 close-price path-recency / variation-concentration
     measure panels from the log close p=log(perp_close), then return the
     score inputs."""
     if not CACHE_META.exists():
-        raise SystemExit(f"FATAL: C134 panel meta missing: {CACHE_META}")
+        raise SystemExit(f"FATAL: C135 panel meta missing: {CACHE_META}")
     meta = json.loads(CACHE_META.read_text())
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
-        raise SystemExit("FATAL: C134 panel is not real-data-only")
+        raise SystemExit("FATAL: C135 panel is not real-data-only")
     if meta.get("interval") != "5m" or int(meta.get("source_campaign") or 0) != 70:
-        raise SystemExit("FATAL: C134 panel source/interval mismatch")
+        raise SystemExit("FATAL: C135 panel source/interval mismatch")
     if meta.get("source_cache") != "data/cache/campaign70_tailrisk_5m":
-        raise SystemExit("FATAL: C134 panel source cache mismatch")
+        raise SystemExit("FATAL: C135 panel source cache mismatch")
     symbols = list(meta.get("symbols") or [])
     n_bars = int(meta.get("n_grid_bars") or 0)
     if n_bars != N_BARS_EXPECTED or len(symbols) != 10:
-        raise SystemExit(f"FATAL: C134 panel shape unexpected: {len(symbols)}x{n_bars}")
+        raise SystemExit(f"FATAL: C135 panel shape unexpected: {len(symbols)}x{n_bars}")
     manifest = {s: meta["shard_sha256"][s] for s in sorted(meta["shard_sha256"])}
     if core.sha256_bytes(json.dumps(manifest, sort_keys=True).encode()) != meta.get("manifest_sha256"):
-        raise SystemExit("FATAL: C134 shard manifest sha mismatch")
+        raise SystemExit("FATAL: C135 shard manifest sha mismatch")
     expected_keys = set(_SHARD_BASE) | set(_FEATURE_KEYS)
     log_return = np.empty((len(symbols), n_bars), dtype=np.float64)
     close = np.empty((len(symbols), n_bars), dtype=np.float64)  # LINEAR close c
@@ -166,32 +166,32 @@ def load_panel():
         if grid_ref is None:
             grid_ref = idx
         elif not np.array_equal(idx, grid_ref):
-            raise SystemExit(f"FATAL: C134 grid mismatch for {s}")
+            raise SystemExit(f"FATAL: C135 grid mismatch for {s}")
         if not (np.isfinite(pc).all() and (pc > 0).all()):
-            raise SystemExit(f"FATAL: C134 perp_close invalid for {s}")
+            raise SystemExit(f"FATAL: C135 perp_close invalid for {s}")
         if not np.isfinite(lp).all():
-            raise SystemExit(f"FATAL: C134 log_price non-finite for {s}")
+            raise SystemExit(f"FATAL: C135 log_price non-finite for {s}")
         if not np.allclose(lp, np.log(pc), rtol=0.0, atol=1e-5):
-            raise SystemExit(f"FATAL: C134 log_price mismatch for {s}")
+            raise SystemExit(f"FATAL: C135 log_price mismatch for {s}")
         if not np.isfinite(lr).all():
-            raise SystemExit(f"FATAL: C134 log_return non-finite for {s}")
+            raise SystemExit(f"FATAL: C135 log_return non-finite for {s}")
         ref_lr = np.empty_like(lr)
         ref_lr[0] = 0.0
         ref_lr[1:] = np.log(pc[1:]) - np.log(pc[:-1])
         if float(np.max(np.abs(lr - ref_lr))) > 1e-6:
-            raise SystemExit(f"FATAL: C134 log_return mismatch for {s}")
+            raise SystemExit(f"FATAL: C135 log_return mismatch for {s}")
         if set(f) != set(_FEATURE_KEYS):
-            raise SystemExit(f"FATAL: C134 shard {s} feature key mismatch")
+            raise SystemExit(f"FATAL: C135 shard {s} feature key mismatch")
         for k in _FEATURE_KEYS:
             L = int(k.rsplit("_L", 1)[1])
             warmup = int(L) - 1
             if not np.isnan(f[k][:warmup]).all():
-                raise SystemExit(f"FATAL: C134 {s}:{k} warm-up NaN violation")
+                raise SystemExit(f"FATAL: C135 {s}:{k} warm-up NaN violation")
             finite = np.isfinite(f[k])
             if finite.any():
                 first_finite = int(np.argmax(finite))
                 if np.isnan(f[k][first_finite:]).any():
-                    raise SystemExit(f"FATAL: C134 {s}:{k} interior NaN violation")
+                    raise SystemExit(f"FATAL: C135 {s}:{k} interior NaN violation")
         log_return[i] = lr
         close[i] = pc  # LINEAR close c
         log_price[i] = lp  # p = log(close) for path-recency measures
@@ -206,7 +206,7 @@ def load_panel():
     ref_lr[:, 1:] = np.log(pc_mat[:, 1:]) - np.log(pc_mat[:, :-1])
     lr_diff = float(np.max(np.abs(log_return - ref_lr)))
     if lr_diff > 1e-6:
-        raise SystemExit(f"FATAL: C134 log_return recompute mismatch ({lr_diff:.3e})")
+        raise SystemExit(f"FATAL: C135 log_return recompute mismatch ({lr_diff:.3e})")
     # fresh close-only close-price path-recency / variation-concentration
     # panels from the log close p=log(perp_close)
     max_feat_diff = 0.0
@@ -221,14 +221,14 @@ def load_panel():
                 finite = np.isfinite(arr)
                 if finite.any():
                     if not _feat_close(arr, ref_arr):
-                        raise SystemExit(f"FATAL: C134 {s}:{k} measure recompute mismatch")
+                        raise SystemExit(f"FATAL: C135 {s}:{k} measure recompute mismatch")
                     max_feat_diff = max(max_feat_diff,
                                         float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
                 if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
-                    raise SystemExit(f"FATAL: C134 {s}:{k} NaN pattern mismatch vs recompute")
-    print(f"[C134] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
+                    raise SystemExit(f"FATAL: C135 {s}:{k} NaN pattern mismatch vs recompute")
+    print(f"[C135] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
           f"{meta['grid_start_utc']} .. {meta['grid_end_utc']}", flush=True)
-    print(f"[C134] verified log_return/path-recency recompute "
+    print(f"[C135] verified log_return/path-recency recompute "
           f"(max diffs {lr_diff:.2e}/{max_feat_diff:.2e})", flush=True)
     return meta, symbols, log_return, close, log_price, feats
 
@@ -256,7 +256,7 @@ def build_real_scores(feats: dict) -> dict:
             z = _z_panel(s)
             ac_z = _ac_z_from_s(s)
             scores[(f"{m}_dev", int(L))] = {"z": z, "ac_z": ac_z}
-    print(f"[C134] built {len(scores)} real DEV score panels", flush=True)
+    print(f"[C135] built {len(scores)} real DEV score panels", flush=True)
     return scores
 
 
@@ -275,8 +275,8 @@ def build_placebo_scores(log_price: np.ndarray) -> dict:
             z = core.cross_sectional_z(s_bar)
             ac_z = _ac_z_from_s(s_bar)
             out[(f"{m}_placebo", int(L))] = {"z": z, "ac_z": ac_z}
-        print(f"[C134] built placebo scores L={L} ({len(out)}/24)", flush=True)
-    print(f"[C134] built {len(out)} placebo score panels", flush=True)
+        print(f"[C135] built placebo scores L={L} ({len(out)}/24)", flush=True)
+    print(f"[C135] built {len(out)} placebo score panels", flush=True)
     return out
 
 
@@ -338,7 +338,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     bh = core.bh_bar(log_ret)
     bh_total = np.nansum(log_return, axis=1)
     bh_mean = float(np.mean(bh_total))
-    print(f"[C134] n_assets={n_assets} n_bars={n_bars} WF_splits={len(splits)} "
+    print(f"[C135] n_assets={n_assets} n_bars={n_bars} WF_splits={len(splits)} "
           f"trials={N_TRIALS}", flush=True)
 
     gross_cache: dict = {}
@@ -567,18 +567,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     family_slug = DST.replace("campaign135_", "").replace("_5m", "")
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 134, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
+            "campaign": 135, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
             "n_dev_signals": len(REAL_SIGNALS), "n_placebo_signals": len(PLACEBO_SIGNALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None
                             for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 134, "family": FAMILY, "ts": ts,
+            "campaign": 135, "family": FAMILY, "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 134, "family": FAMILY, "ts": ts,
+            "campaign": 135, "family": FAMILY, "ts": ts,
             "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
             "n_survive_both": n_survive_both,
             "dominant_signal": dominant_sig, "dominant_share": float(dominant_share),
@@ -593,12 +593,12 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices": aggregate_slices,
         }),
         ("verdict", {
-            "campaign": 134, "family": FAMILY, "ts": ts, "verdict": verdict,
+            "campaign": 135, "family": FAMILY, "ts": ts, "verdict": verdict,
             "oos_edge_proven": bool(oos_edge_proven),
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 134, "family": FAMILY, "ts": ts,
+            "campaign": 135, "family": FAMILY, "ts": ts,
             "holm": n_survive_holm, "bh": n_survive_bh, "both": n_survive_both,
             "stability_pass": stability_pass, "mde_pass": mde_pass,
             "attribution_ok": attribution_ok, "exposure": bool(any_exposure),
@@ -613,7 +613,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             json.dumps(data, indent=2, default=core.jdefault) + "\n")
 
     artifact = {
-        "campaign": 134,
+        "campaign": 135,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Close-Only Cross-Sectional Close-Price PATH-RECENCY / "
                       "VARIATION-CONCENTRATION Mean Reversion (per asset i and "
@@ -648,38 +648,38 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         "distinctness": {
             "C133": "close-price window-LEVEL DISTRIBUTION SHAPE of the LINEAR "
                     "close level (skewness / excess kurtosis / Bowley quartile "
-                    "skewness / tail ratio; C134 uses scale-free shares of "
+                    "skewness / tail ratio; C135 uses scale-free shares of "
                     "absolute first-difference variation, not level distribution "
                     "shape)",
             "C132": "close-to-close RETURN normalized by trailing close-price "
-                    "RANGE (range-normalized return extremity; C134 uses shares "
+                    "RANGE (range-normalized return extremity; C135 uses shares "
                     "of absolute first-difference variation, no range "
                     "normalization, no single return)",
             "C131": "close-price WINDOW-LEVEL point structure (pct pos / rec "
-                    "high / time above mean / range position; C134 uses path "
+                    "high / time above mean / range position; C135 uses path "
                     "variation concentration, not point-in-window position)",
-            "C122": "close-LOG-price LEVEL iqr/cv/skew/kurt (C134 uses shares of "
+            "C122": "close-LOG-price LEVEL iqr/cv/skew/kurt (C135 uses shares of "
                     "absolute log-return variation, not log-price level moments)",
             "C130": "close-price RETURN SIGN-STREAK mean reversion (consecutive "
-                    "same-sign RETURN run lengths; C134 uses path-recency "
+                    "same-sign RETURN run lengths; C135 uses path-recency "
                     "variation-concentration shares)",
-            "C128": "return RANK autocorrelation (C134 uses path-recency "
+            "C128": "return RANK autocorrelation (C135 uses path-recency "
                     "variation-concentration shares, not rank autocorrelation)",
             "C129": "cross-asset Pearson correlation of returns with peers "
-                    "(C134 is a per-asset close-price path-recency statistic, "
+                    "(C135 is a per-asset close-price path-recency statistic, "
                     "no cross-asset correlation)",
             "C127": "cardinal autocorrelation of RETURNS",
             "C126": "linear-trend detrended close-price LEVEL residual "
-                    "autocorrelation (C134 uses path-recency variation-"
+                    "autocorrelation (C135 uses path-recency variation-"
                     "concentration shares, not trend residual)",
-            "C125": "close-price LEVEL RANK autocorrelation (C134 uses path-"
+            "C125": "close-price LEVEL RANK autocorrelation (C135 uses path-"
                     "recency variation-concentration shares, not level rank "
                     "autocorr)",
-            "C124": "close-price LEVEL autocorrelation (C134 uses path-recency "
+            "C124": "close-price LEVEL autocorrelation (C135 uses path-recency "
                     "variation-concentration shares)",
             "C123": "close-price quantile-ratio extremity",
             "C121": "close-log-price DRIFT T-STATISTIC of returns",
-            "C120": "trailing peak-drawdown / drawdown-from-peak (C134 uses "
+            "C120": "trailing peak-drawdown / drawdown-from-peak (C135 uses "
                     "trailing window path-recency variation-concentration, not "
                     "peak drawdown)",
             "C114": "trailing-linear-trend close-price residual LEVEL deviation",
@@ -697,17 +697,17 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "entropy_C51-C59_C90-C94": "entropy measures",
             "fractal_Hurst_DFA_C59-C69": "fractal/Hurst/DFA measures",
             "legacy_c131": "drawdown-from-peak (spot OHLCV WF 720/168/168, "
-                           "campaign290 10x26208, RETRACTED; C134 uses the "
+                           "campaign290 10x26208, RETRACTED; C135 uses the "
                            "price-only close-only campaign70 10x315648 "
                            "perp_close/log_price panel and a different "
                            "close-price PATH-RECENCY / VARIATION-CONCENTRATION "
                            "statistic)",
             "legacy_c126": "sign-streak (OHLCV record-rate, 10x26208, RETRACTED; "
-                           "C134 uses close-only 5m price-window path-recency, "
+                           "C135 uses close-only 5m price-window path-recency, "
                            "not OHLCV record rate)",
             "legacy_c128": "Kyle price impact (10x26208 OHLCV, RETRACTED)",
         },
-        "note": "C134 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
+        "note": "C135 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
                 "close-price PATH-RECENCY / VARIATION-CONCENTRATION mean "
                 "reversion: p=log(close[t]); per asset i and bar t>=L-1 the "
                 "causal trailing window [t-L+1,t] of that asset's log close "
@@ -726,7 +726,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
                 "from C133 (close-price window-LEVEL DISTRIBUTION SHAPE of "
                 "the LINEAR close level), C132 (range-normalized RETURN "
                 "extremity), C131 (close-price window-LEVEL point structure), "
-                "C122 (close-LOG-price LEVEL moments -- C134 uses shares of "
+                "C122 (close-LOG-price LEVEL moments -- C135 uses shares of "
                 "absolute first-difference variation), C130 (close-price "
                 "RETURN SIGN-STREAK), C128 (return RANK autocorrelation), "
                 "C129 (cross-asset Pearson correlation of returns), C127 "
@@ -823,7 +823,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         artifact_rel = str(artifact_path)
 
     summary = {
-        "campaign": 134,
+        "campaign": 135,
         "family": FAMILY,
         "ts": ts,
         "verdict": verdict,
@@ -855,7 +855,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     }
     print(json.dumps(summary, indent=2, default=core.jdefault))
     if no_write:
-        print("[C134] WARNING: --no-write used; this is a test-only in-memory run and "
+        print("[C135] WARNING: --no-write used; this is a test-only in-memory run and "
               "is NOT the full literal 2592-config evidence sweep.", file=sys.stderr)
     return summary
 
@@ -864,13 +864,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--workers", type=int, default=4, help="workers (kept for interface parity)")
     ap.add_argument("--max-bars", type=int, default=0,
-                    help="TEST ONLY: truncate bars; the recorded C134 sweep must use 0")
+                    help="TEST ONLY: truncate bars; the recorded C135 sweep must use 0")
     ap.add_argument("--no-write", action="store_true",
-                    help="TEST ONLY: in-memory, no reports; the recorded C134 sweep must not use it")
+                    help="TEST ONLY: in-memory, no reports; the recorded C135 sweep must not use it")
     args = ap.parse_args(argv)
     if args.max_bars or args.no_write:
-        print("[C134] WARNING: test-only flags detected; this is NOT the full literal "
-              "2592-config costed OOS sweep and must not be recorded as C134 evidence.",
+        print("[C135] WARNING: test-only flags detected; this is NOT the full literal "
+              "2592-config costed OOS sweep and must not be recorded as C135 evidence.",
               file=sys.stderr)
     run(n_workers=args.workers, max_bars=args.max_bars, no_write=args.no_write)
     return 0

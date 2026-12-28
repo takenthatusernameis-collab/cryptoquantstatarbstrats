@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""C134 preflight: fail-closed verification of the real C134 USDT-M price-only
+"""C135 preflight: fail-closed verification of the real C135 USDT-M price-only
 CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY / VARIATION-CONCENTRATION
-MEAN REVERSION feature cache before the C134 runner sweeps the pre-registered
+MEAN REVERSION feature cache before the C135 runner sweeps the pre-registered
 2592-config costed OOS grid.
 
 Verifies:
@@ -14,12 +14,12 @@ Verifies:
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
-  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C134 params
+  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C135 params
   record the close-price PATH-RECENCY / VARIATION-CONCENTRATION mean reversion
   family (cubed_recency_quarter/cubed_recency_third/cubed_recency_half/
   cubed_max_quarter, 24 feature keys, 8 DEV signals, placebo seed 20261759,
   eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
-- explicit REJECTION of stale/legacy lineages: C134 must be the close-price
+- explicit REJECTION of stale/legacy lineages: C135 must be the close-price
   PATH-RECENCY / VARIATION-CONCENTRATION mean reversion (per asset i the causal
   trailing window [t-L+1,t] of that asset's log close p=log(close[t]) yields
   cubed_recency_quarter_L / cubed_recency_third_L / cubed_recency_half_L /
@@ -61,7 +61,7 @@ Verifies:
   and the warm-up NaN count per key equals L-1;
 - provenance json exists, its meta_sha256 matches the meta file, its
   provenance_sha256 matches the written provenance bytes, and it records the
-  C134 source campaign/derivation and the close-price path-recency /
+  C135 source campaign/derivation and the close-price path-recency /
   variation-concentration mean reversion family;
 - required scripts present: build_c135_price_only_close_only_cross_sectional_
   close_price_return_skewness_path_concentration_mean_reversion_features.py,
@@ -123,7 +123,7 @@ SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return"]
 EXPECTED_KEYS_LIST = SHARD_BASE + list(FEATURE_KEYS)
 EXPECTED_KEYS = set(EXPECTED_KEYS_LIST)
 FORBIDDEN_MARKERS = (
-    # C133 lineage (close-price window-LEVEL DISTRIBUTION SHAPE) -- C134 uses
+    # C133 lineage (close-price window-LEVEL DISTRIBUTION SHAPE) -- C135 uses
     # path-recency / variation-concentration shares, not level distribution shape.
     "close_level_skew", "close_level_excess_kurt", "close_level_bowley_skew",
     "close_level_tail_ratio",
@@ -178,7 +178,7 @@ FORBIDDEN_MARKERS = (
     "legacy_c127", "legacy_c128", "legacy_c131",
     "volume_fisher", "cusum", "market_model", "beta-neutral", "ohlc",
     "wick", "body", "renewal", "range-distribution",
-    # C134 must not reference OHLC/volume/beta/residual/session inputs as
+    # C135 must not reference OHLC/volume/beta/residual/session inputs as
     # positive features.
     "open_price", "high_price", "low_price", "quote_volume",
 )
@@ -256,7 +256,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 134:
+    if int(meta.get("campaign") or 0) != 135:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -339,9 +339,9 @@ def main(argv: list[str] | None = None) -> int:
         _fail(f"common grid {len(grid)} != C70 n_grid_bars {src.get('n_grid_bars')}")
 
     if not DST_DIR.exists():
-        _fail(f"C134 panel dir missing: {DST_DIR}")
+        _fail(f"C135 panel dir missing: {DST_DIR}")
     if not _verify_panel(symbols):
-        _fail("C134 panel verification failed (SHA/size/content)")
+        _fail("C135 panel verification failed (SHA/size/content)")
 
     meta = json.loads(DST_META.read_text())
     total = int(meta.get("total_shard_bytes") or 0)
@@ -376,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # fresh recompute of the 24 close-price path-recency / variation-concentration
     # measure panels from the log close p=log(perp_close) (not the LINEAR close):
-    # the C134 statistic is PATH-RECENCY / VARIATION-CONCENTRATION shares of
+    # the C135 statistic is PATH-RECENCY / VARIATION-CONCENTRATION shares of
     # absolute first-difference variation, unlike C133's window-LEVEL distribution
     # shape or C132's range-normalized RETURN extremity.
     lp_full = np.stack([
@@ -396,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
     ref_lr[:, 1:] = np.log(pc_full[:, 1:]) - np.log(pc_full[:, :-1])
     lr_diff = float(np.max(np.abs(lr_full - ref_lr)))
     if lr_diff > 1e-6:
-        _fail(f"C134 log_return recompute mismatch ({lr_diff:.3e})")
+        _fail(f"C135 log_return recompute mismatch ({lr_diff:.3e})")
     for L in LOOKBACKS:
         q_measures = core.compute_cubed_recency_measures(lp_full, int(L))
         for i, s in enumerate(symbols):
@@ -422,8 +422,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # provenance checks
     prov = json.loads(DST_PROV.read_text())
-    if int(prov.get("campaign") or 0) != 134:
-        _fail("provenance campaign != 134")
+    if int(prov.get("campaign") or 0) != 135:
+        _fail("provenance campaign != 135")
     if core.sha256_file(DST_META) != prov.get("meta_sha256"):
         _fail("provenance meta_sha256 mismatch")
     prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}
@@ -445,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
                 _fail(f"forbidden marker '{marker}' found in {path.name}")
 
     summary = {
-        "campaign": 134,
+        "campaign": 135,
         "part": "preflight",
         "ready": True,
         "blocked_reasons": [],
