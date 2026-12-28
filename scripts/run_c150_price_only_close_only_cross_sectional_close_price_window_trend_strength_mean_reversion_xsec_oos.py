@@ -573,7 +573,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     family_slug = DST.replace("campaign150_", "").replace("_5m", "")
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 149, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
+            "campaign": 150, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
             "n_dev_signals": len(REAL_SIGNALS), "n_placebo_signals": len(PLACEBO_SIGNALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None
                             for k, v in sharpe_grid.items()},
@@ -619,18 +619,16 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             json.dumps(data, indent=2, default=core.jdefault) + "\n")
 
     artifact = {
-        "campaign": 149,
+        "campaign": 150,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Close-Only Cross-Sectional Close-Price Signed SEMMOMENT / "
-                      "OLS TREND FIT ASYMMETRY Mean Reversion "
-                      "(per asset i and bar t>=L the causal trailing window "
-                      "[t-L+1,t] of that asset's log returns r=log(close[t]/close[t-1]) "
-                      "yields upside_1st_L=mean(max(r,0)), upside_2nd_L=mean(max(r,0)^2), "
-                      "downside_1st_L=-mean(max(-r,0)), downside_2nd_L=-mean(max(-r,0)^2)); "
-                      "cross-sectional z of each measure across the 10 assets per bar; "
-                      "D=top-bottom tercile spread; ac_z=trailing z; fade "
-                      "short-top/long-bottom when ac_z>=ENTRY_Z, flip when <=-ENTRY_Z) "
-                      "Mean Reversion",
+        "hypothesis": "Close-Only Cross-Sectional Close-Price Window Trend-Strength / OLS Trend-Fit "
+                      "Mean Reversion (per asset i and bar t>=L-1 the causal trailing window of L "
+                      "log prices p_i[t-L+1..t], p_i=log(close_i), yields four OLS trend-fit "
+                      "measures: window_trend_slope_L=cov(x,p)/var(x), window_trend_tstat_L=slope/se(slope), "
+                      "window_trend_r2_L=R-squared, window_trend_resid_std_L=std(residuals); "
+                      "cross-sectional z of each measure across the 10 assets per bar; D=top-bottom "
+                      "tercile spread; ac_z=trailing z; fade short-top/long-bottom when ac_z>=ENTRY_Z, "
+                      "flip when <=-ENTRY_Z) Mean Reversion",
         "family": FAMILY,
         "tool": "scripts/run_c150_price_only_close_only_cross_sectional_close_price_window_trend_strength_mean_reversion_xsec_oos.py",
         "fail_closed": True,

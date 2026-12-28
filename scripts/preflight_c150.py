@@ -73,7 +73,7 @@ import c150_price_only_close_only_cross_sectional_close_price_window_trend_stren
 ROOT = core.ROOT
 SRC_DIR = ROOT / "data" / "cache" / "campaign70_tailrisk_5m"
 SRC_META = ROOT / "data" / "cache" / "campaign70_tailrisk_5m.meta.json"
-DST = ("campaign149_price_only_close_only_cross_sectional_close_price_"
+DST = ("campaign150_price_only_close_only_cross_sectional_close_price_"
        "window_trend_strength_mean_reversion_5m")
 CACHE_DIR = ROOT / "data" / "cache" / DST
 DST_DIR = CACHE_DIR
@@ -288,7 +288,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 149:
+    if int(meta.get("campaign") or 0) != 150:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -445,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
     # provenance checks
     prov = json.loads(DST_PROV.read_text())
     if int(prov.get("campaign") or 0) != 150:
-        _fail("provenance campaign != 149")
+        _fail("provenance campaign != 150")
     if core.sha256_file(DST_META) != prov.get("meta_sha256"):
         _fail("provenance meta_sha256 mismatch")
     prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}
@@ -467,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
                 _fail(f"forbidden marker '{marker}' found in {path.name}")
 
     summary = {
-        "campaign": 149,
+        "campaign": 150,
         "part": "preflight",
         "ready": True,
         "blocked_reasons": [],
