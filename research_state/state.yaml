@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-27T23:36:49Z'
-handoff_refreshed_at_utc: '2026-12-27T23:36:49Z'
+updated_at_utc: '2026-12-28T05:12:00Z'
+handoff_refreshed_at_utc: '2026-12-28T05:12:00Z'
 ckpt_dispent_10x315648: 80/80 (40/40 real + 40 placebo) COMPLETE at 2026-12-16T07:16:50Z;
   5 SHA256 reports + campaign448_dispent_metrics.npz written 2026-12-16T07:15:54Z;
   c448_status recorded below; bgp_27db523fb001GeYW9K3q597I6Y COMPLETED (fresh ps EMPTY
@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C135
-next_campaign: C136
+latest_campaign_done: C136
+next_campaign: C137
 oos_edge_proven: false
-active_campaign: C136
+active_campaign: C137
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
 c121_edge_proven: false
@@ -21000,3 +21000,84 @@ c135_cost_slices:
   fee20_slip20: -33.818957783663485
   fee40_slip40: -67.76402401147726
 c135_session_update: "C135 price_only_close_only_cross_sectional_close_price_return_skewness_path_concentration_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T04:42:28Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices (all 5 slices negative), multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false, dominant cubed_recency_half_dev L960 H1 fee4bps slip0 maker_blend sharpe -0.0024218858402010194 pnl -0.026788651599077173 4/8 windows; panel total 304,725,714 bytes max shard 31,295,834; preflight ready:true; selftest 96/96 PASSED; py_compile OK; metrics SHA 25d8329fcbe1d3c580113d4694e3fce398e4d4915b9a1d5b3e3987bded5f38ff; artifact SHA d9318f2d5bcb651b5224af0ec269deec7b82750cbd788abb23e07864e389f9af; 5 report SHAs recorded. C135 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C135."
+c136_pre_spec_fixed_at_utc: '2026-12-28T05:07:00Z'
+c136_pre_spec: "Family: price_only_close_only_cross_sectional_close_price_squared_return_path_concentration_mean_reversion. Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false. Derived panel TO BUILD: data/cache/campaign136_price_only_close_only_cross_sectional_close_price_squared_return_path_concentration_mean_reversion_5m/ (10 shards x 315648, float32). Mechanic: p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1] (d_i[0]=0); causal trailing window [t-L+1,t] with first differences d_i[j] for j in [t-L+2,t]. Four close-only close-price SECOND-MOMENT PATH-CONCENTRATION measures, scale-free shares of total squared first-difference variation in the window: squared_recency_quarter_L=sum_{j=t-L/4+1..t}|d_i[j]|^2/(sum_{j=t-L+2..t}|d_i[j]|^2+eps); squared_recency_third_L (L/3); squared_recency_half_L (L/2); squared_max_quarter_L=max over 4 quarters of quarter sum. L divisible by 12 (60,120,240,480,960,1920); eps=1e-12; zero-total-variation window -> 0.0 all four; NaN for t<L-1; finite for t>=L-1; no interior/gap NaN. Higher measure => recent squared variation concentrated in recent sub-window => fade extremity (SHORT top tercile/LONG bottom tercile, dollar-neutral). Per-bar cross-sectional rank_z across 10 assets; D=mean(top FRAC=1/3 tercile)-mean(bottom); ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat. Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat. Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise. Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261760, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend/path structure; recompute all first differences and all four measures from the permuted price path. Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Pre-registered grid exactly 2592 configs: 4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261760. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Distinctness (C136 is NOT): NOT C135 (|d|^3 third-moment path concentration), NOT C134 (|d| first-moment path recency), NOT C133 (close-price window-LEVEL distribution shape), NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price window-LEVEL point structure), NOT C122 (close-LOG-price LEVEL iqr/cv/skew/kurt), NOT C130 (return SIGN-STREAK), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (quantile-ratio extremity), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137 (esp. C110 variance-ratio, C109 realized-vol dispersion, C118 OHLC rolling range-volatility, C112 trailing-mean deviation, C123 quantile-ratio extremity), NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak, WF 720/168/168, campaign290 10x26208, frozen legacy), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C136 statistic = SHARE of trailing squared log-return variation |d|^2 concentrated in the most recent sub-window (quarter/third/half) or in the single most active quarter — a scale-free second-moment path-concentration object distinct from C134's first-moment |d| path-recency and C135's third-moment |d|^3 path-concentration. Fail-closed edge rule (pre-stated, not tunable): oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both). If a reviewer judges C136 not genuinely distinct, STOP and re-pre-specify before running any config."
+c136_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c136_finished_at_utc: '2026-12-28T05:10:07Z'
+c136_verified_at_utc: '2026-12-28T05:11:06Z'
+c136_edge_proven: false
+c136_binding_constraint: cost_slices
+c136_multiple_testing_binding: multiple_testing
+c136_n_survive_holm: 0
+c136_n_survive_bh: 0
+c136_n_survive_both: 0
+c136_dominant_signal: squared_recency_quarter_dev
+c136_dominant_config: squared_recency_quarter_dev L960 H12 fee0.0004 slip0.0 maker_blend
+c136_dominant_sharpe: -0.20479274038640152
+c136_dominant_pnl: -1.565069901519612
+c136_n_windows_beating_bh: 6
+c136_any_exposure: true
+c136_all_cost_slices_positive: false
+c136_beats_bh_rule: false
+c136_verdict: RETRACTED
+c136_metrics_sha256: fc42621f62a065894005ec9ef351146c143fdf87b65a35da0d53003bffd8a95b
+c136_artifact_sha256: e47906b291b6d3f65cfdf117b752254672dbad43cfaca1024f39dab3419a9e40
+c136_panel_total_bytes: 304397327
+c136_panel_max_shard_bytes: 31344883
+c136_panel_n_bars: 315648
+c136_panel_n_symbols: 10
+c136_preflight_ready: true
+c136_selftest: "96/96 PASSED"
+c136_py_compile: "OK"
+c136_real_data_only: true
+c136_fabricated_data: false
+c136_full_literal_sweep: true
+c136_smoke_only: false
+c136_n_trials: 2592
+c136_stability_pass: false
+c136_mde_pass: false
+c136_attribution_ok: false
+c136_next_campaign: C137
+c136_cost_slices:
+  fee0_slip0: 0.015882653786303436
+  fee5_slip5: -9.010530005096154
+  fee10_slip10: -18.036942663978614
+  fee20_slip20: -36.08976798174353
+  fee40_slip40: -72.19541861727336
+c136_report_sha256:
+  oos_sweep: "99be98bf0e123c09b5348c96478c7e6d8c65b24878f2e156d96eda345b532fe6"
+  tradable_edge_registry: "c62bc2abbc9b2e3de6e4c26d3174c537bc46ea87afba60ed24ede30cdef78322"
+  summary: "0139f90dcf7ed5f50ce085e8e22399ddf649c0e99dbd0c484ee7da5bb5e5bdab"
+  verdict: "77696893eb2b4af36bc10068f7f0a269aa82b5e2c26a2e0bc73fa93854b00ce4"
+  binding_constraint: "d6b77080b44dfea95fe122d1cbf69212eac5780a33408364b11ef000cd2c7d79"
+c136_build_script_sha256: b67e7f266df1ee5094aaae1e5ee38575fad41ac48e2a3a9d026190679cc878fc
+c136_core_script_sha256: a69e5752002e4b7496746a7e8da0599523454512be3d9f6f31384eca83375177
+c136_preflight_script_sha256: 7bcf1b7f0065971a2300958f53eb06783e1f966862081f7cf7167adccbae18f5
+c136_selftest_script_sha256: 14b7d6a8555545613ab683b75f29d9505475bd55408b6a0be485fcce25e21c6f
+c136_runner_script_sha256: fe5643ff61dec9851d592597f6db36a515eb5738b12bab82cdd625cbb1abc151
+c136_meta_sha256: 1ac0845b496783ef423d233a4c4e3719661d8c99f05bee4c0994259ad0ec65e7
+c136_provenance_sha256: 2dcc668b0ba37848acc95b9162f47b2169a0de698691d90c9a983b031fdb64f3
+c136_manifest_sha256: 69623ff366b171ab1cabe6793aa8e39ae4dc71251745ce459d4cb9c73bb8c989
+c136_shard_sha256:
+  ADAUSDT: "26de29ccd90b8bff72b0532ae6bffa3041d5ff136c535b880f301b06409c1a9a"
+  AVAXUSDT: "9c618046ad14f2862653fd6d96d9a4f7de10055c60c90d7a07f3ed989656b009"
+  BNBUSDT: "3e007be30d4c7d30bd232752a6537ff4470ca3ba8e176090c3edf5b9d2787f03"
+  BTCUSDT: "dd3610000f0164672342dcd6f166d4dbad8738e636f28ac2d11ae1cd5ab1c4cc"
+  DOGEUSDT: "ad84d355e13f4ae898e770b0ee09375f19760415c69e2b57885d6297db9a54f9"
+  DOTUSDT: "4a5ffcb3ea046faa07ad5c350cfca22258c20464691317c588502d85364e0171"
+  ETHUSDT: "3bd369a69b4e59139c557f41e8fff95687d04321323f7bcf5b40f569c3e02bf9"
+  LINKUSDT: "e1fae2eb5847e6f4954f0f741bf38ba5e3de68b0e52e00d5c9253ed6ca723052"
+  SOLUSDT: "56d4322545057d79a474b1a90ce116dc6f4a97a55f716d5c3205557da038c723"
+  XRPUSDT: "b4677a505f57c9f5f5db4ae16408a8aabd8e9520fab29f2bc052a2c76d5f7fe9"
+c136_shard_bytes:
+  ADAUSDT: 29625930
+  AVAXUSDT: 30563734
+  BNBUSDT: 30660942
+  BTCUSDT: 31344883
+  DOGEUSDT: 30338249
+  DOTUSDT: 29599419
+  ETHUSDT: 31316207
+  LINKUSDT: 30210662
+  SOLUSDT: 30741227
+  XRPUSDT: 29996074
+c136_session_update: "C136 price_only_close_only_cross_sectional_close_price_squared_return_path_concentration_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T05:10:07Z ts 20261228T051007Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices (0bps +0.0159 positive but 5bps+ negative -> all_cost_slices_positive=false), multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, beats_bh=false, stability/mde/attribution false, dominant squared_recency_quarter_dev L960 H12 fee4bps slip0 maker_blend sharpe -0.20479274038640152 pnl -1.565069901519612 6/8 windows; panel total 304,397,327 bytes max shard 31,344,883; preflight ready:true; selftest 96/96 PASSED; py_compile OK; metrics SHA fc42621f62a065894005ec9ef351146c143fdf87b65a35da0d53003bffd8a95b; artifact SHA e47906b291b6d3f65cfdf117b752254672dbad43cfaca1024f39dab3419a9e40; 5 report SHAs recorded. C136 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C136."
