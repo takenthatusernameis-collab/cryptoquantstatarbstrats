@@ -1,5 +1,5 @@
-updated_at_utc: '2026-12-28T13:20:00Z'
-handoff_refreshed_at_utc: '2026-12-28T13:20:00Z'
+updated_at_utc: '2026-12-28T14:30:00Z'
+handoff_refreshed_at_utc: '2026-12-28T14:30:00Z'
 c139_build_status: 'BUILD COMPLETE 2026-12-28T08:24:00Z: panel data/cache/campaign139_price_only_close_only_cross_sectional_close_price_directional_choppiness_mean_reversion_5m/
   (10 shards x 315648, total 131,363,677 bytes, max shard 13,681,211; real_data_only=true
   fabricated_data=false); preflight_c139.py ready:true blocked_reasons=[]; selftest_c139.py
@@ -56,10 +56,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C144
-next_campaign: C145
+latest_campaign_done: C145
+next_campaign: C146
 oos_edge_proven: false
-active_campaign: C145
+active_campaign: C146
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
 c121_edge_proven: false
@@ -21993,12 +21993,69 @@ c144_next_campaign: C145
 c144_session_update: 'C144 price_only_close_only_cross_sectional_close_price_window_extreme_timing_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T12:52:02Z ts 20261228T125202Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false; dominant min_position_L_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.1947525121808293 pnl_total -3.7865505904977694 n_windows_beating_bh 5/8; 5 cost slices mean_oos_net fee0 -0.0009706778159272178 / fee5 -5.102956141739201 / fee10 -10.204941605662473 / fee20 -20.40891253350902 / fee40 -40.81685438920212; metrics sha 1604d838d8e7fa030bee23af2d266639a93738c22b1fcf3ada3fc8c161c23803; artifact sha 198314ea16d0a7fed7949f0bf89106e2516bf158702667c92ba55d424f67e042; 5 report SHAs recorded above; tool SHAs above; panel meta/prov/manifest and 10 shard SHAs above; c144_status=COMPLETE_FORMAL_NEGATIVE/RETRACTED. Preflight ready:true blocked_reasons=[]; selftest 114/114 PASSED; py_compile OK; real_data_only=true fabricated_data=false. C144 is FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C144. Next mandatory: C145 NEW campaign (pre-specify before build/run; then build + full literal 2592-config costed OOS sweep mandatory; no substitutes). The legacy_c144_pre_specified/legacy_c144_status block (close-to-open signed range, campaign290 OHLCV WF 720/168/168) is a DIFFERENT frozen legacy campaign and is NOT this close-only C144.'
 
 
-# ---------------------------------------------------------------- C145 (PRE-SPECIFIED, NOT YET BUILT)
-c145_pre_specified: 'C145 price_only_close_only_cross_sectional_close_price_signed_third_moment_path_concentration_mean_reversion; 4 measures signed3_recency_quarter_L/signed3_recency_third_L/signed3_recency_half_L/signed3_max_quarter_L = signed d*|d|^2 recency/max-quarter shares over unsigned |d|^3 window total, causal trailing window [t-L+1,t] of log close, L in {60,120,240,480,960,1920}; placebo seed 20261768; grid 4 measures x {dev,placebo} x 6 L x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants = 2592; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps=1e-12; 5 cost slices {0,5,10,20,40}bps; fail-closed edge rule; derived panel data/cache/campaign145_price_only_close_only_cross_sectional_close_price_signed_third_moment_path_concentration_mean_reversion_5m/ (10 shards x 315648 float32). Pre-stated 2026-12-28T13:20:00Z BEFORE any build/OOS result.'
-c145_status: PRE_SPECIFIED_NOT_BUILT
-c145_verdict: PENDING
+# ---------------------------------------------------------------- C145 (DONE)
+c145_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c145_verdict: RETRACTED
+c145_edge_proven: false
+c145_binding_constraint: cost_slices
+c145_n_trials: 2592
+c145_n_survive_holm: 0
+c145_n_survive_bh: 0
+c145_n_survive_both: 0
+c145_dominant_signal: signed3_recency_quarter_dev
+c145_dominant_share: -3.251096879326493
+c145_dominant_config: 'signed3_recency_quarter_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.3883462969639379 pnl_total -9.889331232464356 n_windows_beating_bh 3/8'
+c145_cost_slices:
+  fee0_slip0: {mean_oos_net_across_assets: -0.17708847513179665, mean_frac_beats_bh: 0.4729166666666667, any_exposure: true, n_configs: 144}
+  fee5_slip5: {mean_oos_net_across_assets: -11.068702649573261, mean_frac_beats_bh: 0.011805555555555555, any_exposure: true, n_configs: 144}
+  fee10_slip10: {mean_oos_net_across_assets: -21.960316824014722, mean_frac_beats_bh: 0.0, any_exposure: true, n_configs: 144}
+  fee20_slip20: {mean_oos_net_across_assets: -43.74354517289764, mean_frac_beats_bh: 0.0, any_exposure: true, n_configs: 144}
+  fee40_slip40: {mean_oos_net_across_assets: -87.31000187066348, mean_frac_beats_bh: 0.0, any_exposure: true, n_configs: 144}
+c145_any_exposure: true
+c145_all_cost_slices_positive: false
+c145_beats_bh_rule: false
+c145_stability_pass: false
+c145_mde_pass: false
+c145_attribution_ok: false
+c145_metrics_sha256: 550bcbbc33d85b7a0a548ee2c196a709e8249f02653c16c709a4b8a0f01ccfbd
+c145_artifact_sha256: 649e763446492dda12303ceb6760655d145225cfd0812949dd16211c4371cd9a
+c145_report_sha256:
+  oos_sweep: e6a72733a8df36e2ce75d154f746e8dd1e7bbd6a5db99005f4b64af38be2777f
+  summary: be3f41990d1612e48e97cb9b840b9c4f2c89de3d846e144119576e1cc732d4c5
+  verdict: 34d24ac522983f2bc3ff3515b1b28f69a60a9b94ecd759d5ca9856bbff227f43
+  binding_constraint: aa179b6a1b1435694a70a6850366d2588deec12f2b1c17fe0243905d4e37261f
+  tradable_edge_registry: ca93777e463a341fde31c4e26b8dca4e95a4c02b1f46eb3667c792d453ad1fc8
+c145_tool_sha256:
+  build: b0a2da2793bbffe54ca033d2d08a38b7773c744df453674e39bd9ba069b2fe5d
+  core: 4d06e1ac695e806709a5b3ef66f5287dca6ccc6e9eb75bb5dfce13e20f6eb111
+  preflight: 5d9a8ddd4cfd828073f73ab3d339bff2d45b7e68ce1eacf99b1b7d298faf3827
+  selftest: f3fa7bfcc63d5f0b03dce7176c30db1bec20b65cac2aff9a7cd7d9975f73d24d
+  runner: 3f695f3fc5620dfff04d1438e3c37383fc4bf39661d0e7efa76c604dd0823064
+c145_panel_meta_sha256: 13db31e76148f930ab0b9da5aa2701e962415d831682f0bc1127be05372bd5f7
+c145_panel_provenance_sha256: ff3eb41d2d15ecab7be18b018b88d4ba7b95fad54f159d42fb24d80639b71036
+c145_panel_manifest_sha256: 4f3de1b91791767d049037e18702d365b5ce4d29b50e60f535f8fc41baf28e36
+c145_panel_shard_sha256:
+  ADAUSDT.npz: 1d91debd628a80c12681ff06a8b815ae3059e03d674227239c689919568b8f6b
+  AVAXUSDT.npz: c73d3fcaf936baa523016b8a7e12860f3327595989f97e2ebba7783d3e8722ef
+  BNBUSDT.npz: d910f1894b99c92654bbd08438b414baa20bcaadf2fc94f177e6f10457a5c781
+  BTCUSDT.npz: 68b5fc4bc69e4f5dba9fa8a67d4163d3954783afec1fc83ec9c04f3ff7c3e157
+  DOGEUSDT.npz: 0cf8b36e2388c0be1a9f3bed147bec838c64d3d696f19f3cd672651a87f3f3d1
+  DOTUSDT.npz: c103e1299a488a10bffbaf70cda288d70717f9c9cabd9a7f8c2e6ebb09a9e21d
+  ETHUSDT.npz: de0e37be64d680a7ccd7bfd8fd76a206580a0e987f0539761e65bc800201250e
+  LINKUSDT.npz: 6e5536c8c47662a6cf6bc3622e1656b0661e6305d214d7adebbeb22bb47ffdb2
+  SOLUSDT.npz: 2e447339fbba3db5279c62c32215c569045a8184a25f5fcead4129722276b26b
+  XRPUSDT.npz: 73c057c9678f098d62ddf3734c73cb5ba58f326657d7abfbf4424d0f9c5d614a
+c145_panel_total_bytes: 319778463
+c145_panel_max_shard_bytes: 32769879
+c145_panel_n_bars: 315648
+c145_panel_n_symbols: 10
+c145_real_data_only: true
+c145_fabricated_data: false
+c145_executed_fills: false
+c145_finished_at_utc: '2026-12-28T14:17:43Z'
+c145_verified_at_utc: '2026-12-28T14:30:00Z'
 c145_next_campaign: C146
-c145_session_update: 'C145 PRE-SPECIFICATION FIXED 2026-12-28T13:20:00Z (signed third-moment path concentration; placebo seed 20261768). NOT YET BUILT/RUN. Next mandatory heavy work: write 5-file toolset (build_c145_..._features.py, c145_..._core.py, preflight_c145.py, selftest_c145.py, run_c145_..._xsec_oos.py), build derived panel 10 shards x 315648 float32 real_data_only=true fabricated_data=false, py_compile OK, preflight_c145.py ready:true blocked_reasons=[], selftest_c145.py PASS, then FULL literal 2592-config costed OOS sweep WF 12/3/3 slices {0,5,10,20,40}bps FRAC=1/3 ZLB=2016 ENTRY_Z=1.0 eps=1e-12; NO smoke/--max-bars/--no-write/single-config substitutes; NO OOS inspected before full sweep; apply fail-closed edge rule; record c145_* block; set header latest_campaign_done:C145 next_campaign:C146 active_campaign:C146; refresh AGENTS.md. If C145 cannot complete, record c145_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.'
+c145_session_update: 'C145 price_only_close_only_cross_sectional_close_price_signed_third_moment_path_concentration_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T14:17:43Z ts 20261228T141743Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false; dominant signed3_recency_quarter_dev L1920 H4 fee4bps slip0 maker_blend sharpe -0.3883462969639379 pnl_total -9.889331232464356 n_windows_beating_bh 3/8; 5 cost slices mean_oos_net fee0 -0.17708847513179665 / fee5 -11.068702649573261 / fee10 -21.960316824014722 / fee20 -43.74354517289764 / fee40 -87.31000187066348; metrics sha 550bcbbc33d85b7a0a548ee2c196a709e8249f02653c16c709a4b8a0f01ccfbd; artifact sha 649e763446492dda12303ceb6760655d145225cfd0812949dd16211c4371cd9a; 5 report SHAs recorded above; tool SHAs above; panel meta/prov/manifest and 10 shard SHAs above; c145_status=COMPLETE_FORMAL_NEGATIVE/RETRACTED. Preflight ready:true blocked_reasons=[]; selftest 103/103 PASSED; py_compile OK; real_data_only=true fabricated_data=false. C145 is FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C145. Next mandatory: C146 NEW campaign (pre-specify before build/run; then build + full literal 2592-config costed OOS sweep mandatory; no substitutes). The legacy_c145_pre_specified/legacy_c145_status block (Cross-Sectional Intraday Open Gap, campaign290 OHLCV WF 720/168/168) is a DIFFERENT frozen legacy campaign and is NOT this close-only C145.'
 
 
 c145_legacy_disambiguation: 'The legacy_c145_pre_specified/legacy_c145_status block (Cross-Sectional Intraday Open Gap, campaign290 OHLCV WF 720/168/168) is a DIFFERENT frozen legacy campaign and is NOT this close-only C145. Do NOT reuse scripts/run_c145_open_gap_shock_mr_costed_oos.py or the legacy open-gap panel. C145 uses the campaign70 10x315648 perp_close/log_price panel only and must be genuinely distinct from all legacy lineages, including legacy_c145 open gap.'
