@@ -22059,3 +22059,84 @@ c145_session_update: 'C145 price_only_close_only_cross_sectional_close_price_sig
 
 
 c145_legacy_disambiguation: 'The legacy_c145_pre_specified/legacy_c145_status block (Cross-Sectional Intraday Open Gap, campaign290 OHLCV WF 720/168/168) is a DIFFERENT frozen legacy campaign and is NOT this close-only C145. Do NOT reuse scripts/run_c145_open_gap_shock_mr_costed_oos.py or the legacy open-gap panel. C145 uses the campaign70 10x315648 perp_close/log_price panel only and must be genuinely distinct from all legacy lineages, including legacy_c145 open gap.'
+
+
+# ---------------------------------------------------------------- C146 (DONE)
+c146_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c146_verdict: RETRACTED
+c146_edge_proven: false
+c146_binding_constraint: cost_slices
+c146_n_trials: 2592
+c146_n_survive_holm: 0
+c146_n_survive_bh: 0
+c146_n_survive_both: 0
+c146_dominant_signal: close_window_max_drawdown_dev
+c146_dominant_share: -3.3648302973763293
+c146_dominant_config: 'close_window_max_drawdown_dev L960 H4 fee4bps slip0 maker_blend sharpe -0.01622850902737248 pnl_total -0.24688196402575446 n_windows_beating_bh 5/8'
+c146_cost_slices:
+  fee0_slip0: {mean_oos_net_across_assets: -0.048669237033300804, mean_frac_beats_bh: 0.4625, any_exposure: true, n_configs: 144}
+  fee5_slip5: {mean_oos_net_across_assets: -5.186800596033768, mean_frac_beats_bh: 0.020138888888888887, any_exposure: true, n_configs: 144}
+  fee10_slip10: {mean_oos_net_across_assets: -10.324931955034234, mean_frac_beats_bh: 0.0020833333333333333, any_exposure: true, n_configs: 144}
+  fee20_slip20: {mean_oos_net_across_assets: -20.60119467303517, mean_frac_beats_bh: 0.0, any_exposure: true, n_configs: 144}
+  fee40_slip40: {mean_oos_net_across_assets: -41.15372010903704, mean_frac_beats_bh: 0.0, any_exposure: true, n_configs: 144}
+c146_any_exposure: true
+c146_all_cost_slices_positive: false
+c146_beats_bh_rule: false
+c146_stability_pass: false
+c146_mde_pass: false
+c146_attribution_ok: false
+c146_metrics_sha256: 93b5f5ce029846211b7587ccb0073dac11a8bb1b5f7dfb3cdc368ebf75ac7a89
+c146_artifact_sha256: 2a097090d22c6bc8d520caf9db1fcd3251ea4f44193fd12d52461637fecea93
+c146_report_sha256:
+  oos_sweep: bfb363f1e16c7a41c83dd70eb2d3a1b9093f74b0f01b1d6c0b0fe47852a887ba
+  summary: 04bc75b9547035a6f09153633fa06fa4f223b0314f0ca17999ba8cfc9fe6acac
+  verdict: 551e5f4b9d8ad668238a43b3f10118e4208277cbf59d3e2593c389ee00104948
+  binding_constraint: 88fb245141305b7fa0ac1cee143f67325fb607e630d5b33afe7308023d3f33d3
+  tradable_edge_registry: cd064c6d135c927d68af9e3933a9913d0b083b451e2c4ebef1a7ead9433b85c8
+c146_tool_sha256:
+  build: 7687038880c1a92d6b58e0124c4e03a6f34213f3c6204aeacaa497523d9803a9
+  core: 0187f9545ac40d9b4b848ac267ff4364312da1d8c5efaf118161bd348c9d3a5f
+  preflight: 3017ed23822846323195e0fe4d31b74aa6146f4369fdd25c471316520409d729
+  selftest: 5198872b0794fb52d12f6c5e25c7a6e0afe2c4910b6d250df4288dde94dfcad3
+  runner: 610ae34c7af2c925bd0672bfa3b728b57ef9f29c8306e20a0ac99a7437d7b526
+c146_panel_meta_sha256: 9411fafda89b05a7a35f857942fdb2d85755f3500ef99ea9b625e1f4bd797ef3
+c146_panel_provenance_sha256: 7e1b60e168d1a6678c2febdb1d04a9b922621581a9397a0ee1d80e4b8a7552a1
+c146_panel_manifest_sha256: 8a2c3bce9446f96478a689a8a77eb655474a9ce9d204b7086433e27593df54a5
+c146_panel_shard_sha256:
+  ADAUSDT.npz: fb1e23061699a8a1f9eaa4c1464a5afee12dc7285b6d627a97ebae3c23a5fb44
+  AVAXUSDT.npz: 92992144a8c8a2d953f45c44789fd47d8122918e7b86853419cab1381f843c31
+  BNBUSDT.npz: 31255dcad31f18b9f4493f275b49e080f8a2e77dd2878a346d7c9156c36bedd2
+  BTCUSDT.npz: 55f862c5068b2d6e848dd6601e3a6121e6b6082aea5e3abd62fd3f26b8c4ba78
+  DOGEUSDT.npz: 19bdb657856be29728894d828345fdb85e907d91a0f051f2a7f71bef0ea59ecb
+  DOTUSDT.npz: 7f7d4a60371b8a8c74c853e3af09b367ec3452538e48f7002b1fcadcc567a312
+  ETHUSDT.npz: 79e1256713ffe835d3d25499c6619c8d39fc73a68d96b40152d423d25b89b32f
+  LINKUSDT.npz: ccaa65b71654a398d75c675861282c74adc7c6be92051e6e595695c0653a3df2
+  SOLUSDT.npz: 31f30e1208dd52927398fba0922f181ec1431257823c93633161e47396a789e8
+  XRPUSDT.npz: e8969c0bb97ab0d2d66e0e2e8436bfd9cb38d23b8b0830000cabf55c9a9f921c
+c146_panel_total_bytes: 188146236
+c146_panel_max_shard_bytes: 19597439
+c146_panel_n_bars: 315648
+c146_panel_n_symbols: 10
+c146_real_data_only: true
+c146_fabricated_data: false
+c146_executed_fills: false
+c146_finished_at_utc: '2026-12-28T15:55:18Z'
+c146_verified_at_utc: '2026-12-28T16:12:00Z'
+c146_next_campaign: C147
+c146_session_update: 'C146 price_only_close_only_cross_sectional_close_price_window_drawup_drawdown_extent_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-28T15:55:18Z ts 20261228T155518Z on real 10x315648 campaign70 perp_close/log_price panel; n_trials=2592, full_literal_sweep=true, smoke_only=false, oos_edge_proven=false, binding cost_slices, multiple_testing_binding multiple_testing, 0/0/0 Holm+BH/both, exposure=true, all_cost_slices_positive=false, beats_bh=false, stability/mde/attribution false; dominant close_window_max_drawdown_dev L960 H4 fee4bps slip0 maker_blend sharpe -0.01622850902737248 pnl_total -0.24688196402575446 n_windows_beating_bh 5/8; 5 cost slices mean_oos_net fee0 -0.048669237033300804 / fee5 -5.186800596033768 / fee10 -10.324931955034234 / fee20 -20.60119467303517 / fee40 -41.15372010903704; metrics sha 93b5f5ce029846211b7587ccb0073dac11a8bb1b5f7dfb3cdc368ebf75ac7a89; artifact sha 2a097090d22c6bc8d520caf9db1fcd3251ea4f44193fd12d52461637fecea93; 5 report SHAs recorded above; tool SHAs above; panel meta/prov/manifest and 10 shard SHAs above; c146_status=COMPLETE_FORMAL_NEGATIVE/RETRACTED. Preflight ready:true blocked_reasons=[]; selftest 110/110 PASSED; py_compile OK; real_data_only=true fabricated_data=false. C146 is FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C146. Next mandatory: C147 NEW campaign (pre-specified; panel BUILT, preflight ready:true, selftest 111/111 PASSED; FULL literal 2592-config costed OOS sweep RUNNING in background pid 28570 workers 8, NO smoke/--max-bars/--no-write). When C147 sweep finishes record c147_status + SHAs, fix header latest_campaign_done:C147 next_campaign:C148 active_campaign:C148, refresh AGENTS.md. The legacy_c146_pre_specified/legacy_c146_status block (volume acceleration shock, campaign290 OHLCV WF 720/168/168) is a DIFFERENT frozen legacy campaign and is NOT this close-only C146; do NOT reuse run_c146_volume_acceleration_shock_mr_costed_oos.py or the legacy panel.'
+
+c147_build_status: BUILT/VERIFIED
+c147_panel_meta_sha256: 2acba38670daa1b26d4b8eb89cfa698e9dc3e54d3472b74d4b42ebc1c53c9324
+c147_panel_provenance_sha256: 17c61b2dfb91b873e0ae9f320c3fe12954350162d2c8cdd839d87e582230c190
+c147_panel_manifest_sha256: d16adfed8f23453f9ce7e3519c45baec0d2bc7f1576dba2561bb6489b35cb0ad
+c147_panel_total_bytes: 187787423
+c147_panel_max_shard_bytes: 19639374
+c147_panel_n_bars: 315648
+c147_panel_n_symbols: 10
+c147_real_data_only: true
+c147_fabricated_data: false
+c147_preflight: ready:true blocked_reasons=[]
+c147_selftest: 111/111 PASSED
+c147_sweep_status: RUNNING (background pid 28570, bgp_2bd6adba5001xqQl92qZcvbifG, workers 8, full literal 2592, no smoke/--max-bars/--no-write)
+c147_sweep_started_at_utc: '2026-12-28T16:12:00Z'
+c147_next_campaign: C148
