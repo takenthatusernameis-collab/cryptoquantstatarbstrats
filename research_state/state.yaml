@@ -44,10 +44,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C139
-next_campaign: C140
+latest_campaign_done: C141
+next_campaign: C142
 oos_edge_proven: false
-active_campaign: C140
+active_campaign: C142
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
 c121_edge_proven: false
@@ -21711,3 +21711,114 @@ c140_session_update: 'C140 price_only_close_only_cross_sectional_close_price_ret
 
   C140 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C140. Next
   mandatory: C141.'
+
+c141_pre_spec_fixed_at_utc: '2026-12-28T09:59:52Z'
+c141_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c141_verdict: RETRACTED
+c141_edge_proven: false
+c141_binding_constraint: cost_slices
+c141_multiple_testing_binding: multiple_testing
+c141_all_cost_slices_positive: false
+c141_any_exposure: true
+c141_beats_bh_rule: false
+c141_n_survive_holm: 0
+c141_n_survive_bh: 0
+c141_n_survive_both: 0
+c141_stability_pass: false
+c141_mde_pass: false
+c141_attribution_ok: false
+c141_n_trials: 2592
+c141_full_literal_sweep: true
+c141_smoke_only: false
+c141_n_windows_beating_bh: 5
+c141_dominant_signal: trend_shift_L_dev
+c141_dominant_share: -0.9687434636546773
+c141_dominant_config:
+  signal: trend_shift_L_dev
+  lookback: 960
+  rebalance: 4
+  fee: 0.0004
+  slip: 0.0
+  cost_variant: maker_blend
+  sharpe: 0.26821293430546655
+  pnl_total: 8.483256371036452
+  n_wf_test_windows: 8
+  n_windows_beating_bh: 5
+c141_dominant_sharpe: 0.26821293430546655
+c141_dominant_pnl: 8.483256371036452
+c141_cost_slices:
+  fee0_slip0: -0.05848004817726811
+  fee5_slip5: -16.209679667365926
+  fee10_slip10: -32.36087928655458
+  fee20_slip20: -64.66327852493188
+  fee40_slip40: -129.26807700168655
+c141_build_script_sha256: 5b32c43d9656bbc1d53759d138b70fc2478a7f0320dc1009f134839c03bddcc9
+c141_core_script_sha256: d76efbdd5ce155fd208b084f4fcd1e5ace066abd220796156ce5ac9c16e6d712
+c141_preflight_script_sha256: fb65720403cbf1bb8f947702a78ae588f654f559e1c10263e6991eff9102ab77
+c141_selftest_script_sha256: 2bcf42770b3a16f167a125cf5d71abda0502e110c961189cb4f31dff61abe69a
+c141_runner_script_sha256: 529c971f2f3854bd95e5a79225beaeeaf5298ec0c361d503cc7146b41464c4bf
+c141_py_compile: OK
+c141_preflight_ready: true
+c141_selftest: 102/102 PASSED
+c141_metrics_sha256: 78c95a8a80e494adad5cacf2e18ff95a1c6a15184321b4fc211b9749740c0e30
+c141_artifact_sha256: ac1e991375b31c7478c3740a6b7cd729b130180369d703f2643938683c65f9e8
+c141_report_sha256:
+  oos_sweep: 881bffef6bb1447f6bf0ebaa83d52e9148684794eb5b76d5a8be189ea1e7a75a
+  summary: f254c37709cc8dfea669531134e9b17014b15ed2392158ea3f72332fe24e78c5
+  verdict: f0022d8168387bc5b7c4e6a2d9d449c3faf908a9c81698d683d533f5e4eeae0b
+  binding_constraint: 6c56e8f70baeb0ee397859c82aa67c98a455ae27cd728dffdc11ef3f3b7a26d5
+  tradable_edge_registry: c04576b6e98d6a1e5a30989d6069234eccb2bb723902740b6c07d5517437b999
+c141_meta_sha256: d5767714f31a6c844dd49edb0670f237a3ff177d80865e3a06cdb44335faff81
+c141_provenance_sha256: 7ab800994054d87960e1b32238b960f17c7b22afb0a24de9cd35980b1942d112
+c141_manifest_sha256: e8822cf4700acdc8586548e14a6044c7c8c3d496b64f8f7d470b0fdb953da7d7
+c141_shard_sha256:
+- 13ea5c0edb10beea62046aa191f138cba79c754e13a0ae07b491837936ae147a
+- a9f0ee8786e6733bd2c562a26533a26ac8cd0a38f4ad1e05e7b72472befc9564
+- 97c658d3f312e516c66ea648b40b64b1285e9e723a9cf8e7dc215b9d3606c9cb
+- 5a8aa196d94b2d597f751b3cf4b92496e08e2f278233ec64292d39cd3f195909
+- addc204f9252b4b4ecb5f4be50d23e92e82b044750ac2264efe0837560f6623a
+- 810394433a6c9a7ff6d43268a34bd46ec62d9934803c07e28c9d4c7f089d742d
+- 557e4807baf21bb8b389f680790dc37021b4b8e0949f4cec00a73b602e31756d
+- 5492c708ad65044d10fb6d5f55a8aa8ed53f2a50e9fc8276cf26622e04d579bc
+- 4d3cacd649ed6ff0e354167bc7c0d00cc98449b948b53d4c43292b31b37a00d5
+- ccc2c52543e5aee45b3bfa8df70d9f66f049880b2a5c5b5be170fc5cb98b8315
+c141_shard_bytes:
+- 31152852
+- 32161548
+- 32152905
+- 32765162
+- 31824117
+- 31137953
+- 32787725
+- 31787180
+- 32306995
+- 31441163
+c141_panel_total_bytes: 319517600
+c141_panel_max_shard_bytes: 32787725
+c141_panel_n_bars: 315648
+c141_panel_n_symbols: 10
+c141_real_data_only: true
+c141_fabricated_data: false
+c141_executed_fills: false
+c141_finished_at_utc: '2026-12-28T10:33:08Z'
+c141_verified_at_utc: '2026-12-28T10:33:08Z'
+c141_next_campaign: C142
+c141_session_update: 'C141 price_only_close_only_cross_sectional_close_price_two_epoch_trend_shift_mean_reversion
+
+  FULL literal 2592-config costed OOS sweep DONE 2026-12-28T10:33:08Z ts 20261228T103308Z
+
+  on real 10x315648 campaign70 perp_close/log_price
+
+  COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (0bps -0.0585 but 5bps+ more negative -> all_cost_slices_positive=false), 0/0/0 Holm+BH/both, multiple_testing binding
+
+  dominant trend_shift_L_dev L960 H4 fee4bps slip0 maker_blend sharpe 0.2682 pnl 8.4833 5/8 windows
+
+  any_exposure=true beats_bh_rule=false stability/mde/attribution false
+
+  metrics SHA 78c95a8a80e494adad5cacf2e18ff95a1c6a15184321b4fc211b9749740c0e30;
+  artifact SHA ac1e991375b31c7478c3740a6b7cd729b130180369d703f2643938683c65f9e8
+
+  panel total 319,517,600 bytes max shard 32,787,725; preflight ready:true;
+  selftest 102/102 PASSED; py_compile OK; real_data_only=true fabricated_data=false
+
+  C141 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C141. Next mandatory: C142.'
