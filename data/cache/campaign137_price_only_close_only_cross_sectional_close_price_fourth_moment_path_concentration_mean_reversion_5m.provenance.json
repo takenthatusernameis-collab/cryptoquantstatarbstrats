@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "20261228T054137Z",
+  "generated_at_utc": "20261228T061002Z",
   "campaign": 137,
   "part": "provenance",
   "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
-  "note": "C136 features are a read-only derivation of real C70 panel perp_close/log_price (log_price=log(perp_close); log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION arrays per asset (4 measures x 6 lookbacks) using only perp_close (price-only, volume-free), no network, no fabrication, no resampling.  For each asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of that asset's log close p=log(close) yields fourth_recency_quarter_L (share of |d| in most recent L/4 differences of total |d| over the window), fourth_recency_third_L (most recent L/3), fourth_recency_half_L (most recent L/2), and fourth_max_quarter_L (max share across the 4 quarters of the window); NaN for t<L-1.  Family: price_only_close_only_cross_sectional_close_price_fourth_moment_path_concentration_mean_reversion (cross-sectional z, D=top-bottom tercile spread, ac_z=trailing z, fade/flip); no CUSUM/statistic-change statistic, no session boundary, no beta, no residual, no volume.",
+  "note": "C137 features are a read-only derivation of real C70 panel perp_close/log_price (log_price=log(perp_close); log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION arrays per asset (4 measures x 6 lookbacks) using only perp_close (price-only, volume-free), no network, no fabrication, no resampling.  For each asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of that asset's log close p=log(close) yields fourth_recency_quarter_L (share of |d| in most recent L/4 differences of total |d| over the window), fourth_recency_third_L (most recent L/3), fourth_recency_half_L (most recent L/2), and fourth_max_quarter_L (max share across the 4 quarters of the window); NaN for t<L-1.  Family: price_only_close_only_cross_sectional_close_price_fourth_moment_path_concentration_mean_reversion (cross-sectional z, D=top-bottom tercile spread, ac_z=trailing z, fade/flip); no CUSUM/statistic-change statistic, no session boundary, no beta, no residual, no volume.",
   "interval": "5m",
   "bar_ms": 300000,
   "window_start_month": "2023-01",
@@ -169,6 +169,6 @@
   "fabricated_data": false,
   "executed_fills": false,
   "manifest_sha256": "6a9bb24c1e8478b13e196a7d44b24fdd899d5f743bba8c336ec9bc39abcd8b19",
-  "meta_sha256": "528e427b838e58f6209c13bed3480a178adcd2ec844cff010447ad437268a0cd",
-  "provenance_sha256": "e4be80a06853097876e536441f8c152f476c4673b54a383505c9e787cc06d88d"
+  "meta_sha256": "5d0c363af7895be11bf91fdc4fa773e1c9eb936cecce00d0241fef6a51650804",
+  "provenance_sha256": "124fe662b97f693b1d8808d9bb34991ae4dc34cba4e78aeeba08694de0143277"
 }

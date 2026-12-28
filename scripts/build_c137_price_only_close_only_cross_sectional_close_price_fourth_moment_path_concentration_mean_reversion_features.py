@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
-Build the derived C136 feature cache: per-asset float32 .npz shards holding the
+Build the derived C137 feature cache: per-asset float32 .npz shards holding the
 24 causal close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION mean
 reversion trailing-panel arrays (4 measures x 6 outer lookbacks) derived ONLY
 from the real C70 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
-C136 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
+C137 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
 with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's
 first differences are d_i[j] for j in [t-L+2,t]; four close-only close-price
 PATH-RECENCY / VARIATION-CONCENTRATION measures, all scale-free shares of total
 fourth first-difference variation in the window; no range normalization, no
 levels, no moments, no autocorrelation):
-  fourth_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
-  fourth_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
-  fourth_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
-  fourth_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]|)
-                             / (sum_{j=t-L+2..t}|d[j]|+eps)
+  fourth_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
+  fourth_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
+  fourth_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
+  fourth_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]| ** 4)
+                             / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
 NaN for t<L-1; finite for t>=L-1; zero-total-variation window -> 0.0 for all
 four; no interior/gap NaN.
 Four measures: fourth_recency_quarter, fourth_recency_third, fourth_recency_half,
@@ -32,7 +32,7 @@ C125 (close-price LEVEL rank autocorrelation), C124 (close-price LEVEL
 autocorrelation), C123 (close-price quantile-ratio extremity), C121
 (close-log-price DRIFT T-STATISTIC), C120 (trailing peak-drawdown), and all
 prior/legacy lineages INCLUDING legacy_c131 drawdown-from-peak (spot OHLCV WF
-720/168/168, campaign290 10x26208 -- C136 uses the price-only close-only
+720/168/168, campaign290 10x26208 -- C137 uses the price-only close-only
 campaign70 10x315648 perp_close/log_price panel and a different close-price
 PATH-RECENCY / VARIATION-CONCENTRATION statistic). No OHLC/open/high/low/
 volume/funding input; price-only close-only from perp_close.
@@ -218,7 +218,7 @@ def build_panel(force: bool = False) -> dict:
         return {
             "built": False,
             "verified": True,
-            "note": "C136 panel already present and faithful (SHA/size/content OK); left untouched.",
+            "note": "C137 panel already present and faithful (SHA/size/content OK); left untouched.",
             "campaign": 137,
             "part": "panel_build",
             "symbols": symbols,
@@ -253,7 +253,7 @@ def build_panel(force: bool = False) -> dict:
     lr[:, 0] = 0.0
     lr[:, 1:] = np.log(closes[:, 1:]) - np.log(closes[:, :-1])
     if not np.isfinite(lr).all():
-        raise SystemExit("FATAL: C136 aligned log_return non-finite")
+        raise SystemExit("FATAL: C137 aligned log_return non-finite")
     lr32 = lr.astype(np.float32)
 
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
@@ -265,7 +265,7 @@ def build_panel(force: bool = False) -> dict:
             s_bar[:, :int(warmup)] = np.nan
             for i, sym in enumerate(symbols):
                 feat_store[sym][f"{m}_L{L}"] = s_bar[i].astype(np.float32)
-        print(f"[C136] computed {len(MEASURES)} close-price path-recency / "
+        print(f"[C137] computed {len(MEASURES)} close-price path-recency / "
               f"variation-concentration measure panels x L={L}", flush=True)
 
     DST_DIR.mkdir(parents=True, exist_ok=True)
@@ -290,7 +290,7 @@ def build_panel(force: bool = False) -> dict:
         lr_s[1:] = np.log(pc[1:]) - np.log(pc[:-1])
         lr_out = lr32[i]
         if not np.array_equal(lr_out, lr_s.astype(np.float32)):
-            raise SystemExit(f"FATAL: C136 aligned log_return mismatch for {s}")
+            raise SystemExit(f"FATAL: C137 aligned log_return mismatch for {s}")
         out = {
             "index_ms": idx.astype(np.int64),
             "perp_close": pc.astype(np.float32),
@@ -328,10 +328,10 @@ def build_panel(force: bool = False) -> dict:
                              "/ fourth_recency_third / fourth_recency_half / "
                              "fourth_max_quarter) of p=log(close)",
         }
-        print(f"[C136] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
+        print(f"[C137] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
     if max_shard >= PUSH_LIMIT_BYTES or total >= CACHE_BUDGET_BYTES:
-        raise SystemExit(f"FATAL: C136 cache budget exceeded (max {max_shard} / "
+        raise SystemExit(f"FATAL: C137 cache budget exceeded (max {max_shard} / "
                          f"total {total} bytes)")
 
     manifest = {s: shard_sha256[s] for s in sorted(shard_sha256)}
@@ -457,7 +457,7 @@ def build_panel(force: bool = False) -> dict:
         "campaign": 137,
         "part": "provenance",
         "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
-        "note": "C136 features are a read-only derivation of real C70 panel "
+        "note": "C137 features are a read-only derivation of real C70 panel "
                 "perp_close/log_price (log_price=log(perp_close); "
                 "log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal "
                 "close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION "

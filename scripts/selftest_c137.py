@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-C136 selftest: pre-registered grid arithmetic, causal price-only close-only
+C137 selftest: pre-registered grid arithmetic, causal price-only close-only
 close-price path-recency / variation-concentration measure correctness, placebo
 properties, and runner config/distinctness.
 
-C136 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
+C137 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
 log close prices p_i=log(close_i) yields four path-recency / variation-
 concentration measures, all scale-free shares of total fourth first-difference
 variation d_i[j]=p_i[j]-p_i[j-1] in the window:
-  fourth_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| / (sum_{j=t-L+2..t}|d[j]|+eps)
-  fourth_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| / (same+eps)
-  fourth_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| / (same+eps)
-  fourth_max_quarter_L       = max over 4 quarters of (sum |d| in quarter)/(same+eps)
+  fourth_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
+  fourth_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| ** 4 / (same+eps)
+  fourth_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| ** 4 / (same+eps)
+  fourth_max_quarter_L       = max over 4 quarters of (sum |d| ** 4 in quarter)/(same+eps)
 NaN t<L-1, finite t>=L-1, zero-total-variation window -> 0.0 for all four.
 Price-only close-only from perp_close; no OHLC, no volume, no beta/residual/
 session.  real_data_only=true.
@@ -108,11 +108,11 @@ def main() -> int:
     check("runner measures == core measures", list(runner.MEASURES) == list(core.MEASURES))
     check("runner feature keys == 24",
           len(runner._FEATURE_KEYS) == 24, str(len(runner._FEATURE_KEYS)))
-    check("runner campaign 136 in artifact block",
+    check("runner campaign 137 in artifact block",
           '"campaign": 137' in RUNNER.read_text())
-    check("build campaign 136 in payload",
+    check("build campaign 137 in payload",
           '"campaign": 137' in BUILD.read_text())
-    check("preflight campaign 136",
+    check("preflight campaign 137",
           '"campaign": 137' in PREFLIGHT.read_text())
     check("MEASURES are path-recency / variation-concentration",
           tuple(core.MEASURES) == ("fourth_recency_quarter", "fourth_recency_third",
@@ -215,7 +215,7 @@ def main() -> int:
     panel = ROOT / "data" / "cache" / runner.DST
     meta_p = ROOT / "data" / "cache" / f"{runner.DST}.meta.json"
     meta = json.loads(meta_p.read_text())
-    check("panel meta campaign 136", int(meta.get("campaign") or 0) == 136)
+    check("panel meta campaign 137", int(meta.get("campaign") or 0) == 137)
     check("panel real_data_only / fabricated_data",
           meta.get("real_data_only") is True and meta.get("fabricated_data") is False)
     check("panel 10 symbols x 315648",
@@ -244,13 +244,13 @@ def main() -> int:
                 check(f"{sym}:{m}_L{L} matches recompute",
                       np.allclose(arr[fin], ref[m][0][fin], atol=2e-5))
 
-    print(f"\nC136 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+    print(f"\nC137 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
-        print("C136 selftest FAILED")
+        print("C137 selftest FAILED")
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C136 selftest PASSED")
+    print("C137 selftest PASSED")
     return 0
 
 

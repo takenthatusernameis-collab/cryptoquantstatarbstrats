@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
 """
-C136 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY /
+C137 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY /
 VARIATION-CONCENTRATION MEAN REVERSION.
 
-GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C136 and
-not any legacy lineage).  C136 is GENUINELY DISTINCT from:
+GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C137 and
+not any legacy lineage).  C137 is GENUINELY DISTINCT from:
   C135 (share of trailing |d|^3 third-moment absolute variation concentrated
-        in a recent sub-window -- C136 uses |d|^2 squared magnitude, a distinct
-        second-moment statistic that weights outliers less),
+        in a recent sub-window -- C135 uses |d|^3 third-moment absolute
+        variation, a distinct third-moment statistic),
   C134 (share of trailing |d| first-moment absolute variation concentrated in
-        a recent sub-window -- C136 uses |d|^2 squared magnitude, a distinct
-        second-moment statistic),
+        a recent sub-window -- C134 uses |d| first-moment absolute variation,
+        a distinct first-moment statistic),
   C133 (close-price window-LEVEL DISTRIBUTION SHAPE: moment skew / excess
         kurtosis / Bowley quartile skewness / tail ratio of the LINEAR close
-        level -- C136 measures SHARE of trailing squared log-return variation
+        level -- C137 measures SHARE of trailing fourth-power log-return variation
         concentrated in the most recent sub-window, not window distribution
         shape of the level),
   C132 (close-to-close RETURN normalized by trailing close-price RANGE --
-        range-normalized return extremity; C136 uses scale-free shares of
-        squared first-difference variation, no range normalization, no single
+        range-normalized return extremity; C137 uses scale-free shares of
+        fourth-power first-difference variation, no range normalization, no single
         return),
   C131 (close-price WINDOW-LEVEL point structure: pct pos / rec high / time
-        above mean / range position -- C136 uses path variation concentration,
+        above mean / range position -- C137 uses path variation concentration,
         not point-in-window position),
-  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C136 uses shares of squared
+  C122 (close-LOG-price LEVEL iqr/cv/skew/kurt -- C137 uses shares of fourth
         log-return variation, not log-price level moments),
   C130 (close-price RETURN SIGN-STREAK mean reversion), C128 (return RANK
   autocorrelation), C129 (cross-asset Pearson correlation of returns),
@@ -34,7 +34,7 @@ not any legacy lineage).  C136 is GENUINELY DISTINCT from:
   peak-drawdown / drawdown-from-peak), C119/C118/C117/C116/C115/C114/C113/
   C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, entropy C51-C59/C90-C94,
   fractal/Hurst/DFA C59-C69, and all legacy lineages INCLUDING legacy_c131
-  drawdown-from-peak (spot OHLCV WF 720/168/168, campaign290 10x26208 -- C136
+  drawdown-from-peak (spot OHLCV WF 720/168/168, campaign290 10x26208 -- C137
   uses the price-only close-only campaign70 10x315648 perp_close/log_price
   panel and a completely different close-price PATH-RECENCY / VARIATION-
   CONCENTRATION statistic). Price-only close-only from perp_close (no OHLC, no
@@ -50,8 +50,8 @@ levels, no moments, no autocorrelation):
   fourth_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
   fourth_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
   fourth_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  fourth_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]|)
-                             / (sum_{j=t-L+2..t}|d[j]|+eps)
+  fourth_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]| ** 4)
+                             / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
 
 where L is divisible by 12 (all lookbacks {60,120,240,480,960,1920} are),
 quarter/third/half sub-windows are the most recent contiguous blocks of the
@@ -463,9 +463,9 @@ def compute_fourth_moment_path_concentration_measures(p: np.ndarray, L: int) -> 
     d[0]=0.  For each asset i and bar t>=L-1 the causal trailing window of
     prices [t-L+1,t] has first differences d[t-L+2..t] (L-1 differences) and
     four scale-free shares of total fourth first-difference variation:
-      fourth_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| / (total+eps)
-      fourth_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| / (total+eps)
-      fourth_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| / (total+eps)
+      fourth_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| ** 4 / (total+eps)
+      fourth_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| ** 4 / (total+eps)
+      fourth_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| ** 4 / (total+eps)
       fourth_max_quarter_L       = max over 4 quarters of (sum |d| ** 4 in quarter)/(total+eps)
     total = sum_{j=t-L+2..t}|d[j]| ** 4; eps=1e-12.
     NaN for t<L-1; finite for t>=L-1; zero-total-variation window -> 0.0 for
