@@ -40,10 +40,10 @@ focus: crypto quant stat-arb strategies, fail-closed, real-data-only costed OOS 
 reachable_real_data_cross_sectional_stat_arb_space_scope: USDT-M/spot/options C281B-C304
   formal negatives; COIN-M inverse futures C306-C309 exhausted, reachable_real_data_cross_sectional_stat_arb_space_scope
   CLOSED; C305 closure remains CLOSED regardless of later campaign counter
-latest_campaign_done: C132
-next_campaign: C133
+latest_campaign_done: C133
+next_campaign: C134
 oos_edge_proven: false
-active_campaign: C133
+active_campaign: C134
 c121_status: COMPLETE_FORMAL_NEGATIVE
 c121_verdict: RETRACTED
 c121_edge_proven: false
@@ -20780,14 +20780,55 @@ c132_pre_spec: 'NEW price-only close-only cross-sectional family: per asset i an
 c132_fail_closed_rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices
   OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
   COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
-c133_status: NOT_BUILT_PRE_SPECIFIED_PENDING_BUILD (C133 is the next mandatory
-  campaign; full literal 2592-config costed OOS sweep NOT yet run; do NOT record
-  any C133 result until the build + full sweep complete)
+c133_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED (FULL literal 2592-config costed OOS sweep DONE 2026-12-28T00:22:17Z ts 20261228T002217Z, edge_proven=false, binding=cost_slices (all 5 slices negative 0bps -0.25828948900156334, 5bps -6.33921048699243, 10bps -12.420131484983298, 20bps -24.581973480965036, 40bps -48.9056574729285), 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_level_excess_kurt_dev L240 H12 fee4bps slip0 maker_blend sharpe -0.29132095828347054 pnl -5.860785058930739 3/8 windows; panel 10x315648 real_data_only=true fabricated_data=false, total 271,389,684 bytes, max shard 28,989,437; preflight ready:true; selftest 94/94 PASSED; metrics SHA fe48ff5b62caa1130f393e2c0329df9ac7b5be0e50813d7129a8665b5b85dea8; artifact SHA 54b4de8774eb6fbdb317cfa9cbee8f6b73f1b24d1a22afef6de5af5dd2223ba1; 5 report SHAs and tool/panel SHAs in research_state/state.yaml (c133_* block)). C133 is FROZEN do NOT re-run. Next mandatory C134 NEW campaign pre-specified below.
 c133_pre_spec: 'NEW price-only close-only cross-sectional family: price_only_close_only_cross_sectional_close_price_window_distribution_shape_mean_reversion. Per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of LINEAR close prices c (not log) yields four window-LEVEL distribution-shape measures: close_level_skew_L (adjusted Fisher-Pearson skewness), close_level_excess_kurt_L (excess kurtosis), close_level_bowley_skew_L = ((q75+q25)-2*median)/(q75-q25) (quartile/Bowley skewness), and close_level_tail_ratio_L = (max-min)/max(abs(median-min), abs(max-median)) (tail ratio; 0.5 if degenerate). NaN for t<L-1; finite for t>=L-1; degenerate zero-range window -> 0.5 for tail_ratio and 0.0 for the others with the standard degenerate handling. Four measures: close_level_skew, close_level_excess_kurt, close_level_bowley_skew, close_level_tail_ratio. Higher measure => window distribution shape more extreme/asymmetric => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral). Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat. Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat. Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise. Eight DEV signals = 4 measures x {real, iid-permuted-placebo}; placebo = per-asset iid permutation of finite c (seed 20261757, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend structure; recompute all four measures from the permuted price path. Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Pre-registered grid (exactly 2592 configs): 4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592. WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261757. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Distinctness (C133 is NOT): NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price window-LEVEL point structure: pct pos / rec high / time above mean / range position), NOT C122 (close-LOG-price LEVEL iqr/cv/skew/kurt), NOT C130 (return SIGN-STREAK), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (quantile-ratio extremity), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak, WF 720/168/168, campaign290 10x26208, frozen legacy), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C133 statistic = LINEAR close-price window-LEVEL DISTRIBUTION SHAPE (moment skewness / excess kurtosis / Bowley quartile skewness / tail ratio), distinct from C132 range-normalized RETURN extremity, C131 window-LEVEL point structure, and C122 LOG-price LEVEL moments. If a reviewer judges C133 not genuinely distinct, STOP and re-pre-specify before running any config.'
 c133_fail_closed_rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices
   OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
   COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
-c133_next_action: C133 PRE-SPECIFIED ONLY (not built/run). Next mandatory session MUST
-  build the derived 10x315648 panel + 5-file toolset, run preflight/selftest/py_compile,
-  then run the FULL literal 2592-config costed OOS sweep; record SHAs and set
-  latest_campaign_done:C133 next_campaign:C134 active_campaign:C134 only after completion.
+c133_session_update: C133 COMPLETE_FORMAL_NEGATIVE/RETRACTED (FULL literal 2592-config
+  costed OOS sweep DONE 2026-12-28T00:22:17Z ts 20261228T002217Z, edge_proven=false,
+  binding=cost_slices all 5 slices negative, 0/0/0 Holm+BH/both, multiple_testing
+  binding; dominant close_level_excess_kurt_dev L240 H12 fee4bps slip0 maker_blend
+  sharpe -0.29132095828347054 pnl -5.860785058930739 3/8 windows). Five-file
+  toolset BUILT and py_compile OK
+  scripts/build_c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_mean_reversion_features.py,
+  scripts/c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_mean_reversion_core.py,
+  scripts/preflight_c133.py, scripts/selftest_c133.py,
+  scripts/run_c133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_mean_reversion_xsec_oos.py.
+  Derived panel BUILT data/cache/campaign133_price_only_close_only_cross_sectional_close_price_window_distribution_shape_mean_reversion_5m/
+  (10 shards x 315648, float32; total 271,389,684 bytes, max shard 28,989,437;
+  real_data_only=true fabricated_data=false).
+  preflight_c133.py ready:true blocked_reasons=[]; selftest_c133.py 94/94 PASSED;
+  FULL literal 2592-config costed OOS sweep DONE (NO smoke/--max-bars/--no-write/single-config).
+  metrics SHA fe48ff5b62caa1130f393e2c0329df9ac7b5be0e50813d7129a8665b5b85dea8;
+  artifact SHA 54b4de8774eb6fbdb317cfa9cbee8f6b73f1b24d1a22afef6de5af5dd2223ba1;
+  5 report SHAs 114845cc64f565a46426f2fd14ba02fd6b64a01a9468d720e7adb9f4b4f23b16
+  (binding_constraint), e4ff248e8dd2bca43cee062e067eed7cdddc087f5e9d5463e930bd79bcac14a3
+  (oos_sweep), 1f52a21b7b3a580a19a1c0fbf1fef1fe28dcbae4787c09aa555e2318d59dfea9
+  (summary), 39cfa9591e9bdf53d943b7f3cb655c4496c72ce3f9e79516c46e9598a41f3211
+  (tradable_edge_registry), 16d974468c443ffb09e6e67f6cc4c0a687e9f2d46b9c855345db7f419dc9ed0e
+  (verdict). Tool SHAs build edbebd6da19107347a2262fe3ac3a87738efd66f23150087e6624825dfeeb5a9;
+  core 1582bbcec5027a3e7b49e62e1753f91f89e89a665cea373a6a1e3c0472c2af04; preflight
+  a88d0bddea1ae87cabd0e7484acfd618cf20d9da5ddb221d24763587809e4f17; selftest
+  c6a1b3f90b073038936c34d677ce1bbb58de847a4e0bc83872fe8a51aba676c1; runner
+  daecdd207f69cdbbc7a966cc9e9bb362c58c95bde9295aa63a495b8674e3bc78. Panel meta
+  SHA 1d3e51b4e56f65d47d273d50ba9972871d3e6e006a1ecf40c5e772fc135bec6f;
+  provenance SHA 3d9605c8b72079833be84eeb955e0d4dc084b1b0282c7cebe8bcdbb504307812;
+  manifest SHA 27032714a6eebce23e6f29cdd1273ef7d7ead58fbb0574075fdf0e1ec98e119e.
+  C133 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C133.
+  Next mandatory - C134.
+c133_next_action: C133 COMPLETE_FORMAL_NEGATIVE/RETRACTED (FULL literal 2592-config
+  costed OOS sweep DONE 2026-12-28T00:22:17Z, ts 20261228T002217Z, edge_proven=false,
+  binding=cost_slices, 0/0/0 Holm+BH/both). C134 is the next mandatory campaign;
+  C134 MUST be pre-specified (fixed, not tunable) BEFORE any build or OOS result,
+  then built and run with the full literal 2592-config costed OOS sweep; no smoke/
+  --max-bars/--no-write/single-config substitutes.
+c133_finished_at_utc: '2026-12-28T00:22:17Z'
+c133_verified_at_utc: '2026-12-28T00:25:00Z'
+c133_metrics_sha256: fe48ff5b62caa1130f393e2c0329df9ac7b5be0e50813d7129a8665b5b85dea8
+c133_artifact_sha256: 54b4de8774eb6fbdb317cfa9cbee8f6b73f1b24d1a22afef6de5af5dd2223ba1
+c133_panel_total_bytes: 271389684
+c133_panel_max_shard_bytes: 28989437
+c133_preflight_result: ready:true blocked_reasons=[]
+c133_selftest_result: 94/94 PASSED
+c133_toolset_py_compile: true
