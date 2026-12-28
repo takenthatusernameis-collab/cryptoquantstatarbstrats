@@ -478,27 +478,7 @@ def cumulative_beats_bh(net_bar: np.ndarray, bh: np.ndarray,
 # ------------------------------------------ close-price window drawdown/drawup extent path concentration
 def compute_window_drawup_drawdown_measures(p: np.ndarray, L: int) -> dict:
     """Per-asset causal trailing-window CLOSE-PRICE WINDOW DRAWDOWN / DRAWUP
-    EXTENT measures.
-
-    p: (n_assets, n_bars) log close p=log(close[t]).  For each asset i and bar
-    t>=L-1 the causal trailing window of prices [t-L+1,t] yields four scale-free
-    extent ratios of the internal running peak-to-current and trough-to-current
-    excursion, normalized by the window range:
-      close_window_max_drawdown_L = max_{j in window} (running_max[j]-p[j])
-                                   / (range_L+eps)
-      close_window_max_drawup_L   = max_{j in window} (p[j]-running_min[j])
-                                   / (range_L+eps)
-      close_window_avg_drawdown_L = mean_{j in window} (running_max[j]-p[j])
-                                   / (range_L+eps)
-      close_window_avg_drawup_L   = mean_{j in window} (p[j]-running_min[j])
-                                   / (range_L+eps)
-    where running_max/min are the causal running extremes over the window and
-    range_L = max(p over window)-min(p over window).  eps=1e-12; a zero-range /
-    constant window yields 0.0 for all four (no interior/gap NaN; NaN for
-    t<L-1 as the window needs L prices; finite for t>=L-1).  Each extent ratio
-    lies in [0,1] because drawdown[j],drawup[j] <= range_L.  Price-only
-    close-only (no OHLC, no volume, no beta/residual/session).  Uses log(close),
-    not the LINEAR close.
+    EXTENT measures (correct: running peak/trough within each window).
     """
     p = np.asarray(p, dtype=np.float64)
     if p.ndim != 2:
@@ -510,26 +490,35 @@ def compute_window_drawup_drawdown_measures(p: np.ndarray, L: int) -> dict:
     out = {m: np.full_like(p, np.nan) for m in MEASURES}
     if n_bars < L:
         return out
-    roll = pd.DataFrame(p).rolling(window=L, min_periods=L)
-    rmax = roll.max().to_numpy(dtype=np.float64)
-    rmin = roll.min().to_numpy(dtype=np.float64)
-    dd = rmax - p
-    du = p - rmin
-    rng = rmax - rmin
-    max_dd = pd.DataFrame(dd).rolling(window=L, min_periods=L).max().to_numpy(dtype=np.float64)
-    max_du = pd.DataFrame(du).rolling(window=L, min_periods=L).max().to_numpy(dtype=np.float64)
-    avg_dd = pd.DataFrame(dd).rolling(window=L, min_periods=L).mean().to_numpy(dtype=np.float64)
-    avg_du = pd.DataFrame(du).rolling(window=L, min_periods=L).mean().to_numpy(dtype=np.float64)
-    denom = rng + XS_EPS
-    zero = rng <= 0.0
-    ts = np.arange(L - 1, n_bars)
-    vals = {
-        "close_window_max_drawdown": max_dd,
-        "close_window_max_drawup": max_du,
-        "close_window_avg_drawdown": avg_dd,
-        "close_window_avg_drawup": avg_du,
-    }
-    with np.errstate(divide="ignore", invalid="ignore"):
-        for m, arr in vals.items():
-            out[m][:, ts] = np.where(zero[:, ts], 0.0, arr[:, ts] / denom[:, ts])
+    chunk = 256
+    for s in range(L - 1, n_bars, chunk):
+        e = min(s + chunk, n_bars)
+        # windows shape (C, L, n_assets) -> transpose to (C, n_assets, L)
+        idxs = np.arange(s, e)
+        # build window matrix (C, L) per asset, vectorized over assets
+        # w[c, j, a] = p[a, idxs[c]-L+1+j]
+        base = idxs - L + 1  # (C,)
+        offsets = np.arange(L)  # (L,)
+        win_idx = base[:, None] + offsets[None, :]  # (C, L)
+        # p shape (A, N); gather -> (A, C, L)
+        w = p[:, win_idx]  # (A, C, L)
+        w = np.transpose(w, (1, 0, 2))  # (C, A, L)
+        rmax = np.maximum.accumulate(w, axis=2)  # running max within window
+        rmin = np.minimum.accumulate(w, axis=2)
+        dd = rmax - w
+        du = w - rmin
+        rng = w.max(axis=2) - w.min(axis=2)  # (C, A)
+        max_dd = dd.max(axis=2)
+        max_du = du.max(axis=2)
+        avg_dd = dd.mean(axis=2)
+        avg_du = du.mean(axis=2)
+        denom = rng + XS_EPS
+        zero = rng <= 0.0
+        # assign
+        for ci, t in enumerate(range(s, e)):
+            for m, arr in (("close_window_max_drawdown", max_dd),
+                           ("close_window_max_drawup", max_du),
+                           ("close_window_avg_drawdown", avg_dd),
+                           ("close_window_avg_drawup", avg_du)):
+                out[m][:, t] = np.where(zero[ci], 0.0, arr[ci] / denom[ci])
     return out

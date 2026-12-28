@@ -288,7 +288,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 145:
+    if int(meta.get("campaign") or 0) != 146:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -454,8 +454,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # provenance checks
     prov = json.loads(DST_PROV.read_text())
-    if int(prov.get("campaign") or 0) != 145:
-        _fail("provenance campaign != 145")
+    if int(prov.get("campaign") or 0) != 146:
+        _fail("provenance campaign != 146")
     if core.sha256_file(DST_META) != prov.get("meta_sha256"):
         _fail("provenance meta_sha256 mismatch")
     prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}
