@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """
-Build the derived C137 feature cache: per-asset float32 .npz shards holding the
-24 causal close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION mean
-reversion trailing-panel arrays (4 measures x 6 outer lookbacks) derived ONLY
-from the real C70 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
+Build the derived C138 feature cache: per-asset float32 .npz shards holding the
+24 causal close-only close-price PATH-EFFICIENCY mean reversion trailing-panel
+arrays (4 measures x 6 outer lookbacks) derived ONLY from the real C70
+data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
-C137 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
+C138 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
 with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's
 first differences are d_i[j] for j in [t-L+2,t]; four close-only close-price
-PATH-RECENCY / VARIATION-CONCENTRATION measures, all scale-free shares of total
-fourth first-difference variation in the window; no range normalization, no
-levels, no moments, no autocorrelation):
-  path_efficiency_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  path_efficiency_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  path_efficiency_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  path_efficiency_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]| ** 4)
-                             / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
+PATH-EFFICIENCY measures, all scale-free net-displacement-over-gross-path
+ratios in the window; no range normalization, no levels, no moments, no
+autocorrelation):
+  path_efficiency_L                   = |p[t]-p[t-L+1]| / (sum_{j=t-L+2..t}|d_i[j]| + eps)
+  path_efficiency_recency_quarter_L   = |p[t]-p[t-L/4+1]| / (sum_{j=t-L/4+2..t}|d_i[j]| + eps)
+  path_efficiency_recency_half_L      = |p[t]-p[t-L/2+1]| / (sum_{j=t-L/2+2..t}|d_i[j]| + eps)
+  path_efficiency_max_quarter_L       = max_{q=1..4} |sum_{j in quarter q} d_i[j]|
+                             / (sum_{j in quarter q}|d_i[j]| + eps)
 NaN for t<L-1; finite for t>=L-1; zero-total-variation window -> 0.0 for all
 four; no interior/gap NaN.
-Four measures: path_efficiency_recency_quarter, path_efficiency_recency_third, path_efficiency_recency_half,
-path_efficiency_max_quarter.
+Four measures: path_efficiency_L, path_efficiency_recency_quarter,
+path_efficiency_recency_half, path_efficiency_max_quarter.
 GENUINELY DISTINCT from C133 (close-price window-LEVEL DISTRIBUTION SHAPE of the
 LINEAR close level), C132 (close-to-close RETURN normalized by trailing
 close-price RANGE -- range-normalized return extremity), C131 (close-price
@@ -218,7 +218,7 @@ def build_panel(force: bool = False) -> dict:
         return {
             "built": False,
             "verified": True,
-            "note": "C137 panel already present and faithful (SHA/size/content OK); left untouched.",
+            "note": "C138 panel already present and faithful (SHA/size/content OK); left untouched.",
             "campaign": 138,
             "part": "panel_build",
             "symbols": symbols,
@@ -253,7 +253,7 @@ def build_panel(force: bool = False) -> dict:
     lr[:, 0] = 0.0
     lr[:, 1:] = np.log(closes[:, 1:]) - np.log(closes[:, :-1])
     if not np.isfinite(lr).all():
-        raise SystemExit("FATAL: C137 aligned log_return non-finite")
+        raise SystemExit("FATAL: C138 aligned log_return non-finite")
     lr32 = lr.astype(np.float32)
 
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
@@ -290,7 +290,7 @@ def build_panel(force: bool = False) -> dict:
         lr_s[1:] = np.log(pc[1:]) - np.log(pc[:-1])
         lr_out = lr32[i]
         if not np.array_equal(lr_out, lr_s.astype(np.float32)):
-            raise SystemExit(f"FATAL: C137 aligned log_return mismatch for {s}")
+            raise SystemExit(f"FATAL: C138 aligned log_return mismatch for {s}")
         out = {
             "index_ms": idx.astype(np.int64),
             "perp_close": pc.astype(np.float32),
@@ -322,16 +322,16 @@ def build_panel(force: bool = False) -> dict:
                              "(0.0 for a degenerate zero-total-variation "
                              "window) for t>=L-1; no interior/gap NaN on the "
                              "gap-free panel; measures are close-price "
-                             "trailing window PATH-RECENCY / VARIATION-"
-                             "CONCENTRATION shares of total fourth "
-                             "first-difference variation (path_efficiency_recency_quarter "
-                             "/ path_efficiency_recency_third / path_efficiency_recency_half / "
-                             "path_efficiency_max_quarter) of p=log(close)",
+                             "trailing window PATH-EFFICIENCY "
+                             "net-displacement-over-gross-path ratios "
+                             "(path_efficiency_L / path_efficiency_recency_quarter / "
+                             "path_efficiency_recency_half / path_efficiency_max_quarter) "
+                             "of p=log(close)",
         }
         print(f"[C138] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
     if max_shard >= PUSH_LIMIT_BYTES or total >= CACHE_BUDGET_BYTES:
-        raise SystemExit(f"FATAL: C137 cache budget exceeded (max {max_shard} / "
+        raise SystemExit(f"FATAL: C138 cache budget exceeded (max {max_shard} / "
                          f"total {total} bytes)")
 
     manifest = {s: shard_sha256[s] for s in sorted(shard_sha256)}
@@ -371,14 +371,14 @@ def build_panel(force: bool = False) -> dict:
         "c138_params": {
             "measure": core.FAMILY,
             "universe": "per-asset causal price-only close-only close-price "
-                        "PATH-RECENCY / VARIATION-CONCENTRATION mean reversion: "
+                        "PATH-EFFICIENCY mean reversion: "
                         "p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]; for "
                         "each asset i and bar t>=L-1 the causal trailing window "
-                        "[t-L+1,t] yields path_efficiency_recency_quarter_L "
-                        "(share of |d| in most recent L/4 differences of total "
-                        "|d| over the window), path_efficiency_recency_third_L (most recent "
-                        "L/3), path_efficiency_recency_half_L (most recent L/2), and "
-                        "path_efficiency_max_quarter_L (max share across the 4 quarters of "
+                        "[t-L+1,t] yields path_efficiency_L "
+                        "(net displacement over gross path), path_efficiency_recency_quarter_L "
+                        "(net displacement over gross path of the most recent L/4 "
+                        "differences), path_efficiency_recency_half_L (most recent L/2), and "
+                        "path_efficiency_max_quarter_L (max net/gross over the 4 quarters of "
                         "the window); NaN for t<L-1, finite for t>=L-1; "
                         "per-bar cross-sectional z of each measure across the "
                         "10 assets; D=mean(top tercile measure)-mean(bottom "
@@ -420,14 +420,14 @@ def build_panel(force: bool = False) -> dict:
         "field_definition": (
             "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); "
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
-            "t=0; 24 causal close-only close-price PATH-RECENCY / VARIATION-"
-            "CONCENTRATION arrays (4 measures x 6 lookbacks) float32, NaN only for t<L-1.  "
+            "t=0; 24 causal close-only close-price PATH-EFFICIENCY "
+            "arrays (4 measures x 6 lookbacks) float32, NaN only for t<L-1.  "
             "For each asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of "
-            "that asset's log close p=log(close) yields path_efficiency_recency_quarter_L "
-            "(share of trailing fourth first-difference variation in the most "
-            "recent L/4 differences), path_efficiency_recency_third_L (most recent L/3), "
+            "that asset's log close p=log(close) yields path_efficiency_L "
+            "(net displacement over gross path), path_efficiency_recency_quarter_L "
+            "(net/gross of the most recent L/4 differences), "
             "path_efficiency_recency_half_L (most recent L/2), and path_efficiency_max_quarter_L "
-            "(max share across the 4 quarters of the window); NaN for t<L-1, "
+            "(max net/gross across the 4 quarters of the window); NaN for t<L-1, "
             "finite for t>=L-1; no interior/gap NaN on the gap-free panel.  Runner "
             "applies a per-bar cross-sectional z across the 10 assets, D=mean(top "
             "FRAC tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal "
@@ -457,18 +457,18 @@ def build_panel(force: bool = False) -> dict:
         "campaign": 138,
         "part": "provenance",
         "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
-        "note": "C137 features are a read-only derivation of real C70 panel "
+        "note": "C138 features are a read-only derivation of real C70 panel "
                 "perp_close/log_price (log_price=log(perp_close); "
                 "log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal "
-                "close-only close-price PATH-RECENCY / VARIATION-CONCENTRATION "
+                "close-only close-price PATH-EFFICIENCY "
                 "arrays per asset (4 measures x 6 lookbacks) using only perp_close "
                 "(price-only, volume-free), no network, no fabrication, no "
                 "resampling.  For each asset i and bar t>=L-1 the causal trailing "
                 "window [t-L+1,t] of that asset's log close p=log(close) yields "
-                "path_efficiency_recency_quarter_L (share of |d| in most recent L/4 "
-                "differences of total |d| over the window), path_efficiency_recency_third_L "
-                "(most recent L/3), path_efficiency_recency_half_L (most recent L/2), and "
-                "path_efficiency_max_quarter_L (max share across the 4 quarters of the "
+                "path_efficiency_L (net displacement over gross path), "
+                "path_efficiency_recency_quarter_L (net/gross of the most recent L/4 "
+                "differences), path_efficiency_recency_half_L (most recent L/2), and "
+                "path_efficiency_max_quarter_L (max net/gross across the 4 quarters of the "
                 "window); NaN for t<L-1.  Family: "
                 "price_only_close_only_cross_sectional_close_price_"
                 "path_efficiency_mean_reversion (cross-sectional z, "

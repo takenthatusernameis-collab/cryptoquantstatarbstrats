@@ -14,15 +14,15 @@ Verifies:
 - meta flags (real_data_only:true, fabricated_data:false, executed_fills:false,
   no network ingest, no resampling), interval=5m, source_campaign=70,
   source_cache=data/cache/campaign70_tailrisk_5m, 10 symbols, common grid
-  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C137 params
-  record the close-price PATH-RECENCY / VARIATION-CONCENTRATION mean reversion
-  family (path_efficiency_recency_quarter/path_efficiency_recency_third/path_efficiency_recency_half/
+  315648 bars inside 2023-01..2025-12, uniform 5m grid, and the C138 params
+  record the close-price PATH-EFFICIENCY mean reversion
+  family (path_efficiency_L/path_efficiency_recency_quarter/path_efficiency_recency_half/
   path_efficiency_max_quarter, 24 feature keys, 8 DEV signals, placebo seed 20261762,
   eps 1e-12, ZLB 2016 bars, entry_z 1.0, FRAC 1/3);
-- explicit REJECTION of stale/legacy lineages: C137 must be the close-price
+- explicit REJECTION of stale/legacy lineages: C138 must be the close-price
   PATH-RECENCY / VARIATION-CONCENTRATION mean reversion (per asset i the causal
   trailing window [t-L+1,t] of that asset's log close p=log(close[t]) yields
-  path_efficiency_recency_quarter_L / path_efficiency_recency_third_L / path_efficiency_recency_half_L /
+  path_efficiency_L / path_efficiency_recency_quarter_L / path_efficiency_recency_half_L /
   path_efficiency_max_quarter_L; cross-sectional z; D=top-bottom tercile spread; ac_z=
   trailing z; fade/flip), NOT C133 (close-price window-LEVEL DISTRIBUTION SHAPE
   of the LINEAR close level: skewness / excess kurtosis / Bowley / tail ratio),

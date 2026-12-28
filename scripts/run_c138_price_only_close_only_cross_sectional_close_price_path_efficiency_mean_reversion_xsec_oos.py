@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-C137 runner -- full literal 2592-config costed out-of-sample sweep for
-PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY / VARIATION-
-CONCENTRATION MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
+C138 runner -- full literal 2592-config costed out-of-sample sweep for
+PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-EFFICIENCY MEAN REVERSION
+on the real 10x315648 5m USDT-M perp panel.
 
-Grid: 4 measures (path_efficiency_recency_quarter/path_efficiency_recency_third/path_efficiency_recency_half/
+Grid: 4 measures (path_efficiency_L/path_efficiency_recency_quarter/path_efficiency_recency_half/
 path_efficiency_max_quarter) x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x
 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,
 0.0002} x 2 cost variants {taker,maker_blend} = 2592.
@@ -19,14 +19,15 @@ Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
 slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
 COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
 
-C137 mechanic (p=log(close[t]); per asset i and bar t>=L-1 the causal
-trailing window [t-L+1,t] of that asset's log close yields path_efficiency_recency_quarter_L
-(share of |d| in most recent L/4 first-differences of total |d| over the
-window), path_efficiency_recency_third_L (most recent L/3), path_efficiency_recency_half_L (most
-recent L/2), and path_efficiency_max_quarter_L (max share across the 4 quarters of the
-window); cross-sectional z of each measure across assets; D=top-bottom tercile
-spread; ac_z=trailing z; fade short-top/long-bottom when ac_z>=ENTRY_Z, flip
-when <=-ENTRY_Z, else flat; score=gate_strength*sign*z_i,
+C138 mechanic (p=log(close[t]); per asset i and bar t>=L-1 the causal
+trailing window [t-L+1,t] of that asset's log close yields path_efficiency_L
+(net displacement over gross path over the full window),
+path_efficiency_recency_quarter_L (net/gross over the most recent L/4
+differences), path_efficiency_recency_half_L (most recent L/2), and
+path_efficiency_max_quarter_L (max net/gross across the 4 quarters of
+the window); cross-sectional z of each measure across assets; D=top-bottom
+tercile spread; ac_z=trailing z; fade short-top/long-bottom when ac_z>=ENTRY_Z,
+flip when <=-ENTRY_Z, else flat; score=gate_strength*sign*z_i,
 gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate;
 dollar-neutral relative-value perp PnL, costs on turnover, positions shifted
 t->t+1; 2592 configs; distinct from C133 (close-price window-LEVEL DISTRIBUTION
@@ -124,7 +125,7 @@ _SHARD_BASE = ("index_ms", "perp_close", "log_price", "log_return")
 def _load_one_asset(sym: str):
     path = CACHE_DIR / f"{sym}.npz"
     if not path.exists():
-        raise SystemExit(f"FATAL: C137 shard missing: {path}")
+        raise SystemExit(f"FATAL: C138 shard missing: {path}")
     with np.load(path) as z:
         idx = np.asarray(z["index_ms"], dtype="int64")
         pc = np.asarray(z["perp_close"], dtype=np.float64)
@@ -135,7 +136,7 @@ def _load_one_asset(sym: str):
 
 
 def load_panel():
-    """Load and verify the real C137 panel: recompute log_return from
+    """Load and verify the real C138 panel: recompute log_return from
     perp_close and the 24 close-price path-recency / variation-concentration
     measure panels from the log close p=log(perp_close), then return the
     score inputs."""
@@ -615,18 +616,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     artifact = {
         "campaign": 138,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Close-Only Cross-Sectional Close-Price PATH-RECENCY / "
-                      "VARIATION-CONCENTRATION Mean Reversion (per asset i and "
-                      "bar t>=L-1 the causal trailing window [t-L+1,t] of that "
-                      "asset's log close p=log(close[i]) yields "
-                      "path_efficiency_recency_quarter_L (share of |d| in most recent "
-                      "L/4 first-differences of total |d| over the window), "
-                      "path_efficiency_recency_third_L (most recent L/3), "
+        "hypothesis": "Close-Only Cross-Sectional Close-Price PATH-EFFICIENCY "
+                      "Mean Reversion (per asset i and bar t>=L-1 the causal "
+                      "trailing window [t-L+1,t] of that asset's log close "
+                      "p=log(close[i]) yields path_efficiency_L (net "
+                      "displacement over gross path over the full window), "
+                      "path_efficiency_recency_quarter_L (net/gross over the "
+                      "most recent L/4 first-differences), "
                       "path_efficiency_recency_half_L (most recent L/2), and "
-                      "path_efficiency_max_quarter_L (max share across the 4 quarters of "
-                      "the window); cross-sectional z of each measure across "
-                      "the 10 assets per bar; D=top-bottom tercile spread; "
-                      "ac_z=trailing z; fade short-top/long-bottom when "
+                      "path_efficiency_max_quarter_L (max net/gross across the "
+                      "4 quarters of the window); cross-sectional z of each "
+                      "measure across the 10 assets per bar; D=top-bottom tercile "
+                      "spread; ac_z=trailing z; fade short-top/long-bottom when "
                       "ac_z>=ENTRY_Z, flip when <=-ENTRY_Z) Mean Reversion",
         "family": FAMILY,
         "tool": "scripts/run_c138_price_only_close_only_cross_sectional_close_price_path_efficiency_mean_reversion_xsec_oos.py",
@@ -707,17 +708,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
                            "not OHLCV record rate)",
             "legacy_c128": "Kyle price impact (10x26208 OHLCV, RETRACTED)",
         },
-        "note": "C137 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
-                "close-price PATH-RECENCY / VARIATION-CONCENTRATION mean "
-                "reversion: p=log(close[t]); per asset i and bar t>=L-1 the "
-                "causal trailing window [t-L+1,t] of that asset's log close "
-                "yields path_efficiency_recency_quarter_L (share of |d| in most recent "
-                "L/4 first-differences of total |d| over the window), "
-                "path_efficiency_recency_third_L (most recent L/3), path_efficiency_recency_half_L "
-                "(most recent L/2), and path_efficiency_max_quarter_L (max share across "
-                "the 4 quarters of the window); four measures; cross-sectional "
-                "z of each measure across the 10 assets; D=top-bottom tercile "
-                "spread FRAC=1/3; ac_z=trailing z ZLB=2016; fade "
+        "note": "C138 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
+                "close-price PATH-EFFICIENCY mean reversion: p=log(close[t]); "
+                "per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] "
+                "of that asset's log close yields path_efficiency_L (net "
+                "displacement over gross path over the full window), "
+                "path_efficiency_recency_quarter_L (net/gross over the most recent "
+                "L/4 first-differences), path_efficiency_recency_half_L "
+                "(most recent L/2), and path_efficiency_max_quarter_L "
+                "(max net/gross across the 4 quarters of the window); four "
+                "measures; cross-sectional z of each measure across the "
+                "10 assets; D=top-bottom tercile spread FRAC=1/3; "
+                "ac_z=trailing z ZLB=2016; fade "
                 "short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip when "
                 "<=-ENTRY_Z, else flat; score=gate_strength*sign*z_i, "
                 "gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on "
@@ -740,18 +742,16 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
                 "lineages INCLUDING legacy_c131 drawdown-from-peak (spot OHLCV "
                 "WF 720/168/168) and legacy_c126/legacy_c128. Price-only "
                 "close-only from perp_close (no OHLC, no volume).",
-        "measure_identity": ("path_efficiency_recency_quarter/path_efficiency_recency_third/"
+        "measure_identity": ("path_efficiency_L/path_efficiency_recency_quarter/"
                              "path_efficiency_recency_half/path_efficiency_max_quarter are four "
-                             "distinct close-price PATH-RECENCY / VARIATION-"
-                             "CONCENTRATION measures (p=log(close[t]); per "
+                             "distinct close-price PATH-EFFICIENCY measures (p=log(close[t]); per "
                              "asset i and bar t>=L-1 the causal trailing "
                              "window [t-L+1,t] of that asset's log close "
-                             "yields path_efficiency_recency_quarter_L (share of |d| in "
-                             "most recent L/4 first-differences of total |d| "
-                             "over the window), path_efficiency_recency_third_L (most "
-                             "recent L/3), path_efficiency_recency_half_L (most recent "
-                             "L/2), and path_efficiency_max_quarter_L (max share across "
-                             "the 4 quarters of the window)); none is a "
+                             "yields path_efficiency_L (net displacement over gross path "
+                             "over the window), path_efficiency_recency_quarter_L (net/gross "
+                             "of the most recent L/4 differences), path_efficiency_recency_half_L "
+                             "(most recent L/2), and path_efficiency_max_quarter_L (max net/gross "
+                             "across the 4 quarters of the window)); none is a "
                              "window-LEVEL distribution-shape measure of the "
                              "LINEAR close level (C133), a range-normalized "
                              "RETURN extremity measure (C132), a close-price "

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-C137 selftest: pre-registered grid arithmetic, causal price-only close-only
-close-price path-recency / variation-concentration measure correctness, placebo
-properties, and runner config/distinctness.
+C138 selftest: pre-registered grid arithmetic, causal price-only close-only
+close-price path-efficiency measure correctness, placebo properties, and
+runner config/distinctness.
 
-C137 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
-log close prices p_i=log(close_i) yields four path-recency / variation-
-concentration measures, all scale-free shares of total fourth first-difference
-variation d_i[j]=p_i[j]-p_i[j-1] in the window:
-  path_efficiency_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  path_efficiency_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| ** 4 / (same+eps)
-  path_efficiency_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| ** 4 / (same+eps)
-  path_efficiency_max_quarter_L       = max over 4 quarters of (sum |d| ** 4 in quarter)/(same+eps)
+C138 family: per asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of
+log close prices p_i=log(close_i) yields four net-displacement-over-gross-path
+measures:
+  path_efficiency_L                   = |p[t]-p[t-L+1]| / (sum_{j=t-L+2..t}|d[j]| + eps)
+  path_efficiency_recency_quarter_L   = |p[t]-p[t-L/4+1]| / (sum_{j=t-L/4+2..t}|d[j]| + eps)
+  path_efficiency_recency_half_L      = |p[t]-p[t-L/2+1]| / (sum_{j=t-L/2+2..t}|d[j]| + eps)
+  path_efficiency_max_quarter_L       = max_{q=1..4} |sum_{j in quarter q} d[j]|
+                             / (sum_{j in quarter q}|d[j]| + eps)
 NaN t<L-1, finite t>=L-1, zero-total-variation window -> 0.0 for all four.
 Price-only close-only from perp_close; no OHLC, no volume, no beta/residual/
 session.  real_data_only=true.
@@ -118,12 +118,12 @@ def main() -> int:
           len(runner._FEATURE_KEYS) == 24, str(len(runner._FEATURE_KEYS)))
     check("runner campaign 138 in artifact block",
           '"campaign": 138' in RUNNER.read_text())
-    check("build campaign 137 in payload",
+    check("build campaign 138 in payload",
           '"campaign": 138' in BUILD.read_text())
-    check("preflight campaign 137",
+    check("preflight campaign 138",
           '"campaign": 138' in PREFLIGHT.read_text())
-    check("MEASURES are path-recency / variation-concentration",
-          tuple(core.MEASURES) == ("path_efficiency_recency_quarter", "path_efficiency_recency_third",
+    check("MEASURES are path-efficiency / net-displacement-over-gross-path",
+          tuple(core.MEASURES) == ("path_efficiency_L", "path_efficiency_recency_quarter",
                                    "path_efficiency_recency_half", "path_efficiency_max_quarter"),
           str(core.MEASURES))
     check("FAMILY is path_efficiency_mean_reversion",
@@ -172,12 +172,12 @@ def main() -> int:
     od = core.compute_path_efficiency_measures(p_deg, 12)
     check("degenerate all four zero",
           (od["path_efficiency_recency_quarter"][:, 11:] == 0.0).all()
-          and (od["path_efficiency_recency_third"][:, 11:] == 0.0).all()
+          and (od["path_efficiency_L"][:, 11:] == 0.0).all()
           and (od["path_efficiency_recency_half"][:, 11:] == 0.0).all()
           and (od["path_efficiency_max_quarter"][:, 11:] == 0.0).all())
     check("degenerate all finite",
           np.isfinite(od["path_efficiency_recency_quarter"][:, 11:]).all()
-          and np.isfinite(od["path_efficiency_recency_third"][:, 11:]).all()
+          and           np.isfinite(od["path_efficiency_L"][:, 11:]).all()
           and np.isfinite(od["path_efficiency_recency_half"][:, 11:]).all()
           and np.isfinite(od["path_efficiency_max_quarter"][:, 11:]).all())
     check("degenerate values in [0,1]",
@@ -223,7 +223,7 @@ def main() -> int:
     panel = ROOT / "data" / "cache" / runner.DST
     meta_p = ROOT / "data" / "cache" / f"{runner.DST}.meta.json"
     meta = json.loads(meta_p.read_text())
-    check("panel meta campaign 137", int(meta.get("campaign") or 0) == 138)
+    check("panel meta campaign 138", int(meta.get("campaign") or 0) == 138)
     check("panel real_data_only / fabricated_data",
           meta.get("real_data_only") is True and meta.get("fabricated_data") is False)
     check("panel 10 symbols x 315648",
@@ -252,13 +252,13 @@ def main() -> int:
                 check(f"{sym}:{m}_L{L} matches recompute",
                       np.allclose(arr[fin], ref[m][0][fin], atol=2e-5))
 
-    print(f"\nC137 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+    print(f"\nC138 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
-        print("C137 selftest FAILED")
+        print("C138 selftest FAILED")
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C137 selftest PASSED")
+    print("C138 selftest PASSED")
     return 0
 
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-C137 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-RECENCY /
-VARIATION-CONCENTRATION MEAN REVERSION.
+C138 core -- PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE PATH-EFFICIENCY
+MEAN REVERSION.
 
 GENUINELY NEW FAMILY (not a re-skin of any frozen prior campaign C1-C137 and
-not any legacy lineage).  C137 is GENUINELY DISTINCT from:
+not any legacy lineage).  C138 is GENUINELY DISTINCT from:
   C135 (share of trailing |d|^3 third-moment absolute variation concentrated
         in a recent sub-window -- C135 uses |d|^3 third-moment absolute
         variation, a distinct third-moment statistic),
@@ -43,27 +43,26 @@ not any legacy lineage).  C137 is GENUINELY DISTINCT from:
 Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
 with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's
 first differences are d_i[j] for j in [t-L+2,t]; four close-only close-price
-PATH-RECENCY / VARIATION-CONCENTRATION measures, all scale-free shares of total
-fourth first-difference variation in the window; no range normalization, no
-levels, no moments, no autocorrelation):
+PATH-EFFICIENCY measures, all scale-free net-displacement-over-gross-path
+ratios in the window; no range normalization, no levels, no moments, no
+autocorrelation):
 
-  path_efficiency_recency_quarter_L   = sum_{j=t-L/4+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  path_efficiency_recency_third_L     = sum_{j=t-L/3+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  path_efficiency_recency_half_L      = sum_{j=t-L/2+1..t}|d[j]| ** 4 / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
-  path_efficiency_max_quarter_L       = max_{q=1..4} (sum_{j in quarter q}|d[j]| ** 4)
-                             / (sum_{j=t-L+2..t}|d[j]| ** 4+eps)
+  path_efficiency_L                   = |p[t]-p[t-L+1]| / (sum_{j=t-L+2..t}|d_i[j]| + eps)
+  path_efficiency_recency_quarter_L   = |p[t]-p[t-L/4+1]| / (sum_{j=t-L/4+2..t}|d_i[j]| + eps)
+  path_efficiency_recency_half_L      = |p[t]-p[t-L/2+1]| / (sum_{j=t-L/2+2..t}|d_i[j]| + eps)
+  path_efficiency_max_quarter_L       = max_{q=1..4} |sum_{j in quarter q} d_i[j]|
+                             / (sum_{j in quarter q}|d_i[j]| + eps)
 
 where L is divisible by 12 (all lookbacks {60,120,240,480,960,1920} are),
-quarter/third/half sub-windows are the most recent contiguous blocks of the
-window, eps=1e-12, and a zero-total-variation window yields 0.0 for all four
+quarter/half sub-windows are the most recent contiguous blocks of the window,
+eps=1e-12, and a zero-total-variation window yields 0.0 for all four
 (no interior/gap NaN; NaN for t<L-1 as the window needs L prices).
 
-Four measures: path_efficiency_recency_quarter, path_efficiency_recency_third, path_efficiency_recency_half,
-path_efficiency_max_quarter.
-Higher measure => recent fourth price variation is concentrated in a short
-recent sub-window relative to the asset's own trailing path => recent
-overextension/intensification => fade extremity (SHORT top tercile / LONG
-bottom tercile, dollar-neutral).
+Four measures: path_efficiency_L, path_efficiency_recency_quarter,
+path_efficiency_recency_half, path_efficiency_max_quarter.
+Higher measure => straighter/more monotonic recent path (net displacement close
+to gross path length) => recent overextension/intensification => fade extremity
+(SHORT top tercile / LONG bottom tercile, dollar-neutral).
 Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top
 FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D
 over ZLB=2016 bars; NaN-score bars flat.
@@ -106,7 +105,7 @@ import pandas as pd
 from scipy import stats
 
 # ---- pre-registered grid ------------------------------------------------
-MEASURES = ("path_efficiency_recency_quarter", "path_efficiency_recency_third",
+MEASURES = ("path_efficiency_L", "path_efficiency_recency_quarter",
             "path_efficiency_recency_half", "path_efficiency_max_quarter")
 LOOKBACKS = (60, 120, 240, 480, 960, 1920)
 SIGNALS = tuple(f"{m}_{kind}" for m in MEASURES for kind in ("dev", "placebo"))
