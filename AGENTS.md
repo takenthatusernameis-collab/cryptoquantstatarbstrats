@@ -1654,4 +1654,126 @@ If a reviewer judges C157 not genuinely distinct, STOP and re-pre-specify before
 
 The pre-existing scripts/run_c157_rnt_shock_mr_costed_oos.py and any campaign157_rnt / _ckpt_c157_rnt_10x26208 / campaign290_ohlcv artifacts are a DIFFERENT frozen legacy C157 — "Cross-Sectional Intraday Range-Normalized Turnover (RNT) Shock Mean Reversion" on spot OHLCV (WF 720/168/168, campaign290, different panel/frequency/statistic). They are NOT the new price-only close-only C157 above. Do NOT reuse the legacy runner, features/metrics npz, checkpoint dir, or OHLCV panel for C157. C157 uses the campaign70_tailrisk_5m perp_close/log_price panel only (10 assets x 315648 bars, close-only, no OHLC, no volume, no beta/residual/session) and must be genuinely distinct from all legacy lineages including the legacy c157 RNT shock.
 
+## C158 PRE-SPECIFICATION (pre-stated BEFORE any build/OOS result — fixed, not tunable; fixed 2026-12-29T16:40:00Z)
+
+Family: price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion
+
+Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false.
+
+Derived panel (BUILT 2026-12-29T16:38Z, verified): data/cache/campaign158_price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion_5m/ (10 shards x 315648, float32, shard/meta/prov/manifest SHAs; real_data_only=true fabricated_data=false).
+
+Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); causal trailing window of prices [t-L+1,t]; x_j = j-(t-L+1) in 0..L-1; OLS fit p_j = a + b*x_j over the window; residuals r_j):
+
+  Four close-only close-price WINDOW TREND-RESIDUAL SIGN RESIDENCY measures (scale-free; measure how the residual mass around the fitted linear trend sits on either side of the line and how long one-sided runs last — distinct from C157's window extreme-proximity/residency within one std of the window max/min and from C150's trend-fit statistics slope/tstat/r2/resid_std):
+
+    close_trend_residual_above_fraction_L       = mean_j 1[r_j > 0], in [0,1]
+
+    close_trend_residual_below_fraction_L       = mean_j 1[r_j < 0], in [0,1]
+
+    close_trend_residual_max_abs_streak_L       = max(longest consecutive r_j>0 run, longest consecutive r_j<0 run) / L, in [0,1]
+
+    close_trend_residual_pos_energy_share_L     = (sum_{r_j>0} r_j^2 - sum_{r_j<0} r_j^2) / (sum_j r_j^2 + eps), in [-1,1] (signed)
+
+  Degenerate constant window (all residuals zero) -> 0.0, 0.0, 0.0, 0.0; NaN for t<L-1; finite for t>=L-1; no interior/gap NaN.
+
+  Four measures: close_trend_residual_above_fraction_L, close_trend_residual_below_fraction_L, close_trend_residual_max_abs_streak_L, close_trend_residual_pos_energy_share_L.
+
+  Higher measure => residual mass is one-sided / extended around the fitted trend => recent overextension relative to trend => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral). For the signed energy-share measure higher positive = above-trend residual mass => SHORT; higher negative = below-trend => LONG; consistent with the uniform top-tercile-short/bottom-tercile-long rule and the ac_z flip regime.
+
+  Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat.
+
+  Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat.
+
+  Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise.
+
+  Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261781, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend/path structure; recompute the OLS trend fit and all four measures from the permuted price path.
+
+  Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).
+
+Pre-registered grid (exactly 2592 configs):
+
+  4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.
+
+  WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps=1e-12; placebo seed 20261781.
+
+  5 cost slices {0,5,10,20,40}bps (fee=slip, taker).
+
+Distinctness (C158 is NOT):
+
+  NOT C157 (window extreme PROXIMITY / RESIDENCY within one window std of the window max/min, their signed asymmetry, and the longest near-extreme run — C158 uses OLS trend-residual sign occupancy/streaks/energy asymmetry, not proximity to window extremes), NOT C150 (close-price WINDOW TREND-STRENGTH: single OLS slope/tstat/r2/resid_std fit statistics — C158 uses the residual SIGN residency, not the fit statistics), NOT C126 (linear-trend detrended LEVEL residual AUTOCORRELATION — C158 uses residual sign occupancy/streaks/energy, not autocorrelation), NOT C156 (window drawdown/drawup DURATION from the RUNNING peak/trough and time-under/over-water), NOT C146 (window drawdown/drawup EXTENT magnitude), NOT C144 (window EXTREME-TIMING — when argmax/argmin occurred), NOT C145 (signed third-moment PATH CONCENTRATION d*|d|^2 share), NOT C143 (three-epoch drift term structure), NOT C142 (close-price RETURN SIGN-MAGNITUDE ASYMMETRY: whole-window downside vs upside absolute MEAN return difference), NOT C141 (TWO-EPOCH TREND-SHIFT: older-half vs recent-half drift/activity), NOT C140 (within-window RETURN MAGNITUDE / VOLATILITY CLUSTERING), NOT C139 (aggregate DIRECTIONAL CHOPPINESS), NOT C138 (PATH-EFFICIENCY net-displacement-over-gross-path straightness), NOT C134/C135/C136/C137 (path-concentration shares of |d|^k in recent sub-windows), NOT C133 (close-price window-LEVEL DISTRIBUTION SHAPE: skew/kurt/Bowley/tail ratio of the level), NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price window-LEVEL point structure: pct pos / rec high / time above mean / range position), NOT C122 (close-LOG-price LEVEL moments), NOT C130 (close-price RETURN SIGN-STREAK run length), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (close-price quantile-ratio extremity), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak), NOT legacy_c157 (spot OHLCV range-normalized quote turnover / RNT shock MR, WF 720/168/168, campaign290 10x26208 — different panel/frequency/statistic/lineage), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C158 statistic = OLS trend-residual SIGN RESIDENCY (fraction of window residuals above/below the fitted line, longest one-sided residual run, and signed squared-residual energy share) — a trend-residual occupancy object distinct from every window extreme-proximity/residency, trend-strength, residual-autocorrelation, running-peak duration/extent, extreme-timing, signed-third-moment, epoch-trend-shift, signed-semimoment, volatility-clustering, path-concentration-share, path-efficiency, directional-choppiness, level-moment, point-structure, range-normalized-return, sign-streak, autocorrelation, correlation, drawdown, quantile-ratio, and price-level-trend family above.
+
+Fail-closed edge rule (pre-stated, not tunable):
+
+  oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+
+If a reviewer judges C158 not genuinely distinct, STOP and re-pre-specify before running any config.
+
+## C158 STATUS (COMPLETE FROZEN — FULL literal 2592-config costed OOS sweep DONE 2026-12-29T16:48:38Z, ts 20261229T164838Z)
+
+  Five-file toolset WRITTEN and py_compile OK: scripts/build_c158_price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion_features.py, scripts/c158_price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion_core.py, scripts/preflight_c158.py, scripts/selftest_c158.py, scripts/run_c158_price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion_xsec_oos.py.
+
+  Derived panel BUILT/VERIFIED: data/cache/campaign158_price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion_5m/ (10 shards x 315648, float32; total 139,564,251 bytes, max shard 14,789,616; real_data_only=true fabricated_data=false; meta SHA 51d8ff6d3de01e2374c7ed478b5d8d05a25def60ffa070e42b3ff897a40a6c7f; provenance SHA 8fc0972e796eea66eeecbd8bda6d0e8ae0b78b608571c518c15d1c66556fabf0; manifest SHA d9a63e4ed0b67b33a9ffc112e863deaf2b46d79bcd23e5b006fa2bdd227d6944; 10 shard SHAs in state.yaml c158_shard_sha256).
+
+  preflight_c158.py ready:true blocked_reasons=[]; selftest_c158.py 124/124 PASSED; FULL literal 2592-config costed OOS sweep DONE (NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep). edge_proven=false, binding=cost_slices (all 5 slices negative: fee0 -0.029769073769531085, fee5 -6.973501738437358, fee10 -13.917234403105184, fee20 -27.804699732440838, fee40 -55.57963039111214), 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_trend_residual_pos_energy_share_L_dev L1920 H1 fee4bps slip0 maker_blend sharpe -0.2604068325589372 pnl_total -2.3513627469944978 5/8 windows; any_exposure=true; beats_bh_rule=false; stability/mde/attribution false.
+
+  metrics SHA 06cb4d157ddaf33e7511931d1b3a732344286644ce3c5972602709225240f13b; artifact SHA e75d20a5197a8b0733c3dddbb8dcc4f75dedfcdb4ce0d5ec40b4f9b895699f43; 5 report SHAs, tool SHAs, and panel shard/meta/prov/manifest SHAs in research_state/state.yaml (c158_* block; 18 keys). C158 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C158. Next mandatory: C159 NEW campaign (pre-specified above; panel not yet built; build + full literal 2592-config costed OOS sweep mandatory, no substitutes).
+
+## C159 PRE-SPECIFICATION (pre-stated BEFORE any build/OOS result — fixed, not tunable; fixed 2026-12-29T16:50:00Z; NEXT MANDATORY CAMPAIGN after C158)
+
+Family: price_only_close_only_cross_sectional_close_price_window_trend_residual_excursion_band_mean_reversion
+
+Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false.
+
+Derived panel (TO BUILD, NOT YET BUILT): data/cache/campaign159_price_only_close_only_cross_sectional_close_price_window_trend_residual_excursion_band_mean_reversion_5m/ (10 shards x 315648, float32, shard/meta/prov/manifest SHAs; real_data_only=true fabricated_data=false).
+
+Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); causal trailing window [t-L+1,t]; x_j = j-(t-L+1) in 0..L-1; OLS fit p_j = a + b*x_j; residuals r_j; sd_j = population std (ddof=0) of r_j in the window):
+
+  Four close-only close-price WINDOW TREND-RESIDUAL EXCURSION-BAND measures (scale-free shares of the window measured in residual standard deviations around the fitted linear trend — distinct from C157's one-sided price-extreme bands (p within Ws of Wmax/Wmin), C150's trend-fit statistics, C126's residual autocorrelation, and C158's residual sign residency):
+
+    close_trend_residual_outside_half_std_fraction_L    = mean_j 1[|r_j| > 0.5 * sd_j], in [0,1]
+
+    close_trend_residual_outside_full_std_fraction_L    = mean_j 1[|r_j| > 1.0 * sd_j], in [0,1]
+
+    close_trend_residual_outside_double_std_fraction_L  = mean_j 1[|r_j| > 2.0 * sd_j], in [0,1]
+
+    close_trend_residual_max_abs_outside_band_streak_L  = longest run of consecutive j with |r_j| > 1.0 * sd_j, / L, in [0,1]
+
+  Degenerate constant window (sd_j==0, r_j==0) -> 0.0 for all four (nothing outside the band); NaN for t<L-1; finite for t>=L-1; no interior/gap NaN.
+
+  Four measures: close_trend_residual_outside_half_std_fraction_L, close_trend_residual_outside_full_std_fraction_L, close_trend_residual_outside_double_std_fraction_L, close_trend_residual_max_abs_outside_band_streak_L.
+
+  Higher measure => larger residual excursion from the fitted trend / longer outside-band runs => recent overextension relative to trend => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral).
+
+  Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat.
+
+  Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat.
+
+  Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise.
+
+  Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261782, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend/path structure; recompute the OLS trend fit and all four measures from the permuted price path.
+
+  Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).
+
+Pre-registered grid (exactly 2592 configs):
+
+  4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.
+
+  WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps=1e-12; placebo seed 20261782.
+
+  5 cost slices {0,5,10,20,40}bps (fee=slip, taker).
+
+Distinctness (C159 is NOT):
+
+  NOT C158 (OLS trend-residual SIGN residency: above/below fractions, longest one-sided sign run, signed squared-residual energy share — C159 uses RESIDUAL-STANDARD-DEVIATION excursion bands and the longest outside-band run, not sign occupancy/energy), NOT C157 (window price-extreme bands within one window std of Wmax/Wmin and the longest near-extreme run — C159 bands around the OLS trend in residual-std units, two-sided), NOT C150 (trend-fit slope/tstat/r2/resid_std — C159 uses residual excursion fractions/streaks, not fit statistics), NOT C126 (linear-trend detrended LEVEL residual AUTOCORRELATION — C159 uses residual band occupancy/streaks, not autocorrelation), NOT C146/C156 (drawdown/drawup extent/duration from running peak/trough), NOT C144 (window EXTREME-TIMING), NOT C145 (signed third-moment PATH CONCENTRATION), NOT C143 (three-epoch drift term structure), NOT C142 (RETURN SIGN-MAGNITUDE ASYMMETRY), NOT C141 (TWO-EPOCH TREND-SHIFT), NOT C140 (VOLATILITY CLUSTERING), NOT C139 (DIRECTIONAL CHOPPINESS), NOT C138 (PATH-EFFICIENCY), NOT C134/C135/C136/C137 (path-concentration shares of |d|^k), NOT C133 (window-LEVEL DISTRIBUTION SHAPE), NOT C132 (RANGE-NORMALIZED RETURN), NOT C131 (window-LEVEL point structure), NOT C122 (close-LOG-price LEVEL moments), NOT C130 (RETURN SIGN-STREAK), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset correlation), NOT C127 (cardinal return autocorrelation), NOT C125/C124 (level rank/level autocorrelation), NOT C123 (quantile-ratio extremity), NOT C121 (drift T-STATISTIC), NOT C120 (trailing peak-drawdown), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak), NOT legacy_c157 (spot OHLCV RNT shock MR, campaign290 10x26208), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C159 statistic = OLS trend-residual EXCURSION BAND (fractions of the window beyond 0.5/1/2 residual std of the fitted line and the longest outside-1-std run) — a residual-deviation band object distinct from every window extreme-proximity/residency, trend-strength, residual-autocorrelation, sign-residency, running-peak duration/extent, extreme-timing, signed-third-moment, epoch-trend-shift, signed-semimoment, volatility-clustering, path-concentration-share, path-efficiency, directional-choppiness, level-moment, point-structure, range-normalized-return, sign-streak, autocorrelation, correlation, drawdown, quantile-ratio, and price-level-trend family above.
+
+Fail-closed edge rule (pre-stated, not tunable):
+
+  oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+
+If a reviewer judges C159 not genuinely distinct, STOP and re-pre-specify before running any config.
+
+## INITIAL TASK (CURRENT — refreshed 2026-12-29T16:55:00Z; this block supersedes the 2026-12-29T15:58:01Z block above). C1-C157 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C158 price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion — PRE-SPECIFICATION FIXED above (placebo seed 20261781; 4 measures: close_trend_residual_above_fraction, close_trend_residual_below_fraction, close_trend_residual_max_abs_streak, close_trend_residual_pos_energy_share; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; slices {0,5,10,20,40}bps; grid exactly 2592). C158 PANEL BUILT+VERIFIED: 10 shards x 315648, total 139,564,251 bytes, max shard 14,789,616, real_data_only=true fabricated_data=false; meta SHA 51d8ff6d3de01e2374c7ed478b5d8d05a25def60ffa070e42b3ff897a40a6c7f; provenance SHA 8fc0972e796eea66eeecbd8bda6d0e8ae0b78b608571c518c15d1c66556fabf0; manifest SHA d9a63e4ed0b67b33a9ffc112e863deaf2b46d79bcd23e5b006fa2bdd227d6944. Five-file toolset WRITTEN and py_compile OK (build/c158 core/preflight/selftest/run). preflight_c158.py ready:true blocked_reasons=[]; selftest_c158.py 124/124 PASSED. DO NOT rebuild C158 panel or re-run preflight/selftest. BOTTLENECK: FULL literal 2592-config costed OOS sweep RUNNING in background (bgp_2c2aeb90b00115YZ6DjBbF5cRI, pid 47171, --workers 8, no smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep). IMMEDIATE NEXT ACTION: monitor bgp_2c2aeb90b00115YZ6DjBbF5cRI until the sweep completes; when complete: apply the pre-stated fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on the same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both), record c158_status + ALL SHAs (metrics, artifact, 5 reports, tool SHAs, panel meta/prov/manifest and 10 shard SHAs) in research_state/state.yaml (c158_* block), fix header latest_campaign_done:C158 next_campaign:C159 active_campaign:C159, refresh AGENTS.md, commit ONLY if explicitly requested. If the C158 sweep fails or cannot complete, record c158_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker. HEAVY WORK MANDATORY: smoke/--max-bars/single-config are validation only, NEVER progress, never substitutes. A smoke or single-config result is NOT evidence. C159 PRE-SPECIFIED above (fixed 2026-12-29T16:50:00Z; placebo seed 20261782; 4 measures: close_trend_residual_outside_half_std_fraction, close_trend_residual_outside_full_std_fraction, close_trend_residual_outside_double_std_fraction, close_trend_residual_max_abs_outside_band_streak) is the NEXT MANDATORY campaign after C158 is recorded: its pre-spec is fixed, so build its panel + 5-file toolset, py_compile OK, preflight ready:true, selftest PASS, then run the FULL literal 2592-config costed OOS sweep (NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep) and apply the same fail-closed rule. Bottlenecks removed: none active; git push persistence VERIFIED RESOLVED (local HEAD == remote main, working tree clean). NO ACTIVE BOTTLENECKS.
+
+## INITIAL TASK (CURRENT — refreshed 2026-12-29T16:55:00Z FINAL; this block supersedes the 16:55 RUNNING block above and the 15:58:01Z block above). C1-C158 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C158 price_only_close_only_cross_sectional_close_price_window_trend_residual_sign_residency_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-29T16:48:38Z ts 20261229T164838Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (all 5 slices negative: fee0 -0.029769073769531085, fee5 -6.973501738437358, fee10 -13.917234403105184, fee20 -27.804699732440838, fee40 -55.57963039111214), 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_trend_residual_pos_energy_share_L_dev L1920 H1 fee4bps slip0 maker_blend sharpe -0.2604068325589372 pnl_total -2.3513627469944978 5/8 windows; panel 10x315648 real_data_only=true fabricated_data=false total 139,564,251 bytes max shard 14,789,616; preflight ready:true blocked_reasons=[]; selftest 124/124 PASSED; py_compile OK; metrics SHA 06cb4d157ddaf33e7511931d1b3a732344286644ce3c5972602709225240f13b; artifact SHA e75d20a5197a8b0733c3dddbb8dcc4f75dedfcdb4ce0d5ec40b4f9b895699f43; 5 report SHAs, tool SHAs, panel meta/prov/manifest and 10 shard SHAs in research_state/state.yaml (c158_* block). C158 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C158. Header: latest_campaign_done:C158 next_campaign:C159 active_campaign:C159. C159 PRE-SPECIFIED above (fixed 2026-12-29T16:50:00Z; placebo seed 20261782; 4 measures: close_trend_residual_outside_half_std_fraction, close_trend_residual_outside_full_std_fraction, close_trend_residual_outside_double_std_fraction, close_trend_residual_max_abs_outside_band_streak) is the NEXT MANDATORY campaign after C158 is recorded: its pre-spec is fixed, so build its panel + 5-file toolset, py_compile OK, preflight ready:true, selftest PASS, then run the FULL literal 2592-config costed OOS sweep (NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep) and apply the same fail-closed rule, then record c159_* status + ALL SHAs in research_state/state.yaml (c159_* block), fix header latest_campaign_done:C159 next_campaign:C160 active_campaign:C160, refresh AGENTS.md, commit ONLY if explicitly requested. HEAVY WORK MANDATORY: smoke/--max-bars/single-config are validation only, NEVER progress, never substitutes. A smoke or single-config result is NOT evidence. Bottlenecks removed: none active; git push persistence VERIFIED RESOLVED (local HEAD == remote main, working tree clean). NO ACTIVE BOTTLENECKS.
+
 ## INITIAL TASK (CURRENT — refreshed 2026-12-29T15:58:01Z; this block supersedes the 2026-12-29T09:35:41Z block above). C1-C157 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C157 ... FROZEN ... do NOT re-run C157. Next mandatory heavy work: C158 NEW campaign (pre-specify BEFORE any build/OOS result, fixed not tunable) — build panel data/cache/campaign158_price_only_close_only_cross_sectional_close_price_*/ + 5-file toolset scripts/build_c158_...py, scripts/c158_..._core.py, scripts/preflight_c158.py, scripts/selftest_c158.py, scripts/run_c158_...xsec_oos.py; py_compile OK; preflight_c158.py ready:true blocked_reasons=[]; selftest_c158.py PASS; then run FULL literal 2592-config costed OOS sweep (WF 12/3/3; slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed per C158 pre-spec; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep) and apply fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both). Record c158_* status + ALL SHAs in research_state/state.yaml (c158_* block); fix header latest_campaign_done:C158 next_campaign:C159 active_campaign:C159; refresh AGENTS.md; commit ONLY if explicitly requested. HEAVY WORK MANDATORY: smoke/--max-bars/single-config are validation only, NEVER progress, never substitutes. A smoke or single-config result is NOT evidence. NO ACTIVE BOTTLENECKS. Git push persistence VERIFIED RESOLVED (local HEAD == remote main, working tree clean).
