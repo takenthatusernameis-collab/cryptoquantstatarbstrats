@@ -1,8 +1,8 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-29T18:31:00Z — supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-29T18:39:58Z — supersedes ALL older blocks)
 
-State: C1-C159 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C159 FULL sweep DONE 2026-12-29T17:56:46Z ts 20261229T175646Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (fee0 +0.09126347180314219 but fee5+ negative -> all_cost_slices_positive=false), 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_trend_residual_outside_full_std_fraction_L_dev L1920 H4 fee4bps slip0 maker_blend sharpe 0.2951017124962526 pnl_total 3.0928414341672053 4/8 windows; metrics SHA 27a10e8622b802e3a78ca9402dd5a0edf514330b9ee96221b020ef2efe4b0e7c; artifact SHA 1c41b04ae2c58889a84392463c32c83d8fd199d98f6c47885be7e0cb99c9fb9c; c159_* block recorded in research_state/state.yaml. C159 FROZEN — do NOT re-run C159.
+State: C1-C160 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C160 FULL sweep DONE 2026-12-29T18:35:30Z ts 20261229T183530Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (fee0 +0.00808327505878586 but fee5+ negative -> all_cost_slices_positive=false), 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_trend_residual_mean_abs_over_range_L_dev L1920 H12 fee4bps slip0 maker_blend sharpe -0.09264457142884461 pnl_total -0.4788870592308987 4/8 windows; metrics SHA 7102366383438df833eb524931b924892212fcd899596876e21711a68504371d; artifact SHA 156efe545ad995274dec7a2084c2242be79de25b705cf36714887f8a24514049; c160_* block recorded in research_state/state.yaml. C160 FROZEN — do NOT re-run C160.
 
-Header in research_state/state.yaml: latest_campaign_done: C159, next_campaign: C160, active_campaign: C160, oos_edge_proven: false.
+Header in research_state/state.yaml: latest_campaign_done: C160, next_campaign: C161, active_campaign: C161, oos_edge_proven: false.
 
 ## C160 — ACTIVE CAMPAIGN (pre-specification FIXED 2026-12-29T18:05:00Z; NOT tunable)
 
