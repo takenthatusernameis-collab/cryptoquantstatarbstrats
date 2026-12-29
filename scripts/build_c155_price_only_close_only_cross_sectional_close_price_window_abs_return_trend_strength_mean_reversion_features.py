@@ -147,7 +147,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 154:
+    if int(meta.get("campaign") or 0) != 155:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False

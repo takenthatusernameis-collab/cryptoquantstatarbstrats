@@ -1,12 +1,12 @@
-updated_at_utc: '2026-12-29T08:25:00Z'
+updated_at_utc: '2026-12-29T13:45:00Z'
 
-handoff_refreshed_at_utc: '2026-12-29T08:25:00Z'
+handoff_refreshed_at_utc: '2026-12-29T13:45:00Z'
 
-latest_campaign_done: C154
+latest_campaign_done: C155
 
-next_campaign: C155
+next_campaign: C156
 
-active_campaign: C155
+active_campaign: C156
 
 oos_edge_proven: false
 
@@ -118,6 +118,44 @@ c154_shard_sha256:
   XRPUSDT: c5d47ed784d566e81d12a25e01fe8328b40e4f4b6ca21e9007ef9c0727c177df
 
 c154_next_campaign: C155
+
+c155_pre_specified: 'PRE-SPECIFIED AND FROZEN 2026-12-29T09:35:41Z (built/run this session): C155 price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion. Family: price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion. Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false. Derived panel (BUILT): data/cache/campaign155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_5m/ (10 shards x 315648, float32, shard/meta/prov/manifest SHAs; real_data_only=true fabricated_data=false). Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1] with d_i[0]=0; causal trailing window of L-1 first differences d_i[t-L+1..t-1] on local time x=0..L-2, t>=L-1; OLS fit of |d| on x within the window): abs_ret_trend_slope_L (slope of |d| on x), abs_ret_trend_tstat_L (slope/se), abs_ret_trend_r2_L (R-squared), abs_ret_trend_resid_std_L (residual std); degenerate constant window -> 0.0 for all four; NaN for t<L-1; finite for t>=L-1; no interior/gap NaN. Four measures. Higher measure => stronger linear trend in absolute returns within the trailing window => recent overextension => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral); signed measures (slope/tstat) higher positive => upward |d| trend => SHORT; higher negative => LONG; unsigned r2/resid_std higher => more trend-like => fade. Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat. Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat. Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate, +1 on -gate, 0 otherwise. Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261778, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend/path structure; recompute all first differences and all four measures from the permuted price path. Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Pre-registered grid (exactly 2592 configs): 4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592. WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps=1e-12; placebo seed 20261778. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Distinctness (C155 is NOT): NOT C154 (window sign-transition conditional 2x2 entropy/asymmetry), NOT C153 (whole-window |r| magnitude inequality Gini/q90-median/q75-q25/skew of |r|), NOT C152 (two-epoch distribution-shift of signed d), NOT C151 (price acceleration/curvature/jerk: price second differences), NOT C150 (single OLS trend fit of log-price level p on time — C155 fits |d| on time, not p on time), NOT C149 (signed semimoment asymmetry: pos/neg conditional first/second moments of window returns), NOT C148 (signed return-distribution tail moments/semivariance/tail ratio), NOT C147 (window mean-crossing/oscillation structure), NOT C146 (window drawdown/drawup EXTENT), NOT C145 (signed third-moment PATH CONCENTRATION d*|d|^2 share), NOT C144 (window EXTREME-TIMING), NOT C143 (three-epoch drift term structure), NOT C142 (close-price RETURN SIGN-MAGNITUDE ASYMMETRY: whole-window downside vs upside absolute MEAN return difference), NOT C141 (TWO-EPOCH TREND-SHIFT: older-half vs recent-half drift/activity), NOT C140 (within-window |d|/|d|^2 AUTOCORRELATION plus top-~10% move concentration — C155 is a single OLS fit of |d| on time, not autocorrelation of magnitudes), NOT C139 (aggregate DIRECTIONAL CHOPPINESS: max run length / directional bias / same-sign fraction / net drift), NOT C138 (PATH-EFFICIENCY net-displacement-over-gross-path straightness), NOT C134/C135/C136/C137 (path-concentration shares of |d|^k in recent sub-windows), NOT C133 (close-price window-LEVEL DISTRIBUTION SHAPE: skew/kurt/Bowley/tail ratio of the level), NOT C132 (single close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price WINDOW-LEVEL point structure: pct pos / rec high / time above mean / range position), NOT C122 (close-LOG-price LEVEL moments), NOT C130 (close-price RETURN SIGN-STREAK run length), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (close-price quantile-ratio extremity), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown/drawdown-from-peak), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C155 statistic = OLS trend strength of |d| (abs-return) on time within the trailing close-price window — a magnitude-trend-fit object distinct from every level-moment, point-structure, range-normalized-return, sign-streak, autocorrelation-of-returns, correlation, drawdown, quantile-ratio, volatility-clustering, path-concentration-share, path-efficiency, directional-choppiness, epoch-trend-shift, signed-third-moment, extrema-timing, drawdown/drawup-extent, oscillation/crossing, return-distribution-tail, signed-semimoment, and price-level-trend-strength family above. Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both). If a reviewer judges C155 not genuinely distinct, STOP and re-pre-specify before running any config.'
+
+c155_status: 'COMPLETE_FROZEN 2026-12-29T13:40:35Z: C155 price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-29T13:40:35Z ts 20261229T134035Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (all 5 slices negative; dominant abs_ret_trend_resid_std_L_dev L60 H12 fee4bps slip0 maker_blend sharpe -0.5000004741739899 pnl_total -13.950979796424198 2/8 windows), 0/0/0 Holm+BH/both, multiple_testing binding; dominant abs_ret_trend_resid_std_L_dev L60 H12 fee4bps slip0 maker_blend sharpe -0.5000004741739899 pnl_total -13.950979796424198 n_windows_beating_bh 2/8; any_exposure=true; all_cost_slices_positive=false; beats_bh_rule=false; stability/mde/attribution false; panel 10x315648 real_data_only=true fabricated_data=false total 313,616,835 bytes max shard 32,137,173; preflight ready:true blocked_reasons=[]; selftest 123/123 PASSED; py_compile OK; metrics SHA db8197149120331aafdc95e24105758a42f986bf6c0cd68888a0f37b26fefdc8; artifact SHA 2488c06618297345d2b49cf42fef1fd48cf9058b6fb8e6def5ee87200335d5ae; 5 report SHAs (oos_sweep 9189a3daa9b9c3383e5013f247565b0a773bea1d62cb9ed0fdc3b5c00814ee18, tradable_edge_registry 9907bcc3fb5c7c8e0e3c720096e25854e0c704b029907534144ff02ec88f49c6, summary 17cb98737ab265c4044b0efd69c75e35d53ca4f44f339fca40f18a1031fac6b8, verdict e7fb316a1158631627b93927b8e4d8d6e69dabc0eefec75f26ae9115af01b8ac, binding_constraint 71d17f6cbda013897e47d13a1dc760b87cdf37c3b462baae544100a0814e5c9f); tool SHAs (build e2cb2441bf966b09f7a9f96bcbc95178eaf22a3cfbfa9d3ef0143a083affd183, core d4a961c084827edede4fd4dcd23673f1f2ca702684a3a4d116cc65b4386b1945, preflight a68e4c3e2cbd2735e68d56ca3fcd9b74e6acb1f582fc5c04d2af750dbe2632d5, selftest 43741a5bff17d33337101b9b5dc0e95f0cfc507fd7bd3b473d5fafff4954333b, runner fb0c2271c5ed93b1497ef8340ba677ccd88243a69b62d70605ea564f38a55da6); panel meta SHA 92f495d6f5d6de470b16d6ddf093846799bbfac006ae92652028115c7ac1b0f3 / prov SHA 985025a5fe9d235d8301c8fe7e1e7b3cfdc3f7399982c4ad092e6a030d629c57 / manifest SHA 7e5415b8f90c1d2708cc5492b230ee6e1cbc09850ddf8744aa622c35069a8b47 / 10 shard SHAs recorded in c155_shard_sha256. C155 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C155. Next mandatory: C156 NEW campaign (pre-specify before build/run; then build + full literal 2592-config costed OOS sweep mandatory, no smoke/--max-bars/--no-write/single-config substitutes).'
+
+c155_shard_sha256:
+
+  ADAUSDT: 2444444f8ae45bdefc7899550f1cfafde1ef96ceb97dfb625a884629effcc19f
+
+  AVAXUSDT: 78264bdb79f87d7386b18bec11a517bde3ec9fe0ff389654ecda686ed2d70f4e
+
+  BNBUSDT: 12d407f7b57259347e5c20af63241ca4746d34655c9f196d392a7f9db5c7fb7f
+
+  BTCUSDT: c7f976e40639aa5fe99af021c744a2a1430ae4bd32724b37fc55267cba52ee4f
+
+  DOGEUSDT: b65820445816ae0e27ab3c804656f13fcd24e77f6966e417f0fd71265db17d6a
+
+  DOTUSDT: 9103a39c9236bfa4c1cbe546c74d4c983979327b2a6c3720db51ae24bdebd884
+
+  ETHUSDT: 44540f62261104103e522cd622132aa6b54f2d5b48161b39e812f334a7e0c7c9
+
+  LINKUSDT: 9febd52534704200810073dba7b48c87d88ccbd06713c151d96ed14663a2f119
+
+  SOLUSDT: 81e7b2197f86d97d43bb04f2015c9446df4174dd02ceec21f4767541fbb96bcf
+
+  XRPUSDT: 2cf9651905c41e4a3abb8556797efe29b0e071d2765bfeda42b0f99a9cb19a2e
+
+c155_tool_sha256:
+
+  build: e2cb2441bf966b09f7a9f96bcbc95178eaf22a3cfbfa9d3ef0143a083affd183
+
+  core: d4a961c084827edede4fd4dcd23673f1f2ca702684a3a4d116cc65b4386b1945
+
+  preflight: a68e4c3e2cbd2735e68d56ca3fcd9b74e6acb1f582fc5c04d2af750dbe2632d5
+
+  selftest: 43741a5bff17d33337101b9b5dc0e95f0cfc507fd7bd3b473d5fafff4954333b
+
+c155_next_campaign: C156
 
 c152_shard_sha256:
 
