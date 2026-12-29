@@ -147,7 +147,7 @@ def load_panel():
             raise SystemExit(f"FATAL: C154 shard {s} feature key mismatch")
         for k in _FEATURE_KEYS:
             L = int(k.rsplit("_L", 1)[1])
-            warmup = int(L)
+            warmup = int(L) - 1
             if not np.isnan(f[k][:warmup]).all():
                 raise SystemExit(f"FATAL: C154 {s}:{k} warm-up NaN violation")
             finite = np.isfinite(f[k])
