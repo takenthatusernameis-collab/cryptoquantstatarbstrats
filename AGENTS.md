@@ -1,4 +1,4 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-29T18:40:54Z — supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-29T18:49:21Z — supersedes ALL older blocks)
 
 State: C1-C160 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C160 FULL literal 2592-config costed OOS sweep DONE 2026-12-29T18:35:30Z ts 20261229T183530Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_trend_residual_mean_abs_over_range_L_dev L1920 H12 fee4bps slip0 maker_blend sharpe -0.09264457142884461 pnl_total -0.4788870592308987 4/8 windows; metrics SHA 7102366383438df833eb524931b924892212fcd899596876e21711a68504371d (verified on disk); artifact SHA 156efe545ad995274dec7a2084c2242be79de25b705cf36714887f8a24514049 (verified on disk); c160_* block recorded in research_state/state.yaml. C160 FROZEN — do NOT re-run C160.
 
@@ -33,7 +33,7 @@ Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRA
 Eight DEV signals=4 measures x {dev, iid-permuted-placebo}, placebo seed 20261784 (per-asset iid permutation of finite squared-return series q_i, preserving marginal/NaN pattern, destroying serial structure).
 Rebalanced every H bars, positions shifted t->t+1, dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). Grid: 4 measures x {dev,placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592. WF 12/3/3; 5 cost slices {0,5,10,20,40}bps (fee=slip, taker).
 
-## INITIAL TASK (CURRENT — 2026-12-29T18:40:54Z)
+## INITIAL TASK (CURRENT — 2026-12-29T18:49:21Z)
 
 C161 NEXT MANDATORY HEAVY WORK (do not stop at smoke/single-config):
   (1) Build the C161 derived panel (build_c161_..._features.py), py_compile OK.
