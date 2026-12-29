@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """
 C155 selftest: pre-registered grid arithmetic, causal price-only close-only
-close-price window sign-transition measure correctness, placebo properties, and
+close-price window drawdown-duration measure correctness, placebo properties, and
 runner config/distinctness.
 
-C155 family: per asset i and bar t>=L-1 let d_i[j]=p_i[j]-p_i[j-1] with d_i[0]=0
-and take the causal trailing window of L-1 first differences d_i[t-L+2..t].
-Four scale-free close-only close-price WINDOW SIGN-TRANSITION measures of the
-conditional 2x2 sign-transition structure (zeros excluded from all counts):
-  sign_up_after_down_L          = count(d[j-1]<0, d[j]>0) / max(count(d[j-1]<0),1)
-  sign_down_after_up_L          = count(d[j-1]>0, d[j]<0) / max(count(d[j-1]>0),1)
-  sign_transition_asymmetry_L   = (up_down - down_up) / (up_down + down_up + eps)
-  sign_transition_entropy_L     = normalized Shannon entropy (base 4) of the 2x2
-                                 transition-count matrix [[nn,np],[dn,pu]]
-NaN for t<L-1, finite for t>=L-1, degenerate no-transition window -> 0.0 for all
-four.  Price-only close-only from perp_close; no OHLC, no volume, no
-beta/residual/session.  real_data_only=true.
+C155 family: per asset i and bar t>=L-1 let p_i[t]=log(close_i[t]), running window
+[p_i[t-L+1..t]], running_max[j]=max(p_i[t-L+1..j]), in_drawdown[j]=(p_i[j]<running_max[j]);
+a drawdown spell is a maximal consecutive run of in_drawdown=True bars. Four
+scale-free close-only close-price WINDOW DRAWDOWN DURATION measures:
+  drawdown_spell_current_L = spell length containing t (if in_drawdown[t]) else 0 / L
+  drawdown_time_share_L    = count(in_drawdown) / L
+  drawdown_spell_count_L   = number of spells / max(1, count of peak bars)
+  drawdown_spell_max_L     = max spell length / L
+NaN for t<L-1, finite for t>=L-1, degenerate constant window -> 0.0 for all four.
+Price-only close-only from perp_close; no OHLC, no volume, no beta/residual/session.
+real_data_only=true.
 
 Writes no campaign artifacts.  Validation only -- never a substitute for the
 full literal 2592-config sweep.
@@ -32,9 +31,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-CORE = ROOT / "scripts" / "c155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_core.py"
-RUNNER = ROOT / "scripts" / "run_c155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_xsec_oos.py"
-BUILD = ROOT / "scripts" / "build_c155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_features.py"
+CORE = ROOT / "scripts" / "c155_price_only_close_only_cross_sectional_close_price_window_drawdown_duration_mean_reversion_core.py"
+RUNNER = ROOT / "scripts" / "run_c155_price_only_close_only_cross_sectional_close_price_window_drawdown_duration_mean_reversion_xsec_oos.py"
+BUILD = ROOT / "scripts" / "build_c155_price_only_close_only_cross_sectional_close_price_window_drawdown_duration_mean_reversion_features.py"
 PREFLIGHT = ROOT / "scripts" / "preflight_c155.py"
 
 
@@ -62,35 +61,34 @@ def check(name: str, cond: bool, detail: str = "") -> None:
         print(f"FAIL {name} {detail}")
 
 
-def brute_abs_ret_trend(p: np.ndarray, L: int) -> dict:
-    """Brute-force reference for C155 absolute-return trend-strength measures."""
+def brute_drawdown_duration(p: np.ndarray, L: int) -> dict:
+    """Brute-force reference for C155 drawdown-duration measures."""
     p = np.asarray(p, dtype=np.float64)
     n_assets, n_bars = p.shape
     out = {m: np.full((n_assets, n_bars), np.nan) for m in core.MEASURES}
-    W = L - 1
     for i in range(n_assets):
         for t in range(L - 1, n_bars):
-            d = np.diff(p[i, t - L + 1:t + 1])  # W differences
-            a = np.abs(d)
-            x = np.arange(W, dtype=float)
-            xa = x - x.mean()
-            aa = a - a.mean()
-            sxx = float(np.sum(xa * xa))
-            sxy = float(np.sum(xa * aa))
-            syy = float(np.sum(aa * aa))
-            if sxx <= 0.0 or syy <= 0.0:
-                slope = tstat = r2 = resid = 0.0
+            arr = p[i, t - L + 1:t + 1]  # length L
+            run_max = np.maximum.accumulate(arr)
+            in_dd = arr < run_max
+            peaks = arr == run_max
+            n_peaks = int(peaks.sum())
+            # runs of in_drawdown
+            d = np.diff(np.concatenate(([False], in_dd, [False])).astype(np.int8))
+            run_starts = np.where(d == 1)[0]
+            run_ends = np.where(d == -1)[0] - 1
+            run_lengths = run_ends - run_starts + 1
+            if in_dd[-1]:
+                spell_cur = float(run_lengths[-1]) if run_lengths.size else 0.0
             else:
-                slope = sxy / sxx
-                ss_reg = slope * sxy
-                ss_res = syy - ss_reg
-                r2 = 1.0 if ss_res <= 0.0 else max(0.0, min(1.0, ss_reg / syy))
-                resid = 0.0 if ss_res <= 0.0 else float(np.sqrt(ss_res / (W - 2)))
-                tstat = 0.0 if ss_res <= 0.0 else slope * np.sqrt((W - 2) * sxx / ss_res)
-            out["abs_ret_trend_slope_L"][i, t] = slope
-            out["abs_ret_trend_tstat_L"][i, t] = tstat
-            out["abs_ret_trend_r2_L"][i, t] = r2
-            out["abs_ret_trend_resid_std_L"][i, t] = resid
+                spell_cur = 0.0
+            time_share = float(in_dd.mean())
+            spell_count = float(run_lengths.size) / max(n_peaks, 1)
+            spell_max = float(run_lengths.max()) if run_lengths.size else 0.0
+            out["drawdown_spell_current_L"][i, t] = spell_cur / float(L)
+            out["drawdown_time_share_L"][i, t] = time_share
+            out["drawdown_spell_count_L"][i, t] = spell_count
+            out["drawdown_spell_max_L"][i, t] = spell_max / float(L)
     return out
 
 
@@ -108,13 +106,14 @@ def main() -> int:
     check("build campaign 155 in payload", '"campaign": 155' in BUILD.read_text())
     check("preflight campaign 155", '"campaign": 155' in PREFLIGHT.read_text())
     check("runner metrics campaign 155", '"campaign": 155' in RUNNER.read_text())
-    check("MEASURES are window sign-transition measures",
-          tuple(core.MEASURES) == ("abs_ret_trend_slope_L", "abs_ret_trend_tstat_L",
-                                    "abs_ret_trend_r2_L",
-                                    "abs_ret_trend_resid_std_L"),
+    check("MEASURES are window drawdown-duration measures",
+          tuple(core.MEASURES) == ("drawdown_spell_current_L", "drawdown_time_share_L",
+                                   "drawdown_spell_count_L", "drawdown_spell_max_L"),
           str(core.MEASURES))
-    check("FAMILY is window_abs_return_trend_strength_mean_reversion",
-          "window_abs_return_trend_strength_mean_reversion" in core.FAMILY)
+    check("FAMILY is window_drawdown_duration_mean_reversion",
+          "window_drawdown_duration_mean_reversion" in core.FAMILY)
+    check("FAMILY is not C154 window sign-transition",
+          "window_sign_transition_asymmetry_mean_reversion" not in core.FAMILY)
     check("FAMILY is not C153 window return-magnitude inequality",
           "return_magnitude_inequality" not in core.FAMILY)
     check("FAMILY is not C152 epoch distribution-shift",
@@ -178,37 +177,37 @@ def main() -> int:
     rng = np.random.default_rng(11)
     p = np.cumsum(rng.normal(size=(6, 200)) * 0.01, axis=1) + 10.0
     for L in (12, 24, 60):
-        got = core.compute_abs_ret_trend_measures(p, L)
-        ref = brute_abs_ret_trend(p, L)
+        got = core.compute_drawdown_duration_measures(p, L)
+        ref = brute_drawdown_duration(p, L)
         for m in core.MEASURES:
             check(f"measure {m} L={L} matches brute force",
                   np.allclose(got[m][:, L - 1:], ref[m][:, L - 1:], atol=1e-9,
                               equal_nan=True))
         check(f"warmup NaN L={L}",
-              np.isnan(got["abs_ret_trend_slope_L"][:, :L - 1]).all())
+              np.isnan(got["drawdown_spell_current_L"][:, :L - 1]).all())
         check(f"finite after warmup L={L}",
-              np.isfinite(got["abs_ret_trend_slope_L"][:, L - 1:]).all())
+              np.isfinite(got["drawdown_spell_current_L"][:, L - 1:]).all())
         check(f"no interior NaN L={L}",
-              not np.isnan(got["abs_ret_trend_slope_L"][:, L - 1:]).any())
+              not np.isnan(got["drawdown_spell_current_L"][:, L - 1:]).any())
 
-    # ---- degenerate constant/zero window -> all four zeros
+    # ---- degenerate constant window -> all four zeros
     p_deg = np.tile(np.arange(40, dtype=np.float64) + 10.0, (4, 1))
-    od = core.compute_abs_ret_trend_measures(p_deg, 20)
+    od = core.compute_drawdown_duration_measures(p_deg, 20)
     check("degenerate const all four zero at t>=L-1",
           all((od[m][:, 19:] == 0.0).all() for m in core.MEASURES))
     check("degenerate all finite",
           all(np.isfinite(od[m][:, 19:]).all() for m in core.MEASURES))
 
     p_zero = np.tile(np.arange(40, dtype=np.float64) * 0.0, (4, 1)) + 10.0
-    oz = core.compute_abs_ret_trend_measures(p_zero, 20)
+    oz = core.compute_drawdown_duration_measures(p_zero, 20)
     check("degenerate zero all four zero",
           all((oz[m][:, 19:] == 0.0).all() for m in core.MEASURES))
 
-    # ---- linear trend: constant nonzero return -> constant |d| -> all zeros
-    p_lin = np.tile(np.arange(200, dtype=np.float64) * 0.25, (4, 1)) + 10.0
-    ol = core.compute_abs_ret_trend_measures(p_lin, 40)
-    check("linear trend all four ~0",
-          all(np.allclose(ol[m][:, 39:], 0.0, atol=1e-12) for m in core.MEASURES))
+    # ---- monotonic up trend: never in drawdown -> all zeros
+    p_up = np.tile(np.arange(200, dtype=np.float64) * 0.25, (4, 1)) + 10.0
+    ou = core.compute_drawdown_duration_measures(p_up, 40)
+    check("monotonic up all four ~0",
+          all(np.allclose(ou[m][:, 39:], 0.0, atol=1e-12) for m in core.MEASURES))
 
     # ---- placebo: iid permutation of log prices preserves finite pattern, changes measures
     p = np.cumsum(rng.normal(size=(5, 240)) * 0.01, axis=1) + 10.0
@@ -219,14 +218,14 @@ def main() -> int:
     check("placebo preserves per-asset values (multiset)",
           all(np.array_equal(np.sort(p[i][np.isfinite(p[i])]),
                              np.sort(pp[i][np.isfinite(pp[i])])) for i in range(p.shape[0])))
-    a = core.compute_abs_ret_trend_measures(p, 40)
-    b = core.compute_abs_ret_trend_measures(pp, 40)
+    a = core.compute_drawdown_duration_measures(p, 40)
+    b = core.compute_drawdown_duration_measures(pp, 40)
     check("placebo destroys measure values",
-          not np.allclose(a["abs_ret_trend_slope_L"], b["abs_ret_trend_slope_L"],
+          not np.allclose(a["drawdown_spell_current_L"], b["drawdown_spell_current_L"],
                           equal_nan=True))
     check("placebo has same NaN pattern",
-          np.array_equal(np.isnan(a["abs_ret_trend_slope_L"]),
-                         np.isnan(b["abs_ret_trend_slope_L"])))
+          np.array_equal(np.isnan(a["drawdown_spell_current_L"]),
+                         np.isnan(b["drawdown_spell_current_L"])))
 
     # ---- positions / z / D helpers
     z = core.cross_sectional_z(rng.normal(size=(10, 300)))
@@ -270,7 +269,7 @@ def main() -> int:
     for L in (60, 240, 1920):
         if n < L:
             continue
-        ref = core.compute_abs_ret_trend_measures(lp[:n][None, :], int(L))
+        ref = core.compute_drawdown_duration_measures(lp[:n][None, :], int(L))
         with np.load(panel / f"{sym}.npz") as z:
             for m in core.MEASURES:
                 arr = np.asarray(z[f"{m}_L{L}"], dtype=np.float64)[:n]

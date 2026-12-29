@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """C155 preflight: fail-closed verification of the real C155 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW RETURN-MAGNITUDE INEQUALITY feature
-cache before the C155 runner sweeps the pre-registered 2592-config costed OOS grid.
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW DRAWDOWN DURATION feature cache
+before the C155 runner sweeps the pre-registered 2592-config costed OOS grid.
 
 Exit 0 iff ready:true.
 """
@@ -15,13 +15,13 @@ from pathlib import Path
 
 import numpy as np
 
-import c155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_core as core
+import c155_price_only_close_only_cross_sectional_close_price_window_drawdown_duration_mean_reversion_core as core
 
 ROOT = core.ROOT
 SRC_DIR = ROOT / "data" / "cache" / "campaign70_tailrisk_5m"
 SRC_META = ROOT / "data" / "cache" / "campaign70_tailrisk_5m.meta.json"
 DST = ("campaign155_price_only_close_only_cross_sectional_close_price_"
-       "window_abs_return_trend_strength_mean_reversion_5m")
+       "window_drawdown_duration_mean_reversion_5m")
 CACHE_DIR = ROOT / "data" / "cache" / DST
 DST_DIR = CACHE_DIR
 CACHE_META = ROOT / "data" / "cache" / f"{DST}.meta.json"
@@ -51,6 +51,8 @@ ENTRY_Z = core.ENTRY_Z
 FRAC = core.FRAC
 SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return"]
 EXPECTED_KEYS = set(SHARD_BASE + list(FEATURE_KEYS))
+# Markers of every other campaign/lineage that must NOT appear in the C155
+# panel/meta/provenance. C155's own names are deliberately absent.
 FORBIDDEN_MARKERS = (
     "window_trend_slope", "window_trend_tstat", "window_trend_r2",
     "window_trend_resid_std", "compute_window_trend_strength_measures",
@@ -94,13 +96,16 @@ FORBIDDEN_MARKERS = (
     "campaign153_", "abs_ret_gini", "return_magnitude_inequality",
     "campaign153_volume_autocorr", "_ckpt_c153_volume_autocorr", "campaign290_ohlcv",
     "cusum", "market_model",
+    "sign_up_after_down", "sign_down_after_up", "sign_transition_asymmetry",
+    "sign_transition_entropy", "compute_sign_transition_measures",
+    "window_sign_transition_asymmetry", "campaign154_", "c154_", "build_c154_",
     "ohlc", "wick", "body", "renewal", "range-distribution",
     "open_price", "high_price", "low_price", "quote_volume",
 )
 REQUIRED_SCRIPTS = (
-    "build_c155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_features.py",
-    "c155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_core.py",
-    "run_c155_price_only_close_only_cross_sectional_close_price_window_abs_return_trend_strength_mean_reversion_xsec_oos.py",
+    "build_c155_price_only_close_only_cross_sectional_close_price_window_drawdown_duration_mean_reversion_features.py",
+    "c155_price_only_close_only_cross_sectional_close_price_window_drawdown_duration_mean_reversion_core.py",
+    "run_c155_price_only_close_only_cross_sectional_close_price_window_drawdown_duration_mean_reversion_xsec_oos.py",
     "selftest_c155.py",
     "preflight_c155.py",
 )
@@ -167,7 +172,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 154:
+    if int(meta.get("campaign") or 0) != 155:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -295,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
     if lp_diff > 1e-5:
         _fail(f"C155 log_price recompute mismatch ({lp_diff:.3e})")
     for L in LOOKBACKS:
-        s_measures = core.compute_abs_ret_trend_measures(lp_full, int(L))
+        s_measures = core.compute_drawdown_duration_measures(lp_full, int(L))
         for i, s in enumerate(symbols):
             sp = DST_DIR / f"{s}.npz"
             with np.load(sp) as z:
@@ -318,8 +323,8 @@ def main(argv: list[str] | None = None) -> int:
                     _fail(f"{s}:{k} NaN pattern mismatch vs recompute (L={L})")
 
     prov = json.loads(DST_PROV.read_text())
-    if int(prov.get("campaign") or 0) != 154:
-        _fail("provenance campaign != 154")
+    if int(prov.get("campaign") or 0) != 155:
+        _fail("provenance campaign != 155")
     if core.sha256_file(DST_META) != prov.get("meta_sha256"):
         _fail("provenance meta_sha256 mismatch")
     prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}
