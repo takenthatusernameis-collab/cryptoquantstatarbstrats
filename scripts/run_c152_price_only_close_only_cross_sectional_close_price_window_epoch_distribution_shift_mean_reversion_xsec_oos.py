@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """
-C151 runner -- full literal 2592-config costed out-of-sample sweep for
-PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW ACCELERATION / CURVATURE
+C152 runner -- full literal 2592-config costed out-of-sample sweep for
+PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW EPOCH DISTRIBUTION-SHIFT
 MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
 
-Grid: 4 measures (window_accel_mean_abs / window_accel_mean_signed /
-window_accel_max_abs / window_accel_inflection) x {dev, placebo} x 6 lookbacks
-{60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,
-0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} =
-2592.
+Grid: 4 measures (epoch_std_shift / epoch_skew_shift / epoch_kurt_shift /
+epoch_downside_shift) x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920}
+x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,
+0.0002} x 2 cost variants {taker,maker_blend} = 2592.
 WF 12/3/3 by calendar month; cost slices {0,5,10,20,40}bps; FRAC=1/3;
 ZLB=2016; ENTRY_Z=1.0; eps 1e-12; single-leg dollar-neutral perp PnL; costs on
 turnover; positions shifted t->t+1; rebalanced every H bars.
-Placebo = per-asset iid permutation of finite log close p (seed 20261774,
-per-asset offsets): all four close-price window acceleration/curvature measures
-are recomputed from the permuted log-close path, preserving the close marginal
-while destroying serial/level/trend/path structure.
+Placebo = per-asset iid permutation of finite log close p (seed 20261775,
+per-asset offsets): all four close-price window epoch distribution-shift
+measures are recomputed from the permuted log-close path, preserving the close
+marginal while destroying serial/level/trend/path structure.
 Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
 slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else
 COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
@@ -33,12 +32,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import c151_price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_core as core  # noqa: E402
+import c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_core as core  # noqa: E402
 
 reports = ROOT / "reports"
 cache_dir = ROOT / "data" / "cache"
-DST = ("campaign151_price_only_close_only_cross_sectional_close_price_"
-       "window_acceleration_curvature_mean_reversion_5m")
+DST = ("campaign152_price_only_close_only_cross_sectional_close_price_"
+       "window_epoch_distribution_shift_mean_reversion_5m")
 CACHE_DIR = cache_dir / DST
 CACHE_META = cache_dir / f"{DST}.meta.json"
 CACHE_PROV = cache_dir / f"{DST}.provenance.json"
@@ -92,7 +91,7 @@ _SHARD_BASE = ("index_ms", "perp_close", "log_price", "log_return")
 def _load_one_asset(sym: str):
     path = CACHE_DIR / f"{sym}.npz"
     if not path.exists():
-        raise SystemExit(f"FATAL: C151 shard missing: {path}")
+        raise SystemExit(f"FATAL: C152 shard missing: {path}")
     with np.load(path) as z:
         idx = np.asarray(z["index_ms"], dtype="int64")
         pc = np.asarray(z["perp_close"], dtype=np.float64)
@@ -104,21 +103,21 @@ def _load_one_asset(sym: str):
 
 def load_panel():
     if not CACHE_META.exists():
-        raise SystemExit(f"FATAL: C151 panel meta missing: {CACHE_META}")
+        raise SystemExit(f"FATAL: C152 panel meta missing: {CACHE_META}")
     meta = json.loads(CACHE_META.read_text())
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
-        raise SystemExit("FATAL: C151 panel is not real-data-only")
+        raise SystemExit("FATAL: C152 panel is not real-data-only")
     if meta.get("interval") != "5m" or int(meta.get("source_campaign") or 0) != 70:
-        raise SystemExit("FATAL: C151 panel source/interval mismatch")
+        raise SystemExit("FATAL: C152 panel source/interval mismatch")
     if meta.get("source_cache") != "data/cache/campaign70_tailrisk_5m":
-        raise SystemExit("FATAL: C151 panel source cache mismatch")
+        raise SystemExit("FATAL: C152 panel source cache mismatch")
     symbols = list(meta.get("symbols") or [])
     n_bars = int(meta.get("n_grid_bars") or 0)
     if n_bars != N_BARS_EXPECTED or len(symbols) != 10:
-        raise SystemExit(f"FATAL: C151 panel shape unexpected: {len(symbols)}x{n_bars}")
+        raise SystemExit(f"FATAL: C152 panel shape unexpected: {len(symbols)}x{n_bars}")
     manifest = {s: meta["shard_sha256"][s] for s in sorted(meta["shard_sha256"])}
     if core.sha256_bytes(json.dumps(manifest, sort_keys=True).encode()) != meta.get("manifest_sha256"):
-        raise SystemExit("FATAL: C151 shard manifest sha mismatch")
+        raise SystemExit("FATAL: C152 shard manifest sha mismatch")
     expected_keys = set(_SHARD_BASE) | set(_FEATURE_KEYS)
     log_return = np.empty((len(symbols), n_bars), dtype=np.float64)
     close = np.empty((len(symbols), n_bars), dtype=np.float64)
@@ -130,32 +129,32 @@ def load_panel():
         if grid_ref is None:
             grid_ref = idx
         elif not np.array_equal(idx, grid_ref):
-            raise SystemExit(f"FATAL: C151 grid mismatch for {s}")
+            raise SystemExit(f"FATAL: C152 grid mismatch for {s}")
         if not (np.isfinite(pc).all() and (pc > 0).all()):
-            raise SystemExit(f"FATAL: C151 perp_close invalid for {s}")
+            raise SystemExit(f"FATAL: C152 perp_close invalid for {s}")
         if not np.isfinite(lp).all():
-            raise SystemExit(f"FATAL: C151 log_price non-finite for {s}")
+            raise SystemExit(f"FATAL: C152 log_price non-finite for {s}")
         if not np.allclose(lp, np.log(pc), rtol=0.0, atol=1e-5):
-            raise SystemExit(f"FATAL: C151 log_price mismatch for {s}")
+            raise SystemExit(f"FATAL: C152 log_price mismatch for {s}")
         if not np.isfinite(lr).all():
-            raise SystemExit(f"FATAL: C151 log_return non-finite for {s}")
+            raise SystemExit(f"FATAL: C152 log_return non-finite for {s}")
         ref_lr = np.empty_like(lr)
         ref_lr[0] = 0.0
         ref_lr[1:] = np.log(pc[1:]) - np.log(pc[:-1])
         if float(np.max(np.abs(lr - ref_lr))) > 1e-6:
-            raise SystemExit(f"FATAL: C151 log_return mismatch for {s}")
+            raise SystemExit(f"FATAL: C152 log_return mismatch for {s}")
         if set(f) != set(_FEATURE_KEYS):
-            raise SystemExit(f"FATAL: C151 shard {s} feature key mismatch")
+            raise SystemExit(f"FATAL: C152 shard {s} feature key mismatch")
         for k in _FEATURE_KEYS:
             L = int(k.rsplit("_L", 1)[1])
             warmup = int(L) - 1
             if not np.isnan(f[k][:warmup]).all():
-                raise SystemExit(f"FATAL: C151 {s}:{k} warm-up NaN violation")
+                raise SystemExit(f"FATAL: C152 {s}:{k} warm-up NaN violation")
             finite = np.isfinite(f[k])
             if finite.any():
                 first_finite = int(np.argmax(finite))
                 if np.isnan(f[k][first_finite:]).any():
-                    raise SystemExit(f"FATAL: C151 {s}:{k} interior NaN violation")
+                    raise SystemExit(f"FATAL: C152 {s}:{k} interior NaN violation")
         log_return[i] = lr
         close[i] = pc
         log_price[i] = lp
@@ -170,10 +169,10 @@ def load_panel():
     ref_lr[:, 1:] = np.log(pc_mat[:, 1:]) - np.log(pc_mat[:, :-1])
     lr_diff = float(np.max(np.abs(log_return - ref_lr)))
     if lr_diff > 1e-6:
-        raise SystemExit(f"FATAL: C151 log_return recompute mismatch ({lr_diff:.3e})")
+        raise SystemExit(f"FATAL: C152 log_return recompute mismatch ({lr_diff:.3e})")
     max_feat_diff = 0.0
     for L in LOOKBACKS:
-        q_measures = core.compute_window_acceleration_curvature_measures(log_price, int(L))
+        q_measures = core.compute_epoch_distribution_shift_measures(log_price, int(L))
         for m in MEASURES:
             s_bar = q_measures[m]
             for i, s in enumerate(symbols):
@@ -183,14 +182,14 @@ def load_panel():
                 finite = np.isfinite(arr)
                 if finite.any():
                     if not _feat_close(arr, ref_arr):
-                        raise SystemExit(f"FATAL: C151 {s}:{k} measure recompute mismatch")
+                        raise SystemExit(f"FATAL: C152 {s}:{k} measure recompute mismatch")
                     max_feat_diff = max(max_feat_diff,
                                         float(np.max(np.abs(arr[finite] - ref_arr[finite]))))
                 if not np.array_equal(np.isnan(arr), np.isnan(ref_arr)):
-                    raise SystemExit(f"FATAL: C151 {s}:{k} NaN pattern mismatch vs recompute")
-    print(f"[C151] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
+                    raise SystemExit(f"FATAL: C152 {s}:{k} NaN pattern mismatch vs recompute")
+    print(f"[C152] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
           f"{meta['grid_start_utc']} .. {meta['grid_end_utc']}", flush=True)
-    print(f"[C151] verified log_return/acceleration recompute "
+    print(f"[C152] verified log_return/epoch-shift recompute "
           f"(max diffs {lr_diff:.2e}/{max_feat_diff:.2e})", flush=True)
     return meta, symbols, log_return, close, log_price, feats
 
@@ -214,7 +213,7 @@ def build_real_scores(feats: dict) -> dict:
             z = _z_panel(s)
             ac_z = _ac_z_from_s(s)
             scores[(f"{m}_dev", int(L))] = {"z": z, "ac_z": ac_z}
-    print(f"[C151] built {len(scores)} real DEV score panels", flush=True)
+    print(f"[C152] built {len(scores)} real DEV score panels", flush=True)
     return scores
 
 
@@ -222,14 +221,14 @@ def build_placebo_scores(log_price: np.ndarray) -> dict:
     pp = core._iid_permuted_matrix(log_price, PLACEBO_SEED)
     out: dict = {}
     for L in LOOKBACKS:
-        pl_measures = core.compute_window_acceleration_curvature_measures(pp, int(L))
+        pl_measures = core.compute_epoch_distribution_shift_measures(pp, int(L))
         for m in MEASURES:
             s_bar = pl_measures[m]
             z = core.cross_sectional_z(s_bar)
             ac_z = _ac_z_from_s(s_bar)
             out[(f"{m}_placebo", int(L))] = {"z": z, "ac_z": ac_z}
-        print(f"[C151] built placebo scores L={L} ({len(out)}/24)", flush=True)
-    print(f"[C151] built {len(out)} placebo score panels", flush=True)
+        print(f"[C152] built placebo scores L={L} ({len(out)}/24)", flush=True)
+    print(f"[C152] built {len(out)} placebo score panels", flush=True)
     return out
 
 
@@ -264,8 +263,8 @@ def get_gross_turn(scores: dict, log_ret: np.ndarray, frac: float, signal: str,
 
 def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     if max_bars or no_write:
-        out_metrics = Path("/tmp/c151_test_metrics.npz")
-        out_reports = Path("/tmp/c151_test_reports")
+        out_metrics = Path("/tmp/c152_test_metrics.npz")
+        out_reports = Path("/tmp/c152_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
     else:
         out_metrics = METRICS_CACHE
@@ -289,7 +288,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     bh = core.bh_bar(log_ret)
     bh_total = np.nansum(log_return, axis=1)
     bh_mean = float(np.mean(bh_total))
-    print(f"[C151] n_assets={n_assets} n_bars={n_bars} WF_splits={len(splits)} "
+    print(f"[C152] n_assets={n_assets} n_bars={n_bars} WF_splits={len(splits)} "
           f"trials={N_TRIALS}", flush=True)
 
     gross_cache: dict = {}
@@ -515,21 +514,21 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     )
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    family_slug = DST.replace("campaign151_", "").replace("_5m", "")
+    family_slug = DST.replace("campaign152_", "").replace("_5m", "")
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 151, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
+            "campaign": 152, "family": FAMILY, "ts": ts, "n_trials": N_TRIALS,
             "n_dev_signals": len(REAL_SIGNALS), "n_placebo_signals": len(PLACEBO_SIGNALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None
                             for k, v in sharpe_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 151, "family": FAMILY, "ts": ts,
+            "campaign": 152, "family": FAMILY, "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 151, "family": FAMILY, "ts": ts,
+            "campaign": 152, "family": FAMILY, "ts": ts,
             "n_survive_holm": n_survive_holm, "n_survive_bh": n_survive_bh,
             "n_survive_both": n_survive_both,
             "dominant_signal": dominant_sig, "dominant_share": float(dominant_share),
@@ -544,12 +543,12 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices": aggregate_slices,
         }),
         ("verdict", {
-            "campaign": 151, "family": FAMILY, "ts": ts, "verdict": verdict,
+            "campaign": 152, "family": FAMILY, "ts": ts, "verdict": verdict,
             "oos_edge_proven": bool(oos_edge_proven),
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 151, "family": FAMILY, "ts": ts,
+            "campaign": 152, "family": FAMILY, "ts": ts,
             "holm": n_survive_holm, "bh": n_survive_bh, "both": n_survive_both,
             "stability_pass": stability_pass, "mde_pass": mde_pass,
             "attribution_ok": attribution_ok, "exposure": bool(any_exposure),
@@ -560,14 +559,14 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         }),
     ]
     for name, data in reports_to_write:
-        (out_reports / f"campaign151_{family_slug}_{name}_{ts}.json").write_text(
+        (out_reports / f"campaign152_{family_slug}_{name}_{ts}.json").write_text(
             json.dumps(data, indent=2, default=core.jdefault) + "\n")
 
     artifact = {
-        "campaign": 151,
+        "campaign": 152,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "family": FAMILY,
-        "tool": "scripts/run_c151_price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_xsec_oos.py",
+        "tool": "scripts/run_c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_xsec_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -584,12 +583,13 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices_bps": list(COST_SLICES_BPS),
         },
         "distinctness": {
+            "C151": "close-price WINDOW ACCELERATION/CURVATURE/JERK: price second "
+                    "differences (mean abs/signed/max abs acceleration, inflection rate)",
             "C150": "close-price WINDOW TREND-STRENGTH: single OLS line fit "
-                    "slope/tstat/r2/resid_std (a perfectly linear trend has high "
-                    "C150 slope fit but zero C151 acceleration)",
+                    "slope/tstat/r2/resid_std over the whole window",
             "C149": "signed semimoment asymmetry: pos/neg conditional first/second "
                     "moments of window returns",
-            "C148": "window return-distribution tail: skew/excess-kurt/"
+            "C148": "single-window return-distribution tail: skew/excess-kurt/"
                     "downside-semivariance-share/tail-ratio",
             "C147": "window mean-crossing/oscillation structure",
             "C146": "window drawdown/drawup extent",
@@ -597,7 +597,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C144": "window extreme-timing",
             "C143": "three-epoch drift term structure",
             "C142": "return sign-magnitude asymmetry",
-            "C141": "two-epoch trend-shift",
+            "C141": "two-epoch trend-shift: drift/activity only (not distribution shape)",
             "C140": "within-window return magnitude/volatility clustering",
             "C139": "aggregate directional choppiness",
             "C138": "path efficiency",
@@ -618,20 +618,19 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C93-C119": "all prior close-only families",
             "entropy_C51-C59_C90-C94": "entropy measures",
             "fractal_Hurst_DFA_C59-C69": "fractal/Hurst/DFA measures",
-            "legacy_c131": "drawdown-from-peak (spot OHLCV)",
-            "legacy_c137": "spot OHLCV intraday price-acceleration second-difference "
-                           "shock MR (different panel/frequency)",
+            "legacy_c152": "spot OHLCV order-flow imbalance shock MR (different "
+                           "panel/frequency/statistic; NOT this close-only C152)",
         },
-        "note": "C151 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
-                "close-price WINDOW ACCELERATION / CURVATURE mean reversion: "
+        "note": "C152 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
+                "close-price WINDOW EPOCH DISTRIBUTION-SHIFT mean reversion: "
                 "p=log(close[t]); per asset i and bar t>=L-1 the causal trailing "
-                "window [t-L+1,t] of that asset's log prices yields the second-"
-                "difference acceleration a_i[j]=p_i[j]-2*p_i[j-1]+p_i[j-2] for "
-                "j in [t-L+3,t], and four measures: window_accel_mean_abs_L "
-                "(mean |a|), window_accel_mean_signed_L (mean a), "
-                "window_accel_max_abs_L (max |a|), window_accel_inflection_L "
-                "(sign-change rate of a); NaN for t<L-1, finite for t>=L-1; "
-                "degenerate all-zero acceleration window -> 0.0 for all four; "
+                "window [t-L+1,t] yields L-1 first differences "
+                "d_i[j]=p_i[j]-p_i[j-1]; split into OLD epoch d[t-L+2..t-L/2] and "
+                "RECENT epoch d[t-L/2+1..t]; four measures: epoch_std_shift_L "
+                "(std_recent-std_old), epoch_skew_shift_L (skew_recent-skew_old), "
+                "epoch_kurt_shift_L (kurt_recent-kurt_old), epoch_downside_shift_L "
+                "(downside_share_recent-downside_share_old); NaN for t<L-1, finite "
+                "for t>=L-1; degenerate epoch -> 0.0 for the affected measure; "
                 "per-bar cross-sectional z of each measure across the 10 assets; "
                 "D=top-bottom tercile spread; ac_z=trailing z; fade short-top/"
                 "long-bottom when ac_z>=ENTRY_Z, flip when <=-ENTRY_Z; "
@@ -639,17 +638,18 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
                 "max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; "
                 "dollar-neutral relative-value perp PnL; costs on turnover "
                 "(taker=fee+slip; maker_blend=0.5*fee+slip); positions shifted "
-                "t->t+1; 2592 configs; distinct from C150 (window trend-strength "
-                "OLS fit: a perfectly linear trend has high C150 slope fit but "
-                "zero C151 acceleration) and all prior/legacy lineages.",
-        "measure_identity": ("window_accel_mean_abs / window_accel_mean_signed / "
-                             "window_accel_max_abs / window_accel_inflection are "
-                             "four distinct close-price WINDOW ACCELERATION / "
-                             "CURVATURE measures of the price second differences "
-                             "a_i[j]=p_i[j]-2*p_i[j-1]+p_i[j-2] within the "
-                             "causal trailing window; none is a window trend-"
-                             "strength OLS fit statistic (C150), a signed "
-                             "semimoment (C149), a window return-distribution "
+                "t->t+1; 2592 configs; distinct from C151 (window acceleration/"
+                "curvature price second differences) and all prior/legacy "
+                "lineages.",
+        "measure_identity": ("epoch_std_shift / epoch_skew_shift / epoch_kurt_shift / "
+                             "epoch_downside_shift are four distinct close-price "
+                             "WINDOW EPOCH DISTRIBUTION-SHIFT measures (signed "
+                             "recent-minus-older differences of std/skew/excess-kurt/"
+                             "downside-share of first differences within the causal "
+                             "trailing window); none is a window acceleration/"
+                             "curvature price second-difference statistic (C151), "
+                             "a window trend-strength OLS fit (C150), a signed "
+                             "semimoment (C149), a single-window return-distribution "
                              "tail measure (C148), a window mean-crossing/"
                              "oscillation measure (C147), a window drawdown/"
                              "drawup extent measure (C146), a signed third-moment "
@@ -698,7 +698,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         "verdict": verdict,
         "metrics_sha256": core.sha256_file(out_metrics),
     }
-    artifact_path = out_reports / f"real_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_mr_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_mr_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=core.jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -706,7 +706,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
         artifact_rel = str(artifact_path)
 
     summary = {
-        "campaign": 151,
+        "campaign": 152,
         "family": FAMILY,
         "ts": ts,
         "verdict": verdict,
@@ -738,7 +738,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
     }
     print(json.dumps(summary, indent=2, default=core.jdefault))
     if no_write:
-        print("[C151] WARNING: --no-write used; this is a test-only in-memory run and "
+        print("[C152] WARNING: --no-write used; this is a test-only in-memory run and "
               "is NOT the full literal 2592-config evidence sweep.", file=sys.stderr)
     return summary
 
@@ -747,13 +747,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--workers", type=int, default=4, help="workers (kept for interface parity)")
     ap.add_argument("--max-bars", type=int, default=0,
-                    help="TEST ONLY: truncate bars; the recorded C151 sweep must use 0")
+                    help="TEST ONLY: truncate bars; the recorded C152 sweep must use 0")
     ap.add_argument("--no-write", action="store_true",
-                    help="TEST ONLY: in-memory, no reports; the recorded C151 sweep must not use it")
+                    help="TEST ONLY: in-memory, no reports; the recorded C152 sweep must not use it")
     args = ap.parse_args(argv)
     if args.max_bars or args.no_write:
-        print("[C151] WARNING: test-only flags detected; this is NOT the full literal "
-              "2592-config costed OOS sweep and must not be recorded as C151 evidence.",
+        print("[C152] WARNING: test-only flags detected; this is NOT the full literal "
+              "2592-config costed OOS sweep and must not be recorded as C152 evidence.",
               file=sys.stderr)
     run(n_workers=args.workers, max_bars=args.max_bars, no_write=args.no_write)
     return 0

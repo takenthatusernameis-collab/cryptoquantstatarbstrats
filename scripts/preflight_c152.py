@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""C151 preflight: fail-closed verification of the real C151 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW ACCELERATION / CURVATURE feature cache
-before the C151 runner sweeps the pre-registered 2592-config costed OOS grid.
+"""C152 preflight: fail-closed verification of the real C152 USDT-M price-only
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW EPOCH DISTRIBUTION-SHIFT feature
+cache before the C152 runner sweeps the pre-registered 2592-config costed OOS grid.
 
 Exit 0 iff ready:true.
 """
@@ -15,13 +15,13 @@ from pathlib import Path
 
 import numpy as np
 
-import c151_price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_core as core
+import c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_core as core
 
 ROOT = core.ROOT
 SRC_DIR = ROOT / "data" / "cache" / "campaign70_tailrisk_5m"
 SRC_META = ROOT / "data" / "cache" / "campaign70_tailrisk_5m.meta.json"
-DST = ("campaign151_price_only_close_only_cross_sectional_close_price_"
-       "window_acceleration_curvature_mean_reversion_5m")
+DST = ("campaign152_price_only_close_only_cross_sectional_close_price_"
+       "window_epoch_distribution_shift_mean_reversion_5m")
 CACHE_DIR = ROOT / "data" / "cache" / DST
 DST_DIR = CACHE_DIR
 CACHE_META = ROOT / "data" / "cache" / f"{DST}.meta.json"
@@ -55,6 +55,10 @@ FORBIDDEN_MARKERS = (
     "window_trend_slope", "window_trend_tstat", "window_trend_r2",
     "window_trend_resid_std", "compute_window_trend_strength_measures",
     "window_trend_strength_mean_reversion", "campaign150_", "c150_", "build_c150_",
+    "window_accel_mean_abs", "window_accel_mean_signed", "window_accel_max_abs",
+    "window_accel_inflection", "compute_window_acceleration_curvature_measures",
+    "window_acceleration_curvature_mean_reversion", "campaign151_", "c151_",
+    "build_c151_",
     "close_return_skew", "close_return_excess_kurt", "return_distribution_tail",
     "campaign148_", "c148_", "build_c148_",
     "close_mean_cross_rate", "close_bars_since_mean_cross",
@@ -83,16 +87,16 @@ FORBIDDEN_MARKERS = (
     "cross_asset_correlation_regime", "cardinal return autocorrelation",
     "linear_trend_detrended", "level autocorrelation", "quantile_ratio",
     "drift t-statistic", "trailing peak-drawdown", "drawdown_from_peak",
-    "legacy_c131", "legacy_c137", "volume_fisher", "cusum", "market_model",
+    "legacy_c131", "legacy_c137", "legacy_c152", "volume_fisher", "cusum", "market_model",
     "ohlc", "wick", "body", "renewal", "range-distribution",
     "open_price", "high_price", "low_price", "quote_volume",
 )
 REQUIRED_SCRIPTS = (
-    "build_c151_price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_features.py",
-    "c151_price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_core.py",
-    "run_c151_price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_xsec_oos.py",
-    "selftest_c151.py",
-    "preflight_c151.py",
+    "build_c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_features.py",
+    "c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_core.py",
+    "run_c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_xsec_oos.py",
+    "selftest_c152.py",
+    "preflight_c152.py",
 )
 
 
@@ -157,7 +161,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 151:
+    if int(meta.get("campaign") or 0) != 152:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -240,9 +244,9 @@ def main(argv: list[str] | None = None) -> int:
         _fail(f"common grid {len(grid)} != C70 n_grid_bars {src.get('n_grid_bars')}")
 
     if not DST_DIR.exists():
-        _fail(f"C151 panel dir missing: {DST_DIR}")
+        _fail(f"C152 panel dir missing: {DST_DIR}")
     if not _verify_panel(symbols):
-        _fail("C151 panel verification failed (SHA/size/content)")
+        _fail("C152 panel verification failed (SHA/size/content)")
 
     meta = json.loads(DST_META.read_text())
     total = int(meta.get("total_shard_bytes") or 0)
@@ -252,9 +256,9 @@ def main(argv: list[str] | None = None) -> int:
     if total >= CACHE_BUDGET_BYTES:
         _fail(f"total cache {total} >= budget {CACHE_BUDGET_BYTES}")
 
-    params = meta.get("c151_params") or {}
+    params = meta.get("c152_params") or {}
     if params.get("measure") != core.FAMILY:
-        _fail(f"meta c151_params.measure mismatch: {params.get('measure')}")
+        _fail(f"meta c152_params.measure mismatch: {params.get('measure')}")
     if params.get("placebo_seed") != PLACEBO_SEED:
         _fail(f"meta placebo_seed mismatch: {params.get('placebo_seed')}")
     if params.get("xsd_eps") != XS_EPS:
@@ -283,9 +287,9 @@ def main(argv: list[str] | None = None) -> int:
     ref_lp = np.log(pc_full)
     lp_diff = float(np.max(np.abs(lp_full - ref_lp)))
     if lp_diff > 1e-5:
-        _fail(f"C151 log_price recompute mismatch ({lp_diff:.3e})")
+        _fail(f"C152 log_price recompute mismatch ({lp_diff:.3e})")
     for L in LOOKBACKS:
-        q_measures = core.compute_window_acceleration_curvature_measures(lp_full, int(L))
+        q_measures = core.compute_epoch_distribution_shift_measures(lp_full, int(L))
         for i, s in enumerate(symbols):
             sp = DST_DIR / f"{s}.npz"
             with np.load(sp) as z:
@@ -308,8 +312,8 @@ def main(argv: list[str] | None = None) -> int:
                     _fail(f"{s}:{k} NaN pattern mismatch vs recompute (L={L})")
 
     prov = json.loads(DST_PROV.read_text())
-    if int(prov.get("campaign") or 0) != 151:
-        _fail("provenance campaign != 151")
+    if int(prov.get("campaign") or 0) != 152:
+        _fail("provenance campaign != 152")
     if core.sha256_file(DST_META) != prov.get("meta_sha256"):
         _fail("provenance meta_sha256 mismatch")
     prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}
@@ -329,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
                 _fail(f"forbidden marker '{marker}' found in {path.name}")
 
     summary = {
-        "campaign": 151,
+        "campaign": 152,
         "part": "preflight",
         "ready": True,
         "blocked_reasons": [],

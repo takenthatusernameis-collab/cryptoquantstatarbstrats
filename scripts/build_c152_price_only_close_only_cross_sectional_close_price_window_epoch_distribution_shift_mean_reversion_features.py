@@ -1,47 +1,53 @@
 #!/usr/bin/env python3
 """
-Build the derived C151 feature cache: per-asset float32 .npz shards holding the
-24 causal close-only close-price WINDOW ACCELERATION / CURVATURE trailing-panel
+Build the derived C152 feature cache: per-asset float32 .npz shards holding the
+24 causal close-only close-price WINDOW EPOCH DISTRIBUTION-SHIFT trailing-panel
 arrays (4 measures x 6 outer lookbacks) derived ONLY from the real C70
 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
-C151 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
+C152 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
 with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's first
-differences are d_i[j] for j in [t-L+2,t] and the window's second differences /
-price accelerations are a_i[j]=d_i[j]-d_i[j-1]=p_i[j]-2*p_i[j-1]+p_i[j-2] for
-j in [t-L+3,t] (L-2 accelerations)):
-  Four close-only close-price WINDOW ACCELERATION / CURVATURE measures:
-    window_accel_mean_abs_L      = mean_{j in [t-L+3,t]} |a_i[j]|
-    window_accel_mean_signed_L   = mean_{j in [t-L+3,t]} a_i[j]
-    window_accel_max_abs_L       = max_{j in [t-L+3,t]} |a_i[j]|
-    window_accel_inflection_L     = count sign changes of a in [t-L+4,t] /
-                                   max(count nonzero a in [t-L+3,t] - 1, 1)
-  NaN for t<L-1; finite for t>=L-1; degenerate (all accelerations zero) -> 0.0 for
-  all four (no interior/gap NaN).  Four measures: window_accel_mean_abs,
-  window_accel_mean_signed, window_accel_max_abs, window_accel_inflection.
-  Higher measure => stronger curvature/acceleration/jerk within the trailing
-  window => recent overextension in the curvature direction => fade extremity
-  (SHORT top tercile / LONG bottom tercile, dollar-neutral).
-  GENUINELY DISTINCT from C150 (close-price WINDOW TREND-STRENGTH: single OLS line
-  fit slope/tstat/r2/resid_std over the whole window — a perfectly linear trend has
-  high C150 slope fit but zero C151 acceleration), C149 (signed semimoment
-  asymmetry), C148 (window return-distribution tail), C147 (window mean-crossing/
-  oscillation), C146 (window drawdown/drawup extent), C145 (signed third-moment path
-  concentration d*|d|^2 share), C144 (window extreme-timing), C143 (three-epoch drift
-  term structure), C142 (return sign-magnitude asymmetry), C141 (two-epoch trend-shift),
-  C140 (within-window return magnitude/volatility clustering), C139 (directional
-  choppiness), C138 (path efficiency), C134/C135/C136/C137 (path-concentration
-  shares of |d|^k), C133 (window-LEVEL distribution shape), C132 (range-normalized
-  return), C131 (window-LEVEL point structure), C122 (log-price level moments),
-  C130 (return sign-streak), C128 (return rank autocorrelation), C129 (cross-asset
-  Pearson correlation of returns), C127 (cardinal return autocorrelation), C126
-  (trend-detrended residual autocorrelation), C125/C124 (level rank/level
-  autocorrelation), C123 (quantile-ratio extremity), C121 (drift t-statistic),
-  C120 (trailing peak-drawdown), and all prior/legacy lineages INCLUDING
-  legacy_c137 (spot OHLCV intraday price-acceleration second-difference shock MR,
-  WF 720/168/168 — C151 is close-only perp log-price acceleration). No OHLC/
-  open/high/low/volume/funding input; price-only close-only from perp_close.
+differences are d_i[j] for j in [t-L+2,t]. Split the window into two equal epochs:
+OLD = prices [t-L+1, t-L/2] (differences d over [t-L+2, t-L/2]) and RECENT =
+prices [t-L/2+1, t] (differences d over [t-L/2+1, t]); each epoch holds (L/2)-1
+differences (all lookbacks {60,120,240,480,960,1920} are even). Four scale-free
+close-only close-price WINDOW EPOCH DISTRIBUTION-SHIFT measures (signed
+recent-minus-older differences of the return-distribution shape within each epoch):
+
+  epoch_std_shift_L        = std(d over RECENT epoch) - std(d over OLD epoch)
+  epoch_skew_shift_L       = skew(d over RECENT epoch) - skew(d over OLD epoch)
+  epoch_kurt_shift_L       = excess_kurt(d over RECENT epoch) - excess_kurt(d over OLD epoch)
+  epoch_downside_shift_L   = downside_share(d over RECENT epoch) - downside_share(d over OLD epoch)
+
+where downside_share = sum_{j in epoch}(d[j]<0 ? d[j]^2 : 0) / (sum_{j in epoch} d[j]^2 + eps)
+in [0,1]; skew is the adjusted Fisher-Pearson skewness and excess_kurt is the Fisher
+(normal=0) excess kurtosis of the epoch's first differences; eps=1e-12.
+
+Degenerate epoch (fewer than 2 differences, std==0, or n<3/4 for skew/kurt)
+-> 0.0 for the affected measure; NaN for t<L-1; finite for t>=L-1; no interior/gap NaN.
+
+Higher measure => recent epoch distribution more shifted (higher vol / more skew /
+heavier tails / more downside-concentrated) than older epoch => recent overextension
+=> fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral).
+GENUINELY DISTINCT from C151 (close-price WINDOW ACCELERATION/CURVATURE/JERK:
+price second differences), C150 (single OLS trend fit over whole window), C149
+(signed semimoment asymmetry), C148 (single-window return-distribution tail), C147
+(window mean-crossing/oscillation), C146 (window drawdown/drawup extent), C145
+(signed third-moment path concentration d*|d|^2 share), C144 (window extreme-timing),
+C143 (three-epoch drift term structure), C142 (return sign-magnitude asymmetry),
+C141 (two-epoch trend-shift: drift/activity only), C140 (within-window volatility
+clustering), C139 (directional choppiness), C138 (path efficiency),
+C134/C135/C136/C137 (path-concentration shares of |d|^k), C133 (window-LEVEL
+distribution shape of the level), C132 (range-normalized return), C131
+(window-LEVEL point structure), C122 (log-price level moments), C130 (return
+sign-streak), C128 (return rank autocorrelation), C129 (cross-asset correlation of
+returns), C127 (cardinal return autocorrelation), C126 (trend-detrended level
+residual autocorrelation), C125/C124 (level rank/level autocorrelation), C123
+(quantile-ratio extremity), C121 (drift t-statistic), C120 (trailing peak-drawdown),
+and all prior/legacy lineages INCLUDING legacy_c152 (spot OHLCV order-flow imbalance
+shock MR, different panel/frequency/statistic). No OHLC/open/high/low/volume/funding
+input; price-only close-only from perp_close.
 """
 from __future__ import annotations
 
@@ -53,20 +59,20 @@ from pathlib import Path
 
 import numpy as np
 
-import c151_price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion_core as core
+import c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_core as core
 
 ROOT = core.ROOT
 SRC_DIR = ROOT / "data" / "cache" / "campaign70_tailrisk_5m"
 SRC_META = ROOT / "data" / "cache" / "campaign70_tailrisk_5m.meta.json"
 DST_DIR = (ROOT / "data" / "cache" /
-           "campaign151_price_only_close_only_cross_sectional_close_price_"
-           "window_acceleration_curvature_mean_reversion_5m")
+           "campaign152_price_only_close_only_cross_sectional_close_price_"
+           "window_epoch_distribution_shift_mean_reversion_5m")
 DST_META = (ROOT / "data" / "cache" /
-            "campaign151_price_only_close_only_cross_sectional_close_price_"
-            "window_acceleration_curvature_mean_reversion_5m.meta.json")
+            "campaign152_price_only_close_only_cross_sectional_close_price_"
+            "window_epoch_distribution_shift_mean_reversion_5m.meta.json")
 DST_PROV = (ROOT / "data" / "cache" /
-            "campaign151_price_only_close_only_cross_sectional_close_price_"
-            "window_acceleration_curvature_mean_reversion_5m.provenance.json")
+            "campaign152_price_only_close_only_cross_sectional_close_price_"
+            "window_epoch_distribution_shift_mean_reversion_5m.provenance.json")
 
 PUSH_LIMIT_BYTES = 100_000_000
 CACHE_BUDGET_BYTES = 400_000_000
@@ -138,7 +144,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 151:
+    if int(meta.get("campaign") or 0) != 152:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -223,8 +229,8 @@ def build_panel(force: bool = False) -> dict:
         return {
             "built": False,
             "verified": True,
-            "note": "C151 panel already present and faithful (SHA/size/content OK); left untouched.",
-            "campaign": 151,
+            "note": "C152 panel already present and faithful (SHA/size/content OK); left untouched.",
+            "campaign": 152,
             "part": "panel_build",
             "symbols": symbols,
             "n_symbols": len(symbols),
@@ -259,20 +265,20 @@ def build_panel(force: bool = False) -> dict:
     lr[:, 1:] = np.log(closes[:, 1:]) - np.log(closes[:, :-1])
     lp_matrix = log_prices.copy()
     if not np.isfinite(lr).all():
-        raise SystemExit("FATAL: C151 aligned log_return non-finite")
+        raise SystemExit("FATAL: C152 aligned log_return non-finite")
     lr32 = lr.astype(np.float32)
 
     feat_store: dict[str, dict[str, np.ndarray]] = {s: {} for s in symbols}
     for L in LOOKBACKS:
-        t_measures = core.compute_window_acceleration_curvature_measures(lp_matrix, int(L))
+        t_measures = core.compute_epoch_distribution_shift_measures(lp_matrix, int(L))
         for m in MEASURES:
             s_bar = t_measures[m]
             warmup = int(L) - 1
             s_bar[:, :int(warmup)] = np.nan
             for i, sym in enumerate(symbols):
                 feat_store[sym][f"{m}_L{L}"] = s_bar[i].astype(np.float32)
-        print(f"[C151] computed {len(MEASURES)} close-price window acceleration / "
-              f"curvature measure panels x L={L}", flush=True)
+        print(f"[C152] computed {len(MEASURES)} close-price window epoch distribution-shift "
+              f"measure panels x L={L}", flush=True)
 
     DST_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -296,7 +302,7 @@ def build_panel(force: bool = False) -> dict:
         lr_s[1:] = np.log(pc[1:]) - np.log(pc[:-1])
         lr_out = lr32[i]
         if not np.array_equal(lr_out, lr_s.astype(np.float32)):
-            raise SystemExit(f"FATAL: C151 aligned log_return mismatch for {s}")
+            raise SystemExit(f"FATAL: C152 aligned log_return mismatch for {s}")
         out = {
             "index_ms": idx.astype(np.int64),
             "perp_close": pc.astype(np.float32),
@@ -325,17 +331,16 @@ def build_panel(force: bool = False) -> dict:
             "feature_nan_total": int(sum(np.isnan(feat_store[s][k]).sum()
                                          for k in FEATURE_KEYS)),
             "warmup_policy": "each {measure}_L{L} is NaN for t<L-1 and finite "
-                             "(0.0 on a degenerate/all-zero acceleration window) "
-                             "for t>=L-1; no interior/gap NaN on the gap-free panel; "
-                             "measures are close-price trailing window ACCELERATION / "
-                             "CURVATURE arrays (window_accel_mean_abs / "
-                             "window_accel_mean_signed / window_accel_max_abs / "
-                             "window_accel_inflection) of p=log(close)",
+                             "(0.0 on a degenerate epoch) for t>=L-1; no interior/gap "
+                             "NaN on the gap-free panel; measures are close-price "
+                             "trailing window EPOCH DISTRIBUTION-SHIFT arrays "
+                             "(epoch_std_shift / epoch_skew_shift / epoch_kurt_shift / "
+                             "epoch_downside_shift) of p=log(close)",
         }
-        print(f"[C151] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
+        print(f"[C152] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
     if max_shard >= PUSH_LIMIT_BYTES or total >= CACHE_BUDGET_BYTES:
-        raise SystemExit(f"FATAL: C151 cache budget exceeded (max {max_shard} / "
+        raise SystemExit(f"FATAL: C152 cache budget exceeded (max {max_shard} / "
                          f"total {total} bytes)")
 
     manifest = {s: shard_sha256[s] for s in sorted(shard_sha256)}
@@ -343,7 +348,7 @@ def build_panel(force: bool = False) -> dict:
 
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 151,
+        "campaign": 152,
         "part": "panel_build",
         "interval": "5m",
         "bar_ms": BAR_MS,
@@ -372,27 +377,27 @@ def build_panel(force: bool = False) -> dict:
         "push_limit_bytes": PUSH_LIMIT_BYTES,
         "under_push_limit": bool(max_shard < PUSH_LIMIT_BYTES),
         "under_cache_budget": bool(total < CACHE_BUDGET_BYTES),
-        "c151_params": {
+        "c152_params": {
             "measure": core.FAMILY,
             "universe": "per-asset causal price-only close-only close-price "
-                        "WINDOW ACCELERATION / CURVATURE mean reversion: "
+                        "WINDOW EPOCH DISTRIBUTION-SHIFT mean reversion: "
                         "p_i[t]=log(close_i[t]); for each asset i and bar t>=L-1 "
-                        "the causal trailing window [t-L+1,t] yields four close-price "
-                        "acceleration/curvature measures of the second differences "
-                        "a_i[j]=p_i[j]-2*p_i[j-1]+p_i[j-2] over j in [t-L+3,t]: "
-                        "window_accel_mean_abs_L (mean |a|), window_accel_mean_signed_L "
-                        "(mean a), window_accel_max_abs_L (max |a|), "
-                        "window_accel_inflection_L (sign-change rate of a); NaN for "
-                        "t<L-1, finite for t>=L-1; degenerate all-zero acceleration "
-                        "window -> 0.0 for all four; per-bar cross-sectional z of "
-                        "each measure across the 10 assets; D=mean(top tercile "
-                        "measure)-mean(bottom tercile measure), FRAC=1/3; "
-                        "ac_z=causal trailing z of D over ZLB=2016 bars; fade "
-                        "short-top/long-bottom when ac_z>=ENTRY_Z=1.0, flip when "
-                        "ac_z<=-ENTRY_Z, else flat; per-asset score=gate_strength*"
-                        "sign*z_i with gate_strength=max(|ac_z|-ENTRY_Z,0), "
-                        "sign=-1 on +gate/+1 on -gate; no beta, no residual, no "
-                        "volume, no session boundary",
+                        "the causal trailing window [t-L+1,t] yields L-1 first "
+                        "differences d_i[j]=p_i[j]-p_i[j-1]; split into OLD epoch "
+                        "d[t-L+2..t-L/2] and RECENT epoch d[t-L/2+1..t] ((L/2)-1 "
+                        "differences each); four measures: epoch_std_shift_L "
+                        "(std_recent-std_old), epoch_skew_shift_L, epoch_kurt_shift_L, "
+                        "epoch_downside_shift_L (downside_share_recent-downside_share_old); "
+                        "NaN for t<L-1, finite for t>=L-1; degenerate epoch -> 0.0 "
+                        "for the affected measure; per-bar cross-sectional z of each "
+                        "measure across the 10 assets; D=mean(top tercile measure)-"
+                        "mean(bottom tercile measure), FRAC=1/3; ac_z=causal trailing "
+                        "z of D over ZLB=2016 bars; fade short-top/long-bottom when "
+                        "ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat; "
+                        "per-asset score=gate_strength*sign*z_i with "
+                        "gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/"
+                        "+1 on -gate; no beta, no residual, no volume, no session "
+                        "boundary",
             "close_definition": "close_i[t]=perp_close_i[t] LINEAR real price-only, volume-free",
             "log_price_definition": "p_i[t]=log_price_i[t]=log(perp_close_i[t]); real, price-only, volume-free",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]) with 0 at t=0; real, price-only, volume-free",
@@ -404,8 +409,8 @@ def build_panel(force: bool = False) -> dict:
             "xsd_eps": XS_EPS,
             "placebo": "runner_per_asset_iid_permute_of_finite_log_close",
             "standardization": "runner per-bar cross-sectional z of each "
-                               "close-price window acceleration measure across "
-                               "the 10 assets, then D=top-bottom tercile "
+                               "close-price window epoch distribution-shift measure "
+                               "across the 10 assets, then D=top-bottom tercile "
                                "spread, then causal trailing z over ZLB_BARS=2016 "
                                "(168h at 5m); eight DEV signals "
                                "(4 measures x dev/placebo); gate ac_z vs "
@@ -424,25 +429,26 @@ def build_panel(force: bool = False) -> dict:
         "field_definition": (
             "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); "
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
-            "t=0; 24 causal close-only close-price WINDOW ACCELERATION / CURVATURE arrays "
+            "t=0; 24 causal close-only close-price WINDOW EPOCH DISTRIBUTION-SHIFT arrays "
             "(4 measures x 6 lookbacks) float32, NaN only for t<L-1.  "
             "For each asset i and bar t>=L-1 the causal trailing window [t-L+1,t] of "
-            "that asset's log prices p=log(close) yields the second-difference "
-            "acceleration a_i[j]=p_i[j]-2*p_i[j-1]+p_i[j-2] for j in [t-L+3,t], and "
-            "four acceleration/curvature measures: window_accel_mean_abs_L "
-            "(mean |a|), window_accel_mean_signed_L (mean a), window_accel_max_abs_L "
-            "(max |a|), window_accel_inflection_L (sign-change rate of a); NaN for "
-            "t<L-1, finite for t>=L-1; degenerate all-zero acceleration window -> 0.0 "
-            "for all four; no interior/gap NaN on the gap-free panel.  Runner applies a "
+            "that asset's log prices p=log(close) yields L-1 first differences "
+            "d_i[j]=p_i[j]-p_i[j-1] for j in [t-L+2,t]; split into OLD epoch "
+            "d[t-L+2..t-L/2] and RECENT epoch d[t-L/2+1..t]; four measures: "
+            "epoch_std_shift_L (std_recent-std_old), epoch_skew_shift_L "
+            "(skew_recent-skew_old), epoch_kurt_shift_L (kurt_recent-kurt_old), "
+            "epoch_downside_shift_L (downside_share_recent-downside_share_old); NaN "
+            "for t<L-1, finite for t>=L-1; degenerate epoch -> 0.0 for the affected "
+            "measure; no interior/gap NaN on the gap-free panel.  Runner applies a "
             "per-bar cross-sectional z across the 10 assets, D=mean(top FRAC "
             "tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal trailing z "
             "over ZLB_BARS=2016 (168h at 5m), then real + iid-permuted-placebo "
-            "signals (seed 20261774, per-asset offsets of finite p), eight DEV "
+            "signals (seed 20261775, per-asset offsets of finite p), eight DEV "
             "signals, and the 2592-config costed OOS grid.  Single-leg "
             "dollar-neutral perp PnL with costs on turnover.  Gates: cost "
             "slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF "
             "12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: "
-            "measures NaN only for t<L-1 and on degenerate windows; runner z NaN "
+            "measures NaN only for t<L-1 and on degenerate epochs; runner z NaN "
             "where baseline degenerate; NaN-score bars weight 0."
         ),
         "funding_source": "not_applicable_price_only",
@@ -459,24 +465,26 @@ def build_panel(force: bool = False) -> dict:
 
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 151,
+        "campaign": 152,
         "part": "provenance",
         "source_host": "data/cache/campaign70_tailrisk_5m (real C70 USDT-M 5m perp_close/log_price derivation)",
-        "note": "C151 features are a read-only derivation of real C70 panel "
+        "note": "C152 features are a read-only derivation of real C70 panel "
                 "perp_close/log_price (log_price=log(perp_close); "
                 "log_return=log(close[t]/close[t-1]), 0 at t=0). Computes 24 causal "
-                "close-only close-price WINDOW ACCELERATION / CURVATURE arrays per "
+                "close-only close-price WINDOW EPOCH DISTRIBUTION-SHIFT arrays per "
                 "asset (4 measures x 6 lookbacks) using only perp_close "
                 "(price-only, volume-free), no network, no fabrication, no "
                 "resampling. For each asset i and bar t>=L-1 the causal trailing "
                 "window [t-L+1,t] of that asset's log prices p=log(close) yields "
-                "the second-difference acceleration a_i[j]=p_i[j]-2*p_i[j-1]+"
-                "p_i[j-2] for j in [t-L+3,t], and four measures: "
-                "window_accel_mean_abs_L (mean |a|), window_accel_mean_signed_L "
-                "(mean a), window_accel_max_abs_L (max |a|), and "
-                "window_accel_inflection_L (sign-change rate of a); NaN for t<L-1. "
+                "L-1 first differences d_i[j]=p_i[j]-p_i[j-1] for j in [t-L+2,t]; "
+                "split into OLD epoch d[t-L+2..t-L/2] and RECENT epoch "
+                "d[t-L/2+1..t]; four measures: epoch_std_shift_L "
+                "(std_recent-std_old), epoch_skew_shift_L (skew_recent-skew_old), "
+                "epoch_kurt_shift_L (kurt_recent-kurt_old), and "
+                "epoch_downside_shift_L (downside_share_recent-downside_share_old); "
+                "NaN for t<L-1. "
                 "Family: price_only_close_only_cross_sectional_close_price_"
-                "window_acceleration_curvature_mean_reversion "
+                "window_epoch_distribution_shift_mean_reversion "
                 "(cross-sectional z, D=top-bottom tercile spread, ac_z=trailing z, "
                 "fade/flip); no CUSUM/statistic-change statistic, no session "
                 "boundary, no beta, no residual, no volume.",
@@ -500,7 +508,7 @@ def build_panel(force: bool = False) -> dict:
 
     return {
         "built": True,
-        "campaign": 151,
+        "campaign": 152,
         "part": "panel_build",
         "symbols": symbols,
         "n_symbols": len(symbols),
