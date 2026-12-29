@@ -1311,6 +1311,83 @@ If a reviewer judges C151 not genuinely distinct, STOP and re-pre-specify before
 
 ## INITIAL TASK (CURRENT — refreshed 2026-12-28T23:54:19Z; this block supersedes the 23:37:00Z block above). C1-C151 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C151 price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion FULL literal 2592-config costed OOS sweep DONE (metrics.npz present, verdict=RETRACTED, oos_edge_proven=false, binding=cost_slices, all_cost_slices_positive=false, beats_bh_rule=false, dominant=window_accel_max_abs_dev, dominant_share=-0.7873663434444736, stability/mde/attribution false). C151 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED — do NOT re-run C151. Next mandatory heavy work: (1) record c151_* status+SHAs in research_state/state.yaml and fix header latest_campaign_done:C151 next_campaign:C152 active_campaign:C152; (2) generate the 5 reports + artifact if missing; (3) refresh AGENTS.md; (4) pre-specify C152 (NEW price-only close-only cross-sectional family, fixed before any build/OOS result), build panel + 5-file toolset, py_compile OK, preflight ready:true, selftest PASS, then run FULL literal 2592-config costed OOS sweep (WF 12/3/3; slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed per C152 pre-spec; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep) and apply fail-closed rule. HEAVY WORK MANDATORY. Bottlenecks removed: git push persistence VERIFIED RESOLVED. NO ACTIVE BOTTLENECKS.
 
-## INITIAL TASK (CURRENT — refreshed 2026-12-29T05:35:00Z)
+## INITIAL TASK (CURRENT — refreshed 2026-12-29T05:40:00Z; this block supersedes the 05:35:00Z block above). C1-C151 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C151 price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-29T05:34:00Z ts 20261229T053400Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (all 5 slices negative; dominant window_accel_max_abs_dev L1920 H12 fee4bps slip0 maker_blend sharpe -0.06399348938125328 pnl -0.8969497139008106 3/8 windows), 0/0/0 Holm+BH/both, multiple_testing binding; metrics SHA 7d1ff94cc4d0b35e2b96c486e09f791c5e05fb286485ca17e806ef966e844abf; artifact SHA af0ab00539245192d5ad03626dd45803dfe1384bf1ea4564618d2bfd77aca3f5; 5 reports in reports/*c151*20261229T053400Z*. C151 FROZEN do NOT re-run C151. c151_* block recorded in research_state/state.yaml. Header: latest_campaign_done:C151 next_campaign:C152 active_campaign:C152.
 
-C1-C151 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C151 price_only_close_only_cross_sectional_close_price_window_acceleration_curvature_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-29T05:34:00Z ts 20261229T053400Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (all 5 slices negative; dominant window_accel_max_abs_dev L1920 H12 fee4bps slip0 maker_blend sharpe -0.06399348938125328 pnl -0.8969497139008106 3/8 windows), 0/0/0 Holm+BH/both, multiple_testing binding; metrics SHA 7d1ff94cc4d0b35e2b96c486e09f791c5e05fb286485ca17e806ef966e844abf; artifact SHA af0ab00539245192d5ad03626dd45803dfe1384bf1ea4564618d2bfd77aca3f5; 5 reports in reports/*c151*20261229T053400Z*. C151 FROZEN do NOT re-run C151. Next mandatory heavy work: C152 — pre-specify (NEW price-only close-only cross-sectional family, fixed before any build/OOS result), build panel + 5-file toolset, py_compile OK, preflight ready:true, selftest PASS, then run FULL literal 2592-config costed OOS sweep (WF 12/3/3; slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed per C152 pre-spec; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep) and apply fail-closed rule. HEAVY WORK MANDATORY. Bottlenecks removed: git push persistence VERIFIED RESOLVED. NO ACTIVE BOTTLENECKS.
+BOTTLENECKS (verified removed — none active): git push persistence RESOLVED (local HEAD f251a7a630a1f1b7069d79df2294c5125b9d4a83 == remote main f251a7a630a1f1b7069d79df2294c5125b9d4a83; working tree clean; branch up to date with origin/main; `git push --dry-run origin main` auth OK fast-forward). Persistence may be claimed once remote SHA matches local HEAD (it does). Do NOT rewrite/reset history. NO ACTIVE BOTTLENECKS.
+
+NEXT MANDATORY HEAVY WORK — C152 (pre-specified FIXED below, before any build/OOS result; do NOT tune thresholds or deviate; NO OOS inspected before full sweep):
+  Family: price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion (placebo seed 20261775).
+  (1) BUILD panel data/cache/campaign152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_5m/ (10 shards x 315648 bars, float32, real_data_only=true fabricated_data=false) + 5-file toolset scripts/build_c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_features.py, scripts/c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_core.py, scripts/preflight_c152.py, scripts/selftest_c152.py, scripts/run_c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_xsec_oos.py.
+  (2) py_compile OK; preflight_c152.py ready:true blocked_reasons=[]; selftest_c152.py PASS.
+  (3) Run FULL literal 2592-config costed OOS sweep via runner (WF 12/3/3; slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261775; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep).
+  (4) Apply fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both).
+  (5) Record c152_* status + all SHAs (metrics, artifact, 5 reports, tool SHAs, panel meta/prov/manifest + 10 shard SHAs) in research_state/state.yaml (c152_* block); fix header latest_campaign_done:C152 next_campaign:C153 active_campaign:C153; refresh AGENTS.md; commit ONLY if explicitly requested.
+  HEAVY WORK MANDATORY: smoke/--max-bars/single-config are validation only, NEVER progress, never substitutes. A smoke or single-config result is NOT evidence. Future agents must not skip to C153 until C152 c152_* block is recorded with a full literal sweep applied under the fail-closed rule.
+
+## C152 PRE-SPECIFICATION (pre-stated BEFORE any build/OOS result — fixed, not tunable; fixed 2026-12-29T05:40:00Z)
+
+Family: price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion
+
+Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false.
+
+Derived panel (TO BUILD, NOT YET BUILT): data/cache/campaign152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_5m/ (10 shards x 315648 bars, float32, shard/meta/prov/manifest SHAs; real_data_only=true fabricated_data=false).
+
+Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1] with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's first differences are d_i[j] for j in [t-L+2,t]. Split the window into two equal epochs: OLD = prices [t-L+1, t-L/2] (differences d over [t-L+2, t-L/2]) and RECENT = prices [t-L/2+1, t] (differences d over [t-L/2+1, t]); each epoch holds (L/2)-1 differences (all lookbacks {60,120,240,480,960,1920} are even). Four scale-free close-only close-price WINDOW EPOCH DISTRIBUTION-SHIFT measures (no level-as-level beyond log price, no |d|^k path-concentration shares, no single-window distribution snapshot — these measure how the RETURN DISTRIBUTION SHAPE SHIFTS between the older and recent epochs within the window):
+
+  epoch_std_shift_L        = std(d over recent epoch) - std(d over older epoch)            (volatility regime shift; signed)
+
+  epoch_skew_shift_L       = skew(d over recent epoch) - skew(d over older epoch)           (skewness regime shift; signed)
+
+  epoch_kurt_shift_L       = excess_kurt(d over recent epoch) - excess_kurt(d over older epoch)  (kurtosis regime shift; signed)
+
+  epoch_downside_shift_L   = downside_share(d over recent epoch) - downside_share(d over older epoch)  (downside-concentration shift; signed)
+
+  where downside_share = sum_{j: d[j]<0} d[j]^2 / (sum_j d[j]^2 + eps) in [0,1]; skew/excess-kurt use adjusted Fisher-Pearson / Fisher normal=0; eps=1e-12; degenerate epoch (fewer than 2 differences, std==0, or n<3/4 for skew/kurt) -> 0.0 for the affected measure; NaN for t<L-1; finite for t>=L-1; no interior/gap NaN.
+
+  Four measures: epoch_std_shift_L, epoch_skew_shift_L, epoch_kurt_shift_L, epoch_downside_shift_L.
+
+  Higher measure => recent epoch distribution is more shifted (higher vol / more skew / heavier tails / more downside-concentrated) than the older epoch => recent overextension in the new regime => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral). For signed measures higher positive => recent regime extended upward/more volatile => SHORT; higher negative => LONG; consistent with top-tercile-short/bottom-tercile-long.
+
+  Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat.
+
+  Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat.
+
+  Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise.
+
+  Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261775, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend/path structure; recompute all first differences, the two-epoch split, and all four measures from the permuted price path.
+
+  Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).
+
+Pre-registered grid (exactly 2592 configs):
+
+  4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.
+
+  WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps=1e-12; placebo seed 20261775.
+
+  5 cost slices {0,5,10,20,40}bps (fee=slip, taker).
+
+Distinctness (C152 is NOT):
+
+  NOT C151 (close-price WINDOW ACCELERATION/CURVATURE/JERK: mean abs/signed/max abs acceleration, inflection rate — price SECOND differences; C152 uses first differences aggregated into epoch distribution-shape shift), NOT C150 (close-price WINDOW TREND-STRENGTH: single OLS slope/tstat/r2/resid_std over whole window — not epoch comparison), NOT C149 (signed semimoment asymmetry: pos/neg conditional first/second moments of window returns), NOT C148 (window return-distribution tail over whole window: skew/excess-kurt/downside-semivariance-share/tail-ratio — single-window snapshot, not older-vs-recent epoch shift), NOT C147 (window mean-crossing/oscillation structure), NOT C146 (window drawdown/drawup EXTENT), NOT C145 (signed third-moment PATH CONCENTRATION d*|d|^2 share), NOT C144 (window EXTREME-TIMING), NOT C143 (three-epoch drift term structure), NOT C142 (close-price RETURN SIGN-MAGNITUDE ASYMMETRY: whole-window downside vs upside absolute MEAN return difference), NOT C141 (TWO-EPOCH TREND-SHIFT: older-half vs recent-half mean signed drift difference/ratio, activity difference, recent drift share — C152 compares DISTRIBUTION SHAPE (std/skew/kurt/downside-share) shift between epochs, not signed drift/activity), NOT C140 (within-window RETURN MAGNITUDE / VOLATILITY CLUSTERING), NOT C139 (aggregate DIRECTIONAL CHOPPINESS), NOT C138 (PATH-EFFICIENCY), NOT C134/C135/C136/C137 (path-concentration shares of |d|^k), NOT C133 (close-price window-LEVEL DISTRIBUTION SHAPE of the LEVEL), NOT C132 (single close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price WINDOW-LEVEL point structure), NOT C122 (close-LOG-price LEVEL moments), NOT C130 (close-price RETURN SIGN-STREAK run length), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (close-price quantile-ratio extremity), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown/drawdown-from-peak), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C152 statistic = the two-epoch distribution-shape shift (std/skew/kurt/downside-share difference between older and recent halves of the trailing window) — a temporal distribution-regime-shift object distinct from every level-moment, point-structure, range-normalized-return, sign-streak, autocorrelation, correlation, drawdown, quantile-ratio, volatility-clustering, path-concentration-share, path-efficiency, directional-choppiness, epoch-trend-shift, signed-third-moment, extrema-timing, drawdown/drawup-extent, oscillation/crossing, return-distribution-tail, signed-semimoment, trend-strength, and acceleration/curvature family above.
+
+Fail-closed edge rule (pre-stated, not tunable):
+
+  oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+
+If a reviewer judges C152 not genuinely distinct, STOP and re-pre-specify before running any config.
+
+
+
+## C152 STATUS (TO BUILD — NOT YET BUILT/RUN; pre-spec fixed 2026-12-29T05:40:00Z)
+
+Five-file toolset TO BUILD: scripts/build_c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_features.py, scripts/c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_core.py, scripts/preflight_c152.py, scripts/selftest_c152.py, scripts/run_c152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_xsec_oos.py.
+
+Derived panel TO BUILD: data/cache/campaign152_price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion_5m/ (10 shards x 315648, float32, real_data_only=true fabricated_data=false; shard/meta/prov/manifest SHAs pending).
+
+No c152_* block exists in research_state/state.yaml yet. No metrics/artifact/reports produced. No OOS inspected. C152 is NOT frozen until the full literal 2592-config costed OOS sweep completes and the fail-closed rule is applied.
+
+Mandatory sequence (no shortcuts — smoke/--max-bars/--no-write/single-config are validation only, NEVER progress, never substitutes; NO OOS inspected before any full sweep):
+
+  pre-spec (fixed above) -> BUILD panel + 5-file toolset -> py_compile OK -> preflight_c152.py ready:true blocked_reasons=[] -> selftest_c152.py PASS -> FULL literal 2592-config costed OOS sweep via runner (WF 12/3/3; slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261775; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep) -> metrics.npz + 5 reports + artifact -> apply fail-closed rule (oos_edge_proven=true IFF exposure>0 AND all 5 slices OOS net>0 AND beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both) -> record dominant signal/config, binding constraint, any_exposure, all_cost_slices_positive, beats_bh_rule, n_survive_holm/bh/both, stability/mde/attribution, SHAs, finished_at_utc/verified_at_utc in research_state/state.yaml (c152_* block) -> fix header latest_campaign_done:C152 next_campaign:C153 active_campaign:C153 -> refresh AGENTS.md -> commit ONLY if explicitly requested.
+
+  HEAVY WORK MANDATORY: C152 pre-spec (fixed above) + build + full literal 2592-config sweep are all mandatory; smoke/--max-bars/single-config are validation only, NOT progress, never substitute. A smoke or single-config result is NOT evidence. If C152 cannot complete, record c152_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.
