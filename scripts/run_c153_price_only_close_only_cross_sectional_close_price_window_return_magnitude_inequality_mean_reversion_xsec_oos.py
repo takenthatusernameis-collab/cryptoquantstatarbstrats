@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
 C153 runner -- full literal 2592-config costed out-of-sample sweep for
-PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW RETURN-MAGNITUDE
-INEQUALITY MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
+PRICE-ONLY CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW RETURN-MAGNITUDE INEQUALITY
+MEAN REVERSION on the real 10x315648 5m USDT-M perp panel.
 
 Grid: 4 measures (abs_ret_gini / abs_ret_q90_over_med / abs_ret_q75_over_q25 /
-abs_ret_skew) x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920}
+         abs_ret_skew) x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920}
 x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,
 0.0002} x 2 cost variants {taker,maker_blend} = 2592.
 WF 12/3/3 by calendar month; cost slices {0,5,10,20,40}bps; FRAC=1/3;
 ZLB=2016; ENTRY_Z=1.0; eps 1e-12; single-leg dollar-neutral perp PnL; costs on
 turnover; positions shifted t->t+1; rebalanced every H bars.
-Placebo = per-asset iid permutation of finite log close p (seed 20261776,
-per-asset offsets): all four close-price window return magnitude-inequality
+Placebo = per-asset iid permutation of finite log close p (seed 20261775,
+per-asset offsets): all four close-price window epoch distribution-shift
 measures are recomputed from the permuted log-close path, preserving the close
 marginal while destroying serial/level/trend/path structure.
 Fail-closed edge rule: oos_edge_proven=true IFF exposure>0 AND ALL cost-grid
@@ -189,7 +189,7 @@ def load_panel():
                     raise SystemExit(f"FATAL: C153 {s}:{k} NaN pattern mismatch vs recompute")
     print(f"[C153] loaded real panel: {len(symbols)} assets x {n_bars} bars, "
           f"{meta['grid_start_utc']} .. {meta['grid_end_utc']}", flush=True)
-    print(f"[C153] verified log_return/magnitude-inequality recompute "
+    print(f"[C153] verified log_return/epoch-shift recompute "
           f"(max diffs {lr_diff:.2e}/{max_feat_diff:.2e})", flush=True)
     return meta, symbols, log_return, close, log_price, feats
 
@@ -300,7 +300,7 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
                     for slip in SLIPS:
                         for cv in COST_VARIANTS:
                             trials.append((sig, int(L), int(H), float(fee),
-                                            float(slip), cv))
+                                           float(slip), cv))
     assert len(trials) == N_TRIALS == 2592
 
     ac_z_lookup = {k: v["ac_z"] for k, v in scores.items()}
@@ -583,25 +583,21 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "cost_slices_bps": list(COST_SLICES_BPS),
         },
         "distinctness": {
-            "C152": "close-price WINDOW EPOCH distribution-shift of signed first "
-                    "differences: std/skew/excess-kurt/downside-share shift between "
-                    "older and recent halves (C153 uses whole-window absolute-return "
-                    "magnitude inequality)",
             "C151": "close-price WINDOW ACCELERATION/CURVATURE/JERK: price second "
-                    "differences",
+                    "differences (mean abs/signed/max abs acceleration, inflection rate)",
             "C150": "close-price WINDOW TREND-STRENGTH: single OLS line fit "
                     "slope/tstat/r2/resid_std over the whole window",
             "C149": "signed semimoment asymmetry: pos/neg conditional first/second "
                     "moments of window returns",
             "C148": "single-window return-distribution tail: skew/excess-kurt/"
-                    "downside-semivariance-share/tail-ratio of SIGNED returns",
+                    "downside-semivariance-share/tail-ratio",
             "C147": "window mean-crossing/oscillation structure",
             "C146": "window drawdown/drawup extent",
             "C145": "signed third-moment path concentration d*|d|^2 share",
             "C144": "window extreme-timing",
             "C143": "three-epoch drift term structure",
             "C142": "return sign-magnitude asymmetry",
-            "C141": "two-epoch trend-shift: drift/activity only (not magnitude inequality)",
+            "C141": "two-epoch trend-shift: drift/activity only (not distribution shape)",
             "C140": "within-window return magnitude/volatility clustering",
             "C139": "aggregate directional choppiness",
             "C138": "path efficiency",
@@ -622,67 +618,63 @@ def run(n_workers: int = 4, max_bars: int = 0, no_write: bool = False) -> dict:
             "C93-C119": "all prior close-only families",
             "entropy_C51-C59_C90-C94": "entropy measures",
             "fractal_Hurst_DFA_C59-C69": "fractal/Hurst/DFA measures",
-            "legacy_c153": "spot OHLCV volume serial-correlation / vol-of-vol shock "
-                           "MR (different panel/frequency/statistic; NOT this "
-                           "close-only C153)",
+            "legacy_c152": "spot OHLCV order-flow imbalance shock MR (different "
+                           "panel/frequency/statistic; NOT this close-only C153)",
         },
         "note": "C153 is a causal PRICE-ONLY CLOSE-ONLY cross-sectional "
                 "close-price WINDOW RETURN-MAGNITUDE INEQUALITY mean reversion: "
-                "p=log(close[t]); per asset i and bar t>=L the causal trailing "
-                "window of L returns r_i[t-L+1..t] yields L absolute first "
-                "differences |r_i[j]|=|p_i[j]-p_i[j-1]|; four measures: "
-                "abs_ret_gini_L (Gini of |r|), abs_ret_q90_over_med_L "
-                "(q90(|r|)/(median(|r|)+eps)), abs_ret_q75_over_q25_L "
-                "((q75(|r|)-q25(|r|))/(median(|r|)+eps)), abs_ret_skew_L "
-                "(Fisher-Pearson skew of |r|); NaN for t<L, finite for t>=L; "
-                "degenerate zero window -> 0.0 for all four; per-bar "
-                "cross-sectional rank_z of each measure across the 10 assets; "
+                "p=log(close[t]); r_i[j]=p_i[j]-p_i[j-1] with r_i[0]=0; per "
+                "asset i and bar t>=L the causal trailing window of L RETURNS "
+                "r_i[t-L+1..t] is used; four measures of |r|: abs_ret_gini_L "
+                "(Gini coefficient of |r|), abs_ret_q90_over_med_L (q90/median), "
+                "abs_ret_q75_over_q25_L ((q75-q25)/median), abs_ret_skew_L "
+                "(adjusted Fisher-Pearson skewness of |r|); NaN for t<L, finite "
+                "for t>=L; degenerate constant/zero window -> 0.0 for all four; "
+                "per-bar cross-sectional z of each measure across the 10 assets; "
                 "D=top-bottom tercile spread; ac_z=trailing z; fade short-top/"
                 "long-bottom when ac_z>=ENTRY_Z, flip when <=-ENTRY_Z; "
-                "per-asset score=gate_strength*sign*rank_z_i with gate_strength="
+                "per-asset score=gate_strength*sign*z_i with gate_strength="
                 "max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/+1 on -gate; "
                 "dollar-neutral relative-value perp PnL; costs on turnover "
                 "(taker=fee+slip; maker_blend=0.5*fee+slip); positions shifted "
-                "t->t+1; 2592 configs; distinct from C152 (window epoch "
-                "distribution-shift of signed first differences) and all "
-                "prior/legacy lineages.",
-        "measure_identity": ("abs_ret_gini / abs_ret_q90_over_med / "
-                             "abs_ret_q75_over_q25 / abs_ret_skew are four "
-                             "distinct close-price WINDOW RETURN-MAGNITUDE "
-                             "INEQUALITY measures (Gini/quantile-ratio/skew of "
-                             "absolute first differences |r| within the causal "
-                             "trailing window); none is an epoch distribution-shift "
-                             "of signed first differences (C152), a price "
-                             "acceleration/curvature second-difference statistic "
-                             "(C151), a window trend-strength OLS fit (C150), a "
-                             "signed semimoment (C149), a single-window "
-                             "return-distribution tail measure (C148), a window "
-                             "mean-crossing/oscillation measure (C147), a window "
-                             "drawdown/drawup extent measure (C146), a signed "
-                             "third-moment path concentration (C145), a window "
-                             "extreme-timing measure (C144), a three-epoch drift "
-                             "term structure (C143), a two-epoch trend shift "
-                             "(C141), a return sign-magnitude asymmetry (C142), "
-                             "within-window volatility clustering (C140), aggregate "
-                             "directional choppiness (C139), path efficiency "
-                             "(C138), a path-concentration share of |d|^k "
-                             "(C134-C137), a window-LEVEL distribution-shape "
-                             "measure (C133), a range-normalized RETURN extremity "
-                             "measure (C132), a close-price window-LEVEL "
-                             "point-position measure (C131), a close-LOG-price "
-                             "LEVEL moment measure (C122), a return SIGN-STREAK "
-                             "measure (C130), a return RANK autocorrelation "
-                             "(C128), a cross-asset Pearson correlation of "
-                             "returns (C129), a cardinal return autocorrelation "
-                             "(C127), a linear-trend detrended LEVEL residual "
-                             "autocorrelation (C126), a close-price LEVEL RANK "
-                             "autocorrelation (C125), a close-price LEVEL "
-                             "autocorrelation (C124), a close-price quantile-ratio "
-                             "extremity (C123), a close-LOG-price LEVEL "
-                             "iqr/cv/skew/kurt (C122), a close-log-price DRIFT "
-                             "T-STATISTIC (C121), a trailing peak-drawdown "
-                             "(C120), or an entropy/fractal/Hurst/DFA/legacy "
-                             "measure"),
+                "t->t+1; 2592 configs; distinct from C151 (window acceleration/"
+                "curvature price second differences) and all prior/legacy "
+                "lineages.",
+        "measure_identity": ("abs_ret_gini / abs_ret_q90_over_med / abs_ret_q75_over_q25 / "
+                             "abs_ret_skew are four distinct close-price "
+                             "WINDOW RETURN-MAGNITUDE INEQUALITY measures (Gini, "
+                             "q90/median, (q75-q25)/median, and skewness of |r| "
+                             "over the causal trailing L returns); none is a window "
+                             "acceleration/"
+                             "curvature price second-difference statistic (C151), "
+                             "a window trend-strength OLS fit (C150), a signed "
+                             "semimoment (C149), a single-window return-distribution "
+                             "tail measure (C148), a window mean-crossing/"
+                             "oscillation measure (C147), a window drawdown/"
+                             "drawup extent measure (C146), a signed third-moment "
+                             "path concentration (C145), a window extreme-timing "
+                             "measure (C144), a three-epoch drift term structure "
+                             "(C143), a two-epoch trend shift (C141), a return "
+                             "sign-magnitude asymmetry (C142), within-window "
+                             "volatility clustering (C140), aggregate directional "
+                             "choppiness (C139), path efficiency (C138), a "
+                             "path-concentration share of |d|^k (C134-C137), a "
+                             "window-LEVEL distribution-shape measure (C133), a "
+                             "range-normalized RETURN extremity measure (C132), a "
+                             "close-price window-LEVEL point-position measure "
+                             "(C131), a close-LOG-price LEVEL moment measure "
+                             "(C122), a return SIGN-STREAK measure (C130), a "
+                             "return RANK autocorrelation (C128), a cross-asset "
+                             "Pearson correlation of returns (C129), a cardinal "
+                             "return autocorrelation (C127), a linear-trend "
+                             "detrended LEVEL residual autocorrelation (C126), a "
+                             "close-price LEVEL RANK autocorrelation (C125), a "
+                             "close-price LEVEL autocorrelation (C124), a "
+                             "close-price quantile-ratio extremity (C123), a "
+                             "close-LOG-price LEVEL iqr/cv/skew/kurt (C122), a "
+                             "close-log-price DRIFT T-STATISTIC (C121), a trailing "
+                             "peak-drawdown (C120), or an entropy/fractal/Hurst/"
+                             "DFA/legacy measure"),
         "data": {
             "assets": list(symbols),
             "n_assets": int(n_assets),

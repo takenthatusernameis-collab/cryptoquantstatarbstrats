@@ -1,0 +1,63 @@
+{
+  "campaign": 153,
+  "family": "price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion",
+  "ts": "20261229T081823Z",
+  "n_survive_holm": 0,
+  "n_survive_bh": 0,
+  "n_survive_both": 0,
+  "dominant_signal": "abs_ret_skew_L_dev",
+  "dominant_share": -1.2435877283182166,
+  "dominant_config": {
+    "signal": "abs_ret_skew_L_dev",
+    "lookback": 480,
+    "rebalance": 12,
+    "fee": 0.0004,
+    "slip": 0.0,
+    "cost_variant": "maker_blend",
+    "sharpe": 0.20668086622710863,
+    "pnl_total": 2.6243743565914626,
+    "n_wf_test_windows": 8,
+    "n_windows_beating_bh": 5
+  },
+  "stability_pass": false,
+  "mde_pass": false,
+  "attribution_ok": false,
+  "exposure": true,
+  "all_cost_slices_positive": false,
+  "beats_bh_rule": false,
+  "oos_edge_proven": false,
+  "binding_constraint": "cost_slices",
+  "verdict": "RETRACTED",
+  "cost_slices": {
+    "fee0_slip0": {
+      "mean_oos_net_across_assets": -0.2804695556769258,
+      "mean_frac_beats_bh": 0.4326388888888889,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee5_slip5": {
+      "mean_oos_net_across_assets": -6.49480073882269,
+      "mean_frac_beats_bh": 0.02361111111111111,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee10_slip10": {
+      "mean_oos_net_across_assets": -12.70913192196845,
+      "mean_frac_beats_bh": 0.009027777777777777,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee20_slip20": {
+      "mean_oos_net_across_assets": -25.137794288259975,
+      "mean_frac_beats_bh": 0.0027777777777777775,
+      "any_exposure": true,
+      "n_configs": 144
+    },
+    "fee40_slip40": {
+      "mean_oos_net_across_assets": -49.99511902084303,
+      "mean_frac_beats_bh": 0.0,
+      "any_exposure": true,
+      "n_configs": 144
+    }
+  }
+}

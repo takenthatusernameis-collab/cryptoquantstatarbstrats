@@ -6,53 +6,46 @@ arrays (4 measures x 6 outer lookbacks) derived ONLY from the real C70
 data/cache/campaign70_tailrisk_5m/ perp_close/log_price.
 Price-only, volume-free, no network, no fabrication, no resampling.
 
-C153 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); r_i[j]=p_i[j]-p_i[j-1]
-with r_i[0]=0; causal trailing window of RETURNS r_i[t-L+1..t], so L returns and
-t>=L; all statistics are distribution-inequality objects of the absolute-return
-magnitude |r| within the window — no price-level normalization, no range
-normalization, no autocorrelation, no |d|^k path-concentration sub-window shares,
-no signed-return moments, no median/MAD):
+C153 mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); d_i[j]=p_i[j]-p_i[j-1]
+with d_i[0]=0; causal trailing window of prices [t-L+1,t], so the window's first
+differences are d_i[j] for j in [t-L+2,t]. Split the window into two equal epochs:
+OLD = prices [t-L+1, t-L/2] (differences d over [t-L+2, t-L/2]) and RECENT =
+prices [t-L/2+1, t] (differences d over [t-L/2+1, t]); each epoch holds (L/2)-1
+differences (all lookbacks {60,120,240,480,960,1920} are even). Four scale-free
+close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY measures (signed
+recent-minus-older differences of the return-distribution shape within each epoch):
 
-  abs_ret_gini_L           = Gini coefficient of {|r[t-L+1..t]|}
-                             (0.0 if sum|r|==0 or L<2; in [0,1])
+  abs_ret_gini_L        = std(d over RECENT epoch) - std(d over OLD epoch)
+  abs_ret_q90_over_med_L       = skew(d over RECENT epoch) - skew(d over OLD epoch)
+  abs_ret_q75_over_q25_L       = excess_kurt(d over RECENT epoch) - excess_kurt(d over OLD epoch)
+  abs_ret_skew_L   = downside_share(d over RECENT epoch) - downside_share(d over OLD epoch)
 
-  abs_ret_q90_over_med_L   = q90(|r|) / (median(|r|) + eps)  (>=1 typically)
+where downside_share = sum_{j in epoch}(d[j]<0 ? d[j]^2 : 0) / (sum_{j in epoch} d[j]^2 + eps)
+in [0,1]; skew is the adjusted Fisher-Pearson skewness and excess_kurt is the Fisher
+(normal=0) excess kurtosis of the epoch's first differences; eps=1e-12.
 
-  abs_ret_q75_over_q25_L   = (q75(|r|) - q25(|r|)) / (median(|r|) + eps)  (>=0)
+Degenerate epoch (fewer than 2 differences, std==0, or n<3/4 for skew/kurt)
+-> 0.0 for the affected measure; NaN for t<L; finite for t>=L; no interior/gap NaN.
 
-  abs_ret_skew_L           = adjusted Fisher-Pearson skewness of |r|
-                             (0.0 if std==0 or L<3)
-
-eps=1e-12; degenerate zero window -> 0.0 for all four (no interior/gap NaN);
-NaN for t<L (need L returns); finite for t>=L.
-
-Higher measure => the absolute-return magnitude distribution is more unequal /
-concentrated / heavy-tailed => recent overextension/intensification => fade
-extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral).
-GENUINELY DISTINCT from C152 (window EPOCH distribution-shift of signed first
-differences: std/skew/excess-kurt/downside-share shift between older and recent
-halves — C153 uses whole-window absolute-return MAGNITUDE INEQUALITY), C151
-(window ACCELERATION/CURVATURE/JERK: price second differences), C150 (single OLS
-trend fit slope/tstat/r2/resid_std over whole window), C149 (signed semimoment
-asymmetry), C148 (single-window return-distribution tail of SIGNED returns),
-C147 (window mean-crossing/oscillation), C146 (window drawdown/drawup extent),
-C145 (signed third-moment path concentration d*|d|^2 share), C144 (window
-extreme-timing), C143 (three-epoch drift term structure), C142 (return
-sign-magnitude asymmetry: whole-window downside vs upside absolute MEAN return
-difference — C153 is a magnitude-distribution inequality statistic, not a signed
-mean difference), C141 (two-epoch trend-shift: drift/activity only), C140
-(within-window return magnitude/volatility clustering — autocorrelation of |d|
-and |d|^2 plus top-k share; C153 uses Gini/quantile ratios/skew of |r| with NO
-autocorrelation and NO top-k share), C139 (directional choppiness), C138
-(path efficiency), C134/C135/C136/C137 (path-concentration shares of |d|^k),
-C133 (close-price window-LEVEL distribution shape of the level), C132
-(range-normalized return), C131 (close-price window-LEVEL point structure),
-C122 (log-price level moments), C130 (return sign-streak), C128 (return rank
-autocorrelation), C129 (cross-asset correlation of returns), C127 (cardinal
-return autocorrelation), C126 (trend-detrended level residual autocorrelation),
-C125/C124 (level rank/level autocorrelation), C123 (quantile-ratio extremity),
-C121 (drift t-statistic), C120 (trailing peak-drawdown), and all prior/legacy
-lineages INCLUDING legacy_c153 (spot OHLCV volume serial-correlation / vol-of-vol
+Higher measure => recent epoch distribution more shifted (higher vol / more skew /
+heavier tails / more downside-concentrated) than older epoch => recent overextension
+=> fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral).
+GENUINELY DISTINCT from C151 (close-price WINDOW ACCELERATION/CURVATURE/JERK:
+price second differences), C150 (single OLS trend fit over whole window), C149
+(signed semimoment asymmetry), C148 (single-window return-distribution tail), C147
+(window mean-crossing/oscillation), C146 (window drawdown/drawup extent), C145
+(signed third-moment path concentration d*|d|^2 share), C144 (window extreme-timing),
+C143 (three-epoch drift term structure), C142 (return sign-magnitude asymmetry),
+C141 (two-epoch trend-shift: drift/activity only), C140 (within-window volatility
+clustering), C139 (directional choppiness), C138 (path efficiency),
+C134/C135/C136/C137 (path-concentration shares of |d|^k), C133 (window-LEVEL
+distribution shape of the level), C132 (range-normalized return), C131
+(window-LEVEL point structure), C122 (log-price level moments), C130 (return
+sign-streak), C128 (return rank autocorrelation), C129 (cross-asset correlation of
+returns), C127 (cardinal return autocorrelation), C126 (trend-detrended level
+residual autocorrelation), C125/C124 (level rank/level autocorrelation), C123
+(quantile-ratio extremity), C121 (drift t-statistic), C120 (trailing peak-drawdown),
+and all prior/legacy lineages INCLUDING legacy_c152 (spot OHLCV order-flow imbalance
 shock MR, different panel/frequency/statistic). No OHLC/open/high/low/volume/funding
 input; price-only close-only from perp_close.
 """
@@ -284,8 +277,8 @@ def build_panel(force: bool = False) -> dict:
             s_bar[:, :int(warmup)] = np.nan
             for i, sym in enumerate(symbols):
                 feat_store[sym][f"{m}_L{L}"] = s_bar[i].astype(np.float32)
-        print(f"[C153] computed {len(MEASURES)} close-price window return magnitude-inequality "
-              f"measure panels x L={L}", flush=True)
+        print(f"[C153] computed {len(MEASURES)} close-price window return-magnitude "
+              f"inequality measure panels x L={L}", flush=True)
 
     DST_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -337,12 +330,14 @@ def build_panel(force: bool = False) -> dict:
             "log_return_nan": int(np.isnan(lr_s).sum()),
             "feature_nan_total": int(sum(np.isnan(feat_store[s][k]).sum()
                                          for k in FEATURE_KEYS)),
-            "warmup_policy": "each {measure}_L{L} is NaN for t<L (need L returns) and "
-                             "finite (0.0 on a degenerate zero window) for t>=L; "
-                             "no interior/gap NaN on the gap-free panel; measures are "
-                             "close-price trailing window RETURN-MAGNITUDE INEQUALITY "
-                             "arrays (abs_ret_gini / abs_ret_q90_over_med / "
-                             "abs_ret_q75_over_q25 / abs_ret_skew) of p=log(close)",
+            "warmup_policy": "each {measure}_L{L} is NaN for t<L and finite "
+                             "(0.0 on a degenerate constant/zero window) for t>=L; "
+                             "no interior/gap NaN on the gap-free panel; measures "
+                             "are close-price trailing window |r| "
+                             "magnitude-inequality arrays "
+                             "(abs_ret_gini_L / abs_ret_q90_over_med_L / "
+                             "abs_ret_q75_over_q25_L / abs_ret_skew_L) of |r| "
+                             "over the causal trailing L returns",
         }
         print(f"[C153] built {s}: {len(b)} bytes, {len(idx)} bars", flush=True)
 
@@ -388,22 +383,23 @@ def build_panel(force: bool = False) -> dict:
             "measure": core.FAMILY,
             "universe": "per-asset causal price-only close-only close-price "
                         "WINDOW RETURN-MAGNITUDE INEQUALITY mean reversion: "
-                        "p_i[t]=log(close_i[t]); for each asset i and bar t>=L "
-                        "the causal trailing window of L returns "
-                        "r_i[t-L+1..t] yields L absolute first differences "
-                        "|r_i[j]|=|p_i[j]-p_i[j-1]|; four measures: abs_ret_gini_L "
-                        "(Gini of |r|), abs_ret_q90_over_med_L (q90/median of |r|), "
-                        "abs_ret_q75_over_q25_L ((q75-q25)/median of |r|), "
-                        "abs_ret_skew_L (Fisher-Pearson skew of |r|); NaN for t<L, "
-                        "finite for t>=L; degenerate zero window -> 0.0 for all four; "
-                        "per-bar cross-sectional rank_z of each measure across the 10 "
-                        "assets; D=mean(top tercile measure)-mean(bottom tercile "
-                        "measure), FRAC=1/3; ac_z=causal trailing z of D over "
-                        "ZLB=2016 bars; fade short-top/long-bottom when ac_z>=1.0, "
-                        "flip when ac_z<=-1.0, else flat; per-asset score="
-                        "gate_strength*sign*rank_z_i with gate_strength=max(|ac_z|-1.0,0), "
-                        "sign=-1 on +gate/+1 on -gate; no beta, no residual, no "
-                        "volume, no session boundary",
+                        "p_i[t]=log(close_i[t]); r_i[j]=p_i[j]-p_i[j-1] with "
+                        "r_i[0]=0; for each asset i and bar t>=L the causal "
+                        "trailing window of L RETURNS r_i[t-L+1..t] is used; "
+                        "four measures of |r|: abs_ret_gini_L (Gini coefficient "
+                        "of |r|), abs_ret_q90_over_med_L (q90/median), "
+                        "abs_ret_q75_over_q25_L ((q75-q25)/median), "
+                        "abs_ret_skew_L (adjusted Fisher-Pearson skewness of |r|); "
+                        "NaN for t<L, finite for t>=L; degenerate constant/zero "
+                        "window -> 0.0 for all four; per-bar cross-sectional z of each "
+                        "measure across the 10 assets; D=mean(top tercile measure)-"
+                        "mean(bottom tercile measure), FRAC=1/3; ac_z=causal trailing "
+                        "z of D over ZLB=2016 bars; fade short-top/long-bottom when "
+                        "ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat; "
+                        "per-asset score=gate_strength*sign*z_i with "
+                        "gate_strength=max(|ac_z|-ENTRY_Z,0), sign=-1 on +gate/"
+                        "+1 on -gate; no beta, no residual, no volume, no session "
+                        "boundary",
             "close_definition": "close_i[t]=perp_close_i[t] LINEAR real price-only, volume-free",
             "log_price_definition": "p_i[t]=log_price_i[t]=log(perp_close_i[t]); real, price-only, volume-free",
             "log_return_definition": "log_return_i[t]=log(perp_close_i[t]/perp_close_i[t-1]) with 0 at t=0; real, price-only, volume-free",
@@ -414,14 +410,14 @@ def build_panel(force: bool = False) -> dict:
             "placebo_seed": PLACEBO_SEED,
             "xsd_eps": XS_EPS,
             "placebo": "runner_per_asset_iid_permute_of_finite_log_close",
-            "standardization": "runner per-bar cross-sectional rank_z of each "
-                               "close-price window return magnitude-inequality measure "
+            "standardization": "runner per-bar cross-sectional z of each "
+                               "close-price window epoch distribution-shift measure "
                                "across the 10 assets, then D=top-bottom tercile "
                                "spread, then causal trailing z over ZLB_BARS=2016 "
                                "(168h at 5m); eight DEV signals "
                                "(4 measures x dev/placebo); gate ac_z vs "
                                "ENTRY_Z=1.0; fade/flip positions "
-                               "gate_strength*sign*rank_z_i with "
+                               "gate_strength*sign*z_i with "
                                "gate_strength=max(|ac_z|-ENTRY_Z,0); "
                                "dollar-neutral; costs on turnover "
                                "(taker=fee+slip; maker_blend=0.5*fee+slip)",
@@ -435,26 +431,27 @@ def build_panel(force: bool = False) -> dict:
         "field_definition": (
             "perp_close: real 5m kline close from C70 panel (strictly positive, gap-free); "
             "log_price=log(perp_close) real; log_return=log(close[t]/close[t-1]) with 0 at "
-            "t=0; 24 causal close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY "
-            "arrays (4 measures x 6 lookbacks) float32, NaN only for t<L.  "
-            "For each asset i and bar t>=L the causal trailing window of L returns "
-            "r_i[t-L+1..t] of that asset's log prices p=log(close) yields L absolute "
-            "first differences |r_i[j]|=|p_i[j]-p_i[j-1]|; four measures: "
-            "abs_ret_gini_L (Gini coefficient of |r|), abs_ret_q90_over_med_L "
-            "(q90(|r|)/(median(|r|)+eps)), abs_ret_q75_over_q25_L "
-            "((q75(|r|)-q25(|r|))/(median(|r|)+eps)), abs_ret_skew_L "
-            "(adjusted Fisher-Pearson skewness of |r|); NaN for t<L, finite for "
-            "t>=L; degenerate zero window -> 0.0 for all four; no interior/gap NaN "
-            "on the gap-free panel.  Runner applies a per-bar cross-sectional rank_z "
-            "across the 10 assets, D=mean(top FRAC tercile)-mean(bottom FRAC tercile) "
-            "with FRAC=1/3, a causal trailing z over ZLB_BARS=2016 (168h at 5m), then "
-            "real + iid-permuted-placebo signals (seed 20261776, per-asset offsets of "
-            "finite p), eight DEV signals, and the 2592-config costed OOS grid.  "
-            "Single-leg dollar-neutral perp PnL with costs on turnover.  Gates: cost "
+            "t=0; 24 causal close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY arrays "
+            "(4 measures x 6 lookbacks) float32, NaN only for t<L.  "
+            "For each asset i and bar t>=L the causal trailing window [t-L+1,t] of "
+            "that asset's log prices p=log(close) yields L returns "
+            "d_i[j]=p_i[j]-p_i[j-1] for j in [t-L+2,t]; split into OLD epoch "
+            "d[t-L+2..t-L/2] and RECENT epoch d[t-L/2+1..t]; four measures: "
+            "abs_ret_gini_L (std_recent-std_old), abs_ret_q90_over_med_L "
+            "(skew_recent-skew_old), abs_ret_q75_over_q25_L (kurt_recent-kurt_old), "
+            "abs_ret_skew_L (downside_share_recent-downside_share_old); NaN "
+            "for t<L, finite for t>=L; degenerate epoch -> 0.0 for the affected "
+            "measure; no interior/gap NaN on the gap-free panel.  Runner applies a "
+            "per-bar cross-sectional z across the 10 assets, D=mean(top FRAC "
+            "tercile)-mean(bottom FRAC tercile) with FRAC=1/3, a causal trailing z "
+            "over ZLB_BARS=2016 (168h at 5m), then real + iid-permuted-placebo "
+            "signals (seed 20261775, per-asset offsets of finite p), eight DEV "
+            "signals, and the 2592-config costed OOS grid.  Single-leg "
+            "dollar-neutral perp PnL with costs on turnover.  Gates: cost "
             "slices {0,5,10,20,40}bps, exposure, OOS net beats B&H on WF "
             "12/3/3 test windows; fail-closed.  PRE-REGISTERED NaN policy: "
-            "measures NaN only for t<L and on degenerate zero windows; runner rank_z "
-            "NaN where baseline degenerate; NaN-score bars weight 0."
+            "measures NaN only for t<L and on degenerate epochs; runner z NaN "
+            "where baseline degenerate; NaN-score bars weight 0."
         ),
         "funding_source": "not_applicable_price_only",
         "network_ingest": False,
@@ -479,18 +476,19 @@ def build_panel(force: bool = False) -> dict:
                 "close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY arrays per "
                 "asset (4 measures x 6 lookbacks) using only perp_close "
                 "(price-only, volume-free), no network, no fabrication, no "
-                "resampling. For each asset i and bar t>=L the causal trailing "
-                "window of L returns r_i[t-L+1..t] of that asset's log prices "
-                "p=log(close) yields L absolute first differences "
-                "|r_i[j]|=|p_i[j]-p_i[j-1]|; four measures: abs_ret_gini_L "
-                "(Gini coefficient of |r|), abs_ret_q90_over_med_L "
-                "(q90(|r|)/(median(|r|)+eps)), abs_ret_q75_over_q25_L "
-                "((q75(|r|)-q25(|r|))/(median(|r|)+eps)), and "
-                "abs_ret_skew_L (adjusted Fisher-Pearson skewness of |r|); NaN "
-                "for t<L. "
+                "resampling. For each asset i and bar t>=L let "
+                "r_i[j]=p_i[j]-p_i[j-1] with r_i[0]=0 and take the causal "
+                "trailing window of L RETURNS r_i[t-L+1..t] (L returns, t>=L); "
+                "four measures of the absolute-return magnitude |r|: "
+                "abs_ret_gini_L (Gini coefficient of |r|), "
+                "abs_ret_q90_over_med_L (q90/median), "
+                "abs_ret_q75_over_q25_L ((q75-q25)/median), and "
+                "abs_ret_skew_L (adjusted Fisher-Pearson skewness of |r|); "
+                "degenerate constant/zero window -> 0.0 for all four; "
+                "NaN for t<L. "
                 "Family: price_only_close_only_cross_sectional_close_price_"
                 "window_return_magnitude_inequality_mean_reversion "
-                "(cross-sectional rank_z, D=top-bottom tercile spread, ac_z=trailing z, "
+                "(cross-sectional z, D=top-bottom tercile spread, ac_z=trailing z, "
                 "fade/flip); no CUSUM/statistic-change statistic, no session "
                 "boundary, no beta, no residual, no volume.",
         "interval": "5m",

@@ -2,34 +2,46 @@
 """
 Core computation module for C153: price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion.
 
-Per-asset, per-bar, four close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY measures derived only
-from absolute first differences |r| of log prices within a causal trailing window of L returns [t-L+1,t].
-No price-level normalization, no range normalization, no autocorrelation, no |d|^k path-concentration
-sub-window shares, no signed-return moments, no median/MAD — these measure the inequality/spread/skew
-of the absolute-return magnitude distribution within the whole window.
-GENUINELY DISTINCT from C152 (window EPOCH distribution-shift of signed first differences: std/skew/excess-kurt/downside-share shift
-between older and recent halves — C153 uses whole-window absolute-return MAGNITUDE INEQUALITY), C151 (window ACCELERATION/CURVATURE/JERK:
-price second differences), C150 (single OLS trend fit slope/tstat/r2/resid_std over whole window),
-C149 (signed semimoment asymmetry: pos/neg conditional first/second moments of window returns), C148
-(window return-distribution tail: skew/excess-kurt/downside-semivariance-share/tail-ratio of SIGNED
-returns — C153 applies skew/inequality to |r| magnitudes, not signed returns), C147 (window mean-crossing/oscillation),
-C146 (window drawdown/drawup EXTENT), C145 (signed third-moment PATH CONCENTRATION d*|d|^2 share), C144
-(window EXTREME-TIMING), C143 (three-epoch drift term structure), C142 (close-price RETURN SIGN-MAGNITUDE
-ASYMMETRY: whole-window downside vs upside absolute MEAN return difference — C153 is a magnitude-distribution
-inequality statistic, not a signed mean difference), C141 (TWO-EPOCH TREND-SHIFT: older-half vs recent-half drift/activity),
-C140 (within-window RETURN MAGNITUDE / VOLATILITY CLUSTERING: autocorrelation of |d| and |d|^2 plus largest-~10% move
-concentration — C153 uses Gini/quantile ratios/skew of |r| with NO autocorrelation and NO top-k share),
-C139 (aggregate DIRECTIONAL CHOPPINESS), C138 (PATH-EFFICIENCY), C134/C135/C136/C137 (path-concentration shares of
-|d|^k in recent sub-windows — magnitude share by sub-window, not whole-window magnitude inequality), C133
-(close-price window-LEVEL DISTRIBUTION SHAPE: skew/kurt/Bowley/tail ratio of the LEVEL — C153 is inequality of |r|,
-not the level), C132 (single close-to-close RETURN normalized by trailing close-price RANGE), C131 (close-price
-WINDOW-LEVEL point structure), C126 (linear-trend detrended LEVEL residual autocorrelation), C121
-(close-log-price DRIFT T-STATISTIC), C122 (close-LOG-price LEVEL moments), C130 (close-price RETURN SIGN-STREAK run length),
-C128 (return RANK autocorrelation), C129 (cross-asset Pearson correlation of returns), C127 (cardinal return autocorrelation),
-C125/C124 (close-price LEVEL rank/level autocorrelation), C123 (close-price quantile-ratio extremity — C153's q90/median
-and q75/q25 are |r| magnitude ratios, not price quantile ratios), C120 (trailing peak-drawdown), C119..C93-C97/C137,
-entropy C51-C59/C90-C94, fractal/Hurst/DFA C59-C69, legacy_c131 drawdown-from-peak, and all legacy lineages.
-Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session).
+Per-asset, per-bar, four close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY measures of the
+absolute-return magnitude |r| within a causal trailing window of L RETURNS r_i[t-L+1..t] (t>=L).  No
+price-level normalization, no range normalization, no autocorrelation, no |d|^k path-concentration
+sub-window shares, no signed-return moments, no median/MAD, no price levels as levels.  These measure
+the inequality/spread/skew of the absolute-return magnitude distribution:
+
+  abs_ret_gini_L          = Gini coefficient of {|r[t-L+1..t]|}, in [0,1]; 0.0 if sum|r|==0 or n<2
+  abs_ret_q90_over_med_L  = q90(|r|) / (median(|r|) + eps), >=1 typically
+  abs_ret_q75_over_q25_L  = (q75(|r|) - q25(|r|)) / (median(|r|) + eps), >=0
+  abs_ret_skew_L          = adjusted Fisher-Pearson skewness of |r|; 0.0 if window std==0 or n<3
+
+  eps=1e-12; degenerate constant/zero window -> 0.0 for all four; NaN for t<L; finite for t>=L;
+  no interior/gap NaN.
+
+GENUINELY DISTINCT from C152 (close-price WINDOW EPOCH DISTRIBUTION-SHIFT of signed first differences:
+std/skew/excess-kurt/downside-share shift between older and recent halves), C151 (close-price WINDOW
+ACCELERATION/CURVATURE/JERK: price second differences), C150 (single OLS trend fit over whole window),
+C149 (signed semimoment asymmetry: pos/neg conditional first/second moments of window returns),
+C148 (window return-distribution tail: skew/excess-kurt/downside-semivariance-share/tail-ratio of SIGNED
+returns), C147 (window mean-crossing/oscillation structure), C146 (window drawdown/drawup EXTENT),
+C145 (signed third-moment PATH CONCENTRATION d*|d|^2 share), C144 (window EXTREME-TIMING), C143
+(three-epoch drift term structure), C142 (close-price RETURN SIGN-MAGNITUDE ASYMMETRY), C141
+(TWO-EPOCH TREND-SHIFT: older-half vs recent-half drift/activity), C140 (within-window RETURN MAGNITUDE
+/ VOLATILITY CLUSTERING: autocorrelation of |d| and |d|^2 plus largest-~10% move concentration — C153
+uses Gini/quantile ratios/skew of |r| with NO autocorrelation and NO top-k share), C139 (aggregate
+DIRECTIONAL CHOPPINESS), C138 (PATH-EFFICIENCY net/gross straightness), C134/C135/C136/C137
+(path-concentration shares of |d|^k in recent sub-windows — magnitude share by sub-window, not whole-
+window magnitude inequality), C133 (close-price window-LEVEL DISTRIBUTION SHAPE: skew/kurt/Bowley/tail
+ratio of the LEVEL — C153 is the inequality of |r|, not the level), C132 (single close-to-close RETURN
+normalized by trailing close-price RANGE), C131 (close-price WINDOW-LEVEL point structure), C122
+(close-LOG-price LEVEL moments), C130 (close-price RETURN SIGN-STREAK run length), C128 (return RANK
+autocorrelation), C129 (cross-asset Pearson correlation of returns), C127 (cardinal return
+autocorrelation), C126 (linear-trend detrended LEVEL residual autocorrelation), C125/C124 (close-price
+LEVEL rank/level autocorrelation), C123 (close-price quantile-ratio extremity — C153's q90/median and
+q75/q25 are |r| magnitude ratios, not price quantile ratios), C121 (close-log-price DRIFT T-STATISTIC),
+C120 (trailing peak-drawdown), C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/
+C98/C93-C97/C137 (C98 is median/MAD of RETURNS; C110 is variance-ratio; C153 uses Gini/quantile
+ratios/skew of |r| — no median/MAD and no variance ratio), entropy C51-C59/C90-C94, fractal/Hurst/DFA
+C59-C69, legacy_c131 (spot OHLCV drawdown-from-peak), and all legacy lineages.  Price-only close-only
+from perp_close (no OHLC, no volume, no beta/residual/session).
 """
 from __future__ import annotations
 
@@ -80,8 +92,8 @@ ASSETS_5M = ("ADAUSDT", "AVAXUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT",
 FAMILY = ("price_only_close_only_cross_sectional_close_price_"
           "window_return_magnitude_inequality_mean_reversion")
 XS_EPS = 1e-12
-WARMUP_OFFSET = 0  # NaN for t < L (need L returns), finite for t >= L
-PCT_CHUNK = 512
+WARMUP_OFFSET = 2  # NaN for t < L, finite for t >= L (window of L returns)
+PCT_CHUNK = 256
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT / "data" / "cache"
@@ -380,77 +392,82 @@ def cumulative_beats_bh(net_bar: np.ndarray, bh: np.ndarray,
                for (_tr_s, _tr_e, te_s, te_e) in splits)
 
 
-# --------------------------------- close-price window return magnitude inequality measures
-def _gini_coeff(x_abs: np.ndarray) -> np.ndarray:
-    """Gini coefficient of |r| along the last axis.  x_abs shape (..., n).
-    Returns 0.0 when sum == 0 or n < 2.  Uses the sorted-order formula:
-    G = sum_i (2i - n - 1) * x_(i) / (n * sum(x))  (1-based i)."""
-    n = x_abs.shape[-1]
-    if n < 2:
-        return np.zeros(x_abs.shape[:-1], dtype=np.float64)
-    s = np.sort(x_abs, axis=-1)
-    total = s.sum(axis=-1)
-    idx = np.arange(1, n + 1, dtype=np.float64)
-    weights = (2.0 * idx - n - 1.0)
-    numerator = np.sum(weights * s, axis=-1)
-    denom = n * total
-    out = np.where(denom > 0.0, numerator / np.where(denom > 0.0, denom, 1.0), 0.0)
-    return out
-
-
-def _skew_fisher_pearson(x: np.ndarray) -> np.ndarray:
-    """Adjusted Fisher-Pearson skewness along the last axis.  0.0 if std==0 or n<3."""
-    n = x.shape[-1]
-    mean = np.mean(x, axis=-1, keepdims=True)
-    dev = x - mean
-    m2 = np.mean(dev * dev, axis=-1)
-    m3 = np.mean(dev * dev * dev, axis=-1)
-    std = np.sqrt(np.maximum(m2, 0.0))
-    out = np.where((std > 0.0) & (n >= 3),
-                   np.sqrt(n * (n - 1.0)) / (n - 2.0) * m3 / np.power(m2, 1.5),
-                   0.0)
-    return out
-
-
-def _quantile(x_abs: np.ndarray, q: float) -> np.ndarray:
-    """Quantile q in [0,1] along the last axis (linear interpolation)."""
-    return np.quantile(x_abs, q, axis=-1)
-
-
-def _chunked_windows(x_abs: np.ndarray, L: int, chunk: int = PCT_CHUNK):
-    """Yield (start, end, windows) where windows shape (n_assets, end-start, L)
-    are the trailing windows r[t-L+1..t] for t in [start, end).  x_abs shape
-    (n_assets, n_bars) holding |r|."""
-    n_assets, n_bars = x_abs.shape
-    from numpy.lib.stride_tricks import sliding_window_view
-    for start in range(L - 1, n_bars, chunk):
-        end = min(start + chunk, n_bars)
-        lo = start - (L - 1)
-        hi = end - (L - 1)
-        # windows[:, k] = x_abs[:, lo+k : lo+k+L]  i.e. t-L+1 .. t for t=start+k
-        view = sliding_window_view(x_abs[:, lo:hi + L - 1], L, axis=1)
-        yield start, end, view
-
-
-def compute_return_magnitude_inequality_measures(log_prices: np.ndarray, L: int
-                                                 ) -> dict[str, np.ndarray]:
+# --------------------------------------------- close-price window |r| inequality
+def _window_chunk_abs_ret_inequality(row: np.ndarray, L: int,
+                                    chunk: int = PCT_CHUNK):
+    """Exact per-bar window absolute-return magnitude-inequality statistics for
+    one asset and lookback.  Returns four length-n_bars arrays (NaN for t<L):
+      gini          = Gini coefficient of |r| over the window (0 if sum|r|==0 or n<2)
+      q90_over_med  = q90(|r|) / (median(|r|) + eps)
+      q75_over_q25  = (q75(|r|) - q25(|r|)) / (median(|r|) + eps)
+      skew          = adjusted Fisher-Pearson skewness of |r| (0 if std==0 or n<3)
+    Degenerate constant/zero window -> 0.0 for all four.
     """
-    Compute the four C153 close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY
-    measures for all assets and bars.
+    n = int(row.shape[0])
+    gini = np.full(n, np.nan, dtype=float)
+    q90_over_med = np.full(n, np.nan, dtype=float)
+    q75_over_q25 = np.full(n, np.nan, dtype=float)
+    skew = np.full(n, np.nan, dtype=float)
+    if n < L:
+        return gini, q90_over_med, q75_over_q25, skew
+    sw = np.lib.stride_tricks.sliding_window_view(row, L)  # (n-L+1, L)
+    ts = np.arange(L, n, dtype=np.int64)
+    n_f = float(L)
+    weights = np.arange(1, L + 1, dtype=np.float64)
+    for c0 in range(0, int(ts.size), int(chunk)):
+        tt = ts[c0:c0 + int(chunk)]
+        W = sw[tt - (L - 1)]  # (k, L) = r[t-L+1..t]
+        x = np.abs(W)
+        mx = x.max(axis=1)
+        mn = x.min(axis=1)
+        const = (mx == mn)
+        m = x.mean(axis=1)
+        dm = x - m[:, None]
+        m2 = np.mean(dm * dm, axis=1)
+        m3 = np.mean(dm * dm * dm, axis=1)
+        q = np.percentile(x, [25, 50, 75, 90], axis=1)
+        q25 = q[0]
+        q50 = q[1]
+        q75 = q[2]
+        q90 = q[3]
+        xs = np.sort(x, axis=1)
+        sumx = xs.sum(axis=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            g = np.where(sumx > 0.0,
+                         (2.0 * (xs * weights).sum(axis=1)) / (n_f * sumx)
+                         - (n_f + 1.0) / n_f, 0.0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            z90 = q90 / (q50 + XS_EPS)
+            z75 = (q75 - q25) / (q50 + XS_EPS)
+            sk = np.where((m2 > 0.0) & (n_f >= 3.0),
+                          np.sqrt(n_f * (n_f - 1.0)) / (n_f - 2.0)
+                          * m3 / np.power(m2, 1.5), 0.0)
+        gini[tt] = np.where(const, 0.0, g)
+        q90_over_med[tt] = np.where(const, 0.0, z90)
+        q75_over_q25[tt] = np.where(const, 0.0, z75)
+        skew[tt] = np.where(const, 0.0, sk)
+    return gini, q90_over_med, q75_over_q25, skew
 
-    For each asset i and bar t>=L, let r_i[j]=p_i[j]-p_i[j-1] (r_i[0]=0) and take
-    the causal trailing window of L returns |r_i[t-L+1..t]|.  Four scale-free
-    close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY measures of |r|:
 
-      abs_ret_gini_L           = Gini coefficient of {|r[t-L+1..t]|}
-                                 (0.0 if sum|r|==0 or L<2)
-      abs_ret_q90_over_med_L   = q90(|r|) / (median(|r|) + eps)
-      abs_ret_q75_over_q25_L   = (q75(|r|) - q25(|r|)) / (median(|r|) + eps)
-      abs_ret_skew_L           = adjusted Fisher-Pearson skewness of |r|
-                                 (0.0 if std==0 or L<3)
+def compute_return_magnitude_inequality_measures(
+        log_prices: np.ndarray, L: int) -> dict[str, np.ndarray]:
+    """
+    Compute the four C153 window absolute-return magnitude-inequality measures
+    for all assets and bars.
 
-    where eps=1e-12.  Degenerate constant/zero window -> 0.0 for all four;
-    NaN for t<L (need L returns); finite for t>=L; no interior/gap NaN.
+    log_prices: (n_assets, n_bars) log(close).  For each asset i and bar t>=L,
+    let r_i[j]=p_i[j]-p_i[j-1] with r_i[0]=0 and take the causal trailing
+    window of L RETURNS r_i[t-L+1..t].  Four scale-free close-only close-price
+    WINDOW RETURN-MAGNITUDE INEQUALITY measures of |r|:
+
+      abs_ret_gini_L          = Gini{|r[t-L+1..t]|} (0 if sum|r|==0 or n<2)
+      abs_ret_q90_over_med_L  = q90(|r|) / (median(|r|) + eps)
+      abs_ret_q75_over_q25_L  = (q75(|r|) - q25(|r|)) / (median(|r|) + eps)
+      abs_ret_skew_L          = adjusted Fisher-Pearson skewness of |r|
+                               (0 if std==0 or n<3)
+
+    Degenerate constant/zero window -> 0.0 for all four.  NaN for t<L; finite
+    for t>=L; no interior/gap NaN.
 
     Returns
     -------
@@ -459,41 +476,23 @@ def compute_return_magnitude_inequality_measures(log_prices: np.ndarray, L: int
         float64, with NaN for t < L and finite for t >= L.
     """
     p = np.asarray(log_prices, dtype=np.float64)
+    if p.ndim != 2:
+        raise ValueError("compute_return_magnitude_inequality_measures expects a 2-D matrix")
     n_assets, n_bars = p.shape
+    L = int(L)
+    if L < 3:
+        raise ValueError("window lookback must be >= 3")
     out: dict[str, np.ndarray] = {m: np.full((n_assets, n_bars), np.nan)
                                   for m in MEASURES}
-    if n_bars < L + 1:
+    if n_bars < L:
         return out
-    if L < 2:
-        raise ValueError("window lookback must be >= 2")
-
-    # first differences r[j] = p[j]-p[j-1], r[0]=0
     r = np.empty_like(p)
     r[:, 0] = 0.0
     r[:, 1:] = p[:, 1:] - p[:, :-1]
-    x_abs = np.abs(r)
-
-    valid_t = np.arange(L, n_bars, dtype=np.int64)  # t>=L -> L returns r[t-L+1..t]
-
-    for start, end, view in _chunked_windows(x_abs, L):
-        # view shape: (n_assets, end-start, L) -> but sliding_window_view gives
-        # (n_assets, n_windows_in_chunk, L) where n_windows_in_chunk = (hi+L-1)-lo-L+1 = end-start
-        xw = view  # (n_assets, n_chunk, L)
-        # Gini
-        gini = _gini_coeff(xw)  # (n_assets, n_chunk)
-        # quantiles
-        q90 = _quantile(xw, 0.90)
-        q75 = _quantile(xw, 0.75)
-        q50 = _quantile(xw, 0.50)
-        q25 = _quantile(xw, 0.25)
-        med = q50
-        q90_over_med = q90 / (med + XS_EPS)
-        q75_over_q25 = (q75 - q25) / (med + XS_EPS)
-        skew = _skew_fisher_pearson(xw)  # (n_assets, n_chunk)
-
-        out["abs_ret_gini_L"][:, start:end] = gini
-        out["abs_ret_q90_over_med_L"][:, start:end] = q90_over_med
-        out["abs_ret_q75_over_q25_L"][:, start:end] = q75_over_q25
-        out["abs_ret_skew_L"][:, start:end] = skew
-
+    for i in range(n_assets):
+        g, z90, z75, sk = _window_chunk_abs_ret_inequality(r[i], L)
+        out["abs_ret_gini_L"][i] = g
+        out["abs_ret_q90_over_med_L"][i] = z90
+        out["abs_ret_q75_over_q25_L"][i] = z75
+        out["abs_ret_skew_L"][i] = sk
     return out

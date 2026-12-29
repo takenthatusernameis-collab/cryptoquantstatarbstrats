@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
 C153 selftest: pre-registered grid arithmetic, causal price-only close-only
-close-price window return magnitude-inequality measure correctness, placebo
+close-price window return-magnitude inequality measure correctness, placebo
 properties, and runner config/distinctness.
 
-C153 family: per asset i and bar t>=L the causal trailing window of L returns
-r_i[t-L+1..t] (r_i = log(close_i) first differences, r_i[0]=0) yields L absolute
-first differences |r_i[j]|=|p_i[j]-p_i[j-1]|; four scale-free close-only
-close-price WINDOW RETURN-MAGNITUDE INEQUALITY measures of |r|:
-  abs_ret_gini_L           = Gini coefficient of |r[t-L+1..t]|
-  abs_ret_q90_over_med_L   = q90(|r|) / (median(|r|) + eps)
-  abs_ret_q75_over_q25_L   = (q75(|r|) - q25(|r|)) / (median(|r|) + eps)
-  abs_ret_skew_L           = adjusted Fisher-Pearson skewness of |r|
-NaN t<L, finite t>=L, degenerate zero window -> 0.0 all four.
-Price-only close-only from perp_close; no OHLC, no volume, no beta/residual/session.
-real_data_only=true.
+C153 family: per asset i and bar t>=L let r_i[j]=p_i[j]-p_i[j-1] with r_i[0]=0
+and take the causal trailing window of L RETURNS r_i[t-L+1..t].  Four scale-free
+close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY measures of |r|:
+  abs_ret_gini_L          = Gini coefficient of |r| (0 if sum|r|==0 or n<2)
+  abs_ret_q90_over_med_L  = q90(|r|) / (median(|r|) + eps)
+  abs_ret_q75_over_q25_L  = (q75(|r|) - q25(|r|)) / (median(|r|) + eps)
+  abs_ret_skew_L          = adjusted Fisher-Pearson skewness of |r|
+                           (0.0 if window std==0 or n<3)
+NaN for t<L, finite for t>=L, degenerate constant/zero window -> 0.0 for all
+four.  Price-only close-only from perp_close; no OHLC, no volume, no
+beta/residual/session.  real_data_only=true.
 
 Writes no campaign artifacts.  Validation only -- never a substitute for the
 full literal 2592-config sweep.
@@ -27,7 +27,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -62,49 +61,43 @@ def check(name: str, cond: bool, detail: str = "") -> None:
         print(f"FAIL {name} {detail}")
 
 
-def _gini_brute(x: np.ndarray) -> float:
-    n = x.size
-    if n < 2:
-        return 0.0
-    s = np.sort(x)
-    total = s.sum()
-    if total <= 0.0:
-        return 0.0
-    idx = np.arange(1, n + 1, dtype=np.float64)
-    weights = 2.0 * idx - n - 1.0
-    return float(np.sum(weights * s) / (n * total))
-
-
-def _skew_brute(x: np.ndarray) -> float:
-    n = x.size
-    if n < 3:
-        return 0.0
-    m = float(np.mean(x))
-    m2 = float(np.mean((x - m) ** 2))
-    m3 = float(np.mean((x - m) ** 3))
-    if m2 <= 0.0:
-        return 0.0
-    return float((np.sqrt(n * (n - 1.0)) / (n - 2.0)) * m3 / (m2 ** 1.5))
-
-
-def brute_magnitude_inequality(p: np.ndarray, L: int) -> dict:
-    """Brute-force reference for C153 return magnitude-inequality measures."""
+def brute_abs_ret_inequality(p: np.ndarray, L: int) -> dict:
+    """Brute-force reference for C153 |r| magnitude-inequality measures."""
+    p = np.asarray(p, dtype=np.float64)
     n_assets, n_bars = p.shape
     out = {m: np.full((n_assets, n_bars), np.nan) for m in core.MEASURES}
+    r = np.empty_like(p)
+    r[:, 0] = 0.0
+    r[:, 1:] = p[:, 1:] - p[:, :-1]
+    eps = core.XS_EPS
     for i in range(n_assets):
-        r = np.diff(p[i, :])  # r[1..n-1]
-        r_abs = np.abs(r)
         for t in range(L, n_bars):
-            x = r_abs[t - L:t]  # |r[t-L+1..t]| in r-indexing (r[k]=p[k+1]-p[k])
-            med = float(np.median(x))
-            g = _gini_brute(x)
-            q90 = float(np.quantile(x, 0.90))
-            q75 = float(np.quantile(x, 0.75))
-            q25 = float(np.quantile(x, 0.25))
-            sk = _skew_brute(x)
+            x = np.abs(r[i, t - L + 1:t + 1])
+            n = x.size
+            xs = np.sort(x)
+            sumx = float(xs.sum())
+            if sumx == 0.0 or n < 2:
+                g = 0.0
+            else:
+                w = np.arange(1, n + 1, dtype=np.float64)
+                g = (2.0 * float(np.sum(w * xs))) / (n * sumx) - (n + 1.0) / n
+            q25, q50, q75, q90 = np.percentile(x, [25, 50, 75, 90])
+            const = bool(np.all(x == x[0]))
+            if const:
+                z90 = z75 = sk = 0.0
+            else:
+                z90 = float(q90) / (float(q50) + eps)
+                z75 = float(q75 - q25) / (float(q50) + eps)
+                m = float(np.mean(x))
+                dm = x - m
+                m2 = float(np.mean(dm * dm))
+                m3 = float(np.mean(dm * dm * dm))
+                sk = 0.0 if (m2 == 0.0 or n < 3) else (
+                    np.sqrt(n * (n - 1.0)) / (n - 2.0)
+                    * m3 / (m2 ** 1.5))
             out["abs_ret_gini_L"][i, t] = g
-            out["abs_ret_q90_over_med_L"][i, t] = q90 / (med + core.XS_EPS)
-            out["abs_ret_q75_over_q25_L"][i, t] = (q75 - q25) / (med + core.XS_EPS)
+            out["abs_ret_q90_over_med_L"][i, t] = z90
+            out["abs_ret_q75_over_q25_L"][i, t] = z75
             out["abs_ret_skew_L"][i, t] = sk
     return out
 
@@ -118,18 +111,19 @@ def main() -> int:
     check("runner N_TRIALS == 2592", runner.N_TRIALS == 2592, str(runner.N_TRIALS))
     check("runner DST is campaign153", runner.DST.startswith("campaign153_"), runner.DST)
     check("runner measures == core measures", list(runner.MEASURES) == list(core.MEASURES))
-    check("runner feature keys == 24", len(runner._FEATURE_KEYS) == 24, str(len(runner._FEATURE_KEYS)))
+    check("runner feature keys == 24", len(runner._FEATURE_KEYS) == 24,
+          str(len(runner._FEATURE_KEYS)))
     check("build campaign 153 in payload", '"campaign": 153' in BUILD.read_text())
     check("preflight campaign 153", '"campaign": 153' in PREFLIGHT.read_text())
     check("runner metrics campaign 153", '"campaign": 153' in RUNNER.read_text())
-    check("MEASURES are return magnitude inequality",
+    check("MEASURES are |r| magnitude inequality",
           tuple(core.MEASURES) == ("abs_ret_gini_L", "abs_ret_q90_over_med_L",
                                    "abs_ret_q75_over_q25_L", "abs_ret_skew_L"),
           str(core.MEASURES))
     check("FAMILY is window_return_magnitude_inequality_mean_reversion",
           "window_return_magnitude_inequality_mean_reversion" in core.FAMILY)
     check("FAMILY is not C152 epoch distribution-shift",
-          "window_epoch_distribution_shift_mean_reversion" not in core.FAMILY)
+          "epoch_distribution_shift" not in core.FAMILY)
     check("FAMILY is not C151 acceleration/curvature",
           "window_acceleration_curvature_mean_reversion" not in core.FAMILY)
     check("FAMILY is not C150 window trend strength",
@@ -190,7 +184,7 @@ def main() -> int:
     p = np.cumsum(rng.normal(size=(6, 200)) * 0.01, axis=1) + 10.0
     for L in (12, 24, 60):
         got = core.compute_return_magnitude_inequality_measures(p, L)
-        ref = brute_magnitude_inequality(p, L)
+        ref = brute_abs_ret_inequality(p, L)
         for m in core.MEASURES:
             check(f"measure {m} L={L} matches brute force",
                   np.allclose(got[m][:, L:], ref[m][:, L:], atol=1e-9,
@@ -202,18 +196,28 @@ def main() -> int:
         check(f"no interior NaN L={L}",
               not np.isnan(got["abs_ret_gini_L"][:, L:]).any())
 
-    # ---- degenerate constant window -> all zeros
+    # ---- degenerate constant/zero window -> all four zeros
     p_deg = np.tile(np.arange(40, dtype=np.float64) + 10.0, (4, 1))
     od = core.compute_return_magnitude_inequality_measures(p_deg, 20)
-    check("degenerate gini=0", (od["abs_ret_gini_L"][:, 20:] == 0.0).all())
-    check("degenerate q90_over_med=0",
+    check("degenerate const gini=0", (od["abs_ret_gini_L"][:, 20:] == 0.0).all())
+    check("degenerate const q90_over_med=0",
           (od["abs_ret_q90_over_med_L"][:, 20:] == 0.0).all())
-    check("degenerate q75_over_q25=0",
+    check("degenerate const q75_over_q25=0",
           (od["abs_ret_q75_over_q25_L"][:, 20:] == 0.0).all())
-    check("degenerate skew=0",
-          (od["abs_ret_skew_L"][:, 20:] == 0.0).all())
+    check("degenerate const skew=0", (od["abs_ret_skew_L"][:, 20:] == 0.0).all())
     check("degenerate all finite",
           all(np.isfinite(od[m][:, 20:]).all() for m in core.MEASURES))
+
+    p_zero = np.tile(np.arange(40, dtype=np.float64) * 0.0, (4, 1)) + 10.0
+    oz = core.compute_return_magnitude_inequality_measures(p_zero, 20)
+    check("degenerate zero gini=0", (oz["abs_ret_gini_L"][:, 20:] == 0.0).all())
+    check("degenerate zero skew=0", (oz["abs_ret_skew_L"][:, 20:] == 0.0).all())
+
+    # ---- linear trend: constant nonzero return (exactly representable) -> constant |r| -> all zeros
+    p_lin = np.tile(np.arange(200, dtype=np.float64) * 0.25, (4, 1)) + 10.0
+    ol = core.compute_return_magnitude_inequality_measures(p_lin, 40)
+    check("linear trend all four ~0",
+          all(np.allclose(ol[m][:, 40:], 0.0, atol=1e-12) for m in core.MEASURES))
 
     # ---- placebo: iid permutation of log prices preserves finite pattern, changes measures
     p = np.cumsum(rng.normal(size=(5, 240)) * 0.01, axis=1) + 10.0
@@ -284,7 +288,7 @@ def main() -> int:
                       np.isfinite(arr[L:]).all())
                 fin = np.isfinite(arr) & np.isfinite(ref[m][0])
                 check(f"{sym}:{m}_L{L} matches recompute",
-                      np.allclose(arr[fin], ref[m][0][fin], atol=2e-5))
+                      np.allclose(arr[fin], ref[m][0][fin], rtol=1e-5, atol=2e-5))
 
     print(f"\nC153 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
