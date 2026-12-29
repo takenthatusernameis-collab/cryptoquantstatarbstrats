@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """C156 preflight: fail-closed verification of the real C156 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW JERK / THIRD-DIFFERENCE feature
-cache before the C156 runner sweeps the pre-registered 2592-config costed OOS grid.
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW LEVERAGE / SIGN-MAGNITUDE
+CROSS-MOMENT feature cache before the C156 runner sweeps the pre-registered
+2592-config costed OOS grid.
 
 Exit 0 iff ready:true.
 """
@@ -15,13 +16,13 @@ from pathlib import Path
 
 import numpy as np
 
-import c156_price_only_close_only_cross_sectional_close_price_window_jerk_third_difference_mean_reversion_core as core
+import c156_price_only_close_only_cross_sectional_close_price_window_leverage_asymmetry_mean_reversion_core as core
 
 ROOT = core.ROOT
 SRC_DIR = ROOT / "data" / "cache" / "campaign70_tailrisk_5m"
 SRC_META = ROOT / "data" / "cache" / "campaign70_tailrisk_5m.meta.json"
 DST = ("campaign156_price_only_close_only_cross_sectional_close_price_"
-       "window_jerk_third_difference_mean_reversion_5m")
+       "window_leverage_asymmetry_mean_reversion_5m")
 CACHE_DIR = ROOT / "data" / "cache" / DST
 DST_DIR = CACHE_DIR
 CACHE_META = ROOT / "data" / "cache" / f"{DST}.meta.json"
@@ -54,13 +55,32 @@ EXPECTED_KEYS = set(SHARD_BASE + list(FEATURE_KEYS))
 # Markers of every other campaign/lineage that must NOT appear in the C156
 # panel/meta/provenance. C156's own names are deliberately absent.
 FORBIDDEN_MARKERS = (
-    "window_trend_slope", "window_trend_tstat", "window_trend_r2",
-    "window_trend_resid_std", "compute_window_trend_strength_measures",
-    "window_trend_strength_mean_reversion", "campaign150_", "c150_", "build_c150_",
+    "vol_after_down", "vol_after_up", "leverage_gap", "down_vol_share",
+    "compute_leverage_measures", "window_leverage_asymmetry",
+    "campaign156_", "c156_", "build_c156_",
+    "abs_ret_trend_slope", "abs_ret_trend_tstat", "abs_ret_trend_r2",
+    "abs_ret_trend_resid_std", "compute_abs_ret_trend_measures",
+    "window_abs_return_trend_strength", "campaign155_", "c155_", "build_c155_",
+    "sign_up_after_down", "sign_down_after_up", "sign_transition_asymmetry",
+    "sign_transition_entropy", "compute_sign_transition_measures",
+    "window_sign_transition_asymmetry", "campaign154_", "c154_", "build_c154_",
+    "abs_ret_gini", "return_magnitude_inequality", "campaign153_", "c153_",
+    "build_c153_", "campaign153_volume_autocorr", "_ckpt_c153_volume_autocorr",
+    "campaign290_ohlcv",
+    "epoch_std_shift", "epoch_skew_shift", "epoch_kurt_shift",
+    "epoch_downside_shift", "compute_epoch_distribution_shift_measures",
+    "window_epoch_distribution_shift", "campaign152_", "c152_", "build_c152_",
+    "ofi_shock", "volume_autocorr",
     "window_accel_mean_abs", "window_accel_mean_signed", "window_accel_max_abs",
     "window_accel_inflection", "compute_window_acceleration_curvature_measures",
     "window_acceleration_curvature_mean_reversion", "campaign151_", "c151_",
     "build_c151_",
+    "window_trend_slope", "window_trend_tstat", "window_trend_r2",
+    "window_trend_resid_std", "compute_window_trend_strength_measures",
+    "window_trend_strength_mean_reversion", "campaign150_", "c150_",
+    "build_c150_",
+    "upside_1st", "upside_2nd", "downside_1st", "downside_2nd",
+    "signed_semimoment", "campaign149_", "c149_", "build_c149_",
     "close_return_skew", "close_return_excess_kurt", "return_distribution_tail",
     "campaign148_", "c148_", "build_c148_",
     "close_mean_cross_rate", "close_bars_since_mean_cross",
@@ -72,43 +92,42 @@ FORBIDDEN_MARKERS = (
     "max_position", "min_position", "window_extreme_timing",
     "campaign144_", "c144_", "build_c144_",
     "drift_acceleration", "multi_epoch", "campaign143_", "c143_", "build_c143_",
-    "downside_upside", "sign_magnitude_asymmetry", "campaign142_", "c142_", "build_c142_",
-    "trend_shift", "activity_shift", "two_epoch", "campaign141_", "c141_", "build_c141_",
+    "downside_upside", "sign_magnitude_asymmetry", "campaign142_", "c142_",
+    "build_c142_",
+    "trend_shift", "activity_shift", "two_epoch", "campaign141_", "c141_",
+    "build_c141_",
     "abs_ret_autocorr", "sq_ret_autocorr", "large_move_concentration",
     "volatility_clustering", "campaign140_", "c140_", "build_c140_",
     "directional_choppiness", "close_price_max_run_length",
     "campaign139_", "c139_", "build_c139_",
     "path_efficiency", "campaign138_", "c138_", "build_c138_",
     "path_recency", "cubed_recency", "squared_recency", "fourth_recency",
-    "campaign134_", "c134_", "build_c134_", "campaign135_", "c135_", "build_c135_",
-    "campaign136_", "c136_", "build_c136_", "campaign137_", "c137_", "build_c137_",
-    "close_level_skew", "window_distribution_shape", "campaign133_", "c133_", "build_c133_",
-    "rn_return", "range_normalized_return", "campaign132_", "c132_", "build_c132_",
-    "close_pct_pos", "close_rec_high", "window_structure", "campaign131_", "c131_", "build_c131_",
+    "campaign134_", "c134_", "build_c134_", "campaign135_", "c135_",
+    "build_c135_", "campaign136_", "c136_", "build_c136_",
+    "campaign137_", "c137_", "build_c137_",
+    "close_level_skew", "window_distribution_shape", "campaign133_", "c133_",
+    "build_c133_",
+    "rn_return", "range_normalized_return", "campaign132_", "c132_",
+    "build_c132_",
+    "close_pct_pos", "close_rec_high", "window_structure", "campaign131_",
+    "c131_", "build_c131_",
     "ret_sign_streak", "return_sign_streak", "return_rank_autocorrelation",
     "cross_asset_correlation_regime", "cardinal return autocorrelation",
     "linear_trend_detrended", "level autocorrelation", "quantile_ratio",
     "drift t-statistic", "trailing peak-drawdown", "drawdown_from_peak",
-    "legacy_c131", "legacy_c137", "legacy_c153_volume_autocorr", "volume_fisher",
-    "epoch_std_shift", "epoch_skew_shift", "epoch_kurt_shift", "epoch_downside_shift",
-    "compute_epoch_distribution_shift_measures", "window_epoch_distribution_shift",
-    "campaign152_", "c152_", "build_c152_", "ofi_shock", "volume_autocorr",
-    "campaign153_", "abs_ret_gini", "return_magnitude_inequality",
-    "campaign153_volume_autocorr", "_ckpt_c153_volume_autocorr", "campaign290_ohlcv",
-    "cusum", "market_model",
-    "sign_up_after_down", "sign_down_after_up", "sign_transition_asymmetry",
-    "sign_transition_entropy", "compute_sign_transition_measures",
-    "window_sign_transition_asymmetry", "campaign155_", "c155_", "build_c155_",
-    "jerk_mean_abs", "jerk_mean_signed", "jerk_max_abs", "jerk_inflection",
-    "compute_jerk_measures", "window_jerk_third_difference",
-    "campaign156_", "c156_", "build_c156_",
+    "legacy_c131", "legacy_c137", "legacy_c152", "legacy_c153_volume_autocorr",
+    "volume_fisher", "cusum", "market_model",
+    "drawdown_spell_current", "drawdown_time_share", "drawdown_spell_count",
+    "drawdown_spell_max", "compute_drawdown_duration_measures",
+    "window_drawdown_duration", "campaign155_drawdown_duration",
+    "c155_drawdown_duration", "build_c155_drawdown_duration",
     "ohlc", "wick", "body", "renewal", "range-distribution",
     "open_price", "high_price", "low_price", "quote_volume",
 )
 REQUIRED_SCRIPTS = (
-    "build_c156_price_only_close_only_cross_sectional_close_price_window_jerk_third_difference_mean_reversion_features.py",
-    "c156_price_only_close_only_cross_sectional_close_price_window_jerk_third_difference_mean_reversion_core.py",
-    "run_c156_price_only_close_only_cross_sectional_close_price_window_jerk_third_difference_mean_reversion_xsec_oos.py",
+    "build_c156_price_only_close_only_cross_sectional_close_price_window_leverage_asymmetry_mean_reversion_features.py",
+    "c156_price_only_close_only_cross_sectional_close_price_window_leverage_asymmetry_mean_reversion_core.py",
+    "run_c156_price_only_close_only_cross_sectional_close_price_window_leverage_asymmetry_mean_reversion_xsec_oos.py",
     "selftest_c156.py",
     "preflight_c156.py",
 )
@@ -303,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     if lp_diff > 1e-5:
         _fail(f"C156 log_price recompute mismatch ({lp_diff:.3e})")
     for L in LOOKBACKS:
-        s_measures = core.compute_jerk_measures(lp_full, int(L))
+        s_measures = core.compute_leverage_measures(lp_full, int(L))
         for i, s in enumerate(symbols):
             sp = DST_DIR / f"{s}.npz"
             with np.load(sp) as z:
