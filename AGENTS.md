@@ -1584,3 +1584,74 @@ NEXT MANDATORY HEAVY WORK — C154 (do not stop at smoke/single-config):
 ## INITIAL TASK (CURRENT — refreshed 2026-12-29T09:35:41Z; this block supersedes the 2026-12-29T08:25:00Z block above). C1-C154 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C154 price_only_close_only_cross_sectional_close_price_window_sign_transition_asymmetry_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-29T09:35:41Z ts 20261229T093541Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (all 5 slices negative), 0/0/0 Holm+BH/both, multiple_testing binding; dominant sign_transition_entropy_L_dev L480 H12 fee4bps slip0 maker_blend sharpe -0.2526485225357264 pnl_total -2.1516070840225727 7/8 windows; metrics SHA 8514fcf34ebb215dc558353b7cd59050c0b1f6077a48c32c7c07f145840b2483; artifact SHA 5d74f7d6a48d873989c307eacea5f9b786f3bab82f0c35ccda6ac62b8859c723; c154_* block to be recorded in research_state/state.yaml. C154 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C154.
 
 NEXT MANDATORY HEAVY WORK — C155 (NEW campaign, must be pre-specified BEFORE any build/OOS result, fixed not tunable): pre-specify a genuinely distinct price-only close-only cross-sectional close-price family (NOT any prior C1-C154 family, NOT any legacy OHLCV/volume lineage) with placebo seed, 4 measures, WF 12/3/3, FRAC=1/3, ZLB=2016, ENTRY_Z=1.0, eps 1e-12, slices {0,5,10,20,40}bps, grid exactly 2592; then BUILD its derived panel (10 shards x 315648, float32, real_data_only=true fabricated_data=false, shard/meta/prov/manifest SHAs) with a new 5-file toolset; py_compile ALL FIVE OK; preflight ready:true blocked_reasons=[]; selftest PASS; then run the FULL literal 2592-config costed OOS sweep (NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep); apply fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both); record c155_* status + ALL SHAs in research_state/state.yaml; fix header latest_campaign_done:C155 next_campaign:C156 active_campaign:C156; refresh AGENTS.md; commit ONLY if explicitly requested. HEAVY WORK MANDATORY: smoke/--max-bars/single-config are validation only, NEVER progress, never substitutes. A smoke or single-config result is NOT evidence. NO ACTIVE BOTTLENECKS.
+
+
+## C157 PRE-SPECIFICATION (pre-stated BEFORE any build/OOS result — fixed, not tunable; fixed 2026-12-29T15:40:00Z)
+
+Family: price_only_close_only_cross_sectional_close_price_window_extreme_residency_mean_reversion
+
+Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false.
+
+Derived panel (BUILT 2026-12-29T15:47Z, verified): data/cache/campaign157_price_only_close_only_cross_sectional_close_price_window_extreme_residency_mean_reversion_5m/ (10 shards x 315648, float32, shard/meta/prov/manifest SHAs; real_data_only=true fabricated_data=false; total 79,520,583 bytes max shard 8,862,854).
+
+Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); causal trailing window of prices [t-L+1,t]; Wmax=max window, Wmin=min window, Ws=population std ddof=0):
+
+  Four close-only close-price WINDOW EXTREME PROXIMITY / RESIDENCY measures (scale-free shares of the window; measure HOW LONG price stays within one window standard deviation of its window maximum or minimum, and how asymmetric that residency is — distinct from C156's running-peak/trough DURATION and C144's WHEN the extremes occurred):
+
+    close_window_near_high_fraction_L       = mean_j 1[p[j] >= Wmax - Ws], in [0,1]
+
+    close_window_near_low_fraction_L        = mean_j 1[p[j] <= Wmin + Ws], in [0,1]
+
+    close_window_extreme_residency_asym_L   = near_high_fraction - near_low_fraction, in [-1,1] (signed)
+
+    close_window_extreme_residency_max_streak_L = max(longest run of consecutive near_high bars, longest run of consecutive near_low bars) / L, in [0,1]
+
+  Degenerate constant window (Ws==0, Wmax==Wmin==p) -> 1.0, 1.0, 0.0, 1.0; NaN for t<L-1; finite for t>=L-1; no interior/gap NaN.
+
+  Four measures: close_window_near_high_fraction_L, close_window_near_low_fraction_L, close_window_extreme_residency_asym_L, close_window_extreme_residency_max_streak_L.
+
+  Higher measure => price spends more time within one window std of its window extreme and/or the near-high/near-low residency is asymmetric => recent overextension => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral). For the signed asym measure higher positive = high-extended => SHORT; higher negative = low-extended => LONG, consistent with the uniform top-tercile-short/bottom-tercile-long rule and the ac_z flip regime.
+
+  Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat.
+
+  Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat.
+
+  Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise.
+
+  Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261780, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend/path structure; recompute window max/min/std and all four residency measures from the permuted price path.
+
+  Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).
+
+Pre-registered grid (exactly 2592 configs):
+
+  4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.
+
+  WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps=1e-12; placebo seed 20261780.
+
+  5 cost slices {0,5,10,20,40}bps (fee=slip, taker).
+
+Distinctness (C157 is NOT):
+
+  NOT C156 (window drawdown/drawup DURATION from the RUNNING peak/trough and time-under/over-water — C157 measures proximity/residency within a fixed band around the window MAX/MIN, not running-peak duration), NOT C146 (window drawdown/drawup EXTENT magnitude), NOT C144 (window EXTREME-TIMING — when argmax/argmin occurred), NOT C145 (signed third-moment PATH CONCENTRATION d*|d|^2 share), NOT C143 (three-epoch drift term structure), NOT C142 (close-price RETURN SIGN-MAGNITUDE ASYMMETRY: whole-window downside vs upside absolute MEAN return difference), NOT C141 (TWO-EPOCH TREND-SHIFT: older-half vs recent-half drift/activity), NOT C140 (within-window RETURN MAGNITUDE / VOLATILITY CLUSTERING), NOT C139 (aggregate DIRECTIONAL CHOPPINESS), NOT C138 (PATH-EFFICIENCY net-displacement-over-gross-path straightness), NOT C134/C135/C136/C137 (path-concentration shares of |d|^k in recent sub-windows), NOT C133 (close-price window-LEVEL DISTRIBUTION SHAPE: skew/kurt/Bowley/tail ratio of the level), NOT C132 (close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price window-LEVEL point structure: pct pos / rec high / time above mean / range position), NOT C122 (close-LOG-price LEVEL moments), NOT C130 (close-price RETURN SIGN-STREAK run length), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (close-price quantile-ratio extremity), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137, NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak), NOT legacy_c157 (spot OHLCV range-normalized quote turnover / RNT shock MR, WF 720/168/168, campaign290 10x26208 — different panel/frequency/statistic/lineage), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C157 statistic = window extreme PROXIMITY / RESIDENCY (fraction of the trailing close-price window within one window std of the window max or min, their signed asymmetry, and the longest near-extreme run) — a level-proximity/residency object distinct from every running-peak duration, extreme-timing, level-moment, point-structure, range-normalized-return, sign-streak, autocorrelation, correlation, drawdown, quantile-ratio, volatility-clustering, path-concentration-share, path-efficiency, directional-choppiness, epoch-trend-shift, signed-third-moment, oscillation/crossing, return-distribution-tail, signed-semimoment, magnitude-trend-fit, and price-level-trend family above.
+
+Fail-closed edge rule (pre-stated, not tunable):
+
+  oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+
+If a reviewer judges C157 not genuinely distinct, STOP and re-pre-specify before running any config.
+
+## C157 STATUS (COMPLETE FROZEN — FULL literal 2592-config costed OOS sweep DONE 2026-12-29T15:56:47Z, ts 20261229T155647Z)
+
+  Five-file toolset WRITTEN and py_compile OK: scripts/build_c157_price_only_close_only_cross_sectional_close_price_window_extreme_residency_mean_reversion_features.py, scripts/c157_price_only_close_only_cross_sectional_close_price_window_extreme_residency_mean_reversion_core.py, scripts/preflight_c157.py, scripts/selftest_c157.py, scripts/run_c157_price_only_close_only_cross_sectional_close_price_window_extreme_residency_mean_reversion_xsec_oos.py.
+
+  Derived panel BUILT/VERIFIED: data/cache/campaign157_price_only_close_only_cross_sectional_close_price_window_extreme_residency_mean_reversion_5m/ (10 shards x 315648, float32; total 79,520,583 bytes, max shard 8,862,854; real_data_only=true fabricated_data=false; meta SHA a55a2a22858fd83369348eb814ecee540b608fb17b8b58043b636970fbb310fa; provenance SHA ba88bf4c34711e5d3e8cd63f35e89d7808238a44e05ca9f1d017b5b248d933c4; manifest SHA 5c3608524ba61e0f1181c0a6d61a4e3661597d5ca882c9034cd034a5033ae68a; 10 shard SHAs in state.yaml c157_shard_sha256).
+
+  preflight_c157.py ready:true blocked_reasons=[]; selftest_c157.py 137/137 PASSED; FULL literal 2592-config costed OOS sweep DONE (NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep). edge_proven=false, binding=cost_slices (all 5 slices negative: fee0 -0.036005590410329566, fee5 -5.1115307728109185, fee10 -10.187055955211509, fee20 -20.338106320012685, fee40 -40.64020704961504), 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_window_near_low_fraction_L_dev L1920 H12 fee4bps slip0 maker_blend sharpe 0.11774346023705613 pnl_total 1.1712960541939075 6/8 windows; any_exposure=true; beats_bh_rule=false; stability/mde/attribution false.
+
+  metrics SHA 22721719d16fd7eedc07137b1eaec7e0c7a63108161429bbadc579b10674ef33; artifact SHA e9fffa6c0ef023205de475c9967358fcbfabaa7bff67979e958d570a9033a8b4; 5 report SHAs, tool SHAs, and panel shard/meta/prov/manifest SHAs in research_state/state.yaml (c157_* block; 64 keys). C157 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C157. Next mandatory: C158 NEW campaign (pre-specify before build/run; then build + full literal 2592-config costed OOS sweep mandatory, no substitutes).
+
+## LEGACY DISAMBIGUATION (do not reuse for C157)
+
+The pre-existing scripts/run_c157_rnt_shock_mr_costed_oos.py and any campaign157_rnt / _ckpt_c157_rnt_10x26208 / campaign290_ohlcv artifacts are a DIFFERENT frozen legacy C157 — "Cross-Sectional Intraday Range-Normalized Turnover (RNT) Shock Mean Reversion" on spot OHLCV (WF 720/168/168, campaign290, different panel/frequency/statistic). They are NOT the new price-only close-only C157 above. Do NOT reuse the legacy runner, features/metrics npz, checkpoint dir, or OHLCV panel for C157. C157 uses the campaign70_tailrisk_5m perp_close/log_price panel only (10 assets x 315648 bars, close-only, no OHLC, no volume, no beta/residual/session) and must be genuinely distinct from all legacy lineages including the legacy c157 RNT shock.
+
+## INITIAL TASK (CURRENT — refreshed 2026-12-29T15:58:01Z; this block supersedes the 2026-12-29T09:35:41Z block above). C1-C157 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C157 ... FROZEN ... do NOT re-run C157. Next mandatory heavy work: C158 NEW campaign (pre-specify BEFORE any build/OOS result, fixed not tunable) — build panel data/cache/campaign158_price_only_close_only_cross_sectional_close_price_*/ + 5-file toolset scripts/build_c158_...py, scripts/c158_..._core.py, scripts/preflight_c158.py, scripts/selftest_c158.py, scripts/run_c158_...xsec_oos.py; py_compile OK; preflight_c158.py ready:true blocked_reasons=[]; selftest_c158.py PASS; then run FULL literal 2592-config costed OOS sweep (WF 12/3/3; slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed per C158 pre-spec; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before full sweep) and apply fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both). Record c158_* status + ALL SHAs in research_state/state.yaml (c158_* block); fix header latest_campaign_done:C158 next_campaign:C159 active_campaign:C159; refresh AGENTS.md; commit ONLY if explicitly requested. HEAVY WORK MANDATORY: smoke/--max-bars/single-config are validation only, NEVER progress, never substitutes. A smoke or single-config result is NOT evidence. NO ACTIVE BOTTLENECKS. Git push persistence VERIFIED RESOLVED (local HEAD == remote main, working tree clean).
