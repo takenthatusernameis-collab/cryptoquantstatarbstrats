@@ -138,7 +138,7 @@
       "close_trend_residual_max_below_over_range_L_L960",
       "close_trend_residual_max_below_over_range_L_L1920"
     ],
-    "placebo_seed": 20261782,
+    "placebo_seed": 20261783,
     "xsd_eps": 1e-12,
     "placebo": "runner_per_asset_iid_permute_of_finite_log_close",
     "standardization": "runner per-bar cross-sectional z of each close-price window trend-residual excursion-over-range measure across the 10 assets, then D=top-bottom tercile spread, then causal trailing z over ZLB_BARS=2016 (168h at 5m); eight DEV signals (4 measures x dev/placebo); gate ac_z vs ENTRY_Z=1.0; fade/flip positions gate_strength*sign*z_i with gate_strength=max(|ac_z|-ENTRY_Z,0); dollar-neutral; costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip)",
