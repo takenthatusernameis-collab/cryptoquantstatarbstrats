@@ -1378,3 +1378,80 @@ If a reviewer judges C152 not genuinely distinct, STOP and re-pre-specify before
 ## LEGACY DISAMBIGUATION (do not reuse for C152)
 
 scripts/run_c152_ofi_shock_mr_costed_oos.py is a DIFFERENT legacy lineage — "Cross-Sectional Intraday Order-Flow Imbalance (Signed Volume Imbalance) Shock Mean Reversion" on OHLCV (signed volume imbalance = sign(close-to-close log-return) x volume), NOT the new price-only close-only C152. Do NOT reuse scripts/run_c152_ofi_shock_mr_costed_oos.py or any OHLCV/volume panel for C152. C152 uses the campaign70_tailrisk_5m perp_close/log_price panel only (10 assets x 315648 bars, close-only, no OHLC, no volume, no beta/residual/session) and must be genuinely distinct from all legacy lineages including the legacy c152 OFI shock.
+
+
+## C153 PRE-SPECIFICATION (pre-stated BEFORE any build/OOS result — fixed, not tunable; fixed 2026-12-29T06:51:19Z)
+
+Family: price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion
+
+Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false.
+
+Derived panel (TO BUILD, NOT YET BUILT): data/cache/campaign153_price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion_5m/ (10 shards x 315648 bars, float32, shard/meta/prov/manifest SHAs; real_data_only=true fabricated_data=false).
+
+Mechanic (per asset i, bar t, p_i[t]=log(close_i[t]); r_i[j]=p_i[j]-p_i[j-1] with r_i[0]=0; causal trailing window of RETURNS r_i[t-L+1..t], so L returns and t>=L; all statistics are distribution-inequality objects of the absolute-return magnitude |r| within the window — no price-level normalization, no range normalization, no autocorrelation, no |d|^k path-concentration sub-window shares, no signed-return moments, no median/MAD, no price levels as levels):
+
+  Four close-only close-price WINDOW RETURN-MAGNITUDE INEQUALITY measures of |r| (all scale-free; the magnitude distribution's inequality/spread/skew, not its signed shape and not a path/sub-window concentration):
+
+    abs_ret_gini_L           = Gini coefficient of {|r[t-L+1..t]|}: sum_{j,k}|x_j - x_k| / (2 * n * sum_j x_j) with x=|r|, 0.0 if sum_j x_j==0 or n<2; in [0,1]
+
+    abs_ret_q90_over_med_L   = q90(|r|) / (median(|r|) + eps)          (tail-to-median magnitude ratio, >=1 typically)
+
+    abs_ret_q75_over_q25_L   = (q75(|r|) - q25(|r|)) / (median(|r|) + eps)   (IQR of magnitude normalized by median, >=0)
+
+    abs_ret_skew_L           = adjusted Fisher-Pearson skewness of |r| within the window (0.0 if window std==0 or n<3)
+
+  eps=1e-12; degenerate constant/zero window -> 0.0 for all four; NaN for t<L; finite for t>=L; no interior/gap NaN.
+
+  Four measures: abs_ret_gini_L, abs_ret_q90_over_med_L, abs_ret_q75_over_q25_L, abs_ret_skew_L.
+
+  Higher measure => the absolute-return magnitude distribution is more unequal / concentrated / heavy-tailed => recent overextension/intensification => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral).
+
+  Per bar: cross-sectional rank_z of each measure across 10 assets; D=mean(top FRAC tercile)-mean(bottom FRAC tercile) FRAC=1/3; ac_z=causal trailing z of D over ZLB=2016 bars; NaN-score bars flat.
+
+  Fade when ac_z>=ENTRY_Z=1.0, flip when ac_z<=-ENTRY_Z, else flat.
+
+  Per-asset score s_i(t)=gate_strength*sign*rank_z_i[t] when active else 0; gate_strength=max(|ac_z|-ENTRY_Z,0); sign=-1 on +gate (fade), +1 on -gate (flip), 0 otherwise.
+
+  Eight DEV signals = 4 measures x {dev, iid-permuted-placebo}; placebo = per-asset iid permutation of finite p (seed 20261776, per-asset offsets), preserving price marginal/NaN pattern and destroying serial/level/trend/return-distribution structure; recompute all first differences and all four |r| inequality measures from the permuted price path.
+
+  Rebalanced every H bars, positions shifted t->t+1 (causal), single-leg dollar-neutral perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip).
+
+Pre-registered grid (exactly 2592 configs):
+
+  4 measures x {dev, placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592.
+
+  WF 12/3/3 by calendar month; FRAC=1/3; ZLB=2016 bars; ENTRY_Z=1.0; eps=1e-12; placebo seed 20261776.
+
+  5 cost slices {0,5,10,20,40}bps (fee=slip, taker).
+
+Distinctness (C153 is NOT):
+
+  NOT C152 (close-price WINDOW EPOCH DISTRIBUTION-SHIFT of signed first differences: std/skew/excess-kurt/downside-share shift between older and recent halves — C153 uses whole-window absolute-return MAGNITUDE INEQUALITY (Gini, q90/median, q75/q25, skew of |r|), not signed-difference epoch shifts), NOT C151 (close-price WINDOW ACCELERATION/CURVATURE/JERK: price second differences), NOT C150 (close-price WINDOW TREND-STRENGTH: single OLS slope/tstat/r2/resid_std), NOT C149 (signed semimoment asymmetry: pos/neg conditional first/second moments of window returns), NOT C148 (window return-distribution tail: skew/excess-kurt/downside-semivariance-share/tail-ratio of SIGNED returns — C153 applies skew/inequality to |r| magnitudes, not signed returns), NOT C147 (window mean-crossing/oscillation structure), NOT C146 (window drawdown/drawup EXTENT), NOT C145 (signed third-moment PATH CONCENTRATION d*|d|^2 share), NOT C144 (window EXTREME-TIMING), NOT C143 (three-epoch drift term structure), NOT C142 (close-price RETURN SIGN-MAGNITUDE ASYMMETRY: whole-window downside vs upside absolute MEAN return difference — C153 is a magnitude-distribution inequality statistic, not a signed mean difference), NOT C141 (TWO-EPOCH TREND-SHIFT: older-half vs recent-half drift/activity), NOT C140 (within-window RETURN MAGNITUDE / VOLATILITY CLUSTERING: autocorrelation of |d| and |d|^2 plus largest-~10% move concentration — C153 uses Gini/quantile ratios/skew of |r| with NO autocorrelation and NO top-k share), NOT C139 (aggregate DIRECTIONAL CHOPPINESS), NOT C138 (PATH-EFFICIENCY), NOT C134/C135/C136/C137 (path-concentration shares of |d|^k in recent sub-windows — magnitude share by sub-window, not whole-window magnitude inequality), NOT C133 (close-price window-LEVEL DISTRIBUTION SHAPE: skew/kurt/Bowley/tail ratio of the LEVEL — C153 is the inequality of |r|, not the level), NOT C132 (single close-to-close RETURN normalized by trailing close-price RANGE), NOT C131 (close-price WINDOW-LEVEL point structure), NOT C122 (close-LOG-price LEVEL moments), NOT C130 (close-price RETURN SIGN-STREAK run length), NOT C128 (return RANK autocorrelation), NOT C129 (cross-asset Pearson correlation of returns), NOT C127 (cardinal return autocorrelation), NOT C126 (linear-trend detrended LEVEL residual autocorrelation), NOT C125/C124 (close-price LEVEL rank/level autocorrelation), NOT C123 (close-price quantile-ratio extremity — C153's q90/median and q75/q25 are |r| magnitude ratios, not price quantile ratios), NOT C121 (close-log-price DRIFT T-STATISTIC), NOT C120 (trailing peak-drawdown), NOT C119/C118/C117/C116/C115/C114/C113/C112/C111/C110/C109/C108/C107/C106/C98/C93-C97/C137 (C98 is median/MAD of RETURNS; C110 is variance-ratio; C153 uses Gini/quantile ratios/skew of |r| — no median/MAD and no variance ratio), NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA C59-C69, NOT legacy_c131 (spot OHLCV drawdown-from-peak), and all legacy lineages. Price-only close-only from perp_close (no OHLC, no volume, no beta/residual/session). C153 statistic = whole-window absolute-return magnitude DISTRIBUTION INEQUALITY (Gini, q90/median, q75/q25, skew of |r|) — a magnitude-inequality object distinct from every signed-moment, level-moment, point-structure, range-normalized-return, sign-streak, autocorrelation, correlation, drawdown, quantile-ratio, volatility-clustering, path-concentration-share, path-efficiency, directional-choppiness, epoch-trend-shift, signed-third-moment, extrema-timing, drawdown/drawup-extent, oscillation/crossing, return-distribution-tail, signed-semimoment, trend-strength, and acceleration/curvature family above.
+
+Fail-closed edge rule (pre-stated, not tunable):
+
+  oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+
+If a reviewer judges C153 not genuinely distinct, STOP and re-pre-specify before running any config.
+
+
+## C153 LEGACY DISAMBIGUATION (do not reuse)
+
+scripts/run_c153_volume_autocorr_shock_mr_costed_oos.py, data/cache/campaign153_volume_autocorr_features.npz, data/cache/campaign153_volume_autocorr_metrics.npz, data/cache/_ckpt_c153_volume_autocorr_10x26208/, and data/cache/campaign290_ohlcv.pkl are a DIFFERENT frozen legacy C153 — "Cross-Sectional Intraday Volume Serial-Correlation / Volatility-of-Volatility Shock Mean Reversion" on spot OHLCV (10x26208, WF 720/168/168, campaign290, dominant vol_ac1_sq_dev, COMPLETE_FORMAL_NEGATIVE/RETRACTED). They are NOT the new price-only close-only C153 above. Do NOT reuse the legacy runner, features/metrics npz, checkpoint dir, or OHLCV panel for C153. C153 uses the campaign70_tailrisk_5m perp_close/log_price panel only (10 assets x 315648 bars, close-only, no OHLC, no volume, no beta/residual/session) and must be genuinely distinct from all legacy lineages including the legacy c153 volume-autocorr shock.
+
+
+## INITIAL TASK (CURRENT — refreshed 2026-12-29T06:51:19Z; this block supersedes the 2026-12-29T05:40:00Z block above). C1-C152 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C152 price_only_close_only_cross_sectional_close_price_window_epoch_distribution_shift_mean_reversion FULL literal 2592-config costed OOS sweep DONE 2026-12-29T06:41:14Z ts 20261229T064114Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (all 5 slices negative: fee0 -0.4981410906321682, fee5 -9.577991780135367, fee10 -18.657842469638563, fee20 -36.81754384864496, fee40 -73.13694660665774), 0/0/0 Holm+BH/both, multiple_testing binding; dominant epoch_std_shift_L_dev L120 H12 fee4bps slip0 maker_blend sharpe -0.46262274174256035 pnl_total -14.5248264497796 4/8 windows; metrics SHA 0f52413b244fba921abf8ab7ff3fff22d793a7cf646d35b13bfbcdb03ede7ee4; artifact SHA f8b5cb6dd03545d6f9bd3abb8243919dcb2cd268dbcdef508ff9451a282775f1; c152_* block recorded in research_state/state.yaml. C152 FROZEN do NOT re-run C152.
+
+C153 price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion — PRE-SPECIFIED AND FROZEN above (fixed 2026-12-29T06:51:19Z; placebo seed 20261776; 4 measures: abs_ret_gini, abs_ret_q90_over_med, abs_ret_q75_over_q25, abs_ret_skew; WF 12/3/3; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; slices {0,5,10,20,40}bps; grid exactly 2592). C153 PANEL IS NOT YET BUILT and no C153 toolset/runner exists. The pre-specified campaign definition is FROZEN — do NOT re-pre-specify, re-tune thresholds, or change the grid/seed/measures.
+
+NEXT MANDATORY HEAVY WORK — C153 (do not stop at smoke/single-config):
+  (1) Build the C153 derived panel at data/cache/campaign153_price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion_5m/ (10 shards x 315648, float32, real_data_only=true fabricated_data=false, shard/meta/prov/manifest SHAs) using a new 5-file toolset: scripts/build_c153_price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion_features.py, scripts/c153_price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion_core.py, scripts/preflight_c153.py, scripts/selftest_c153.py, scripts/run_c153_price_only_close_only_cross_sectional_close_price_window_return_magnitude_inequality_mean_reversion_xsec_oos.py. py_compile ALL FIVE OK.
+  (2) Run preflight_c153.py -> ready:true blocked_reasons=[]; run selftest_c153.py -> PASS; then run the FULL literal 2592-config costed OOS sweep via scripts/run_c153_..._xsec_oos.py (WF 12/3/3; slices {0,5,10,20,40}bps; FRAC=1/3; ZLB=2016; ENTRY_Z=1.0; eps 1e-12; placebo seed 20261776; NO smoke/--max-bars/--no-write/single-config; NO OOS inspected before the full sweep).
+  (3) Apply the pre-stated fail-closed rule (oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on the same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both).
+  (4) Record c153_* status + ALL SHAs (metrics, artifact, 5 reports, tool SHAs, panel meta/prov/manifest and 10 shard SHAs) in research_state/state.yaml (c153_* block); fix header latest_campaign_done:C153 next_campaign:C154 active_campaign:C154; refresh AGENTS.md; commit ONLY if explicitly requested.
+  If the C153 sweep fails or cannot complete, record c153_status=COMPLETE_FORMAL_NEGATIVE and exit with blocker.
+  HEAVY WORK MANDATORY: smoke/--max-bars/single-config are validation only, NEVER progress, never substitutes. A smoke or single-config result is NOT evidence.
+
+BOTTLENECKS (verified removed — none active): git push persistence RESOLVED (local HEAD f8dda504f9aeefe89038ba25871ae55c1a82994f == remote main f8dda504f9aeefe89038ba25871ae55c1a82994f; working tree clean; branch up to date with origin/main; `git push --dry-run origin main` auth OK fast-forward). Do NOT rewrite/reset history. NO ACTIVE BOTTLENECKS.
+
+HARD DISAMBIGUATION: the pre-existing scripts/run_c153_volume_autocorr_shock_mr_costed_oos.py and the campaign153_volume_autocorr_* / _ckpt_c153_volume_autocorr_10x26208 / campaign290_ohlcv artifacts are a DIFFERENT frozen legacy C153 (volume serial-correlation on spot OHLCV, 10x26208, WF 720/168/168) and MUST NOT be reused, substituted, or treated as the new C153. The new C153 is price-only close-only from campaign70_tailrisk_5m perp_close/log_price (10x315648).
