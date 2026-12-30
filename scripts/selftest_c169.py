@@ -25,7 +25,7 @@ CORE_PATH = SCRIPT_DIR / "c169_cross_sectional_illiquidity_price_impact_shock_me
 RUNNER_PATH = SCRIPT_DIR / "run_c169_cross_sectional_illiquidity_price_impact_shock_mean_reversion_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c169_cross_sectional_illiquidity_price_impact_shock_mean_reversion_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c169.py"
-CANONICAL_RUNNER_SHA = "db168d2bae94dd2bf3e86befd58b2622c2ce191862ed5a4ae423cfd51256ab80"
+CANONICAL_RUNNER_SHA = "8dece971302fef515683851084ae90ffc6849e73638d2a96408750e38e4e77ec"
 
 
 def _load(name: str, path: Path):
