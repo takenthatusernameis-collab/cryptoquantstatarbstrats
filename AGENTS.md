@@ -1,3 +1,21 @@
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T22:53:00Z — supersedes ALL older blocks)
+
+### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T22:53:00Z)
+
+C179 is COMPLETE FROZEN. Family: cross_sectional_volume_weighted_signed_body_range_shock_mean_reversion (VSBR). FULL literal 2592-config costed OOS sweep DONE 2026-12-30T22:52:47Z ts 20261230T225247Z via `python scripts/run_c179_cross_sectional_volume_weighted_signed_body_range_shock_mean_reversion_costed_oos.py --workers 8` (no --max-bars/--no-write/smoke/single-config substitutes). Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vsb_level_dev share -0.6629487299251006; any_exposure=true; all_costs_positive=false; beats_bh_rule=false; stability/mde/attribution false. Infra built fresh (py_compile OK); features panel BUILT (48 arrays + 6 per-L checkpoints, 93920871 bytes, checkpoints total 93920501 max 15936321), preflight ready:true blocked_reasons=[], selftest 44/44 PASSED. C179 SHAs: features c535ae61501bfedd51e70647da9e1cd351ca6d63b27838c909b78e431a99d55c; meta 85e5f6492c97c36a2ef06e062a7ad6132d3d09bff4635471053e316927ecd41a; prov 58b3b5a078857bb21925d5e821472e149789cfb1cea25592ac73a48565073728; manifest 89b30f06013c72fe51c6fe52d72642445fd69de75b60a757279e87b5c54aabcb; metrics 61ec7a60b82cbaddd47726c7810b0d1fe70d88081c3b8ba41e20daf7d094870d; artifact 48009966d52f26cd49867c41ff7b6ff6bafa7b7ba17519417401eca202b819da; 5 report SHAs in research_state/state.yaml c179_report_sha256; tool SHAs build 75e0f059..., core d3a2b482..., preflight 81004ab7..., selftest 7ed859cc..., runner 0b47044a...; source panel SHA 6f06e690... / panel meta 5c9ff6c8.... C179 FROZEN — do NOT re-run C179.
+
+C180 is NEXT (active_campaign:C180, next_campaign:C180). C180 is NOT yet pre-specified. The next agent MUST pre-specify a genuinely-new volume-weighted OHLCV campaign (distinct from VSBR/VBE/VWOL/VWCL/VWRS/VWRK/VWRV/VWRA/C1-C179; not entropy/fractal/legacy), then create infrastructure: build + core + preflight + selftest + runner per the canonical C179 pattern, py_compile OK, preflight ready:true blocked_reasons=[], selftest PASSED, full literal 2592-config costed OOS sweep --workers 8, fail-closed rule, record c180_* status + ALL SHAs in research_state/state.yaml, refresh AGENTS.md header next_campaign:C181 active_campaign:C181.
+
+MANDATORY HEAVY WORK (C180), in order, NO substitutes:
+(1) Pre-specify C180 (family, mechanic, 4 measures, grid 2592, distinctness) and write c180_pre_specified to state.yaml.
+(2) Create FRESH infra build_c180_..._features.py + c180_..._core.py + preflight_c180.py + selftest_c180.py + runner scripts/run_c180_..._costed_oos.py with correct FAMILY, paths (campaign180_...), campaign=180, output campaign180_*, prints [C180]; py_compile OK.
+(3) Build features panel (48 arrays + 6 per-L checkpoints) and record SHA/meta/prov/manifest SHAs; preflight ready:true blocked_reasons=[]; selftest PASSED (record actual count).
+(4) Full literal 2592-config costed OOS sweep via the canonical runner --workers 8 (no --max-bars/--no-write/smoke/single-config substitutes; record ts).
+(5) Apply fail-closed rule: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (all 5 slices OOS net>0 AND beats B&H).
+(6) Record c180_status + ALL SHAs in research_state/state.yaml; refresh AGENTS.md header next_campaign:C181 active_campaign:C181.
+
+HARD DISAMBIGUATION: C1-C179 FROZEN — do NOT re-run. The 2026-12-23 legacy blocks/reports are OLD-LINEAGE/non-canonical; the malformed legacy YAML block around state.yaml line ~2020 is historical/read-only by line/grep; do NOT rewrite/reset history. Never use run_c163_signed_quote_volume_per_range_shock_mr_costed_oos.py or stale C162/C177-copy scripts. If a reviewer judges C180 not genuinely distinct, STOP and re-pre-specify before running any config. Bottlenecks: none active; C179 COMPLETE FROZEN and must not be re-run; git push persistence RESOLVED.
+
 ## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T22:17:27Z — supersedes ALL older blocks)
 
 ### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T22:17:27Z)

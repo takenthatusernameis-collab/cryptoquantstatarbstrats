@@ -1,12 +1,12 @@
-updated_at_utc: '2026-12-30T22:16:00Z'
+updated_at_utc: '2026-12-30T22:53:00Z'
 
-handoff_refreshed_at_utc: '2026-12-30T22:16:00Z'
+handoff_refreshed_at_utc: '2026-12-30T22:53:00Z'
 
-latest_campaign_done: C178
+latest_campaign_done: C179
 
-next_campaign: C179
+next_campaign: C180
 
-active_campaign: C179
+active_campaign: C180
 
 oos_edge_proven: false
 
@@ -45226,5 +45226,31 @@ c178_panel_sha256:
   source_panel_meta: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
 
 c179_pre_specified: 'C179 PRE-SPECIFIED AND FROZEN (2026-12-30T22:16:00Z; NOT built/run; pre-spec FIXED; NOT tunable). Family: cross_sectional_volume_weighted_signed_body_range_shock_mean_reversion (VSBR) — GENUINELY NEW, DISTINCT FROM C178 VBE (absolute body/range abs(C-O)/(H-L)), C176 VWOL (signed open location (H+L-2O)/(H-L)), C177 VWCL (signed close location (2C-H-L)/(H-L)), C144 (unweighted signed close-to-open range magnitude sign(C-O)*(H-L)), C145 (open gap), C171 (range per dollar volume), C172/C173/C174/C175 (volume-weighted return moments/asymmetry), C167 (volume concentration), C169 (illiquidity), C1-C163 close-only, NOT entropy/fractal/legacy. Mechanic: per bar t/asset i s[t]=(close[t]-open[t])/(high[t]-low[t]+eps) (0 if flat/degenerate; in [-1,1]); dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum(dv trailing L); causal volume-weighted signed body range vs[t]=sum_k w[k]*s[k]; four causal trailing measures over L: vsb_level=mean(vs), vsb_dev=latest vs, vsb_cv=std(vs)/(mean(vs)+eps), vsb_median_abs_over_mean_abs=median(vs)/(mean(vs)+eps) (0 for constant nonzero window; NaN before L-1; all-zero/degenerate -> 0). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z of D over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high signed body -> SHORT); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261546 per asset (permute finite volume within asset, recompute vs/measures/z). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 vsb measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL 5 slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. MANDATORY HEAVY WORK (C179), in order, NO substitutes: (1) Create FRESH infra build_c179_..._signed_body_range_..._features.py + c179_..._signed_body_range_..._core.py + preflight_c179.py + selftest_c179.py + runner scripts/run_c179_..._signed_body_range_..._costed_oos.py with correct FAMILY, paths (campaign179_..._signed_body_range_...), campaign=179, output campaign179_*, prints [C179]; do NOT reuse non-canonical copies. py_compile OK. (2) Build features panel (48 arrays + 6 per-L checkpoints) and record SHA/meta/prov/manifest SHAs; preflight ready:true blocked_reasons=[]; selftest PASSED (record actual count). (3) Full literal 2592-config costed OOS sweep via the canonical runner --workers 8 (no --max-bars/--no-write/smoke/single-config substitutes; record ts). (4) Apply fail-closed rule: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true. (5) Record c179_status + ALL SHAs in research_state/state.yaml; refresh AGENTS.md header next_campaign:C180 active_campaign:C180. HARD DISAMBIGUATION: C1-C178 FROZEN, do NOT re-run; malformed legacy YAML block around state.yaml line ~2020 is historical/read-only; do NOT rewrite/reset history. Bottlenecks: none active; C178 is COMPLETE FROZEN and must not be re-run.'
+
+c179_status: 'C179 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-30T22:52:47Z ts 20261230T225247Z: FULL literal 2592-config costed OOS sweep DONE via run_c179_cross_sectional_volume_weighted_signed_body_range_shock_mean_reversion_costed_oos.py --workers 8 (NO --max-bars/--no-write/smoke/single-config substitutes). Family: cross_sectional_volume_weighted_signed_body_range_shock_mean_reversion (VSBR), pre-specified FROZEN, NOT tunable; per-bar s[t]=(close[t]-open[t])/(high[t]-low[t]+eps) in [-1,1] (0 flat/degenerate), dollar volume dv[t]=close[t]*volume[t], volume weights w[k]=dv[k]/sum(dv trailing L), causal volume-weighted signed body range vs[t]=sum_k w[k]*s[k]; four causal trailing measures vsb_level/vsb_dev/vsb_cv/vsb_median_abs_over_mean_abs over L; cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high vsb -> SHORT); dollar-neutral, exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261546 per asset. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vsb_level_dev share -0.6629487299251006; any_exposure=true; all_costs_positive=false; beats_bh_rule=false; stability/mde/attribution false. Infra built fresh (py_compile OK); features panel BUILT (48 arrays + 6 per-L checkpoints, 93920871 bytes, checkpoints total 93920501 max 15936321), preflight ready:true blocked_reasons=[], selftest 44/44 PASSED. C179 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C179.'
+
+c179_report_sha256:
+  oos_sweep: aab23aa7bfaa0f10a5f437c356f7d9e15827b4805669373f40f974a949c75560
+  tradable_edge_registry: d2229430ed42719c9b2cea6061292d72432c73365df40902fc694e90fd8a3b00
+  summary: ed5dad07a940e22fb7870f3c0eebdb43275038b1f9b23ceb5e237a3ad336ef28
+  verdict: 69fbf5a56375a9cf6fdd43f0801cd89056f43f824b1c6105c6627a0d717bbdf6
+  binding_constraint: 63ef92695df7a3b945b602c62a0e4bff684b946b615893566706a895404c1b54
+  artifact: 48009966d52f26cd49867c41ff7b6ff6bafa7b7ba17519417401eca202b819da
+  metrics: 61ec7a60b82cbaddd47726c7810b0d1fe70d88081c3b8ba41e20daf7d094870d
+
+c179_tool_sha256:
+  build: 75e0f059323dad4ec037e3f1114102b79044b0bed27dbe85b08013bfe83f0c52
+  core: d3a2b48259dfa8d4e0a1159360cd763de0bc861241b1d9eb900845043095f41b
+  preflight: 81004ab721e22a44b2b21df77e58c7a05ad46536f8d1d3948c7c31ea18281b96
+  selftest: 7ed859ccf2b7b518f933543706194d0118809b1c8639dcf106d4e21e42d0139b
+  runner: 0b47044abd98bef772946b79a8673ed1b26c92a44c2f0479402b615774763ed6
+
+c179_panel_sha256:
+  source_panel: 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e
+  source_panel_meta: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
+  features: c535ae61501bfedd51e70647da9e1cd351ca6d63b27838c909b78e431a99d55c
+  meta: 85e5f6492c97c36a2ef06e062a7ad6132d3d09bff4635471053e316927ecd41a
+  prov: 58b3b5a078857bb21925d5e821472e149789cfb1cea25592ac73a48565073728
+  manifest: 89b30f06013c72fe51c6fe52d72642445fd69de75b60a757279e87b5c54aabcb
 
 c179_next_campaign: C180'
