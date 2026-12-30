@@ -1,6 +1,6 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T13:15:01Z — supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T13:18:15Z — supersedes ALL older blocks)
 
-### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T13:15:01Z)
+### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T13:18:15Z)
 C168 is ACTIVE and pre-specified/frozen. Infrastructure BUILT and VERIFIED (py_compile OK, preflight ready:true blocked_reasons=[], selftest 44/44 PASSED, all SHAs recorded). The ONLY remaining mandatory heavy work is step (2): run the FULL literal 2592-config costed OOS sweep:
   python scripts/run_c168_cross_sectional_trailing_typical_price_vwap_deviation_shock_mean_reversion_costed_oos.py --workers 8
 NO --max-bars, NO --no-write, NO smoke, NO single-config substitutes. Record ts. Then apply fail-closed rule (step 3), record c168_* status + ALL SHAs (step 4), refresh this handoff, header next_campaign:C169 active_campaign:C169. Bottlenecks: NONE active. Do NOT re-run C164/C165/C166/C167 (FROZEN). Do NOT use legacy scripts.
