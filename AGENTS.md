@@ -1,3 +1,19 @@
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T18:23:50Z — supersedes ALL older blocks)
+
+### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T18:23:50Z)
+C172 COMPLETE FROZEN. Family: cross_sectional_volume_weighted_realized_volatility_shock_mean_reversion (VWRV). FULL literal 2592-config costed OOS sweep DONE 2026-12-30T18:23:50Z ts 20261230T182350Z via `python scripts/run_c172_cross_sectional_volume_weighted_realized_volatility_shock_mean_reversion_costed_oos.py --workers 8`. Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vwrv_level_dev share -0.5879199198075055; any_exposure=true; all_costs_positive=false; beats_bh_rule=false. C172 FROZEN — do NOT re-run C172.
+
+C173 is ACTIVE (active_campaign:C173, next_campaign:C173), pre-specified and frozen, NOT tunable. Family: cross_sectional_volume_weighted_realized_skewness_shock_mean_reversion (VWRS) — GENUINELY NEW, DISTINCT FROM C1-C172: causal trailing volume-weighted realized skewness (volume-weighted third central moment of log-returns normalized by volume-weighted sigma cubed) ratio measures, four causal trailing measures, cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z; dollar-neutral, exec t->t+1, rebalance every H; iid-permuted placebo. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets, 26208 bars, 2026-08-01..2026-10-30). Grid exactly 2592 configs: 4 vwrs measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding.
+
+MANDATORY HEAVY WORK (C173), in order, NO substitutes:
+  (1) Create C173 infrastructure: build_c173_cross_sectional_volume_weighted_realized_skewness_shock_mean_reversion_features.py + c173_cross_sectional_volume_weighted_realized_skewness_shock_mean_reversion_core.py + preflight_c173.py + selftest_c173.py + runner scripts/run_c173_cross_sectional_volume_weighted_realized_skewness_shock_mean_reversion_costed_oos.py per the pre-spec; py_compile OK.
+  (2) preflight_c173.py ready:true blocked_reasons=[]; selftest_c173.py PASSED (record actual count).
+  (3) Full literal 2592-config costed OOS sweep via `python scripts/run_c173_cross_sectional_volume_weighted_realized_skewness_shock_mean_reversion_costed_oos.py --workers 8` (no --max-bars, no --no-write, no smoke, no single-config substitutes; record ts).
+  (4) Apply fail-closed rule: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true.
+  (5) Record c173_* status + ALL SHAs in research_state/state.yaml; refresh AGENTS.md; header next_campaign:C174 active_campaign:C174.
+HARD DISAMBIGUATION: C1-C172 FROZEN — do NOT re-run. Legacy scripts NON-CANONICAL. Do NOT rewrite/reset history.
+BOTTLENECKS: none active.
+
 ## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T18:10:13Z — supersedes ALL older blocks)
 
 ### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T18:10:13Z)

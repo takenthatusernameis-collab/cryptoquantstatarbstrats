@@ -1,0 +1,181 @@
+{
+  "generated_at_utc": "20261230T182312Z",
+  "campaign": 172,
+  "part": "panel_build",
+  "interval": "5m",
+  "source_panel": "data/cache/campaign290_ohlcv.pkl",
+  "source_panel_sha256": "6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e",
+  "source_panel_meta": "data/cache/campaign290_ohlcv.meta.json",
+  "source_panel_meta_sha256": "5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "LTCUSDT"
+  ],
+  "n_assets": 10,
+  "n_bars": 26208,
+  "window_start_utc": "2026-08-01T00:00:00Z",
+  "window_end_utc": "2026-10-30T23:55:00Z",
+  "features_path": "data/cache/campaign172_cross_sectional_volume_weighted_realized_volatility_shock_mean_reversion_features.npz",
+  "features_sha256": "69ff8592a5ae43a7a702243bf1c7f33fbd3eabe85495901a488dc59af4207c7a",
+  "features_bytes": 89893770,
+  "feature_keys": [
+    "e0_L60",
+    "e0_L60_placebo",
+    "e0_L120",
+    "e0_L120_placebo",
+    "e0_L240",
+    "e0_L240_placebo",
+    "e0_L480",
+    "e0_L480_placebo",
+    "e0_L960",
+    "e0_L960_placebo",
+    "e0_L1920",
+    "e0_L1920_placebo",
+    "e1_L60",
+    "e1_L60_placebo",
+    "e1_L120",
+    "e1_L120_placebo",
+    "e1_L240",
+    "e1_L240_placebo",
+    "e1_L480",
+    "e1_L480_placebo",
+    "e1_L960",
+    "e1_L960_placebo",
+    "e1_L1920",
+    "e1_L1920_placebo",
+    "e2_L60",
+    "e2_L60_placebo",
+    "e2_L120",
+    "e2_L120_placebo",
+    "e2_L240",
+    "e2_L240_placebo",
+    "e2_L480",
+    "e2_L480_placebo",
+    "e2_L960",
+    "e2_L960_placebo",
+    "e2_L1920",
+    "e2_L1920_placebo",
+    "e3_L60",
+    "e3_L60_placebo",
+    "e3_L120",
+    "e3_L120_placebo",
+    "e3_L240",
+    "e3_L240_placebo",
+    "e3_L480",
+    "e3_L480_placebo",
+    "e3_L960",
+    "e3_L960_placebo",
+    "e3_L1920",
+    "e3_L1920_placebo"
+  ],
+  "n_feature_arrays": 48,
+  "checkpoint_dir": "data/cache/_ckp_c172_vwrv_10x26208",
+  "checkpoint_sha256": {
+    "60": "a161f1c83b98e46ab80c5eb2dd2aa6b7ab806eef879ab9bb8d5fcd2e5ced06ff",
+    "120": "313500516d67f42bfcc7508addfc8cf3ec69922654fa9c78f8663075b1b2242b",
+    "240": "6ad99f5f264fc0363433fbd73a26b755d0913ebcd66a26f1ee073997dc27ce8b",
+    "480": "2f1421145d3a35f4dcbd22821fba1fe705110011f9b93f5126d25df086607241",
+    "960": "0ad872ec9e2590db38c515a0efb4c9f9f7b33551462361e8eee5e9e8d44c7cb3",
+    "1920": "a3ebaa4ce2956e7905d5132f886a8e78b157cb9620e966b56b8ecd0878e3a707"
+  },
+  "checkpoint_bytes": {
+    "60": 15412950,
+    "120": 15387794,
+    "240": 15272308,
+    "480": 15061092,
+    "960": 14704237,
+    "1920": 14055019
+  },
+  "total_checkpoint_bytes": 89893400,
+  "max_checkpoint_bytes": 15412950,
+  "manifest_sha256": "1349d45b035d3be6268999ca9864d4a8de027971c930f15d6f084871a93c87a4",
+  "manifest": {
+    "60": "a161f1c83b98e46ab80c5eb2dd2aa6b7ab806eef879ab9bb8d5fcd2e5ced06ff",
+    "120": "313500516d67f42bfcc7508addfc8cf3ec69922654fa9c78f8663075b1b2242b",
+    "240": "6ad99f5f264fc0363433fbd73a26b755d0913ebcd66a26f1ee073997dc27ce8b",
+    "480": "2f1421145d3a35f4dcbd22821fba1fe705110011f9b93f5126d25df086607241",
+    "960": "0ad872ec9e2590db38c515a0efb4c9f9f7b33551462361e8eee5e9e8d44c7cb3",
+    "1920": "a3ebaa4ce2956e7905d5132f886a8e78b157cb9620e966b56b8ecd0878e3a707"
+  },
+  "storage": "single_compressed_float64_npz_features_cache_plus_per_L_checkpoints",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "network_ingest": false,
+  "resample": false,
+  "executed_fills": false,
+  "c172_params": {
+    "family": "cross_sectional_volume_weighted_realized_volatility_shock_mean_reversion",
+    "measures": [
+      "vwrv_level",
+      "vwrv_dev",
+      "vwrv_cv",
+      "vwrv_median_abs_over_mean_abs"
+    ],
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances": [
+      1,
+      4,
+      12
+    ],
+    "fees": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slips": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261540,
+    "zlb_bars": 2016,
+    "entry_z": 1.0,
+    "frac": 0.3333333333333333,
+    "n_trials": 2592,
+    "cost_slices_bps": [
+      0,
+      5,
+      10,
+      20,
+      40
+    ],
+    "n_side_tercile": 3,
+    "uses": [
+      "close",
+      "volume"
+    ],
+    "unused": [
+      "open",
+      "high",
+      "low",
+      "quote_volume"
+    ]
+  },
+  "field_definition": "Per asset i and bar t, log-return r[t]=log(close[t]/close[t-1]) (r[0]=0); causal volume-weighted realized volatility vwrV[t]=sum_{k=t-L+1..t}|r[k]|*v[k]/sum_{k=t-L+1..t}v[k]; four causal trailing measures over L: vwrv_level=mean(vwrV); vwrv_dev=latest vwrV; vwrv_cv=std(vwrV)/(|mean(vwrV)|+eps); vwrv_median_abs_over_mean_abs=median(|vwrV|)/(|mean(vwrV)|+eps). Real + iid-permuted placebo (seed 20261540, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high vwrv -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
+  "tool_sha256": {
+    "build": "dff9c1cd5f13f2104af5d055bdec5562065d36f4086b8267bd7d59e1ab47376c",
+    "core": "0a21f88569b8018eb4107454bcebdf0761ebea6e66ce811055773808790c9ed0",
+    "preflight": "0625b14240ff141ed8770f72520790a8668a773a46603f4d2e8925bcc4714341",
+    "selftest": "bec26d80043a9aa82ae1c027d270904f3d7d6b59d0fbcabb41fd246217d24a1b",
+    "runner": "a2d19823590a4d270e26d17bbc66bbc6889e4ee11e6e5a0d9be99abd9fb31365"
+  }
+}
