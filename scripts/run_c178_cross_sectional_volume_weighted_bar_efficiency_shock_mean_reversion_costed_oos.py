@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""C177 -- rigorous costed out-of-sample test of Cross-Sectional Trailing
-Volume-Weighted Bar Open Location Shock Mean Reversion on 10 spot assets at
+"""C178 -- rigorous costed out-of-sample test of Cross-Sectional Trailing
+Volume-Weighted Bar Efficiency Shock Mean Reversion on 10 spot assets at
 native 5m (2592 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every C1-C175 campaign): causal
-trailing volume-weighted bar close location (volume-weighted mean of
-(high+low-2*open)/(high-low), where the bar opened within its own high-low
-range: +1 open-at-low/rose, -1 open-at-high/fell), four causal trailing
-measures (vwe_level_L, vwe_dev_L, vwe_cv_L,
-vwe_median_abs_over_mean_abs_L), cross-sectional rank_z -> D top-bottom tercile
+GENUINELY NEW FEATURE FAMILY (distinct from every C1-C178 campaign): causal
+trailing volume-weighted bar efficiency (volume-weighted mean of
+abs(close-open)/(high-low), the fraction of the bar range traversed by the
+body, in [0,1]), four causal trailing
+measures (be_level_L, be_dev_L, be_cv_L,
+be_median_abs_over_mean_abs_L), cross-sectional rank_z -> D top-bottom tercile
 (FRAC=1/3) -> causal trailing z over ZLB=2016 ->
 ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate
-(high vwe -> SHORT); dollar-neutral, exec t->t+1, rebalance every H
+(high be -> SHORT); dollar-neutral, exec t->t+1, rebalance every H
 bars. iid-permuted placebo seed 20261545 per asset (iid-permute per-bar volume
 within each asset, preserving the volume marginal while destroying the
 volume-price relationship; all four measures and downstream z-scores recomputed
 on permuted volume). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H
-same WF windows. FULL literal 2592-config grid: 4 vwe measures
-{vwe_level, vwe_dev, vwe_cv, vwe_median_abs_over_mean_abs} x {dev,
+same WF windows. FULL literal 2592-config grid: 4 be measures
+{be_level, be_dev, be_cv, be_median_abs_over_mean_abs} x {dev,
 iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances
 {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2
 cost variants {taker,maker_blend} = 2592 trials; 5 standard cost slices
@@ -29,9 +29,9 @@ SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
 Runner scripts/run_c178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
-trailing volume-weighted bar close location is extreme, assets that opened most
-within their bar range are faded (SHORT) and assets that opened at extremes are
-bought (LONG), yielding positive net OOS after costs.
+trailing volume-weighted bar efficiency is extreme (body traverses a large
+fraction of the bar range), recent overextension is faded (SHORT the extreme
+high-be assets, LONG the low-be assets), yielding positive net OOS after costs.
 """
 from __future__ import annotations
 
@@ -158,14 +158,14 @@ def main():
     parser.add_argument("--no-write", action="store_true",
                         help="validate in memory without writing metrics/reports (testing only)")
     parser.add_argument("--selftest", action="store_true",
-                        help="verify vwe mechanics and exit")
+                        help="verify be mechanics and exit")
     args = parser.parse_args()
 
     if args.selftest:
         core._c178_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign177_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
@@ -183,7 +183,7 @@ def main():
         n_bars = args.max_bars
     n_assets = closes.shape[0]
     meta_interval = meta.get("interval", "5m")
-    print(f"[C177] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
+    print(f"[C178] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta_interval}", flush=True)
 
     underlying = build_underlying(opens, highs, lows, closes, volumes, LOOKBACKS,
@@ -394,7 +394,7 @@ def main():
     )
 
     artifact = {
-        "campaign": 176,
+        "campaign": 178,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Trailing Volume-Weighted Bar Open Location Shock Mean Reversion",
@@ -409,7 +409,7 @@ def main():
             "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z,
             "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "MEASURES": [{"name": n, "desc": "causal trailing vwra measure over trailing L"} for n in MEASURES],
+            "MEASURES": [{"name": n, "desc": "causal trailing be measure over trailing L"} for n in MEASURES],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],
@@ -418,7 +418,7 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "VWRA_DENOMINATOR": "volume-weighted upside semimoment over trailing L",
+            "VBE_DENOMINATOR": "volume-weighted bar efficiency over trailing L",
             "EPS": EPS,
         },
         "data": {
@@ -450,7 +450,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 175,
+            "campaign": 178,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -458,13 +458,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 175,
+            "campaign": 178,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 175,
+            "campaign": 178,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -482,13 +482,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 175,
+            "campaign": 178,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 175,
+            "campaign": 178,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -504,16 +504,16 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign177_{name}_{ts}.json"
+        path = out_reports / f"campaign178_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
-    print(f"[C177] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
+    print(f"[C178] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
           f"oos_edge_proven={oos_edge_proven} any_exposure={any_exposure} "
           f"all_costs_positive={all_costs_positive} beats_bh_rule={beats_bh_rule} "
           f"n_survive holm/bh/both={n_survive_holm}/{n_survive_bh}/{n_survive_both} "
           f"dominant={dominant_sig} share={dominant_share}", flush=True)
-    print(f"[C177] artifact: {artifact_rel}", flush=True)
-    print(f"[C177] metrics: {out_metrics}", flush=True)
+    print(f"[C178] artifact: {artifact_rel}", flush=True)
+    print(f"[C178] metrics: {out_metrics}", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build the C177 derived feature panel (real + iid-permuted placebo) from the
+"""Build the C178 derived feature panel (real + iid-permuted placebo) from the
 real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
-C177 family: cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion.
-Causal volume-weighted bar close location (volume-weighted mean of
-(high+low-2*open)/(high-low), where the bar opened within its own high-low
-range: +1 open-at-low/rose, -1 open-at-high/fell), four causal trailing
-measures (vwe_level_L, vwe_dev_L, vwe_cv_L, vwe_median_abs_over_mean_abs_L).
+C178 family: cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion.
+Causal volume-weighted bar efficiency (volume-weighted mean of
+abs(close-open)/(high-low), the fraction of the bar range traversed by the
+body, in [0,1]), four causal trailing
+measures (be_level_L, be_dev_L, be_cv_L, be_median_abs_over_mean_abs_L).
 Uses OHLCV+volume (open, high, low, close, volume). Distinct from C173 VWRS
 (volume-weighted return skewness), C174 VWRK (volume-weighted return kurtosis),
 C172 VWRV (volume-weighted |r|), C175 VWRA (volume-weighted downside/upside
@@ -79,15 +79,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(summary, indent=2, default=core.jdefault))
     else:
-        print(f"[C177] built features panel: {core.FEATURES_PATH}")
-        print(f"[C177] features_sha256={summary['features_sha256']} "
+        print(f"[C178] built features panel: {core.FEATURES_PATH}")
+        print(f"[C178] features_sha256={summary['features_sha256']} "
               f"bytes={summary['features_bytes']} arrays={summary['n_feature_arrays']}")
-        print(f"[C177] meta_sha256={summary['meta_sha256']} "
+        print(f"[C178] meta_sha256={summary['meta_sha256']} "
               f"prov_sha256={summary['provenance_sha256']} "
               f"manifest_sha256={summary['manifest_sha256']}")
-        print(f"[C177] checkpoints total={meta['total_checkpoint_bytes']} bytes "
+        print(f"[C178] checkpoints total={meta['total_checkpoint_bytes']} bytes "
               f"max={meta['max_checkpoint_bytes']} bytes")
-        print("[C177] build verification: ready:true blocked_reasons=[]")
+        print("[C178] build verification: ready:true blocked_reasons=[]")
     return 0
 
 

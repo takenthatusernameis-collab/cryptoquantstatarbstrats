@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""C177 selftest: pre-registered grid arithmetic, causal vwe mechanics
-(trailing volume-weighted realized asymmetry over L, four measures
-vwe_level/vwe_dev/vwe_cv/vwe_median_abs_over_mean_abs, degenerate
+"""C178 selftest: pre-registered grid arithmetic, causal be mechanics
+(trailing volume-weighted bar efficiency over L, four measures
+be_level/be_dev/be_cv/be_median_abs_over_mean_abs, degenerate
 volume, placebo differs), trailing z, rank_z / position mapping
-(+gate high vwe -> SHORT, exec t->t+1, rebalance every H), build_scores on a
+(+gate high be -> SHORT, exec t->t+1, rebalance every H), build_scores on a
 synthetic underlying, the built 10-asset panel/feature/checkpoint integrity, and
 the canonical runner SHA.
 
@@ -25,7 +25,7 @@ CORE_PATH = SCRIPT_DIR / "c178_cross_sectional_volume_weighted_bar_efficiency_sh
 RUNNER_PATH = SCRIPT_DIR / "run_c178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c178.py"
-CANONICAL_RUNNER_SHA = "b294bc8fd3482cf3a6e9d858e663e9a21cfca5fee285b67cdf6df5b08af4f51a"
+CANONICAL_RUNNER_SHA = "161c270659737559cb28b8cf3859395602f234d7312f29335087b16603687651"
 
 
 def _load(name: str, path: Path):
@@ -152,7 +152,7 @@ def main() -> int:
             check("level_dev_rel_prefix_nan",
                   all(core._prefix_finite_ok(feats[f"e{e}_L{L}"])
                       for e in range(4) for L in core.LOOKBACKS))
-            check("vwecv_finite_ok",
+            check("becv_finite_ok",
                   all(ff[f"e{e}_L{L}"] >= 0.90 for e in (2,) for L in core.LOOKBACKS))
             check("no_forbidden_markers",
                   not any(any(tok in k for tok in ("cvp_", "crtp_", "beta_resid",
@@ -160,7 +160,8 @@ def main() -> int:
                                                    "vol_herfindahl", "vol_max_share",
                                                    "vol_top_tercile_share", "vol_cv",
                                                    "r2dv_", "illiq_", "vwrv_", "vwrk_",
-                                                   "vwrs_"))
+                                                   "vwrs_", "vrrs_", "vwra_", "vwd_",
+                                                   "vwc_"))
                           for k in feats))
         except Exception as exc:  # noqa: BLE001
             check("features_load", False, repr(exc))
@@ -214,13 +215,13 @@ def main() -> int:
     check("tool_shas_recorded", isinstance(info.get("tool_sha256"), dict) and
           set(info["tool_sha256"]) == {"build", "core", "preflight", "selftest", "runner"})
 
-    print(f"\nC177 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+    print(f"\nC178 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
-        print("C177 selftest FAILED")
+        print("C178 selftest FAILED")
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C177 selftest PASSED")
+    print("C178 selftest PASSED")
     return 0
 
 

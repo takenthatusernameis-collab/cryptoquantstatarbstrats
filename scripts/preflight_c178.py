@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""C177 preflight: fail-closed verification of the real vwe derived feature
-panel (real + placebo) and all checkpoints/meta/prov/manifest before the C177
+"""C178 preflight: fail-closed verification of the real be derived feature
+panel (real + placebo) and all checkpoints/meta/prov/manifest before the C178
 runner sweeps the pre-registered 2592-config costed OOS grid.
 
 Exit 0 iff ready:true with blocked_reasons==[].
@@ -33,7 +33,7 @@ core = _load("c178_core", CORE_PATH)
 def main() -> int:
     ready, blockers, info = core.verify_outputs(deep=True)
     out = {
-        "campaign": 177,
+        "campaign": 178,
         "ready": bool(ready),
         "blocked_reasons": blockers,
         "info": info,

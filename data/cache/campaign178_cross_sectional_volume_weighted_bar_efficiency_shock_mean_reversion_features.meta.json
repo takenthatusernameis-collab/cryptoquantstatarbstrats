@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "20261230T210637Z",
-  "campaign": 177,
+  "generated_at_utc": "20261230T221347Z",
+  "campaign": 178,
   "part": "panel_build",
   "interval": "5m",
   "source_panel": "data/cache/campaign290_ohlcv.pkl",
@@ -24,8 +24,8 @@
   "window_start_utc": "2026-08-01T00:00:00Z",
   "window_end_utc": "2026-10-30T23:55:00Z",
   "features_path": "data/cache/campaign178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_features.npz",
-  "features_sha256": "a9ad02d2ee8db8ad5697ec49825471ecee8dc807ccc941216bc3f4f1a274ea1c",
-  "features_bytes": 93854150,
+  "features_sha256": "03d47ef1df77b87f464e902fa22926ed58e5fc605544a5d65c4a21ef09f3a3aa",
+  "features_bytes": 86850089,
   "feature_keys": [
     "e0_L60",
     "e0_L60_placebo",
@@ -77,33 +77,33 @@
     "e3_L1920_placebo"
   ],
   "n_feature_arrays": 48,
-  "checkpoint_dir": "data/cache/_ckp_c178_vwe_10x26208",
+  "checkpoint_dir": "data/cache/_ckp_c178_vbe_10x26208",
   "checkpoint_sha256": {
-    "60": "9041733fbde01d6c39bd55a47150264724a78df0fe8631257ba5b664ad951c13",
-    "120": "c77f1fae7e66e7c2d253d10b67f64bb8706f0b5e86747c4af06a0ea3391b7209",
-    "240": "0f6acb2fee63071e3d59b8a7df69bae4142b9b6c2297fffb8c114b7a55af1c34",
-    "480": "98a752ca837276cec0683f62e35b8c0990966ce5571eef0233662ea21cba3093",
-    "960": "a1107458e18bb2c869f7433f7718beb860ed1f7655890628734b366a3dc0388b",
-    "1920": "7501e46dc6dce16620a401d87c7149529ac742bf553dbf25e4b91be46e111c73"
+    "60": "63b15e01a1662180d2937e5f6b4ff6e233ad6b4a3241bc742bfebee761cd0f8a",
+    "120": "1ad4de55927a55092f63183472a5019b879c886cec44c70a741f0ac1e763b461",
+    "240": "2aa64b2dfe4d4de3a584c381045b929366cad538a55ceaf6a3f2987ef00e1b42",
+    "480": "645cbcf1147d68a30472f17a92af3944e0f18627ceb10d5f8555a8c505ed2040",
+    "960": "b1fe91667ec9e259609c0e0b416978e452d6de53d8bdc06b2297d709483fcca8",
+    "1920": "700a7ca0b6875e93430cf9faa221473501b5cdf94b5210805bf83d3dac0e0a69"
   },
   "checkpoint_bytes": {
-    "60": 15932632,
-    "120": 15893833,
-    "240": 15821358,
-    "480": 15700590,
-    "960": 15459326,
-    "1920": 15046041
+    "60": 15074004,
+    "120": 14990527,
+    "240": 14810404,
+    "480": 14483856,
+    "960": 14022581,
+    "1920": 13468347
   },
-  "total_checkpoint_bytes": 93853780,
-  "max_checkpoint_bytes": 15932632,
-  "manifest_sha256": "62ac2da195e7c65cbda12f6b0484a91246507147b9d4a0924fc5952f01622ce9",
+  "total_checkpoint_bytes": 86849719,
+  "max_checkpoint_bytes": 15074004,
+  "manifest_sha256": "4a5054ca7d48ef7732be35244f61afa6c54104b28b0ef1794a80c56d3eba3135",
   "manifest": {
-    "60": "9041733fbde01d6c39bd55a47150264724a78df0fe8631257ba5b664ad951c13",
-    "120": "c77f1fae7e66e7c2d253d10b67f64bb8706f0b5e86747c4af06a0ea3391b7209",
-    "240": "0f6acb2fee63071e3d59b8a7df69bae4142b9b6c2297fffb8c114b7a55af1c34",
-    "480": "98a752ca837276cec0683f62e35b8c0990966ce5571eef0233662ea21cba3093",
-    "960": "a1107458e18bb2c869f7433f7718beb860ed1f7655890628734b366a3dc0388b",
-    "1920": "7501e46dc6dce16620a401d87c7149529ac742bf553dbf25e4b91be46e111c73"
+    "60": "63b15e01a1662180d2937e5f6b4ff6e233ad6b4a3241bc742bfebee761cd0f8a",
+    "120": "1ad4de55927a55092f63183472a5019b879c886cec44c70a741f0ac1e763b461",
+    "240": "2aa64b2dfe4d4de3a584c381045b929366cad538a55ceaf6a3f2987ef00e1b42",
+    "480": "645cbcf1147d68a30472f17a92af3944e0f18627ceb10d5f8555a8c505ed2040",
+    "960": "b1fe91667ec9e259609c0e0b416978e452d6de53d8bdc06b2297d709483fcca8",
+    "1920": "700a7ca0b6875e93430cf9faa221473501b5cdf94b5210805bf83d3dac0e0a69"
   },
   "storage": "single_compressed_float64_npz_features_cache_plus_per_L_checkpoints",
   "real_data_only": true,
@@ -114,10 +114,10 @@
   "c178_params": {
     "family": "cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion",
     "measures": [
-      "vwe_level",
-      "vwe_dev",
-      "vwe_cv",
-      "vwe_median_abs_over_mean_abs"
+      "be_level",
+      "be_dev",
+      "be_cv",
+      "be_median_abs_over_mean_abs"
     ],
     "lookbacks": [
       60,
@@ -160,22 +160,22 @@
     ],
     "n_side_tercile": 3,
     "uses": [
+      "open",
+      "high",
+      "low",
       "close",
       "volume"
     ],
     "unused": [
-      "open",
-      "high",
-      "low",
       "quote_volume"
     ]
   },
-  "field_definition": "Per asset i and bar t, log-return r[t]=log(close[t]/close[t-1]) (r[0]=0); dollar volume dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; weighted mean m[t]=sum_k w[k]*r[k]; weighted sigma[t]=sqrt(sum_k w[k]*(r[k]-m[t])^2); causal volume-weighted realized asymmetry vwe[t]=sum_k w[k]*max(m[t]-r[k],0)^2 / (sum_k w[k]*max(r[k]-m[t],0)^2 + eps); four causal trailing measures over L: vwe_level=mean(vwe); vwe_dev=latest vwe; vwe_cv=std(vwe)/(|mean(vwe)|+eps); vwe_median_abs_over_mean_abs=median(|vwe|)/(|mean(vwe)|+eps). Real + iid-permuted placebo (seed 20261545, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high vwe -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
+  "field_definition": "Per asset i and bar t, dollar volume dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; per-bar bar efficiency eff[t]=abs(close[t]-open[t])/(high[t]-low[t]+eps) (0 for flat/degenerate bars, in [0,1]); causal volume-weighted bar efficiency be[t]=sum_k w[k]*eff[k] (NaN where the trailing dollar-volume sum is non-positive/non-finite). Four causal trailing measures over L: be_level=mean(be); be_dev=latest be; be_cv=std(be)/(mean(be)+eps); be_median_abs_over_mean_abs=median(be)/(mean(be)+eps) (0 for a constant nonzero window; NaN before L-1; all-zero/degenerate -> 0). Real + iid-permuted placebo (seed 20261545, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high be -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
   "tool_sha256": {
-    "build": "fda287260d00dcc0aa81da8b1b95a2c55321cb97e2c82ea15622b113713c7218",
-    "core": "f1d9daa426045fc504171d91eb9110ffcdf942930d713b3730d501ff4bfa3483",
-    "preflight": "640e60dbdaa31def34c3ce302d075ea930c1c790ae8b34c283c4e2fd30263e5e",
-    "selftest": "0ecafc9e890909f6cd3816f5191f2e9c0f6c4a0de5ca11d946bc2521e2a59653",
-    "runner": "b294bc8fd3482cf3a6e9d858e663e9a21cfca5fee285b67cdf6df5b08af4f51a"
+    "build": "622e65498d81bd34ff9f8f9e53a6a3244233671bbf7b254b29168b36ffac4917",
+    "core": "a3049dbeae9ee45def09648dc4baa8c10cb38a483e57bd8120200f2ea3e35c7e",
+    "preflight": "9ec15f8218ead7d22d1837fec03434e6ae01099186b47291fa570d87be577780",
+    "selftest": "9279ff83768040ea2922529e7fb18c779a4d0da4c3d48e0abe149ceef405dc5e",
+    "runner": "161c270659737559cb28b8cf3859395602f234d7312f29335087b16603687651"
   }
 }

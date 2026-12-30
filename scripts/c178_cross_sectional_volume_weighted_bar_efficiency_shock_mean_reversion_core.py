@@ -1,31 +1,27 @@
 #!/usr/bin/env python3
 """Core computation/verification module for C178 -- Cross-Sectional Trailing
-Volume-Weighted Relative Range Skewness Shock Mean Reversion.
+Volume-Weighted Bar Efficiency Shock Mean Reversion.
 
-Family: cross_sectional_volume_weighted_relative_range_skewness_shock_mean_reversion.
-GENUINELY NEW, DISTINCT FROM C1-C178: causal trailing volume-weighted third
-central moment of the intraday relative bar range (high-low)/close, normalized
-by the volume-weighted sigma^3, then four causal trailing measures
-(vrrs_level_L, vrrs_dev_L, vrrs_cv_L,
-vrrs_median_abs_over_mean_abs_L), cross-sectional rank_z -> D top-bottom tercile
+Family: cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion.
+GENUINELY NEW, DISTINCT FROM C1-C177: causal trailing volume-weighted bar
+efficiency (volume-weighted mean of abs(close-open)/(high-low), i.e. the
+fraction of the bar range traversed by the body, in [0,1]), four causal trailing
+measures (be_level_L, be_dev_L, be_cv_L,
+be_median_abs_over_mean_abs_L), cross-sectional rank_z -> D top-bottom tercile
 (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
-score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high vrrs -> SHORT);
+score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high be -> SHORT);
 dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed
-20261546 per asset (permute finite volume within asset, recompute all measures/z).
-Distinct from C173 VWRS (volume-weighted third central moment of LOG RETURNS),
-C174 VWRK (volume-weighted fourth central moment of log returns), C172 VWRV
-(volume-weighted |log return|), C175 VWRA (volume-weighted return
-downside/upside semivariance ratio), C176 VWOL (volume-weighted bar open
-location (high+low-2*open)/(high-low)), C178 VWCL (volume-weighted bar close
-location (2*close-high-low)/(high-low)), C171 (range per dollar volume level),
-C164 CRTP (close position within trailing multi-bar range), C168/C165/C166
-(tp/close vs VWAP over range), C169 AMIHUD (|r|/dollar volume), C167 (volume
-concentration), C144/C145 legacy (close-to-open signed range / open gap vs
-previous close), C1-C163 close-only families, NOT entropy C51-C59/C90-C94,
-NOT legacy lineages. Uses OHLCV+volume (open/high/low/close/volume); the
-C172-C178 volume-weighted moment/location families use returns, open location,
-or close location, not the third central moment of the relative intraday range.
-2592-config grid: 4 vrrs measures x {dev, iid-permuted-placebo} x 6 lookbacks
+20261545 per asset (permute finite volume within asset, recompute all measures/z).
+Distinct from C173 VWRS (volume-weighted return skewness), C174 VWRK
+(volume-weighted return kurtosis), C172 VWRV (volume-weighted |r|), C175 VWRA
+(volume-weighted downside/upside semivariance ratio), C164 CRTP (close position
+within trailing multi-bar range), C168/C165/C166 (tp/close vs VWAP over range),
+C171 (range per dollar volume), C167 (volume concentration), C144/C145 legacy
+(close-to-open signed range / open gap vs previous close), C1-C163 close-only
+families, NOT entropy C51-C59/C90-C94, NOT legacy lineages. Uses OHLCV+volume
+(open/high/low/close/volume); unlike C176/C177, which use signed open/close
+location, VBE uses the absolute body-to-range ratio.
+2592-config grid: 4 be measures x {dev, iid-permuted-placebo} x 6 lookbacks
 {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
 x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. Fail-closed:
 oos_edge_proven=true IFF exposure>0 AND ALL 5 cost slices {0,5,10,20,40}bps OOS
@@ -35,11 +31,11 @@ RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding.
 Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10
 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/
 AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true,
-fabricated_data=false). Derived panel: per-L vrrs feature cache (real + placebo,
+fabricated_data=false). Derived panel: per-L be feature cache (real + placebo,
 4 measures x 6 lookbacks x 2 variants = 48 arrays, 10 x 26208 float64) plus
 6 per-L checkpoints (10 x 26208 float64, 8 arrays each). Uses OHLCV+volume.
 No network, no fabrication, no resampling. The canonical 2592-config sweep runner is
-scripts/run_c178_cross_sectional_volume_weighted_relative_range_skewness_shock_mean_reversion_costed_oos.py;
+scripts/run_c178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_costed_oos.py;
 this module only builds/verifies the derived panel and shares its mechanics.
 """
 from __future__ import annotations
@@ -69,14 +65,14 @@ SELFTEST_PATH = SCRIPT_DIR / "selftest_c178.py"
 
 PANEL_PATH = CACHE_DIR / "campaign290_ohlcv.pkl"
 PANEL_META_PATH = CACHE_DIR / "campaign290_ohlcv.meta.json"
-FEATURES_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_relative_range_skewness_shock_mean_reversion_features.npz"
-FEATURES_META_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_relative_range_skewness_shock_mean_reversion_features.meta.json"
-FEATURES_PROV_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_relative_range_skewness_shock_mean_reversion_features.provenance.json"
-CHECKPOINT_DIR = CACHE_DIR / "_ckp_c178_vrrs_10x26208"
-METRICS_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_relative_range_skewness_shock_mean_reversion_metrics.npz"
-ARTIFACT_PREFIX = "real_volume_weighted_relative_range_skewness_shock_mean_reversion_costed_oos_"
-FAMILY = "cross_sectional_volume_weighted_relative_range_skewness_shock_mean_reversion"
-MEASURES = ("vrrs_level", "vrrs_dev", "vrrs_cv", "vrrs_median_abs_over_mean_abs")
+FEATURES_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_features.npz"
+FEATURES_META_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_features.meta.json"
+FEATURES_PROV_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_features.provenance.json"
+CHECKPOINT_DIR = CACHE_DIR / "_ckp_c178_vbe_10x26208"
+METRICS_PATH = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_metrics.npz"
+ARTIFACT_PREFIX = "real_volume_weighted_bar_efficiency_shock_mean_reversion_costed_oos_"
+FAMILY = "cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion"
+MEASURES = ("be_level", "be_dev", "be_cv", "be_median_abs_over_mean_abs")
 LOOKBACKS = (60, 120, 240, 480, 960, 1920)
 REBALANCES = (1, 4, 12)
 FEES = (0.0004, 0.0007, 0.0010)
@@ -270,24 +266,24 @@ def verify_panel(panel: dict[str, Any] | None) -> list[str]:
     return blockers
 
 
-def _vrrs(opens: np.ndarray, highs: np.ndarray, lows: np.ndarray,
+def _be(opens: np.ndarray, highs: np.ndarray, lows: np.ndarray,
          close: np.ndarray, volume: np.ndarray, L: int, min_periods: int) -> np.ndarray:
-    """Causal volume-weighted bar close location per bar:
-    vwe[t] = sum_{k=t-L+1..t} w[k]*ol[k], w[k]=dv[k]/sum(dv over trailing L),
-    dv[k]=close[k]*volume[k], ol[k]=(high[k]+low[k]-2*open[k])/(high[k]-low[k]+eps)
-    in [-1,1] (+1: open at bar low, bar rose from open; -1: open at bar high,
-    bar fell from open; 0: flat bar / open mid-range). NaN where degenerate."""
+    """Causal volume-weighted bar efficiency per bar:
+    be[t] = sum_{k=t-L+1..t} w[k]*eff[k], w[k]=dv[k]/sum(dv over trailing L),
+    dv[k]=close[k]*volume[k], eff[k]=abs(close[k]-open[k])/(high[k]-low[k]+eps)
+    in [0,1] (0 for flat/degenerate bars). NaN where the trailing dollar-volume
+    sum is non-positive or non-finite."""
     n_assets, n = close.shape
     rng = np.maximum(highs - lows, 0.0)
-    ol = np.where(rng > 0.0, np.clip((close - opens) / np.maximum(rng, EPS), -1.0, 1.0), 0.0)
-    ol = np.where(np.isfinite(ol), ol, 0.0)
+    eff = np.where(rng > 0.0, np.clip(np.abs(close - opens) / np.maximum(rng, EPS), 0.0, 1.0), 0.0)
+    eff = np.where(np.isfinite(eff), eff, 0.0)
     dv = close * volume
     out = np.full((n_assets, n), np.nan, dtype=float)
     for i in range(n_assets):
-        oli = pd.Series(ol[i])
+        effi = pd.Series(eff[i])
         dvi = pd.Series(dv[i])
         sdv = dvi.rolling(window=L, min_periods=min_periods).sum().values
-        num = (oli * dvi).rolling(window=L, min_periods=min_periods).sum().values
+        num = (effi * dvi).rolling(window=L, min_periods=min_periods).sum().values
         denom = np.maximum(sdv, EPS)
         raw = num / denom
         ok = (sdv > 0) & np.isfinite(num) & np.isfinite(sdv) & np.isfinite(raw)
@@ -295,27 +291,27 @@ def _vrrs(opens: np.ndarray, highs: np.ndarray, lows: np.ndarray,
     return out
 
 
-def _vrrs_measures(opens, highs, lows, close, volume, L, min_periods) -> dict:
-    """Four causal trailing measures over L of vwe (trailing volume-weighted
-    bar close location)."""
-    vwe = _vrrs(opens, highs, lows, close, volume, L, min_periods)
-    finite = np.isfinite(vwe)
-    n_assets, n = vwe.shape
+def _be_measures(opens, highs, lows, close, volume, L, min_periods) -> dict:
+    """Four causal trailing measures over L of be (trailing volume-weighted
+    bar efficiency)."""
+    be = _be(opens, highs, lows, close, volume, L, min_periods)
+    finite = np.isfinite(be)
+    n_assets, n = be.shape
     mean_arr = np.full((n_assets, n), np.nan, dtype=float)
     latest_arr = np.full((n_assets, n), np.nan, dtype=float)
     cv_arr = np.full((n_assets, n), np.nan, dtype=float)
     medratio_arr = np.full((n_assets, n), np.nan, dtype=float)
-    m_arr, _ = _trailing_mean(vwe, L, min_periods)
-    latest_arr, _ = _trailing_latest(vwe, L, min_periods)
-    s_arr, _ = _trailing_std(vwe, L, min_periods)
-    med_arr, _ = _trailing_median(np.abs(vwe), L, min_periods)
+    m_arr, _ = _trailing_mean(be, L, min_periods)
+    latest_arr, _ = _trailing_latest(be, L, min_periods)
+    s_arr, _ = _trailing_std(be, L, min_periods)
+    med_arr, _ = _trailing_median(np.abs(be), L, min_periods)
     with np.errstate(divide="ignore", invalid="ignore"):
         cv_arr = np.where(np.isfinite(m_arr) & np.isfinite(s_arr),
                           s_arr / (np.abs(m_arr) + EPS), np.nan)
         medratio_arr = np.where(np.isfinite(m_arr) & np.isfinite(med_arr),
                                 med_arr / (np.abs(m_arr) + EPS), np.nan)
-    # Degenerate trailing window: mean finite but dispersion == 0 (all vwe
-    # identical in window, e.g. extended flat-bar stretch -> vwe constant 0).
+    # Degenerate trailing window: mean finite but dispersion == 0 (all be
+    # identical in window, e.g. extended flat-bar stretch -> be constant 0).
     # std/median are NaN there; relative dispersion is 0, not NaN. m_arr finite
     # excludes the cnt_w < min_periods prefix case.
     cv_arr = np.where(np.isfinite(m_arr) & ~np.isfinite(s_arr), 0.0, cv_arr)
@@ -324,40 +320,10 @@ def _vrrs_measures(opens, highs, lows, close, volume, L, min_periods) -> dict:
     medratio_arr = np.where(np.isfinite(m_arr) & (np.abs(m_arr) <= 0) & np.isfinite(med_arr), 0.0, medratio_arr)
     mean_arr = np.where(np.isfinite(m_arr), m_arr, np.nan)
     return {
-        "vrrs_level": mean_arr,
-        "vrrs_dev": np.where(np.isfinite(latest_arr), latest_arr, np.nan),
-        "vrrs_cv": np.where(np.isfinite(cv_arr), cv_arr, np.nan),
-        "vrrs_median_abs_over_mean_abs": np.where(np.isfinite(medratio_arr), medratio_arr, np.nan),
-    }
-    finite = np.isfinite(vwe)
-    n_assets, n = vwe.shape
-    mean_arr = np.full((n_assets, n), np.nan, dtype=float)
-    latest_arr = np.full((n_assets, n), np.nan, dtype=float)
-    cv_arr = np.full((n_assets, n), np.nan, dtype=float)
-    medratio_arr = np.full((n_assets, n), np.nan, dtype=float)
-    m_arr, _ = _trailing_mean(vwe, L, min_periods)
-    latest_arr, _ = _trailing_latest(vwe, L, min_periods)
-    s_arr, _ = _trailing_std(vwe, L, min_periods)
-    med_arr, _ = _trailing_median(np.abs(vwe), L, min_periods)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        cv_arr = np.where(np.isfinite(m_arr) & np.isfinite(s_arr),
-                          s_arr / (np.abs(m_arr) + EPS), np.nan)
-        medratio_arr = np.where(np.isfinite(m_arr) & np.isfinite(med_arr),
-                                med_arr / (np.abs(m_arr) + EPS), np.nan)
-    # Degenerate trailing window: mean finite but dispersion == 0 (all vwe
-    # identical in window, e.g. extended monotonic stretch -> vwe constant 0).
-    # std/median are NaN there; relative dispersion is 0, not NaN. m_arr finite
-    # excludes the cnt_w < min_periods prefix case.
-    cv_arr = np.where(np.isfinite(m_arr) & ~np.isfinite(s_arr), 0.0, cv_arr)
-    medratio_arr = np.where(np.isfinite(m_arr) & ~np.isfinite(med_arr), 0.0, medratio_arr)
-    cv_arr = np.where(np.isfinite(m_arr) & (np.abs(m_arr) <= 0) & np.isfinite(s_arr), 0.0, cv_arr)
-    medratio_arr = np.where(np.isfinite(m_arr) & (np.abs(m_arr) <= 0) & np.isfinite(med_arr), 0.0, medratio_arr)
-    mean_arr = np.where(np.isfinite(m_arr), m_arr, np.nan)
-    return {
-        "vrrs_level": mean_arr,
-        "vrrs_dev": np.where(np.isfinite(latest_arr), latest_arr, np.nan),
-        "vrrs_cv": np.where(np.isfinite(cv_arr), cv_arr, np.nan),
-        "vrrs_median_abs_over_mean_abs": np.where(np.isfinite(medratio_arr), medratio_arr, np.nan),
+        "be_level": mean_arr,
+        "be_dev": np.where(np.isfinite(latest_arr), latest_arr, np.nan),
+        "be_cv": np.where(np.isfinite(cv_arr), cv_arr, np.nan),
+        "be_median_abs_over_mean_abs": np.where(np.isfinite(medratio_arr), medratio_arr, np.nan),
     }
 
 
@@ -537,14 +503,14 @@ def _trailing_median(x, window, min_periods=3):
 
 
 def _c178_measure_L(args: tuple) -> tuple:
-    """Compute the four vwe measures for one lookback L (real + placebo).
-    Real: causal trailing volume-weighted bar close location over L then four
+    """Compute the four be measures for one lookback L (real + placebo).
+    Real: causal trailing volume-weighted bar efficiency over L then four
     trailing measures over L. Placebo: iid-permute per-bar volume within each
-    asset (seed PLACEBO_SEED), then recompute vwe and all four measures."""
+    asset (seed PLACEBO_SEED), then recompute be and all four measures."""
     opens, highs, lows, closes, volumes, L, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
-    real = _vrrs_measures(opens, highs, lows, closes, volumes, L, min_periods)
+    real = _be_measures(opens, highs, lows, closes, volumes, L, min_periods)
 
     rng_ = np.random.default_rng(int(seed))
     vol_p = np.full_like(volumes, np.nan, dtype=float)
@@ -558,20 +524,20 @@ def _c178_measure_L(args: tuple) -> tuple:
             pos = np.flatnonzero(finite)
             vol_p[i, pos] = perm_vals
         vol_p[i, ~finite] = np.nan
-    plc = _vrrs_measures(opens, highs, lows, closes, vol_p, L, min_periods)
+    plc = _be_measures(opens, highs, lows, closes, vol_p, L, min_periods)
     return L, real, plc
 
 
 def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4):
-    """Compute (or resume) per-L vwe measure panels (real + placebo)."""
+    """Compute (or resume) per-L be measure panels (real + placebo)."""
     FEATURES_CACHE = CACHE_DIR / "campaign178_cross_sectional_volume_weighted_bar_efficiency_shock_mean_reversion_features.npz"
     n_assets, T = closes.shape
-    cd = CACHE_DIR / f"_ckp_c178_vrrs_10x{T}"
+    cd = CACHE_DIR / f"_ckp_c178_vbe_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
     all_keys = [(int(e), int(L)) for e in range(len(MEASURES)) for L in lookbacks]
 
     def _lp(L):
-        return cd / f"vrrs_L{L}.npz"
+        return cd / f"vbe_L{L}.npz"
 
     results: dict = {}
     pending = []
@@ -617,7 +583,7 @@ def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4
                     results.setdefault((int(L), name, "real"), {})[eidx] = real[name]
                     results.setdefault((int(L), name, "placebo"), {})[eidx] = plc[name]
                 done += 1
-                print(f"[C178] vwe features ckpt progress: {done}/{total} (L={L})", flush=True)
+                print(f"[C178] be features ckpt progress: {done}/{total} (L={L})", flush=True)
 
     real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
     placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
@@ -631,10 +597,10 @@ def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4
             save_dict[f"e{eidx}_L{L}"] = real[(eidx, L)]
             save_dict[f"e{eidx}_L{L}_placebo"] = placebo[(eidx, L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
-        print(f"[C178] wrote vwe features cache: {FEATURES_CACHE}", flush=True)
+        print(f"[C178] wrote be features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
         print(f"[C178] could not write features cache: {exc}", flush=True)
-    print(f"[C178] vwe panel done ({n_assets} assets x {T} bars)", flush=True)
+    print(f"[C178] be panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
 
 
@@ -683,15 +649,15 @@ def cost_rate(fee, slip, variant):
 
 
 def build_scores(underlying, lookbacks):
-    """Cross-sectional volume-weighted bar close location shock score (positive = LONG).
+    """Cross-sectional volume-weighted bar efficiency shock score (positive = LONG).
 
-      mL_i(t)              = vwe measure panel over trailing L
+      mL_i(t)              = be measure panel over trailing L
       rank_z_i(t)           = cross-sectional z of asset i's rank of mL at bar t
       D(t)                  = mean mL of top tercile - mean mL of bottom tercile
-      vrrs_z(t)             = causal trailing z of D over ZLB_BARS
-      score_i(t)            = (|vrrs_z(t)|-ENTRY_Z) * sign * rank_z_i(t) when
-                              |vrrs_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
-                              (-1) on +gate so high vwe -> SHORT (negative score),
+      be_z(t)             = causal trailing z of D over ZLB_BARS
+      score_i(t)            = (|be_z(t)|-ENTRY_Z) * sign * rank_z_i(t) when
+                              |be_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
+                              (-1) on +gate so high be -> SHORT (negative score),
                               and +1 on -gate (flip).
     """
     scores = {}
@@ -723,10 +689,10 @@ def build_scores(underlying, lookbacks):
                 bot_mean = np.where(bot_cnt > 0, bot_sum / np.maximum(bot_cnt, 1.0), np.nan)
                 D = top_mean - bot_mean
                 D = np.where(np.isfinite(D), D, np.nan)
-                _, vrrs_z = _trailing_z(D, ZLB_BARS)
-                strength = np.abs(vrrs_z) - ENTRY_Z
-                gate_pos = np.isfinite(vrrs_z) & (vrrs_z >= ENTRY_Z)
-                gate_neg = np.isfinite(vrrs_z) & (vrrs_z <= -ENTRY_Z)
+                _, be_z = _trailing_z(D, ZLB_BARS)
+                strength = np.abs(be_z) - ENTRY_Z
+                gate_pos = np.isfinite(be_z) & (be_z >= ENTRY_Z)
+                gate_neg = np.isfinite(be_z) & (be_z <= -ENTRY_Z)
                 score = np.zeros((n_assets, T), dtype=float)
                 score = np.where(gate_pos[None, :], GATE_POS_SIGN * strength[None, :] * rank_z, score)
                 score = np.where(gate_neg[None, :], -GATE_POS_SIGN * strength[None, :] * rank_z, score)
@@ -735,7 +701,7 @@ def build_scores(underlying, lookbacks):
 
 
 def _c178_selftest() -> None:
-    """Verify vwe mechanics: formula/causality, four measures (level=mean,
+    """Verify be mechanics: formula/causality, four measures (level=mean,
     dev=latest, cv, median-abs-over-mean-abs), placebo==iid-permuted volume
     recomputation, placebo differs, score sign via xsec_positions."""
     rng = np.random.default_rng(PLACEBO_SEED)
@@ -754,17 +720,17 @@ def _c178_selftest() -> None:
     min_periods = max(4, L // 4)
     t = 250
 
-    res = _vrrs_measures(opens, highs, lows, close, volume, L, min_periods)
+    res = _be_measures(opens, highs, lows, close, volume, L, min_periods)
     for i in range(n_assets):
-        assert np.isfinite(res["vrrs_level"][i, t])
-        assert np.isfinite(res["vrrs_dev"][i, t])
-        assert np.isfinite(res["vrrs_cv"][i, t])
-        assert np.isfinite(res["vrrs_median_abs_over_mean_abs"][i, t])
+        assert np.isfinite(res["be_level"][i, t])
+        assert np.isfinite(res["be_dev"][i, t])
+        assert np.isfinite(res["be_cv"][i, t])
+        assert np.isfinite(res["be_median_abs_over_mean_abs"][i, t])
 
     Lb, real, plc = _c178_measure_L((opens.copy(), highs.copy(), lows.copy(),
                                      close.copy(), volume.copy(), L, PLACEBO_SEED))
     assert Lb == L
-    for name in ("vrrs_level", "vrrs_dev", "vrrs_cv", "vrrs_median_abs_over_mean_abs"):
+    for name in ("be_level", "be_dev", "be_cv", "be_median_abs_over_mean_abs"):
         assert real[name].shape == (n_assets, n), name
         assert plc[name].shape == (n_assets, n), name
 
@@ -777,18 +743,18 @@ def _c178_selftest() -> None:
             perm_vals = rng_.permutation(vals[finite])
             pos = np.flatnonzero(finite)
             vol_p[i, pos] = perm_vals
-    plc_expected = _vrrs_measures(opens, highs, lows, close, vol_p, L, min_periods)
-    for name in ("vrrs_level", "vrrs_dev", "vrrs_cv", "vrrs_median_abs_over_mean_abs"):
+    plc_expected = _be_measures(opens, highs, lows, close, vol_p, L, min_periods)
+    for name in ("be_level", "be_dev", "be_cv", "be_median_abs_over_mean_abs"):
         assert np.allclose(plc[name], plc_expected[name], equal_nan=True), \
             f"placebo {name} != iid-permuted recomputation"
-    assert not np.allclose(real["vrrs_level"], plc["vrrs_level"], equal_nan=True), \
+    assert not np.allclose(real["be_level"], plc["be_level"], equal_nan=True), \
         "placebo equals real"
 
     for cut in (80, 200, 350):
         c3 = close.copy(); v3 = volume.copy()
         c3[:, cut + 1:] *= 1.01; v3[:, cut + 1:] *= 1.01
-        real3 = _vrrs_measures(opens, highs, lows, c3, v3, L, min_periods)
-        for name in ("vrrs_level", "vrrs_dev"):
+        real3 = _be_measures(opens, highs, lows, c3, v3, L, min_periods)
+        for name in ("be_level", "be_dev"):
             assert np.array_equal(real[name][:, :cut + 1], real3[name][:, :cut + 1],
                                   equal_nan=True), f"{name} not causal at cut={cut}"
 
@@ -800,14 +766,14 @@ def _c178_selftest() -> None:
     bot = np.argsort(score[:, 100])[:n_side]
     assert np.all(pos[top, 101] > 0), "highest score must be LONG"
     assert np.all(pos[bot, 101] < 0), "lowest score must be SHORT"
-    vrrs_z = np.full(n_assets, 2.0)
+    be_z = np.full(n_assets, 2.0)
     rank_z = np.linspace(-2.0, 2.0, n_assets)
-    strength = np.abs(vrrs_z) - ENTRY_Z
-    gate_pos = vrrs_z >= ENTRY_Z
+    strength = np.abs(be_z) - ENTRY_Z
+    gate_pos = be_z >= ENTRY_Z
     s_pos = np.where(gate_pos, GATE_POS_SIGN * strength * rank_z, 0.0)
     assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top deviation must be SHORT"
 
-    print("[C178] selftest: vwe formula/causality (trailing L), vrrs_level/dev/cv/"
+    print("[C178] selftest: be formula/causality (trailing L), be_level/dev/cv/"
           "median_abs_over_mean_abs panels, placebo==iid-permuted volume "
           "recomputation, placebo differs, score->LONG/SHORT", flush=True)
 
@@ -895,22 +861,24 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
             "n_trials": N_TRIALS,
             "cost_slices_bps": list(COST_SLICES_BPS),
             "n_side_tercile": 3,
-            "uses": ["close", "volume"],
-            "unused": ["open", "high", "low", "quote_volume"],
+            "uses": ["open", "high", "low", "close", "volume"],
+            "unused": ["quote_volume"],
         },
         "field_definition": (
-            "Per asset i and bar t, log-return r[t]=log(close[t]/close[t-1]) (r[0]=0); dollar "
-            "volume dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; "
-            "weighted mean m[t]=sum_k w[k]*r[k]; weighted sigma[t]=sqrt(sum_k w[k]*(r[k]-m[t])^2); "
-            "causal volume-weighted realized asymmetry vwe[t]=sum_k w[k]*max(m[t]-r[k],0)^2 / "
-            "(sum_k w[k]*max(r[k]-m[t],0)^2 + eps); four causal trailing measures over L: "
-            "vrrs_level=mean(vwe); vrrs_dev=latest vwe; vrrs_cv=std(vwe)/(|mean(vwe)|+eps); "
-            "vrrs_median_abs_over_mean_abs=median(|vwe|)/(|mean(vwe)|+eps). "
+            "Per asset i and bar t, dollar volume dv[t]=close[t]*volume[t]; volume weights "
+            "w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; per-bar bar efficiency "
+            "eff[t]=abs(close[t]-open[t])/(high[t]-low[t]+eps) (0 for flat/degenerate bars, "
+            "in [0,1]); causal volume-weighted bar efficiency be[t]=sum_k w[k]*eff[k] "
+            "(NaN where the trailing dollar-volume sum is non-positive/non-finite). "
+            "Four causal trailing measures over L: be_level=mean(be); be_dev=latest be; "
+            "be_cv=std(be)/(mean(be)+eps); "
+            "be_median_abs_over_mean_abs=median(be)/(mean(be)+eps) (0 for a constant nonzero "
+            "window; NaN before L-1; all-zero/degenerate -> 0). "
             "Real + iid-permuted placebo (seed 20261545, per-asset permutation of finite volume preserving the "
             "volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar "
             "cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over "
             "ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, "
-            "sign=-1 on +gate so high vwe -> SHORT, exec t->t+1, rebalance every H bars, "
+            "sign=-1 on +gate so high be -> SHORT, exec t->t+1, rebalance every H bars, "
             "dollar-neutral single-leg perp PnL, costs on turnover "
             "(taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices "
             "{0,5,10,20,40}bps plus B&H."
@@ -921,7 +889,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
 
     per_L: dict[str, Any] = {}
     for L in LOOKBACKS:
-        p = CHECKPOINT_DIR / f"vrrs_L{L}.npz"
+        p = CHECKPOINT_DIR / f"vbe_L{L}.npz"
         with np.load(p) as ck:
             real_fin = float(np.mean([np.isfinite(ck[f"e{e}"]).mean()
                                       for e in range(len(MEASURES))]))
@@ -944,9 +912,9 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         "campaign": 178,
         "part": "provenance",
         "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
-        "note": ("C178 vwe features are a read-only derivation of real campaign290 5m OHLCV+volume using "
-                 "causal volume-weighted bar close location (vrrs_level/vrrs_dev/vrrs_cv/"
-                 "vrrs_median_abs_over_mean_abs); no network, no fabrication, no "
+        "note": ("C178 be features are a read-only derivation of real campaign290 5m OHLCV+volume using "
+                 "causal volume-weighted bar efficiency (be_level/be_dev/be_cv/"
+                 "be_median_abs_over_mean_abs); no network, no fabrication, no "
                  "resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape "
                  "(10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x "
                  "real/placebo)."),
@@ -1045,8 +1013,8 @@ def _feature_health(feats: dict[str, np.ndarray]) -> tuple[list[str], dict[str, 
             eidx = int(key.split("_")[0][1:])
         except (ValueError, IndexError):
             eidx = 0
-        is_vrrscv = MEASURES[eidx] == "vrrs_cv"
-        threshold = 0.90 if is_vrrscv else 0.95
+        is_becv = MEASURES[eidx] == "be_cv"
+        threshold = 0.90 if is_becv else 0.95
         if ff < threshold:
             blockers.append(f"{key} finite fraction {ff:.6f} < {threshold}")
         if not key.endswith("_placebo") and not _prefix_finite_ok(arr):
@@ -1116,7 +1084,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
     ck_bytes: dict[str, int] = {}
     if CHECKPOINT_DIR.exists():
         for L in LOOKBACKS:
-            p = CHECKPOINT_DIR / f"vrrs_L{L}.npz"
+            p = CHECKPOINT_DIR / f"vbe_L{L}.npz"
             if not p.exists():
                 blockers.append(f"missing checkpoint: {p}")
                 continue
@@ -1176,7 +1144,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         for eidx, name in enumerate(MEASURES):
             for L in LOOKBACKS:
                 try:
-                    with np.load(CHECKPOINT_DIR / f"vrrs_L{L}.npz") as ck:
+                    with np.load(CHECKPOINT_DIR / f"vbe_L{L}.npz") as ck:
                         real = ck[f"e{eidx}"]
                         plc = ck[f"e{eidx}_placebo"]
                 except Exception:  # noqa: BLE001
@@ -1196,7 +1164,7 @@ def _checkpoint_shas() -> tuple[dict[str, str], dict[str, int], int, int]:
     total = 0
     max_ck = 0
     for L in LOOKBACKS:
-        p = CHECKPOINT_DIR / f"vrrs_L{L}.npz"
+        p = CHECKPOINT_DIR / f"vbe_L{L}.npz"
         b = p.read_bytes()
         ck_shas[str(L)] = sha256_bytes(b)
         ck_bytes[str(L)] = len(b)
@@ -1206,7 +1174,7 @@ def _checkpoint_shas() -> tuple[dict[str, str], dict[str, int], int, int]:
 
 
 def _spot_check(panel: dict[str, Any]) -> None:
-    """Bit-equal spot recompute of L=60 real vrrs_level vs per-L checkpoint."""
+    """Bit-equal spot recompute of L=60 real be_level vs per-L checkpoint."""
     L = 60
     min_periods = max(4, L // 4)
     closes = panel["closes"]
@@ -1214,8 +1182,8 @@ def _spot_check(panel: dict[str, Any]) -> None:
     opens = panel["opens"]
     highs = panel["highs"]
     lows = panel["lows"]
-    real = _vrrs_measures(opens, highs, lows, closes, volumes, L, min_periods)
-    with np.load(CHECKPOINT_DIR / f"vrrs_L{L}.npz") as ck:
+    real = _be_measures(opens, highs, lows, closes, volumes, L, min_periods)
+    with np.load(CHECKPOINT_DIR / f"vbe_L{L}.npz") as ck:
         ck_real = ck["e0"]
-    assert np.allclose(real["vrrs_level"], ck_real, equal_nan=True), \
-        "vrrs_level L60 spot recompute != checkpoint"
+    assert np.allclose(real["be_level"], ck_real, equal_nan=True), \
+        "be_level L60 spot recompute != checkpoint"

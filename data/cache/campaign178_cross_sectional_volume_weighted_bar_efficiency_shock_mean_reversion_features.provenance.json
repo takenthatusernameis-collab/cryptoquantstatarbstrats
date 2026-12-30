@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "20261230T210639Z",
-  "campaign": 177,
+  "generated_at_utc": "20261230T221349Z",
+  "campaign": 178,
   "part": "provenance",
   "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
-  "note": "C177 vwe features are a read-only derivation of real campaign290 5m OHLCV+volume using causal volume-weighted bar close location (vwe_level/vwe_dev/vwe_cv/vwe_median_abs_over_mean_abs); no network, no fabrication, no resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape (10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x real/placebo).",
+  "note": "C178 be features are a read-only derivation of real campaign290 5m OHLCV+volume using causal volume-weighted bar efficiency (be_level/be_dev/be_cv/be_median_abs_over_mean_abs); no network, no fabrication, no resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape (10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x real/placebo).",
   "interval": "5m",
   "window_start_utc": "2026-08-01T00:00:00Z",
   "window_end_utc": "2026-10-30T23:55:00Z",
@@ -23,9 +23,9 @@
   ],
   "per_L": {
     "60": {
-      "checkpoint": "data/cache/_ckp_c178_vwe_10x26208/vwe_L60.npz",
-      "checkpoint_sha256": "9041733fbde01d6c39bd55a47150264724a78df0fe8631257ba5b664ad951c13",
-      "checkpoint_bytes": 15932632,
+      "checkpoint": "data/cache/_ckp_c178_vbe_10x26208/vbe_L60.npz",
+      "checkpoint_sha256": "63b15e01a1662180d2937e5f6b4ff6e233ad6b4a3241bc742bfebee761cd0f8a",
+      "checkpoint_bytes": 15074004,
       "arrays": [
         "e0",
         "e0_placebo",
@@ -41,9 +41,9 @@
       "placebo_differs_from_real": true
     },
     "120": {
-      "checkpoint": "data/cache/_ckp_c178_vwe_10x26208/vwe_L120.npz",
-      "checkpoint_sha256": "c77f1fae7e66e7c2d253d10b67f64bb8706f0b5e86747c4af06a0ea3391b7209",
-      "checkpoint_bytes": 15893833,
+      "checkpoint": "data/cache/_ckp_c178_vbe_10x26208/vbe_L120.npz",
+      "checkpoint_sha256": "1ad4de55927a55092f63183472a5019b879c886cec44c70a741f0ac1e763b461",
+      "checkpoint_bytes": 14990527,
       "arrays": [
         "e0",
         "e0_placebo",
@@ -59,9 +59,9 @@
       "placebo_differs_from_real": true
     },
     "240": {
-      "checkpoint": "data/cache/_ckp_c178_vwe_10x26208/vwe_L240.npz",
-      "checkpoint_sha256": "0f6acb2fee63071e3d59b8a7df69bae4142b9b6c2297fffb8c114b7a55af1c34",
-      "checkpoint_bytes": 15821358,
+      "checkpoint": "data/cache/_ckp_c178_vbe_10x26208/vbe_L240.npz",
+      "checkpoint_sha256": "2aa64b2dfe4d4de3a584c381045b929366cad538a55ceaf6a3f2987ef00e1b42",
+      "checkpoint_bytes": 14810404,
       "arrays": [
         "e0",
         "e0_placebo",
@@ -77,9 +77,9 @@
       "placebo_differs_from_real": true
     },
     "480": {
-      "checkpoint": "data/cache/_ckp_c178_vwe_10x26208/vwe_L480.npz",
-      "checkpoint_sha256": "98a752ca837276cec0683f62e35b8c0990966ce5571eef0233662ea21cba3093",
-      "checkpoint_bytes": 15700590,
+      "checkpoint": "data/cache/_ckp_c178_vbe_10x26208/vbe_L480.npz",
+      "checkpoint_sha256": "645cbcf1147d68a30472f17a92af3944e0f18627ceb10d5f8555a8c505ed2040",
+      "checkpoint_bytes": 14483856,
       "arrays": [
         "e0",
         "e0_placebo",
@@ -95,9 +95,9 @@
       "placebo_differs_from_real": true
     },
     "960": {
-      "checkpoint": "data/cache/_ckp_c178_vwe_10x26208/vwe_L960.npz",
-      "checkpoint_sha256": "a1107458e18bb2c869f7433f7718beb860ed1f7655890628734b366a3dc0388b",
-      "checkpoint_bytes": 15459326,
+      "checkpoint": "data/cache/_ckp_c178_vbe_10x26208/vbe_L960.npz",
+      "checkpoint_sha256": "b1fe91667ec9e259609c0e0b416978e452d6de53d8bdc06b2297d709483fcca8",
+      "checkpoint_bytes": 14022581,
       "arrays": [
         "e0",
         "e0_placebo",
@@ -113,9 +113,9 @@
       "placebo_differs_from_real": true
     },
     "1920": {
-      "checkpoint": "data/cache/_ckp_c178_vwe_10x26208/vwe_L1920.npz",
-      "checkpoint_sha256": "7501e46dc6dce16620a401d87c7149529ac742bf553dbf25e4b91be46e111c73",
-      "checkpoint_bytes": 15046041,
+      "checkpoint": "data/cache/_ckp_c178_vbe_10x26208/vbe_L1920.npz",
+      "checkpoint_sha256": "700a7ca0b6875e93430cf9faa221473501b5cdf94b5210805bf83d3dac0e0a69",
+      "checkpoint_bytes": 13468347,
       "arrays": [
         "e0",
         "e0_placebo",
@@ -131,12 +131,12 @@
       "placebo_differs_from_real": true
     }
   },
-  "total_checkpoint_bytes": 93853780,
-  "max_checkpoint_bytes": 15932632,
+  "total_checkpoint_bytes": 86849719,
+  "max_checkpoint_bytes": 15074004,
   "real_data_only": true,
   "fabricated_data": false,
   "executed_fills": false,
-  "manifest_sha256": "62ac2da195e7c65cbda12f6b0484a91246507147b9d4a0924fc5952f01622ce9",
-  "meta_sha256": "19852fcf064e69da67f78161b19a7283a7f1da98995d4789577f36ec91d2c05c",
-  "provenance_sha256": "66c55f84233142057f295c0494856781f64e63c91a49bdfbf422dd78166bbc87"
+  "manifest_sha256": "4a5054ca7d48ef7732be35244f61afa6c54104b28b0ef1794a80c56d3eba3135",
+  "meta_sha256": "00488bce10cd772beaaa546c9e1d62a724ff52453cb7e0a6a74c14db1d053f45",
+  "provenance_sha256": "8f44ebe94dd304e28865a542357fa47e973145c1db0575830d63971111a0443b"
 }
