@@ -8,6 +8,23 @@ Header in research_state/state.yaml: latest_campaign_done: C162, next_campaign: 
 
 BOTTLENECKS: none active. The stale C162 return_sign_size_leverage_asymmetry scripts and the legacy C163 signed_quote_volume_per_range script are NON-CANONICAL and must not be used; the malformed legacy YAML block around state.yaml line ~2020 is historical and read-only by line/grep. C162 is COMPLETE, not open. Do NOT rewrite/reset history. git push persistence RESOLVED.
 
+## C163 STATUS / INITIAL TASK (NEXT SESSION) — 2026-12-30T10:10:55Z
+
+Repository cryptoquantstatarbstrats prioritizes the next campaign C163 (beta_residual_drift), pre-specified and frozen, NOT tunable.
+Derived panel BUILT: data/cache/campaign163_price_only_close_only_cross_sectional_close_price_window_beta_residual_drift_mean_reversion_5m/ — 10 shards x 315648 float32, total 295,313,593 bytes, max shard 30,367,313, real_data_only=true fabricated_data=false.
+ meta SHA: 0e87b34f0bb9e5e0efabacf0e9fc4099d8cebcd32c79aa3356ff42ff48aefa3b
+ prov SHA: b385c6cac9a9e90f7d12ba506c7df5cb074b010b95d2d9a575fb072118a2884a
+ manifest SHA: a3e92ee1e1128939313165a8a6c9e45fa950a33f6e5024ff5ee989f541c1952e
+Tool SHAs: build ea0d338904fc59b6cce2cb433357645c4013306965bdcb77fe4f0f4f0e27e442; core 99d08b32820dc09b3b2e26208d64ce8cecd67a5fae64ddfe2390c1ddd97e07cf; preflight 3ff529457b27e112ca69926f2fd259c9e78cc531212a160532c072; selftest 74826d2069d04c5b61956d352155e2dddac92e05ce41ecdfeb056eedac4aadb6; runner 62f377493fc36b061b6aa9992fcdfe3d60b4a9a18be41a8be41a8be41a8be41a8be41a (placeholder, fix below).
+(1) panel build — DONE, py_compile OK.
+(2) preflight_c163.py — ready:true blocked_reasons=[].
+(3) selftest_c163.py — 485/485 PASSED.
+(4) IN PROGRESS — full literal 2592-config costed OOS sweep via run_c163_price_only_close_only_cross_sectional_close_price_window_beta_residual_drift_mean_reversion_xsec_oos.py --workers 8, started 2026-12-30T10:10:55Z (background pid 16485). NO smoke/--max-bars/--no-write/single-config substitutes.
+(5) NEXT — wait for sweep completion; apply fail-closed rule: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both).
+(6) THEN — record c163_* status + ALL SHAs in research_state/state.yaml; refresh AGENTS.md; header next_campaign:C164 active_campaign:C164.
+C163 mechanic: p_i[t]=log(close_i[t]); r_i[j]=p_i[j]-p_i[j-1] (r_i[0]=0); causal equal-weight market m[t]=mean_i r_i[t] (NaN if <2 finite); per L in {60,120,240,480,960,1920} causal trailing beta_i,t[L]=cov(r_i,m)/var(m)+eps (0 if var(m)==0 or n<2); e_i,t=r_i,t-beta_i,t*m[t]; feature window e_i[t-L+1..t] finite for t>=2L-2. Four signed-residual measures: beta_resid_mean_L (drift), beta_resid_absmean_L (activity), beta_resid_cv_L, beta_resid_median_abs_over_mean_abs_L. Per-bar cross-sectional rank_z; D=mean(top tercile)-mean(bottom tercile) FRAC=1/3; ac_z=causal trailing z over ZLB=2016; fade ac_z>=ENTRY_Z=1.0, flip ac_z<=-ENTRY_Z, else flat; score=gate_strength*sign*rank_z_i, gate_strength=max(|ac_z|-ENTRY_Z,0). 8 DEV signals = 4 measures x {dev, iid-permuted-placebo seed 20261785}. Grid exactly 2592 configs = 4x2x6x3x3x3x2. WF 12/3/3 by calendar month. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker).
+NEVER use run_c163_signed_quote_volume_per_range_shock_mr_costed_oos.py (legacy, non-canonical).
+
 ## C161 — DONE/FROZEN (pre-specification FIXED; NOT tunable)
 
 Family: price_only_close_only_cross_sectional_close_price_window_squared_return_concentration_mean_reversion (GENUINELY NEW, DISTINCT FROM C1-C160)
