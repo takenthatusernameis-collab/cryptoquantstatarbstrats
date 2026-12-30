@@ -1,0 +1,181 @@
+{
+  "generated_at_utc": "20261230T202048Z",
+  "campaign": 176,
+  "part": "panel_build",
+  "interval": "5m",
+  "source_panel": "data/cache/campaign290_ohlcv.pkl",
+  "source_panel_sha256": "6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e",
+  "source_panel_meta": "data/cache/campaign290_ohlcv.meta.json",
+  "source_panel_meta_sha256": "5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "LTCUSDT"
+  ],
+  "n_assets": 10,
+  "n_bars": 26208,
+  "window_start_utc": "2026-08-01T00:00:00Z",
+  "window_end_utc": "2026-10-30T23:55:00Z",
+  "features_path": "data/cache/campaign176_cross_sectional_volume_weighted_open_location_shock_mean_reversion_features.npz",
+  "features_sha256": "dad0743093accdabcdfecbdce3749220313f7b9d44f2f36cc585613f229980b6",
+  "features_bytes": 93845304,
+  "feature_keys": [
+    "e0_L60",
+    "e0_L60_placebo",
+    "e0_L120",
+    "e0_L120_placebo",
+    "e0_L240",
+    "e0_L240_placebo",
+    "e0_L480",
+    "e0_L480_placebo",
+    "e0_L960",
+    "e0_L960_placebo",
+    "e0_L1920",
+    "e0_L1920_placebo",
+    "e1_L60",
+    "e1_L60_placebo",
+    "e1_L120",
+    "e1_L120_placebo",
+    "e1_L240",
+    "e1_L240_placebo",
+    "e1_L480",
+    "e1_L480_placebo",
+    "e1_L960",
+    "e1_L960_placebo",
+    "e1_L1920",
+    "e1_L1920_placebo",
+    "e2_L60",
+    "e2_L60_placebo",
+    "e2_L120",
+    "e2_L120_placebo",
+    "e2_L240",
+    "e2_L240_placebo",
+    "e2_L480",
+    "e2_L480_placebo",
+    "e2_L960",
+    "e2_L960_placebo",
+    "e2_L1920",
+    "e2_L1920_placebo",
+    "e3_L60",
+    "e3_L60_placebo",
+    "e3_L120",
+    "e3_L120_placebo",
+    "e3_L240",
+    "e3_L240_placebo",
+    "e3_L480",
+    "e3_L480_placebo",
+    "e3_L960",
+    "e3_L960_placebo",
+    "e3_L1920",
+    "e3_L1920_placebo"
+  ],
+  "n_feature_arrays": 48,
+  "checkpoint_dir": "data/cache/_ckp_c176_vwd_10x26208",
+  "checkpoint_sha256": {
+    "60": "2db5c846df42ac8f06cef7abeb282fd35d7bba7e587a732d91abc254c6d8f7e0",
+    "120": "81df3ed3389dbebfd58d6cd1da8cfd07af68496566c1f811389d4dde58c0ddf5",
+    "240": "6c460b827c8d32859bfc6bcb3ca0eb71398e3598d74fd21cfb8788c0913be7e5",
+    "480": "7596cdffee79654ae1ad92cd42dd0b206e3dc64f3d7693945b6367e5a94e0e4e",
+    "960": "f59ea77e3145f4aacb9d87b9bf0719529c0a36bbaad5c1c2bbe94540e07aca23",
+    "1920": "53911361a2291fb9d4068c0ec56cecc26ad02543bbba1be97e8d5384618edbb5"
+  },
+  "checkpoint_bytes": {
+    "60": 15927221,
+    "120": 15889700,
+    "240": 15822405,
+    "480": 15696195,
+    "960": 15464833,
+    "1920": 15044580
+  },
+  "total_checkpoint_bytes": 93844934,
+  "max_checkpoint_bytes": 15927221,
+  "manifest_sha256": "e2aeb85bb5388ea06af8898c2678de02b945830acfd47189ef3f937738e2f1ac",
+  "manifest": {
+    "60": "2db5c846df42ac8f06cef7abeb282fd35d7bba7e587a732d91abc254c6d8f7e0",
+    "120": "81df3ed3389dbebfd58d6cd1da8cfd07af68496566c1f811389d4dde58c0ddf5",
+    "240": "6c460b827c8d32859bfc6bcb3ca0eb71398e3598d74fd21cfb8788c0913be7e5",
+    "480": "7596cdffee79654ae1ad92cd42dd0b206e3dc64f3d7693945b6367e5a94e0e4e",
+    "960": "f59ea77e3145f4aacb9d87b9bf0719529c0a36bbaad5c1c2bbe94540e07aca23",
+    "1920": "53911361a2291fb9d4068c0ec56cecc26ad02543bbba1be97e8d5384618edbb5"
+  },
+  "storage": "single_compressed_float64_npz_features_cache_plus_per_L_checkpoints",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "network_ingest": false,
+  "resample": false,
+  "executed_fills": false,
+  "c176_params": {
+    "family": "cross_sectional_volume_weighted_open_location_shock_mean_reversion",
+    "measures": [
+      "vwd_level",
+      "vwd_dev",
+      "vwd_cv",
+      "vwd_median_abs_over_mean_abs"
+    ],
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances": [
+      1,
+      4,
+      12
+    ],
+    "fees": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slips": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261544,
+    "zlb_bars": 2016,
+    "entry_z": 1.0,
+    "frac": 0.3333333333333333,
+    "n_trials": 2592,
+    "cost_slices_bps": [
+      0,
+      5,
+      10,
+      20,
+      40
+    ],
+    "n_side_tercile": 3,
+    "uses": [
+      "close",
+      "volume"
+    ],
+    "unused": [
+      "open",
+      "high",
+      "low",
+      "quote_volume"
+    ]
+  },
+  "field_definition": "Per asset i and bar t, log-return r[t]=log(close[t]/close[t-1]) (r[0]=0); dollar volume dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; weighted mean m[t]=sum_k w[k]*r[k]; weighted sigma[t]=sqrt(sum_k w[k]*(r[k]-m[t])^2); causal volume-weighted realized asymmetry vwd[t]=sum_k w[k]*max(m[t]-r[k],0)^2 / (sum_k w[k]*max(r[k]-m[t],0)^2 + eps); four causal trailing measures over L: vwd_level=mean(vwd); vwd_dev=latest vwd; vwd_cv=std(vwd)/(|mean(vwd)|+eps); vwd_median_abs_over_mean_abs=median(|vwd|)/(|mean(vwd)|+eps). Real + iid-permuted placebo (seed 20261544, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high vwd -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
+  "tool_sha256": {
+    "build": "7053e50ad4e47febc7e28199892158a5e9c2086f219449ad8ce89e0416e4332f",
+    "core": "2fe86ac2d9a262e370a44dffda587cacf19e312d6778266acf7e661529fa0cb8",
+    "preflight": "72b84489cb689f2dcb7b995805e0bc4387e2eeea2d82cfc3062b3637f94b3eaf",
+    "selftest": "ccd882633e2055abda9080b0df39208502027777c70917f285741aafd99d0a4f",
+    "runner": "1581623336f7d76dae147aefcbc9987b36753cf5a7b1b692081ab38a919fa777"
+  }
+}
