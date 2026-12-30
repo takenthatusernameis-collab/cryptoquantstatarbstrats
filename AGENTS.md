@@ -25,7 +25,7 @@ Derived panel: TBD — TO BUILD (10 shards x 315648, float32; shard/meta/prov/ma
 Grid: 2592 configs (4 measures x {dev,placebo} x 6 lookbacks x 3 rebalances x 3 fees x 3 slips x 2 cost variants), WF 12/3/3, 5 cost slices {0,5,10,20,40}bps.
 Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on WF 12/3/3 test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED with 0/0/0 Holm+BH/both.
 
-## INITIAL TASK (CURRENT — COMPLETE)
+## INITIAL TASK (CURRENT — COMPLETE, C161)
 
 C161 NEXT MANDATORY HEAVY WORK — DONE:
   (1) Build the C161 derived panel — DONE, py_compile OK.
@@ -39,3 +39,15 @@ BOTTLENECKS: none active; git push persistence RESOLVED (local HEAD == remote ma
 HARD DISAMBIGUATION: scripts/run_c161_volatility_term_structure_shock_mr_costed_oos.py is a DIFFERENT frozen legacy C161 (spot OHLCV volatility-term-structure shock MR on campaign290_ohlcv.pkl, 10x26208, WF 720/168/168) — do NOT reuse for C161. C161 uses campaign70_tailrisk_5m perp_close/log_price only (10x315648, close-only, no OHLC, no volume, no beta/residual/session).
 
 Python deps installed (requirements.txt incl. numpy/pandas/scipy/sklearn/statsmodels/pyarrow/ripser/pyyaml/pytest).
+
+## INITIAL TASK (CURRENT — C162, OPEN)
+
+C162 NEXT MANDATORY HEAVY WORK (timestamped 2026-12-30T08:55:31Z):
+  Family: price_only_close_only_cross_sectional_close_price_window_return_dispersion_rolling_zscore_mean_reversion (GENUINELY NEW, DISTINCT FROM C1-C161)
+  Panel: data/cache/campaign70_tailrisk_5m/ perp_close/log_price, 10 assets x 315648 bars, 2023-01-01..2025-12-31, 5m, real_data_only=true fabricated_data=false.
+  (1) Build the C162 derived panel — 10 shards x 315648 float32, shard/meta/prov/manifest SHAs recorded.
+  (2) preflight_c162.py ready:true blocked_reasons=[]; selftest_c162.py 130/130 PASSED.
+  (3) Full literal 2592-config costed OOS sweep via run_c162_..._xsec_oos.py --workers 8.
+  (4) Fail-closed rule applied: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true.
+  (5) c162_* status + ALL SHAs recorded in research_state/state.yaml; AGENTS.md refreshed.
+  BOTTLENECKS: none active; git push persistence RESOLVED. Do NOT rewrite/reset history.
