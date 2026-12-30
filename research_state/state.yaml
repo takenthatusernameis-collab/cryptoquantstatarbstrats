@@ -1,12 +1,12 @@
-updated_at_utc: '2026-12-30T12:08:53Z'
+updated_at_utc: '2026-12-30T12:43:44Z'
 
-handoff_refreshed_at_utc: '2026-12-30T12:08:53Z'
+handoff_refreshed_at_utc: '2026-12-30T12:43:44Z'
 
-latest_campaign_done: C166
+latest_campaign_done: C167
 
-next_campaign: C167
+next_campaign: C168
 
-active_campaign: C167
+active_campaign: C168
 
 oos_edge_proven: false
 
@@ -45067,3 +45067,53 @@ c166_checkpoint_sha256:
 c166_hard_disambiguation: 'C166 is the canonical fresh build/run at 2026-12-30T12:08:53Z ts 20261230T120853Z. The build/core/preflight/selftest scripts for C166 did not exist before this session and were created (build_c166_exponentially_weighted_vwap_deviation_percentile_shock_mr_features.py, c166_exponentially_weighted_vwap_deviation_percentile_shock_mr_core.py, preflight_c166.py, selftest_c166.py) alongside the pre-existing runner run_c166_exponentially_weighted_vwap_deviation_percentile_shock_mr_costed_oos.py; py_compile OK, preflight ready:true blocked_reasons=[], selftest 48/48 PASSED, full literal 2592-config costed OOS sweep executed, fail-closed applied (RETRACTED), SHAs recorded, AGENTS.md refreshed, header next_campaign:C167 active_campaign:C167. Hard disambiguation: the 2026-12-23 legacy blocks are OLD-LINEAGE/non-canonical; the malformed legacy YAML block around state.yaml line ~2020 is historical/read-only by line/grep; never use run_c163_signed_quote_volume_per_range_shock_mr_costed_oos.py or the stale C162 return_sign_size_leverage_asymmetry scripts. C164/C165/C166 are FROZEN — do NOT re-run. EW-CVP is NOT C165 CVP (simple-sum trailing VWAP, not exponentially weighted), NOT C164 CRTP (range only, no VWAP), NOT C106 (z-scored close-VWAP deviation), and all legacy lineages. If a reviewer judges C166 not genuinely distinct, STOP and re-pre-specify.'
 
 c167_pre_specified: 'C167 PRE-SPECIFIED AND FROZEN (2026-12-30T12:08:53Z handoff; NOT built/run yet; pre-spec FIXED; NOT tunable). Family: cross_sectional_trailing_volume_concentration_shock_mean_reversion (VC) — GENUINELY NEW, DISTINCT FROM C1-C166 (pure trailing volume concentration; no price, no VWAP, no range). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false) volume only. Mechanic: per bar t/asset i, causal trailing volume shares s_i[k]=v_i[k]/sum_{u=t-L+1..t}v_i[u] over trailing L; Herfindahl h_i[t]=sum_k s_i[k]^2 in [1/L,1]; four causal trailing measures over L: vol_herfindahl_L (H), vol_max_share_L (max volume share), vol_top_tercile_share_L (share of top-tercile bars by volume), vol_cv_L (std(volume)/mean(volume)). Higher measure => volume more concentrated in few bars (recent volume burst/overextension) => fade extremity (SHORT top tercile / LONG bottom tercile, dollar-neutral). Cross-sectional rank_z; D=top-bottom tercile (FRAC=1/3); causal trailing z of D over ZLB=2016 (168h at 5m); gate ENTRY_Z=1.0 fade/flip; per-asset score (|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high concentration -> SHORT); dollar-neutral, exec t->t+1, rebalance every H bars. Placebo: iid-permute volume within asset (seed 20261537), recompute all four measures/z. Pre-registered grid exactly 2592 configs: 4 measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps (fee=slip, taker). Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost-grid slices OOS net>0 AND OOS net beats B&H on same WF test windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. Distinctness: VC is pure volume-concentration (no price/VWAP/range), NOT C164/C165/C166 (close/VWAP/range), NOT C1-C163 close-only log-return families, NOT entropy C51-C59/C90-C94, NOT legacy lineages. If a reviewer judges C167 not genuinely distinct, STOP and re-pre-specify before running any config. Mandatory heavy work (C167): (1) Create C167 infrastructure: build_c167_..._features.py + c167_..._core.py + preflight_c167.py + selftest_c167.py (+ runner scripts/run_c167_..._costed_oos.py if absent) per the pre-spec; py_compile OK. The C167 runner does not yet exist and must be created. (2) preflight_c167.py ready:true blocked_reasons=[]; selftest_c167.py PASSED (record actual count). (3) Full literal 2592-config costed OOS sweep via the canonical runner (no --max-bars, no --no-write, no smoke, no single-config substitutes; record ts). (4) Apply fail-closed rule: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true. (5) Record c167_* status + ALL SHAs in research_state/state.yaml; refresh AGENTS.md; header next_campaign:C168 active_campaign:C168. Hard disambiguation: the 2026-12-23 legacy blocks are OLD-LINEAGE/non-canonical; the malformed legacy YAML block around state.yaml line ~2020 is historical/read-only; never use run_c163_signed_quote_volume_per_range_shock_mr_costed_oos.py or the stale C162 return_sign_size_leverage_asymmetry scripts. C164/C165/C166 are FROZEN — do NOT re-run.'
+
+c167_next_campaign: C168
+
+c167_status: 'C167 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-30T12:39:17Z ts 20261230T123917Z: FULL literal 2592-config costed OOS sweep DONE 2026-12-30T12:39:17Z via run_c167_cross_sectional_trailing_volume_concentration_shock_mean_reversion_costed_oos.py --workers 8 (NO --max-bars/--no-write/smoke/single-config substitutes). Family: cross_sectional_trailing_volume_concentration_shock_mean_reversion (VC), pre-specified FROZEN, NOT tunable; pure trailing volume concentration (Herfindahl/max-share/top-tercile-share/coefficient-of-variation), volume only, no price, no VWAP, no range. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false; panel SHA 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e, panel meta SHA 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103). Derived features panel BUILT: data/cache/campaign167_cross_sectional_trailing_volume_concentration_shock_mean_reversion_features.npz 48 arrays (4 measures x 6 lookbacks x real/placebo) 10x26208 float64, total 90,551,924 bytes; 6 per-L checkpoints total 90,551,554 bytes max 15,639,168; features SHA eedf1200346d6cfabe953c44b06f8fee3ddbc267de462d665d76a53d68bfbcbb, features meta SHA 8774618413ae2be4ff5a213cbe396ea4d049541c39cd5f6829c4335a6c2c9b1e, features prov SHA 0f7a0b503d3543b20612017cba6ef0f38a8c216d91834eede2b21fb1d8e8d625, manifest SHA 9211478312fb1f019feea9e8f1f0f9ecfb9e428d86ee74bce7291a64266e54f9; checkpoint SHAs L60 7e04bd78b9d0125713cd6e9ddfce716c54badc2f1f1ec865bbdd61229c5a54fc / L120 ed66a04638199ceac5c343bb71021249b36dbdbda496ddf15f1c07fe94ae74d5 / L240 8b2dbeb7df20c8f4a11f0058c708ff98783fb7a35a074d986f4fe20e6c027cab / L480 5e4536e8735f821adc3d9cd45b26c640dae276e95c1a3e4d25d5cbcee01c49b7 / L960 4d88822beb06f79235296f5aee34f10e40f773bcdd3597a0e1615acbb29e51f8 / L1920 74a428a9d9485183da63c39c282718364a795d49c4c410007d5a4d2566f0dceb; metrics SHA 6f5c8200b9a60129ad6af020a0492e38072fae655225e9c6e33b6f22f02a3524; artifact SHA 4f5a9c357eba87c80949ad6913057c00fc9c0bebe340b566c637fc3fe65c121e; 5 report SHAs in c167_report_sha256; tool SHAs (build c24bcd258b1d59c65c8da54adfc1f169b8fae306ec5fd3ae56ac08753fbd9d5f, core 6a006f39179895b953521c0d8941fc38adbc3bf68dc3209af4e11972191e33ea, preflight 2abc1ef9733fa05d4618ae870f4cbae7a212b868bb6d3f2675f263e2c953cf79, selftest 21b8a8860cc37d7b19ca96bc517653b184313672b32d10a307b21d374a4ba628, runner 4fb414dc410e06a9b569504384240d086be327087b0ccd9466aa9a8a2cda1bd0); preflight ready:true blocked_reasons=[]; selftest 44/44 PASSED; py_compile OK.'
+
+c167_completion: 'C167 COMPLETE 2026-12-30T12:39:17Z ts 20261230T123917Z: FULL literal 2592-config costed OOS sweep DONE — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vol_max_share_dev share -1.7159756796058634; any_exposure=true; all_costs_positive=false; beats_bh_rule=false; stability/mde/attribution false; panel 10x26208 real_data_only=true fabricated_data=false; derived features panel 48 arrays + 6 checkpoints total 90,551,554 bytes max 15,639,168; preflight ready:true blocked_reasons=[]; selftest 44/44 PASSED; py_compile OK; metrics SHA 6f5c8200b9a60129ad6af020a0492e38072fae655225e9c6e33b6f22f02a3524; artifact SHA 4f5a9c357eba87c80949ad6913057c00fc9c0bebe340b566c637fc3fe65c121e; 5 report SHAs in c167_report_sha256; tool SHAs (build c24bcd258b1d59c65c8da54adfc1f169b8fae306ec5fd3ae56ac08753fbd9d5f, core 6a006f39179895b953521c0d8941fc38adbc3bf68dc3209af4e11972191e33ea, preflight 2abc1ef9733fa05d4618ae870f4cbae7a212b868bb6d3f2675f263e2c953cf79, selftest 21b8a8860cc37d7b19ca96bc517653b184313672b32d10a307b21d374a4ba628, runner 4fb414dc410e06a9b569504384240d086be327087b0ccd9466aa9a8a2cda1bd0); features SHA eedf1200346d6cfabe953c44b06f8fee3ddbc267de462d665d76a53d68bfbcbb; features meta SHA 8774618413ae2be4ff5a213cbe396ea4d049541c39cd5f6829c4335a6c2c9b1e; features prov SHA 0f7a0b503d3543b20612017cba6ef0f38a8c216d91834eede2b21fb1d8e8d625; manifest SHA 9211478312fb1f019feea9e8f1f0f9ecfb9e428d86ee74bce7291a64266e54f9; panel SHA 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e; panel meta SHA 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103; 6 checkpoint SHAs in c167_checkpoint_sha256. C167 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C167.'
+
+c167_report_sha256:
+
+  oos_sweep: 6b2fcdbb49f1e4a09d8cb0d0ac1bc345ab4a24e585ca134d9efa93946db708a3
+
+  tradable_edge_registry: ce4ce6e0de1cb8eab067cfe02bdd3958882d5e4b003e91f56fdb99edb2101859
+
+  summary: 29b3f1408ad7a366d845e10acfef7f4b2009455cdf620bca234ef6213df17848
+
+  verdict: 3d7d70f5a2c478c4157aa3f5c39be152a0e7e0d41fc1ec138a3f1f07caa7c1a7
+
+  binding_constraint: 7dbc335233fa2b361f8080642a522f39934a271db42f28699c59c11ff85b1a65
+
+  artifact: 4f5a9c357eba87c80949ad6913057c00fc9c0bebe340b566c637fc3fe65c121e
+
+  metrics: 6f5c8200b9a60129ad6af020a0492e38072fae655225e9c6e33b6f22f02a3524
+
+  features: eedf1200346d6cfabe953c44b06f8fee3ddbc267de462d665d76a53d68bfbcbb
+
+  features_meta: 8774618413ae2be4ff5a213cbe396ea4d049541c39cd5f6829c4335a6c2c9b1e
+
+  features_prov: 0f7a0b503d3543b20612017cba6ef0f38a8c216d91834eede2b21fb1d8e8d625
+
+  features_manifest: 9211478312fb1f019feea9e8f1f0f9ecfb9e428d86ee74bce7291a64266e54f9
+
+  panel: 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e
+
+  panel_meta: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
+
+c167_checkpoint_sha256:
+
+  60: 7e04bd78b9d0125713cd6e9ddfce716c54badc2f1f1ec865bbdd61229c5a54fc
+
+  120: ed66a04638199ceac5c343bb71021249b36dbdbda496ddf15f1c07fe94ae74d5
+
+  240: 8b2dbeb7df20c8f4a11f0058c708ff98783fb7a35a074d986f4fe20e6c027cab
+
+  480: 5e4536e8735f821adc3d9cd45b26c640dae276e95c1a3e4d25d5cbcee01c49b7
+
+  960: 4d88822beb06f79235296f5aee34f10e40f773bcdd3597a0e1615acbb29e51f8
+
+  1920: 74a428a9d9485183da63c39c282718364a795d49c4c410007d5a4d2566f0dceb
+
+c167_hard_disambiguation: 'C167 is the canonical fresh build/run at 2026-12-30T12:39:17Z ts 20261230T123917Z. The build/core/preflight/selftest/runner scripts for C167 were created (build_c167_cross_sectional_trailing_volume_concentration_shock_mean_reversion_features.py, c167_cross_sectional_trailing_volume_concentration_shock_mean_reversion_core.py, preflight_c167.py, selftest_c167.py, run_c167_cross_sectional_trailing_volume_concentration_shock_mean_reversion_costed_oos.py); py_compile OK, preflight ready:true blocked_reasons=[], selftest 44/44 PASSED, full literal 2592-config costed OOS sweep executed, fail-closed applied (RETRACTED), SHAs recorded, AGENTS.md refreshed, header next_campaign:C168 active_campaign:C168. Hard disambiguation: the 2026-12-23 legacy blocks are OLD-LINEAGE/non-canonical; the malformed legacy YAML block around state.yaml line ~2020 is historical/read-only by line/grep; never use run_c163_signed_quote_volume_per_range_shock_mr_costed_oos.py or the stale C162 return_sign_size_leverage_asymmetry scripts. C164/C165/C166 are FROZEN — do NOT re-run. VC is pure trailing volume concentration (Herfindahl/max-share/top-tercile-share/vol_cv), no price/VWAP/range, NOT C164/C165/C166 (close/VWAP/range), NOT C1-C163 close-only log-return families, NOT entropy C51-C59/C90-C94, and all legacy lineages. If a reviewer judges C167 not genuinely distinct, STOP and re-pre-specify before running any config.'
