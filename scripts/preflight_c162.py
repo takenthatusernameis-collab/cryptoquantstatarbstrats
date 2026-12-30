@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """C162 preflight: fail-closed verification of the real C162 USDT-M price-only
-CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW SQUARED-RETURN CONCENTRATION
-feature cache before the C162 runner sweeps the pre-registered 2592-config
-costed OOS grid.
+CLOSE-ONLY CROSS-SECTIONAL CLOSE-PRICE WINDOW RETURN DISPERSION feature cache
+before the C162 runner sweeps the pre-registered 2592-config costed OOS grid.
 
 Exit 0 iff ready:true.
 """
@@ -12,17 +11,18 @@ import argparse
 import hashlib
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 
-import c162_price_only_close_only_cross_sectional_close_price_window_return_sign_size_leverage_asymmetry_mean_reversion_core as core
+import c162_price_only_close_only_cross_sectional_close_price_window_return_dispersion_rolling_zscore_mean_reversion_core as core
 
 ROOT = core.ROOT
 SRC_DIR = ROOT / "data" / "cache" / "campaign70_tailrisk_5m"
 SRC_META = ROOT / "data" / "cache" / "campaign70_tailrisk_5m.meta.json"
 DST = ("campaign162_price_only_close_only_cross_sectional_close_price_"
-       "window_return_sign_size_leverage_asymmetry_mean_reversion_5m")
+       "window_return_dispersion_rolling_zscore_mean_reversion_5m")
 CACHE_DIR = ROOT / "data" / "cache" / DST
 DST_DIR = CACHE_DIR
 CACHE_META = ROOT / "data" / "cache" / f"{DST}.meta.json"
@@ -53,7 +53,7 @@ FRAC = core.FRAC
 SHARD_BASE = ["index_ms", "perp_close", "log_price", "log_return"]
 EXPECTED_KEYS = set(SHARD_BASE + list(FEATURE_KEYS))
 # Markers of every other campaign/lineage that must NOT appear in the C162
-# panel/meta/provenance. C162's own names are deliberately present.
+# panel/meta/provenance. C162's own dispersion names are deliberately present.
 FORBIDDEN_MARKERS = (
     "close_trend_residual_", "compute_c160_trend_residual_over_range_measures",
     "window_trend_residual_over_range_extent_mean_reversion", "campaign160_",
@@ -120,14 +120,27 @@ FORBIDDEN_MARKERS = (
     "compute_c159_trend_residual_excursion_band_measures", "window_trend_residual_excursion_band_mean_reversion", "campaign159_",
     "c159_", "build_c159_",
     "near_low_fraction",
+    "close_window_sq_ret_herfindahl_L", "close_window_sq_ret_max_share_L",
+    "close_window_sq_ret_top_half_share_L", "close_window_sq_ret_gini_L",
+    "window_squared_return_concentration", "compute_c161_sq_ret_concentration",
+    "campaign161_", "c161_", "build_c161_",
+    "close_window_sign_size_corr_L", "close_window_up_move_avg_abs_L",
+    "close_window_up_move_abs_share_L", "close_window_up_move_count_share_L",
+    "window_return_sign_size_leverage_asymmetry", "campaign162_sign_size",
+    "build_c162_price_only_close_only_cross_sectional_close_price_"
+    "window_return_sign_size_leverage_asymmetry",
+    "c162_price_only_close_only_cross_sectional_close_price_"
+    "window_return_sign_size_leverage_asymmetry",
+    "run_c162_price_only_close_only_cross_sectional_close_price_"
+    "window_return_sign_size_leverage_asymmetry",
 )
 REQUIRED_SCRIPTS = (
     "build_c162_price_only_close_only_cross_sectional_close_price_"
-    "window_return_sign_size_leverage_asymmetry_mean_reversion_features.py",
+    "window_return_dispersion_rolling_zscore_mean_reversion_features.py",
     "c162_price_only_close_only_cross_sectional_close_price_"
-    "window_return_sign_size_leverage_asymmetry_mean_reversion_core.py",
+    "window_return_dispersion_rolling_zscore_mean_reversion_core.py",
     "run_c162_price_only_close_only_cross_sectional_close_price_"
-    "window_return_sign_size_leverage_asymmetry_mean_reversion_xsec_oos.py",
+    "window_return_dispersion_rolling_zscore_mean_reversion_xsec_oos.py",
     "selftest_c162.py",
     "preflight_c162.py",
 )
@@ -143,7 +156,6 @@ def sha256_bytes(b: bytes) -> str:
 
 
 def datetime_from_ts(ms: int) -> str:
-    from datetime import datetime, timezone
     return datetime.fromtimestamp(int(ms) / 1000, tz=timezone.utc).strftime(
         "%Y-%m-%d %H:%M:%S+00:00")
 
@@ -194,7 +206,7 @@ def _verify_panel(symbols: list[str]) -> bool:
         meta = json.loads(DST_META.read_text())
     except Exception:  # noqa: BLE001
         return False
-    if int(meta.get("campaign") or 0) != 161:
+    if int(meta.get("campaign") or 0) != 162:
         return False
     if meta.get("real_data_only") is not True or meta.get("fabricated_data") is not False:
         return False
@@ -325,9 +337,14 @@ def main(argv: list[str] | None = None) -> int:
         np.asarray(np.load(DST_DIR / f"{s}.npz")["log_return"], dtype=np.float64)
         for s in symbols
     ])
-    q_full = lr_full ** 2
+    ref_lr = np.empty_like(lr_full)
+    ref_lr[:, 0] = 0.0
+    ref_lr[:, 1:] = np.log(pc_full[:, 1:]) - np.log(pc_full[:, :-1])
+    lr_diff = float(np.max(np.abs(lr_full - ref_lr)))
+    if lr_diff > 1e-6:
+        _fail(f"C162 log_return recompute mismatch ({lr_diff:.3e})")
     for L in LOOKBACKS:
-        s_measures = core.compute_c162_sign_size_leverage_asymmetry_measures(q_full, int(L))
+        s_measures = core.compute_c162_ret_dispersion_measures(lr_full, int(L))
         for i, s in enumerate(symbols):
             sp = DST_DIR / f"{s}.npz"
             with np.load(sp) as z:
@@ -350,8 +367,8 @@ def main(argv: list[str] | None = None) -> int:
                     _fail(f"{s}:{k} NaN pattern mismatch vs recompute (L={L})")
 
     prov = json.loads(DST_PROV.read_text())
-    if int(prov.get("campaign") or 0) != 161:
-        _fail("provenance campaign != 161")
+    if int(prov.get("campaign") or 0) != 162:
+        _fail("provenance campaign != 162")
     if core.sha256_file(DST_META) != prov.get("meta_sha256"):
         _fail("provenance meta_sha256 mismatch")
     prov_wo_hash = {k: v for k, v in prov.items() if k != "provenance_sha256"}

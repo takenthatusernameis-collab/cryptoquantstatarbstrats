@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 """
 C162 selftest: pre-registered grid arithmetic, causal price-only close-only
-close-price window return sign-size (leverage) asymmetry measure correctness,
-placebo properties, and runner config/distinctness.
+close-price window return dispersion measure correctness, placebo properties,
+and runner config/distinctness.
 
 C162 family: per asset i, bar t>=L-1, let p_i[t]=log(close_i[t]),
 r_i[j]=p_i[j]-p_i[j-1] (r_i[0]=0); causal trailing window of returns
-r[t-L+1..t]. Four scale-free close-only close-price WINDOW RETURN SIGN-SIZE
-(LEVERAGE) ASYMMETRY measures of upside-move dominance:
+r[t-L+1..t]; four scale-free close-only close-price WINDOW RETURN DISPERSION
+measures of SIGNED returns:
 
-  close_window_sign_size_corr_L        = Pearson corr(sign(r), |r|) over the
-                                         window; degenerate -> 0.0, [-1,1]
-  close_window_up_move_avg_abs_L       = mean of |r| over bars r>0; 0 if none
-  close_window_up_move_abs_share_L     = sum(|r| over r>0) / sum(|r|);
-                                         degenerate -> 0.5, [0,1]
-  close_window_up_move_count_share_L   = fraction of window bars with r>0,
-                                         [0,1]
+  1. close_window_ret_cv_L                      = std(r) / (mean(|r|)+eps),
+                                                  0 if mean|r|==0 or n<2
+  2. close_window_ret_range_over_absmean_L      = (max(r)-min(r)) / (mean(|r|)+eps),
+                                                  0 if mean|r|==0 or n<2
+  3. close_window_ret_range_over_std_L          = (max(r)-min(r)) / (std(r)+eps),
+                                                  0 if std==0 or n<2
+  4. close_window_ret_median_abs_over_mean_abs_L= median(|r|) / (mean(|r|)+eps),
+                                                  0 if mean|r|==0 or n<2;
+                                                  1.0 for a constant nonzero window
 
-Degenerate all-zero window -> measure1 0.0, measure2 0.0, measure3 0.5,
-measure4 0.0; NaN for t<L-1; finite for t>=L-1; no interior/gap NaN.
-Price-only close-only from perp_close; no OHLC, no volume, no beta/residual/
-session. real_data_only=true.
+eps=1e-12; degenerate all-zero window -> 0.0 all four; NaN for t<L-1; finite for
+t>=L-1; no interior/gap NaN. Price-only close-only from perp_close; no OHLC, no
+volume, no beta/residual/session. real_data_only=true. placebo seed 20261785.
 
 Writes no campaign artifacts. Validation only -- never a substitute for the
 full literal 2592-config sweep.
@@ -37,9 +38,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-CORE = ROOT / "scripts" / "c162_price_only_close_only_cross_sectional_close_price_window_return_sign_size_leverage_asymmetry_mean_reversion_core.py"
-RUNNER = ROOT / "scripts" / "run_c162_price_only_close_only_cross_sectional_close_price_window_return_sign_size_leverage_asymmetry_mean_reversion_xsec_oos.py"
-BUILD = ROOT / "scripts" / "build_c162_price_only_close_only_cross_sectional_close_price_window_return_sign_size_leverage_asymmetry_mean_reversion_features.py"
+CORE = ROOT / "scripts" / "c162_price_only_close_only_cross_sectional_close_price_window_return_dispersion_rolling_zscore_mean_reversion_core.py"
+RUNNER = ROOT / "scripts" / "run_c162_price_only_close_only_cross_sectional_close_price_window_return_dispersion_rolling_zscore_mean_reversion_xsec_oos.py"
+BUILD = ROOT / "scripts" / "build_c162_price_only_close_only_cross_sectional_close_price_window_return_dispersion_rolling_zscore_mean_reversion_features.py"
 PREFLIGHT = ROOT / "scripts" / "preflight_c162.py"
 
 
@@ -67,37 +68,30 @@ def check(name: str, cond: bool, detail: str = "") -> None:
         print(f"FAIL {name} {detail}")
 
 
-def brute_sign_size_leverage_asymmetry(r: np.ndarray, L: int,
-                                       eps: float = 1e-12) -> dict:
-    """Brute-force reference: return sign-size (leverage) asymmetry measures
-    per window r[t-L+1..t]."""
+def brute_ret_dispersion(r: np.ndarray, L: int, eps: float = 1e-12) -> dict:
+    """Brute-force reference: return dispersion measures per window."""
     r = np.asarray(r, dtype=np.float64)
     n_assets, n_bars = r.shape
     out = {m: np.full((n_assets, n_bars), np.nan) for m in core.MEASURES}
     for i in range(n_assets):
         for t in range(L - 1, n_bars):
             w = r[i, t - L + 1: t + 1]
-            sign = np.sign(w)
-            abs_r = np.abs(w)
-            up = w > 0.0
-            total_abs = float(abs_r.sum())
-            up_abs_sum = float((abs_r * up).sum())
-            n_up = int(up.sum())
-            # m1: Pearson corr(sign(r), |r|)
-            if sign.std() > 0.0 and abs_r.std() > 0.0:
-                m1 = float(np.corrcoef(sign, abs_r)[0, 1])
+            a = np.abs(w)
+            ma = float(a.mean())
+            if ma <= 0.0:
+                for m in core.MEASURES:
+                    out[m][i, t] = 0.0
+                continue
+            sd = float(np.sqrt(np.mean((w - w.mean()) ** 2)))
+            rng = float(w.max() - w.min())
+            med_a = float(np.median(a))
+            out["close_window_ret_cv_L"][i, t] = sd / (ma + eps)
+            out["close_window_ret_range_over_absmean_L"][i, t] = rng / (ma + eps)
+            if sd > 0.0:
+                out["close_window_ret_range_over_std_L"][i, t] = rng / (sd + eps)
             else:
-                m1 = 0.0
-            # m2: mean up-move |r|
-            m2 = up_abs_sum / n_up if n_up > 0 else 0.0
-            # m3: share of absolute-move mass in up moves
-            m3 = up_abs_sum / total_abs if total_abs > 0.0 else 0.5
-            # m4: fraction of up bars
-            m4 = n_up / float(L)
-            out["close_window_sign_size_corr_L"][i, t] = m1
-            out["close_window_up_move_avg_abs_L"][i, t] = m2
-            out["close_window_up_move_abs_share_L"][i, t] = m3
-            out["close_window_up_move_count_share_L"][i, t] = m4
+                out["close_window_ret_range_over_std_L"][i, t] = 0.0
+            out["close_window_ret_median_abs_over_mean_abs_L"][i, t] = med_a / (ma + eps)
     return out
 
 
@@ -107,37 +101,70 @@ def main() -> int:
           len(core.MEASURES) * 2 * len(core.LOOKBACKS) * len(core.REBALANCES) *
           len(core.FEES) * len(core.SLIPS) * len(core.COST_VARIANTS) == 2592,
           str(core.N_TRIALS))
-    check("runner N_TRIALS == 2592", runner.N_TRIALS == 2592,
-          str(runner.N_TRIALS))
-    check("runner DST is campaign162 window_return_sign_size_leverage_asymmetry",
+    check("runner N_TRIALS == 2592", runner.N_TRIALS == 2592, str(runner.N_TRIALS))
+    check("runner DST is campaign161 ... dispersion",
           runner.DST.startswith("campaign162_")
-          and "window_return_sign_size_leverage_asymmetry" in runner.DST,
-          runner.DST)
-    check("runner measures == core measures",
-          list(runner.MEASURES) == list(core.MEASURES))
+          and "window_return_dispersion_rolling_zscore" in runner.DST, runner.DST)
+    check("runner measures == core measures", list(runner.MEASURES) == list(core.MEASURES))
     check("runner feature keys == 24", len(runner._FEATURE_KEYS) == 24,
           str(len(runner._FEATURE_KEYS)))
     check("build campaign 162 in payload", '"campaign": 162' in BUILD.read_text())
     check("preflight campaign 162", '"campaign": 162' in PREFLIGHT.read_text())
     check("runner metrics campaign 162", '"campaign": 162' in RUNNER.read_text())
-    check("MEASURES are return sign-size (leverage) asymmetry measures",
+    check("MEASURES are return dispersion measures",
           tuple(core.MEASURES) == (
-              "close_window_sign_size_corr_L",
-              "close_window_up_move_avg_abs_L",
-              "close_window_up_move_abs_share_L",
-              "close_window_up_move_count_share_L"),
+              "close_window_ret_cv_L",
+              "close_window_ret_range_over_absmean_L",
+              "close_window_ret_range_over_std_L",
+              "close_window_ret_median_abs_over_mean_abs_L"),
           str(core.MEASURES))
-    check("FAMILY is window_return_sign_size_leverage_asymmetry_mean_reversion",
-          "window_return_sign_size_leverage_asymmetry_mean_reversion" in core.FAMILY)
+    check("FAMILY is window_return_dispersion_rolling_zscore_mean_reversion",
+          "window_return_dispersion_rolling_zscore_mean_reversion" in core.FAMILY)
     check("FAMILY is not C161 squared-return concentration",
-          "squared_return_concentration" not in core.FAMILY
-          and "window_squared_return_concentration" not in core.FAMILY)
+          "window_squared_return_concentration" not in core.FAMILY
+          and "close_window_sq_ret_herfindahl_L" not in core.FAMILY)
     check("FAMILY is not C160 trend-residual excursion-over-band",
           "window_trend_residual_over_range_extent_mean_reversion" not in core.FAMILY)
+    check("FAMILY is not C158 trend residual sign residency",
+          "window_trend_residual_sign_residency_mean_reversion" not in core.FAMILY)
+    check("FAMILY is not C157 window extreme residency",
+          "window_extreme_residency" not in core.FAMILY)
+    check("FAMILY is not C150 window trend strength",
+          "window_trend_strength" not in core.FAMILY)
+    check("FAMILY is not C126 trend-detrended residual autocorrelation",
+          "linear_trend_detrended" not in core.FAMILY)
+    check("FAMILY is not C146 drawdown/drawup extent",
+          "window_drawup_drawdown_extent" not in core.FAMILY)
+    check("FAMILY is not C144 extreme timing",
+          "window_extreme_timing" not in core.FAMILY)
+    check("FAMILY is not C141/C143 epoch drift",
+          "two_epoch_trend_shift" not in core.FAMILY
+          and "multi_epoch_momentum_divergence" not in core.FAMILY)
+    check("FAMILY is not C145 signed third-moment path concentration",
+          "signed_third_moment_path_concentration" not in core.FAMILY)
     check("FAMILY is not C149 signed semimoment",
           "signed_semimoment" not in core.FAMILY)
-    check("FAMILY is not C106 sign-transition dispersion",
-          "sign_transition" not in core.FAMILY)
+    check("FAMILY is not C148 return-distribution tail",
+          "window_return_distribution_tail" not in core.FAMILY)
+    check("FAMILY is not C147 oscillation/crossing",
+          "window_oscillation_crossing" not in core.FAMILY)
+    check("FAMILY is not C142 return sign-magnitude asymmetry",
+          "return_sign_magnitude_asymmetry" not in core.FAMILY)
+    check("FAMILY is not C139 directional choppiness",
+          "directional_choppiness" not in core.FAMILY)
+    check("FAMILY is not C138 path efficiency",
+          "path_efficiency" not in core.FAMILY)
+    check("FAMILY is not C133 window distribution shape",
+          "window_distribution_shape" not in core.FAMILY)
+    check("FAMILY is not C132 range-normalized return",
+          "range_normalized_return" not in core.FAMILY)
+    check("FAMILY is not C131 window structure",
+          "window_structure_mean_reversion" not in core.FAMILY)
+    check("FAMILY is not C130 return sign-streak",
+          "return_sign_streak" not in core.FAMILY)
+    check("FAMILY is not stale C162 sign-size leverage asymmetry",
+          "window_return_sign_size_leverage_asymmetry" not in core.FAMILY
+          and "close_window_sign_size_corr_L" not in core.FAMILY)
     check("lookbacks", tuple(core.LOOKBACKS) == (60, 120, 240, 480, 960, 1920))
     check("rebalances", tuple(core.REBALANCES) == (1, 4, 12))
     check("fees", tuple(core.FEES) == (0.0004, 0.0007, 0.0010))
@@ -146,130 +173,110 @@ def main() -> int:
     check("ZLB/ENTRY_Z/FRAC/seed/eps",
           core.ZLB_BARS == 2016 and core.ENTRY_Z == 1.0
           and abs(core.FRAC - 1 / 3) < 1e-15
-          and core.PLACEBO_SEED == 20261784 and core.XS_EPS == 1e-12)
+          and core.PLACEBO_SEED == 20261785 and core.XS_EPS == 1e-12)
     check("N_TRIALS arithmetic == 2592", core.N_TRIALS == 2592, str(core.N_TRIALS))
+    check("placebo seed differs from C161 (20261784)", core.PLACEBO_SEED == 20261785)
 
-    # ---- measure correctness vs brute force (raw returns, may be signed)
-    rng = np.random.default_rng(11)
-    r = rng.normal(size=(6, 300)) * 0.02
+    # ---- measure correctness vs brute force
+    rng = np.random.default_rng(23)
+    r = rng.normal(size=(6, 300)) * 0.01  # signed returns
     r[:, 0] = 0.0  # r[0]=0
     for L in (12, 24, 60, 240):
-        got = core.compute_c162_sign_size_leverage_asymmetry_measures(r, L)
-        ref = brute_sign_size_leverage_asymmetry(r, L)
+        got = core.compute_c162_ret_dispersion_measures(r, L)
+        ref = brute_ret_dispersion(r, L)
         for m in core.MEASURES:
             check(f"measure {m} L={L} matches brute force",
                   np.allclose(got[m][:, L - 1:], ref[m][:, L - 1:], atol=1e-9,
                               equal_nan=True))
         check(f"warmup NaN L={L}",
-              np.isnan(got["close_window_sign_size_corr_L"][:, :L - 1]).all())
+              np.isnan(got["close_window_ret_cv_L"][:, :L - 1]).all())
         check(f"finite after warmup L={L}",
-              np.isfinite(got["close_window_sign_size_corr_L"][:, L - 1:]).all())
+              np.isfinite(got["close_window_ret_cv_L"][:, L - 1:]).all())
         check(f"no interior NaN L={L}",
-              not np.isnan(got["close_window_sign_size_corr_L"][:, L - 1:]).any())
+              not np.isnan(got["close_window_ret_cv_L"][:, L - 1:]).any())
 
-    # ---- degenerate all-zero r -> m1=0, m2=0, m3=0.5, m4=0
+    # ---- degenerate all-zero r -> 0.0 for all four
     r_deg = np.zeros((4, 40), dtype=np.float64)
-    od = core.compute_c162_sign_size_leverage_asymmetry_measures(r_deg, 20)
-    check("degenerate zero sign_size_corr=0 at t>=L-1",
-          np.allclose(od["close_window_sign_size_corr_L"][:, 19:], 0.0,
-                      atol=1e-12))
-    check("degenerate zero up_move_avg_abs=0 at t>=L-1",
-          np.allclose(od["close_window_up_move_avg_abs_L"][:, 19:], 0.0,
-                      atol=1e-12))
-    check("degenerate zero up_move_abs_share=0.5 at t>=L-1",
-          np.allclose(od["close_window_up_move_abs_share_L"][:, 19:], 0.5,
-                      atol=1e-12))
-    check("degenerate zero up_move_count_share=0 at t>=L-1",
-          np.allclose(od["close_window_up_move_count_share_L"][:, 19:], 0.0,
-                      atol=1e-12))
+    od = core.compute_c162_ret_dispersion_measures(r_deg, 20)
+    check("degenerate zero cv=0 at t>=L-1",
+          np.allclose(od["close_window_ret_cv_L"][:, 19:], 0.0, atol=1e-12))
+    check("degenerate zero range/absmean=0 at t>=L-1",
+          np.allclose(od["close_window_ret_range_over_absmean_L"][:, 19:], 0.0, atol=1e-12))
+    check("degenerate zero range/std=0 at t>=L-1",
+          np.allclose(od["close_window_ret_range_over_std_L"][:, 19:], 0.0, atol=1e-12))
+    check("degenerate zero median_abs/mean_abs=0 at t>=L-1",
+          np.allclose(od["close_window_ret_median_abs_over_mean_abs_L"][:, 19:], 0.0, atol=1e-12))
     check("degenerate all finite",
           all(np.isfinite(od[m][:, 19:]).all() for m in core.MEASURES))
 
-    # ---- constant positive r: sign std=0 -> m1=0; m2=val; m3=1.0; m4=1.0
-    r_const = np.full((4, 40), 0.5, dtype=np.float64)
-    r_const[:, 0] = 0.0
-    oc = core.compute_c162_sign_size_leverage_asymmetry_measures(r_const, 20)
-    check("constant positive sign_size_corr=0 at t>=L-1",
-          np.allclose(oc["close_window_sign_size_corr_L"][:, 19:], 0.0,
-                      atol=1e-12))
-    check("constant positive up_move_avg_abs=0.5 at t>=L-1",
-          np.allclose(oc["close_window_up_move_avg_abs_L"][:, 19:], 0.5,
-                      atol=1e-12))
-    check("constant positive up_move_abs_share=1 at t>=L-1",
-          np.allclose(oc["close_window_up_move_abs_share_L"][:, 19:], 1.0,
-                      atol=1e-12))
-    check("constant positive up_move_count_share=1 at t>=L-1",
-          np.allclose(oc["close_window_up_move_count_share_L"][:, 19:], 1.0,
-                      atol=1e-12))
+    # ---- constant nonzero r: cv=0, range/absmean=0, range/std=0, median/mean=1
+    r_const = np.full((4, 40), 0.002, dtype=np.float64)
+    oc = core.compute_c162_ret_dispersion_measures(r_const, 20)
+    L = 20
+    check("constant nonzero cv=0",
+          np.allclose(oc["close_window_ret_cv_L"][:, 19:], 0.0, atol=1e-12))
+    check("constant nonzero range/absmean=0",
+          np.allclose(oc["close_window_ret_range_over_absmean_L"][:, 19:], 0.0, atol=1e-12))
+    check("constant nonzero range/std=0",
+          np.allclose(oc["close_window_ret_range_over_std_L"][:, 19:], 0.0, atol=1e-12))
+    check("constant nonzero median_abs/mean_abs=1",
+          np.allclose(oc["close_window_ret_median_abs_over_mean_abs_L"][:, 19:], 1.0, atol=1e-12))
 
-    # ---- constant negative r: m1=0; m2=0; m3=0.0; m4=0
-    r_neg = np.full((4, 40), -0.5, dtype=np.float64)
-    r_neg[:, 0] = 0.0
-    on = core.compute_c162_sign_size_leverage_asymmetry_measures(r_neg, 20)
-    check("constant negative sign_size_corr=0 at t>=L-1",
-          np.allclose(on["close_window_sign_size_corr_L"][:, 19:], 0.0,
-                      atol=1e-12))
-    check("constant negative up_move_avg_abs=0 at t>=L-1",
-          np.allclose(on["close_window_up_move_avg_abs_L"][:, 19:], 0.0,
-                      atol=1e-12))
-    check("constant negative up_move_abs_share=0 at t>=L-1",
-          np.allclose(on["close_window_up_move_abs_share_L"][:, 19:], 0.0,
-                      atol=1e-12))
-    check("constant negative up_move_count_share=0 at t>=L-1",
-          np.allclose(on["close_window_up_move_count_share_L"][:, 19:], 0.0,
-                      atol=1e-12))
-
-    # ---- single up spike r=[0,...,0,1] at final bar: m1=1, m2=1, m3=1, m4=1/L
+    # ---- single spike r=[0,...,0,1]: spike enters window only at final bar t=39
     r_spike = np.zeros((4, 40), dtype=np.float64)
     r_spike[:, -1] = 1.0
-    os_ = core.compute_c162_sign_size_leverage_asymmetry_measures(r_spike, 20)
-    check("spike sign_size_corr=1 at final bar",
-          np.allclose(os_["close_window_sign_size_corr_L"][:, 39:], 1.0,
-                      atol=1e-12))
-    check("spike up_move_avg_abs=1 at final bar",
-          np.allclose(os_["close_window_up_move_avg_abs_L"][:, 39:], 1.0,
-                      atol=1e-12))
-    check("spike up_move_abs_share=1 at final bar",
-          np.allclose(os_["close_window_up_move_abs_share_L"][:, 39:], 1.0,
-                      atol=1e-12))
-    check("spike up_move_count_share=1/L at final bar",
-          np.allclose(os_["close_window_up_move_count_share_L"][:, 39:],
-                      1.0 / 20.0, atol=1e-12))
+    os_ = core.compute_c162_ret_dispersion_measures(r_spike, 20)
+    ma = float(np.abs(r_spike[:, -20:]).mean())
+    sd = float(np.std(r_spike[:, -20:]))
+    spike_rng = 1.0
+    med_a = 0.0
+    check("spike cv=sd/ma at final bar",
+          np.allclose(os_["close_window_ret_cv_L"][:, 39:], sd / ma, atol=1e-9))
+    check("spike range/absmean=1/ma at final bar",
+          np.allclose(os_["close_window_ret_range_over_absmean_L"][:, 39:], spike_rng / ma, atol=1e-9))
+    check("spike range/std=1/sd at final bar",
+          np.allclose(os_["close_window_ret_range_over_std_L"][:, 39:], spike_rng / sd, atol=1e-9))
+    check("spike median_abs/mean_abs=0 at final bar",
+          np.allclose(os_["close_window_ret_median_abs_over_mean_abs_L"][:, 39:], 0.0, atol=1e-12))
 
-    # ---- ranges: corr in [-1,1], shares in [0,1], avg_abs >= 0
+    # ---- measures nonnegative for noisy signed r
     r_noi = rng.normal(size=(4, 300)) * 0.02
     r_noi[:, 0] = 0.0
-    onn = core.compute_c162_sign_size_leverage_asymmetry_measures(r_noi, 40)
-    check("noisy corr in [-1,1]",
-          ((onn["close_window_sign_size_corr_L"][:, 39:] >= -1.0)
-           & (onn["close_window_sign_size_corr_L"][:, 39:] <= 1.0)).all())
-    check("noisy shares in [0,1]",
-          ((onn["close_window_up_move_abs_share_L"][:, 39:] >= 0.0)
-           & (onn["close_window_up_move_abs_share_L"][:, 39:] <= 1.0)).all()
-          and ((onn["close_window_up_move_count_share_L"][:, 39:] >= 0.0)
-               & (onn["close_window_up_move_count_share_L"][:, 39:] <= 1.0)).all())
-    check("noisy avg_abs >= 0",
-          (onn["close_window_up_move_avg_abs_L"][:, 39:] >= 0.0).all())
+    on = core.compute_c162_ret_dispersion_measures(r_noi, 40)
+    check("noisy: all measures >= 0",
+          all((on[m][:, 39:] >= 0.0).all() for m in core.MEASURES))
 
-    # ---- placebo: iid permutation of r preserves finite pattern, changes measures
-    r = rng.normal(size=(5, 240)) * 0.02
-    r[:, 0] = 0.0
-    r[0, :5] = np.nan
-    rp = core._iid_permuted_matrix(r, core.PLACEBO_SEED)
-    check("placebo preserves finite pattern",
-          np.array_equal(np.isfinite(r), np.isfinite(rp)))
-    check("placebo preserves per-asset values (multiset)",
-          all(np.array_equal(np.sort(r[i][np.isfinite(r[i])]),
-                             np.sort(rp[i][np.isfinite(rp[i])]))
-              for i in range(r.shape[0])))
-    a = core.compute_c162_sign_size_leverage_asymmetry_measures(r, 40)
-    b = core.compute_c162_sign_size_leverage_asymmetry_measures(rp, 40)
-    check("placebo destroys sign_size_corr values",
-          not np.allclose(a["close_window_sign_size_corr_L"],
-                          b["close_window_sign_size_corr_L"], equal_nan=True))
+    # ---- measures bounded where expected: cv>=0, range ratios >=0
+    check("noisy: range/absmean >= 0",
+          (on["close_window_ret_range_over_absmean_L"][:, 39:] >= 0.0).all())
+    check("noisy: median_abs/mean_abs >= 0 and finite",
+          ((on["close_window_ret_median_abs_over_mean_abs_L"][:, 39:] >= 0.0)
+           & np.isfinite(on["close_window_ret_median_abs_over_mean_abs_L"][:, 39:])).all())
+
+    # ---- placebo: iid permutation of finite log_price p preserves finite pattern,
+    # ---- destroys serial structure; recompute first differences + measures
+    p = np.cumsum(rng.normal(size=(5, 240)) * 0.001, axis=1) + 10.0  # log price
+    p[0, :5] = np.nan
+    pp = core._iid_permuted_matrix(p, core.PLACEBO_SEED)
+    check("placebo preserves finite pattern of p",
+          np.array_equal(np.isfinite(p), np.isfinite(pp)))
+    check("placebo preserves per-asset p values (multiset)",
+          all(np.array_equal(np.sort(p[i][np.isfinite(p[i])]),
+                             np.sort(pp[i][np.isfinite(pp[i])]))
+              for i in range(p.shape[0])))
+    # first differences of permuted p differ from original
+    lr = np.empty_like(p); lr[:, 0] = 0.0; lr[:, 1:] = p[:, 1:] - p[:, :-1]
+    lr_p = np.empty_like(pp); lr_p[:, 0] = 0.0; lr_p[:, 1:] = pp[:, 1:] - pp[:, :-1]
+    check("placebo destroys return serial structure",
+          not np.allclose(lr, lr_p, equal_nan=True))
+    a = core.compute_c162_ret_dispersion_measures(lr, 40)
+    b = core.compute_c162_ret_dispersion_measures(lr_p, 40)
+    check("placebo destroys measure values",
+          not np.allclose(a["close_window_ret_cv_L"],
+                          b["close_window_ret_cv_L"], equal_nan=True))
     check("placebo has same NaN pattern",
-          np.array_equal(np.isnan(a["close_window_sign_size_corr_L"]),
-                         np.isnan(b["close_window_sign_size_corr_L"])))
+          np.array_equal(np.isnan(a["close_window_ret_cv_L"]),
+                         np.isnan(b["close_window_ret_cv_L"])))
 
     # ---- rank_z / positions / D helpers
     z = core._cross_sectional_rank_z(rng.normal(size=(10, 300)))
@@ -284,7 +291,7 @@ def main() -> int:
                       -0.7 * z[:, 0]))
     D = core._D_spread(z)
     check("D_spread finite and sign plausible", np.isfinite(D[10:]).all())
-    Dv = np.arange(300, dtype=float)
+    Dv = np.arange(300, dtype=float)  # strictly varying -> every window has variance
     _, tz = core.trailing_z(Dv, 50)
     check("trailing_z finite after warmup", np.isfinite(tz[100:]).all())
 
@@ -297,7 +304,7 @@ def main() -> int:
         print("C162 selftest FAILED (panel missing)")
         return 1
     meta = json.loads(meta_p.read_text())
-    check("panel campaign 162", int(meta.get("campaign") or 0) == 162)
+    check("panel meta campaign 162", int(meta.get("campaign") or 0) == 162)
     check("panel real_data_only / fabricated_data",
           meta.get("real_data_only") is True and meta.get("fabricated_data") is False)
     check("panel 10 symbols x 315648",
@@ -309,15 +316,16 @@ def main() -> int:
         keys = set(z.files)
     check("shard has base+24 feature keys",
           keys == set(runner._SHARD_BASE) | set(runner._FEATURE_KEYS))
+    # lp is already log(close); first differences of lp are the log returns
     lr = np.empty_like(lp)
     lr[0] = 0.0
     lr[1:] = lp[1:] - lp[:-1]
+    rmat = lr[None, :]  # (1, n)
     n = min(20000, lp.shape[0])
     for L in (60, 240, 1920):
         if n < L:
             continue
-        ref = core.compute_c162_sign_size_leverage_asymmetry_measures(
-            lr[None, :], int(L))
+        ref = core.compute_c162_ret_dispersion_measures(rmat[:, :n], int(L))
         with np.load(panel / f"{sym}.npz") as z:
             for m in core.MEASURES:
                 arr = np.asarray(z[f"{m}_L{L}"], dtype=np.float64)[:n]
