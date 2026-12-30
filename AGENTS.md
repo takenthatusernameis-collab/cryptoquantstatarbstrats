@@ -1,3 +1,13 @@
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T20:56:58Z — supersedes ALL older blocks)
+
+### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T20:56:58Z)
+C176 COMPLETE FROZEN. Family: cross_sectional_volume_weighted_open_location_shock_mean_reversion (VWOL). FULL literal 2592-config costed OOS sweep DONE 2026-12-30T20:56:58Z ts 20261230T205658Z via `python scripts/run_c176_cross_sectional_volume_weighted_open_location_shock_mean_reversion_costed_oos.py --workers 8`. Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vwd_level_dev share -0.8942302525390641; any_exposure=true; all_costs_positive=false; beats_bh_rule=false. C176 FROZEN — do NOT re-run C176.
+
+C177 is NEXT (active_campaign:C177, next_campaign:C177). NOT yet pre-specified. The next agent MUST pre-specify a genuinely-new volume-weighted OHLCV campaign (distinct from VWRS/VWRK/VWRV/VWRA/VWOL/C1-C176), then create infrastructure: build + core + preflight + selftest + runner per the canonical C174/C175/C176 pattern, py_compile OK, preflight ready:true blocked_reasons=[], selftest PASSED, full literal 2592-config costed OOS sweep --workers 8, fail-closed rule, record c177_* status + ALL SHAs in research_state/state.yaml, refresh AGENTS.md header next_campaign:C178 active_campaign:C178.
+
+HARD DISAMBIGUATION: C1-C176 FROZEN — do NOT re-run. Legacy scripts NON-CANONICAL. Do NOT rewrite/reset history. If a reviewer judges C177 not genuinely distinct from prior volume-weighted campaigns, STOP and re-pre-specify before running any config.
+BOTTLENECKS: none active.
+
 ## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T20:05:56Z — supersedes ALL older blocks)
 
 ### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T20:05:56Z)
