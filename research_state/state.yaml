@@ -45285,3 +45285,33 @@ c180_panel_sha256:
   manifest: d937b743bf0eddd77ff6302017f5c724aa23780893571fba2382331fb7ce0dfc
 
 c180_next_campaign: C181'
+
+c181_pre_specified: 'C181 PRE-SPECIFIED AND FROZEN (2026-12-30T23:48:00Z; pre-spec FIXED; NOT tunable). Family: cross_sectional_volume_weighted_true_range_momentum_autocorrelation (VWTRMA) — GENUINELY NEW, DISTINCT FROM C180 RWAC (C180 autocorrelates true-range LEVEL tr; C181 autocorrelates true-range MOMENTUM tr_mom=tr[t]-tr[t-1]), C179 VSBR (volume-weighted signed body range (C-O)/(H-L)), C178 VBE (absolute body/range abs(C-O)/(H-L)), C176 VWOL (signed open location (H+L-2O)/(H-L)), C177 VWCL (signed close location (2C-H-L)/(H-L)), C171 (range per dollar volume), C172/C173/C174/C175 (volume-weighted return moments/asymmetry), C167 (volume concentration), C169 (illiquidity), C144/C145 (unweighted signed close-to-open range / open gap), C1-C163 close-only, NOT entropy/fractal/legacy. Mechanic: per bar t/asset i tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|, |L[t]-C[t-1]|) (Wilder true range, tr[0]=H[0]-L[0], floored at 0); tr_mom[t]=tr[t]-tr[t-1] (tr_mom[0]=0); dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum(dv trailing L); mu[t]=sum_k w[k]*tr_mom[k]; weighted lag-1 autocovariance c1[t]=sum_k w[k]*(tr_mom[k]-mu[t])*(tr_mom[k-1]-mu[t]); variance c0[t]=sum_k w[k]*(tr_mom[k]-mu[t])^2; vwtrma[t]=c1[t]/c0[t] (0 for a constant nonzero window; NaN where the trailing dollar-volume sum is non-positive/non-finite). Four causal trailing measures over L: vwtrma_level=mean(vwtrma), vwtrma_dev=latest vwtrma, vwtrma_cv=std(vwtrma)/(mean(vwtrma)+eps), vwtrma_median_abs_over_mean_abs=median(|vwtrma|)/(mean(vwtrma)+eps) (0 for constant nonzero window; NaN before L-1; all-zero/degenerate -> 0). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z of D over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high vwtrma -> SHORT); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261547 per asset (permute finite volume within asset, recompute vwtrma/measures/z). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 vwtrma measures x {dev, iid-permuted-placebo} x 6 lookback {60,120,240,480,960,1920} x 3 rebalance {1,4,12} x 3 fee {0.0004,0.0007,0.0010} x 3 slip {0.0,0.0001,0.0002} x 2 cost variant {taker,maker_blend}. Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost slices {0,5,10,20,40}bps OOS net>0 AND OOS net beats B&H; else COMPLETE_FORMAL_NEGATIVE/RETRACTED.'
+
+c181_status: 'C181 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-30T23:55:06Z ts 20261230T235506Z: FULL literal 2592-config costed OOS sweep DONE via run_c181_cross_sectional_volume_weighted_true_range_momentum_autocorrelation_costed_oos.py --workers 8 (NO --max-bars/--no-write/smoke/single-config substitutes). Family: cross_sectional_volume_weighted_true_range_momentum_autocorrelation (VWTRMA), pre-specified FROZEN, NOT tunable; per-bar tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|, |L[t]-C[t-1]|) (Wilder true range, tr[0]=H[0]-L[0], floored at 0); tr_mom[t]=tr[t]-tr[t-1] (tr_mom[0]=0); dollar volume dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum(dv trailing L); mu[t]=sum_k w[k]*tr_mom[k]; weighted lag-1 autocovariance c1[t]=sum_k w[k]*(tr_mom[k]-mu[t])*(tr_mom[k-1]-mu[t]); variance c0[t]=sum_k w[k]*(tr_mom[k]-mu[t])^2; vwtrma[t]=c1[t]/c0[t]; four causal trailing measures vwtrma_level/vwtrma_dev/vwtrma_cv/vwtrma_median_abs_over_mean_abs over L; cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high vwtrma -> SHORT); dollar-neutral, exec t->t+1, rebalance every H bars; iid-permuted placebo seed 20261547 per asset. Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vwtrma_level_dev share -0.8195302667005432; any_exposure=true; all_costs_positive=false; beats_bh_rule=false; stability/mde/attribution false. Infra built fresh (py_compile OK); features panel BUILT (48 arrays + 6 per-L checkpoints, 90638463 bytes, checkpoints total 90638093 max 15524433), preflight ready:true blocked_reasons=[], selftest 44/44 PASSED. C181 FROZEN COMPLETE_FORMAL_NEGATIVE/RETRACTED; do NOT re-run C181.'
+
+c181_report_sha256:
+  oos_sweep: 59561470fd22568c774833cd9c9ea194a83a7e61e161d7ae3e66a508d0a16bf3
+  tradable_edge_registry: 6a36981ee2a85a83d906b5801a4ae3ca431f0aa375c079e6e4f16a57c17122d7
+  summary: 11684e122b3a64ae5fc99a8ab984f372db0530f17764011af317aadfbecebb35
+  verdict: 06557e03448d865564107f384f222df73d12bfdfbd664017ae5b6dcb9f418ffe
+  binding_constraint: 8c66d237e85ebe332b56686b62207ec359ec8c9bcab7c05d649d79fb3db46c18
+  artifact: 68ff530c7713daacadfcfa741478e02e5258979d11f1752517b0d3a340b43a33
+  metrics: 2be2636b0ee2ec35499b8437001100e2062427079ca1e6a7b8dd64b3c11b2245
+
+c181_tool_sha256:
+  build: 418d25c8f8c6c0133f116cb6d6415c7c11984838ecb94635158d1103bb5a6939
+  core: cf03725768b2b89cf319a6ad579e4bb15f2019ac687c04446f336fbee285508d
+  preflight: 7ad85a030d626089bbcd412eb3307066b4bc8f91703e20e6056c81a443df8600
+  selftest: becc82aee6993aa792fe0fe6419aed062b0994cb2bda64ba400fc10b99bf4b1b
+  runner: 5885519ae5418cd0a75844a450d1f6284c3f127aca3cf925ead4bead23928d6a
+
+c181_panel_sha256:
+  source_panel: 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e
+  source_panel_meta: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
+  features: d03c3e52903d73cf0a8d1e6738d957ac051a0471b888d946abdee313f92d1577
+  meta: b0ef3448d4eb54ea4439454607c2dbbfd4e28c6b346e6a46bf34c0a05b55b254
+  prov: ad25781f04d99148c1ccfd41dd801fc645d207869464d7f5ac076d80575da65d
+  manifest: 41d07c565b359a3c0cc44c6043380d65b2b2195adbac8a58ad013b146cd774aa
+
+c181_next_campaign: C182'
