@@ -1,4 +1,14 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T18:23:50Z — supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T19:19:26Z — supersedes ALL older blocks)
+
+### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T19:19:26Z)
+C174 COMPLETE FROZEN. Family: cross_sectional_volume_weighted_realized_kurtosis_shock_mean_reversion (VWRK). FULL literal 2592-config costed OOS sweep DONE 2026-12-30T19:19:26Z ts 20261230T191926Z via `python scripts/run_c174_cross_sectional_volume_weighted_realized_kurtosis_shock_mean_reversion_costed_oos.py --workers 8`. Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vwrk_level_dev share -0.5921037544392028; any_exposure=true; all_costs_positive=false; beats_bh_rule=false. C174 FROZEN — do NOT re-run C174.
+
+C175 is NEXT (active_campaign:C175, next_campaign:C175). Pre-specify the next genuinely-new volume-weighted OHLCV campaign (distinct from VWRS/VWRK/VWRV/C1-C173), then create infrastructure: build + core + preflight + selftest + runner per the canonical C174 pattern, py_compile OK, preflight ready:true blocked_reasons=[], selftest PASSED, full literal 2592-config costed OOS sweep --workers 8, fail-closed rule, record c175_* status + ALL SHAs in research_state/state.yaml, refresh AGENTS.md header next_campaign:C176 active_campaign:C176.
+
+HARD DISAMBIGUATION: C1-C174 FROZEN — do NOT re-run. Legacy scripts NON-CANONICAL. Do NOT rewrite/reset history.
+BOTTLENECKS: none active.
+
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T19:05:20Z — supersedes ALL older blocks)
 
 ### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T18:23:50Z)
 C172 COMPLETE FROZEN. Family: cross_sectional_volume_weighted_realized_volatility_shock_mean_reversion (VWRV). FULL literal 2592-config costed OOS sweep DONE 2026-12-30T18:23:50Z ts 20261230T182350Z via `python scripts/run_c172_cross_sectional_volume_weighted_realized_volatility_shock_mean_reversion_costed_oos.py --workers 8`. Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vwrv_level_dev share -0.5879199198075055; any_exposure=true; all_costs_positive=false; beats_bh_rule=false. C172 FROZEN — do NOT re-run C172.
