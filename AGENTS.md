@@ -1,6 +1,6 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T19:58:53Z — supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T20:05:31Z — supersedes ALL older blocks)
 
-### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T19:58:53Z)
+### INITIAL TASK FOR NEXT AGENTIC SESSION (timestamped 2026-12-30T20:05:31Z)
 C174 COMPLETE FROZEN. Family: cross_sectional_volume_weighted_realized_kurtosis_shock_mean_reversion (VWRK). FULL literal 2592-config costed OOS sweep DONE 2026-12-30T19:19:26Z ts 20261230T191926Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false. C174 FROZEN — do NOT re-run C174.
 
 C175 COMPLETE FROZEN. Family: cross_sectional_volume_weighted_realized_asymmetry_shock_mean_reversion (VWRA). FULL literal 2592-config costed OOS sweep DONE 2026-12-30T19:58:53Z ts 20261230T195853Z via `python scripts/run_c175_cross_sectional_volume_weighted_realized_asymmetry_shock_mean_reversion_costed_oos.py --workers 8`. Result: COMPLETE_FORMAL_NEGATIVE/RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_beating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vwra_level_dev share -0.4509083951746229; any_exposure=true; all_costs_positive=false; beats_bh_rule=false. c175_status + ALL SHAs recorded in research_state/state.yaml. C175 FROZEN — do NOT re-run C175.
