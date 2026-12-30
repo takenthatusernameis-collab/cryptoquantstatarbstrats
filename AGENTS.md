@@ -1,4 +1,4 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T09:00:00Z — supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-30T09:55:56Z — supersedes ALL older blocks)
 
 State: C1-C161 COMPLETE FROZEN (all COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both, multiple_testing binding). C161 FULL literal 2592-config costed OOS sweep DONE 2026-12-29T21:28:44Z ts 20261229T212844Z — COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices (fee0 +0.008... but fee5+ negative -> all_cost_slices_positive=false), 0/0/0 Holm+BH/both, multiple_testing binding; dominant close_window_sq_ret_herfindahl_L_dev L480 H12 fee4bps slip0 maker_blend sharpe 0.2316 pnl_total 6.159 3/8 windows; metrics SHA 9e23e62edf613bcbccb7604b64d8796238217a9b078a67dee7885dfb8db4baa7 (verified on disk); artifact SHA d5ef0857e7920f8bd008d8a00fc04da2b106e49ca75984ebe9f140d45228ef59 (verified on disk); c161_* block recorded in research_state/state.yaml. C161 FROZEN — do NOT re-run C161.
 
@@ -68,7 +68,7 @@ C161 NEXT MANDATORY HEAVY WORK — DONE:
   (4) Fail-closed rule applied: COMPLETE_FORMAL_NEGATIVE/RETRACTED, edge_proven=false, binding=cost_slices, 0/0/0 Holm+BH/both.
   (5) c161_* status + ALL SHAs recorded in research_state/state.yaml; header latest_campaign_done:C161 next_campaign:C162 active_campaign:C162; AGENTS.md refreshed.
 
-## INITIAL TASK (CURRENT — C162, OPEN) — INHERIT THIS EXACTLY (timestamped 2026-12-30T09:00:00Z)
+## INITIAL TASK (CURRENT — C162, OPEN) — INHERIT THIS EXACTLY (timestamped 2026-12-30T09:55:56Z)
 
 C162 NEXT MANDATORY HEAVY WORK:
   Family: price_only_close_only_cross_sectional_close_price_window_return_dispersion_rolling_zscore_mean_reversion (GENUINELY NEW, DISTINCT FROM C1-C161; pre-spec FROZEN above, NOT tunable).
