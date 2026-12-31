@@ -45624,3 +45624,31 @@ c189_report_sha256:
 c189_features_sha256: fc3c5552db37db4204020665fd8d8dd906cd910d3e91784be25bba7af0f16cbe
 c189_next_campaign: C190
 c189_completion: 'C189 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T06:06:53Z ts 20261231T060653Z: FULL literal 2592-config costed OOS sweep DONE via run_c189_... --workers 8. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant iiav_level_dev share -0.7488116087814483, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. metrics SHA ae2a9669aedecf9598dbf8985652be1a0ed51d12d84e0c6b5e765e452d5cfe4f; artifact SHA 1048c498754e435005755defaa4782e044121cc81d8329f6a52d19cd926d8108. C189 FROZEN. next_campaign:C190 active_campaign:C190.'
+
+# --- C190 pre-specification (append-only; C1-C190 now FROZEN) ---
+c190_pre_specified: "C190 PRE-SPECIFIED AND FROZEN (2026-12-31T06:37:00Z; built and run this session). Family: cross_sectional_volume_anomaly_fade (VOLANOM) -- causal per-bar volume z-score anomaly of volume, a pure volume-anomaly construct. GENUINELY NEW, DISTINCT FROM C1-C189: C188 signed close-to-close flow impact asymmetry (close[t]-close[t-1], up/down price decomposition, dollar-volume weighted); C189 signed intraday impact asymmetry (close[t]-open[t], up/down price decomposition, dollar-volume weighted); C187 volume-weighted true-range gap share; C169 AMIHUD (unsigned per-bar |return|/volume, no trailing volume z-score); C171 range-per-volume; C172-C175 return moments; C180-C186 TR moments/autocorrelation/dynamics; C144-C145 path concentration; C22 gap reversion; C131/C135 Garman-Klass/jump; C1-C163 close-only log-return families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. VOLANOM is a pure volume-anomaly object (causal per-bar volume z-score vs trailing volume norm, four trailing measures), not a price-impact asymmetry, not dollar-volume weighted, not a moment/autocorrelation/concentration/range-to-volume ratio, and NOT a transform of C183-C189. Mechanic: per bar t/asset i, vol_z[t]=(volume[t]-mean(volume[t-L+1..t]))/(std(volume[t-L+1..t])+eps) using a causal trailing window of L including t (NaN before L-1; trailing stats ignore NaN); four causal trailing measures over L of vol_z: vol_z_level=mean(vol_z), vol_z_dev=latest vol_z, vol_z_cv=std(vol_z)/(|mean(vol_z)|+eps), vol_z_median_abs_over_mean_abs=median(|vol_z|)/(|mean(vol_z)|+eps) (0 for all-zero/degenerate; 1.0 constant nonzero for medratio; NaN before L-1; same degenerate/NaN conventions as C188/C187/C189). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z of D over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (abnormally high volume -> SHORT); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261553 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute vol_z/all measures/z; isolates temporal volume anomaly). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 vol_z measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: oos_edge_proven=true IFF exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows; else COMPLETE_FORMAL_NEGATIVE/RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. If a reviewer judges VOLANOM not genuinely distinct, STOP and re-pre-specify before running any config."
+
+# --- C190 completion (append-only; supersedes any stale entries; C1-C190 now FROZEN) ---
+c190_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED'
+c190_ts: '20261231T063712Z'
+c190_verdict: 'RETRACTED'
+c190_oos_edge_proven: false
+c190_n_trials: 2592
+c190_n_survive_holm_bh_both: '0/0/0'
+c190_binding: 'all_cost_slices_nonpositive_and_not_rwacating_bh'
+c190_dominant: 'vol_z_level_dev'
+c190_dominant_share: -1.5890535704061752
+c190_any_exposure: true
+c190_all_costs_positive: false
+c190_beats_bh_rule: false
+c190_metrics_sha256: 7de9402ac11a701a3e37e362190c1ff2926ee87440eb65e7048412e336bd6c1c
+c190_artifact_sha256: ccf5c413d2a62a970942e2ee620d02beac978f5efe8751eb1f17cb3a7d5bfe3e
+c190_report_sha256:
+  oos_sweep: 66a03d9c04c48f73c0383c0e1447918bfca923bf67f46bcbbb63aab93427ec28
+  tradable_edge_registry: fd9e4689b6db8968c07088ebd14bf574e025552c503ed6223c84de0f1830fab6
+  summary: 529604a47973865dd69268123b6cacf7c710ff7692581b59f31f5fb69e8076dd
+  verdict: 326883450fecb520935bed700d100558d66d8ddd8bdc15827a9d52436ea6c2b0
+  binding_constraint: e9a71f0acf30915b830fcd98c9257cf8152c00cc19edb3e462a6b1049bb092b6
+c190_features_sha256: 994b893f6704736fc51370926a047550c60378ceee67cf04e249c84ced955f22
+c190_next_campaign: C191
+c190_completion: 'C190 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T06:37:12Z ts 20261231T063712Z: FULL literal 2592-config costed OOS sweep DONE via run_c190_... --workers 8. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant vol_z_level_dev share -1.5890535704061752, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. metrics SHA 7de9402ac11a701a3e37e362190c1ff2926ee87440eb65e7048412e336bd6c1c; artifact SHA ccf5c413d2a62a970942e2ee620d02beac978f5efe8751eb1f17cb3a7d5bfe3e. C190 FROZEN. next_campaign:C191 active_campaign:C191.'
