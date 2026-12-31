@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
-"""C193 -- rigorous costed out-of-sample test of Cross-Sectional Trailing
+"""C194 -- rigorous costed out-of-sample test of Cross-Sectional Trailing
 Volume-Weighted Volume Persistence Fade on 10 spot assets at native 5m (2592
 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C193): per-bar
-directional efficiency
-    eff[t]=(close[t]-open[t])/(high[t]-low[t]+eps) clipped to [-1,1]
-    (0 where the bar range is non-positive/non-finite),
-volume-weighted over a trailing L window using dollar-volume weights
+GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C194): per-bar
+signed volume-flow imbalance
+    s[t]=+volume[t] if close[t]>open[t]; -volume[t] if close[t]<open[t]; 0 if doji,
+dollar-volume-weighted over a trailing L window using dollar-volume weights
     dv[t]=close[t]*volume[t], w[k]=dv[k]/sum(dv over trailing L),
-    vaut[t]=sum_k w[k]*eff[k] (0 where trailing dollar-volume sum is
-    non-positive/non-finite; NaN before L-1),
-then four causal trailing measures over L of vaut: vaut_level=mean(vaut),
-vaut_dev=latest vaut, vaut_cv=std(vaut)/(|mean(vaut)|+eps),
-vaut_median_abs_over_mean_abs=median(|vaut|)/(|mean(vaut)|+eps) (same degenerate/
-NaN conventions as C187-C193), cross-sectional rank_z -> D top-bottom
+    svi[t]=sum_k w[k]*s[k] / (sum_k w[k]*volume[k] + eps) in [-1,1]
+    (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
+then four causal trailing measures over L of svi: svi_level=mean(svi),
+svi_dev=latest svi, svi_cv=std(svi)/(|mean(svi)|+eps),
+svi_median_abs_over_mean_abs=median(|svi|)/(|mean(svi)|+eps) (same degenerate/
+NaN conventions as C187-C194), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
-score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive efficiency ->
+score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive imbalance ->
 SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
 iid-permuted placebo seed 20261553 per asset (iid-permute per-bar volume within
 each asset, preserving the volume marginal while destroying the volume-price
 relationship; all four measures and downstream z-scores recomputed on permuted
 volume). WF 720/168/168; cost grid fee=slip 0/5/10/20/40bps; B&H same WF windows.
-FULL literal 2592-config grid: 4 vaut measures x {dev, iid-permuted-placebo} x 6
+FULL literal 2592-config grid: 4 svi measures x {dev, iid-permuted-placebo} x 6
 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees
 {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants
 {taker,maker_blend} = 2592 trials; 5 standard cost slices {0,5,10,20,40}bps; 5
@@ -32,11 +31,11 @@ real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
 SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever;
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
-Runner scripts/run_c193_cross_sectional_volume_weighted_volume_persistence_fade_costed_oos.py.
+Runner scripts/run_c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
-trailing volume-weighted bar directional efficiency is extreme (bars consistently
-closing in one direction relative to their range), the factor is faded
-(SHORT the high-efficiency assets, LONG the low-efficiency assets), yielding
+trailing volume-weighted signed volume imbalance is extreme (net buying pressure
+concentrated), the factor is faded
+(SHORT the high-imbalance assets, LONG the low-imbalance assets), yielding
 positive net OOS after costs.
 """
 from __future__ import annotations
@@ -61,11 +60,11 @@ reports = ROOT / "reports"
 reports.mkdir(exist_ok=True)
 cache_dir = ROOT / "data" / "cache"
 
-CORE_PATH = Path(__file__).resolve().parent / "c193_cross_sectional_volume_weighted_volume_persistence_fade_core.py"
+CORE_PATH = Path(__file__).resolve().parent / "c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
 
 
 def _load_core():
-    spec = importlib.util.spec_from_file_location("c193_core", CORE_PATH)
+    spec = importlib.util.spec_from_file_location("c194_core", CORE_PATH)
     if spec is None or spec.loader is None:
         raise SystemExit(f"FATAL: cannot load {CORE_PATH}")
     mod = importlib.util.module_from_spec(spec)
@@ -168,15 +167,15 @@ def main():
     args = parser.parse_args()
 
     if args.selftest:
-        core._c193_selftest()
+        core._c194_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign193_cross_sectional_volume_weighted_volume_persistence_fade_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
-        out_metrics = Path("/tmp/c193_test_metrics.npz")
-        out_reports = Path("/tmp/c193_test_reports")
+        out_metrics = Path("/tmp/c194_test_metrics.npz")
+        out_reports = Path("/tmp/c194_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
     opens, highs, lows, closes, volumes, n_bars, meta = load_5m_ohlcv()
@@ -189,7 +188,7 @@ def main():
         n_bars = args.max_bars
     n_assets = closes.shape[0]
     meta_interval = meta.get("interval", "5m")
-    print(f"[C193] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
+    print(f"[C194] assets={','.join(ASSETS_5M)} n_assets={n_assets} "
           f"n_bars={n_bars} interval={meta_interval}", flush=True)
 
     underlying = build_underlying(opens, highs, lows, closes, volumes, LOOKBACKS,
@@ -400,12 +399,12 @@ def main():
     )
 
     artifact = {
-        "campaign": 193,
+        "campaign": 194,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Trailing Volume-Weighted Volume Persistence Fade",
-        "family": "cross_sectional_volume_weighted_volume_persistence_fade",
-        "tool": "scripts/run_c193_cross_sectional_volume_weighted_volume_persistence_fade_costed_oos.py",
+        "family": "cross_sectional_volume_weighted_signed_volume_imbalance_fade",
+        "tool": "scripts/run_c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -415,7 +414,7 @@ def main():
             "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z,
             "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "MEASURES": [{"name": n, "desc": "causal trailing vaut (volume-weighted directional volume persistence) measure over trailing L"} for n in MEASURES],
+            "MEASURES": [{"name": n, "desc": "causal trailing svi (volume-weighted directional signed volume imbalance) measure over trailing L"} for n in MEASURES],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],
@@ -424,7 +423,7 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "EFF_DENOMINATOR": "trailing volume-weighted directional volume persistence over trailing L",
+            "EFF_DENOMINATOR": "trailing volume-weighted directional signed volume imbalance over trailing L",
             "EPS": EPS,
         },
         "data": {
@@ -447,7 +446,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_volume_weighted_volume_persistence_fade_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_volume_weighted_signed_volume_imbalance_fade_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -456,7 +455,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 193,
+            "campaign": 194,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -464,13 +463,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 193,
+            "campaign": 194,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 193,
+            "campaign": 194,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -488,13 +487,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 193,
+            "campaign": 194,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 193,
+            "campaign": 194,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -510,16 +509,16 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign193_{name}_{ts}.json"
+        path = out_reports / f"campaign194_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
-    print(f"[C193] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
+    print(f"[C194] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
           f"oos_edge_proven={oos_edge_proven} any_exposure={any_exposure} "
           f"all_costs_positive={all_costs_positive} beats_bh_rule={beats_bh_rule} "
           f"n_survive holm/bh/both={n_survive_holm}/{n_survive_bh}/{n_survive_both} "
           f"dominant={dominant_sig} share={dominant_share}", flush=True)
-    print(f"[C193] artifact: {artifact_rel}", flush=True)
-    print(f"[C193] metrics: {out_metrics}", flush=True)
+    print(f"[C194] artifact: {artifact_rel}", flush=True)
+    print(f"[C194] metrics: {out_metrics}", flush=True)
 
 
 if __name__ == "__main__":

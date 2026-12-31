@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""C193 preflight: fail-closed verification of the real vaut derived feature
-panel (real + placebo) and all checkpoints/meta/prov/manifest before the C193
+"""C194 preflight: fail-closed verification of the real svi derived feature
+panel (real + placebo) and all checkpoints/meta/prov/manifest before the C194
 runner sweeps the pre-registered 2592-config costed OOS grid.
 Exit 0 iff ready:true with blocked_reasons==[].
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c193_cross_sectional_volume_weighted_volume_persistence_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
 
 
 def _load(name: str, path: Path):
@@ -26,13 +26,13 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c193_core", CORE_PATH)
+core = _load("c194_core", CORE_PATH)
 
 
 def main() -> int:
     ready, blockers, info = core.verify_outputs(deep=True)
     out = {
-        "campaign": 193,
+        "campaign": 194,
         "ready": bool(ready),
         "blocked_reasons": blockers,
         "info": info,

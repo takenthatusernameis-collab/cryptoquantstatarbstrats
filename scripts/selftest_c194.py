@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""C193 selftest: pre-registered grid arithmetic, causal vaut mechanics
-(trailing volume-weighted directional volume persistence over L, four measures
-vaut_level/vaut_dev/vaut_cv/vaut_median_abs_over_mean_abs, degenerate volume,
-placebo differs), trailing z, rank_z / position mapping (+gate high efficiency
+"""C194 selftest: pre-registered grid arithmetic, causal svi mechanics
+(trailing dollar-volume-weighted signed volume-flow imbalance over L, four measures
+svi_level/svi_dev/svi_cv/svi_median_abs_over_mean_abs, degenerate imbalance,
+placebo differs), trailing z, rank_z / position mapping (+gate high imbalance
 -> SHORT, exec t->t+1, rebalance every H), build_scores on a synthetic
 underlying, the built 10-asset panel/feature/checkpoint integrity, and the
 canonical runner SHA.
@@ -21,10 +21,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c193_cross_sectional_volume_weighted_volume_persistence_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c193_cross_sectional_volume_weighted_volume_persistence_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c193_cross_sectional_volume_weighted_volume_persistence_fade_features.py"
-PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c193.py"
+CORE_PATH = SCRIPT_DIR / "c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_features.py"
+PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c194.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
 
@@ -38,10 +38,10 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c193_core", CORE_PATH)
-runner = _load("c193_runner", RUNNER_PATH)
-build = _load("c193_build", BUILD_PATH)
-preflight = _load("c193_preflight", PREFLIGHT_PATH)
+core = _load("c194_core", CORE_PATH)
+runner = _load("c194_runner", RUNNER_PATH)
+build = _load("c194_build", BUILD_PATH)
+preflight = _load("c194_preflight", PREFLIGHT_PATH)
 
 CANONICAL_RUNNER_SHA = core.sha256_file(core.RUNNER_PATH)
 
@@ -107,7 +107,7 @@ def main() -> int:
 
     # ---- runner selftest mechanics (its own assertions)
     try:
-        core._c193_selftest()
+        core._c194_selftest()
         check("runner_selftest", True)
     except Exception as exc:  # noqa: BLE001
         check("runner_selftest", False, repr(exc))
@@ -151,10 +151,10 @@ def main() -> int:
                                       feats[f"e{e}_L{L}_placebo"],
                                       rtol=0.0, atol=0.0, equal_nan=True)
                       for e in range(4) for L in core.LOOKBACKS))
-            check("level_vaut_rel_prefix_nan",
+            check("level_svi_rel_prefix_nan",
                   all(core._prefix_finite_ok(feats[f"e{e}_L{L}"])
                       for e in range(4) for L in core.LOOKBACKS))
-            check("vautcv_finite_ok",
+            check("svicv_finite_ok",
                   all(ff[f"e{e}_L{L}"] >= 0.90 for e in (2,) for L in core.LOOKBACKS))
             check("no_forbidden_markers",
                   not any(any(tok in k for tok in ("cvp_", "crtp_", "beta_resid",
@@ -217,13 +217,13 @@ def main() -> int:
     check("tool_shas_recorded", isinstance(info.get("tool_sha256"), dict) and
           set(info["tool_sha256"]) == {"build", "core", "preflight", "selftest", "runner"})
 
-    print(f"\nC193 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+    print(f"\nC194 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
-        print("C193 selftest FAILED")
+        print("C194 selftest FAILED")
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C193 selftest PASSED")
+    print("C194 selftest PASSED")
     return 0
 
 

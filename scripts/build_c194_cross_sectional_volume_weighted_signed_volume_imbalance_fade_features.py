@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-"""Build the C193 derived feature panel (real + iid-permuted placebo) from the
+"""Build the C194 derived feature panel (real + iid-permuted placebo) from the
 real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
-C193 family: cross_sectional_volume_weighted_volume_persistence_fade.
-Causal volume-weighted directional volume persistence per bar t/asset i:
-    eff[t]=(close[t]-open[t])/(high[t]-low[t]+eps) clipped to [-1,1]
-    (0 where the bar range is non-positive/non-finite);
+C194 family: cross_sectional_volume_weighted_signed_volume_imbalance_fade.
+Causal dollar-volume-weighted signed volume-flow imbalance per bar t/asset i:
+    s[t]=+volume[t] if close[t]>open[t]; -volume[t] if close[t]<open[t]; 0 if doji;
     dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
-    vaut[t]=sum_k w[k]*eff[k] (0 where trailing dollar-volume sum is
-    non-positive/non-finite; NaN before L-1);
-four causal trailing measures over L: vaut_level=mean(vaut),
-vaut_dev=latest vaut, vaut_cv=std(vaut)/(|mean(vaut)|+eps),
-vaut_median_abs_over_mean_abs=median(|vaut|)/(|mean(vaut)|+eps)
-(same degenerate/NaN conventions as C187-C193). Uses OHLC and volume.
+    svi[t]=sum_k w[k]*s[k] / (sum_k w[k]*volume[k] + eps) in [-1,1]
+    (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1);
+four causal trailing measures over L: svi_level=mean(svi),
+svi_dev=latest svi, svi_cv=std(svi)/(|mean(svi)|+eps),
+svi_median_abs_over_mean_abs=median(|svi|)/(|mean(svi)|+eps)
+(same degenerate/NaN conventions as C187-C194). Uses open, close and volume.
 DISTINCT from C187 (TR gap share), C188/C189 (signed dollar-volume flow/intraday
 impact asymmetry using price changes), C190 VOLANOM (pure volume anomaly, NO
-price/range), C193 VPAUT (price deviation from VWAP), C169/C171/C172-C175/
-C180-C186/C144-C145/C22/C131/C135 and C1-C163 close-only families; NOT
-entropy/fractal/legacy; NOT a transform of C183-C193.
+price/range), C191 VWAPDEV (price deviation from VWAP), C192 BAREFF (range-normalized
+signed bar efficiency), C169 AMIHUD, C171 range-per-volume, C172-C175 return moments,
+C180-C186 TR moments/autocorr/dynamics, C144-C145 path concentration, C22 gap
+reversion, C131/C135 Garman-Klass/jump, C146 volume acceleration, C112 volume Fisher
+information, C113 volume-return correlation, C117 return-volume divergence, C127 OBV
+divergence, C134 VPIN, C167 volume concentration, C70-C78 level volume moments,
+C1-C163 close-only families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA,
+NOT legacy lineages; NOT a transform of C183-C194.
 The canonical 2592-config sweep remains the separate runner script; this build
 only produces and verifies the derived panel.
 """
@@ -34,7 +38,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c193_cross_sectional_volume_weighted_volume_persistence_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
 
 
 def _load(name: str, path: Path):
@@ -47,7 +51,7 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c193_core", CORE_PATH)
+core = _load("c194_core", CORE_PATH)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,15 +86,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(summary, indent=2, default=core.jdefault))
     else:
-        print(f"[C193] built features panel: {core.FEATURES_PATH}")
-        print(f"[C193] features_sha256={summary['features_sha256']} "
+        print(f"[C194] built features panel: {core.FEATURES_PATH}")
+        print(f"[C194] features_sha256={summary['features_sha256']} "
               f"bytes={summary['features_bytes']} arrays={summary['n_feature_arrays']}")
-        print(f"[C193] meta_sha256={summary['meta_sha256']} "
+        print(f"[C194] meta_sha256={summary['meta_sha256']} "
               f"prov_sha256={summary['provenance_sha256']} "
               f"manifest_sha256={summary['manifest_sha256']}")
-        print(f"[C193] checkpoints total={meta['total_checkpoint_bytes']} bytes "
+        print(f"[C194] checkpoints total={meta['total_checkpoint_bytes']} bytes "
               f"max={meta['max_checkpoint_bytes']} bytes")
-        print("[C193] build verification: ready:true blocked_reasons=[]")
+        print("[C194] build verification: ready:true blocked_reasons=[]")
     return 0
 
 

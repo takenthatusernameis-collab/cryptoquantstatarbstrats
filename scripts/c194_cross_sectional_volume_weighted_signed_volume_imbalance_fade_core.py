@@ -14,7 +14,7 @@ volume-flow imbalance from bar direction
 then four causal trailing measures over L of svi: svi_level=mean(svi),
 svi_dev=latest svi, svi_cv=std(svi)/(|mean(svi)|+eps),
 svi_median_abs_over_mean_abs=median(|svi|)/(|mean(svi)|+eps)
-(0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C193).
+    (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C194).
 Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z
 of D over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z,
 sign=-1 on +gate (high positive imbalance -> SHORT mean reversion);
@@ -146,7 +146,7 @@ def jdefault(o):
 def _load_runner():
     global _RUNNER
     if _RUNNER is None:
-        spec = importlib.util.spec_from_file_location("c193_runner", RUNNER_PATH)
+        spec = importlib.util.spec_from_file_location("c194_runner", RUNNER_PATH)
         if spec is None or spec.loader is None:
             raise SystemExit(f"FATAL: cannot load C194 runner at {RUNNER_PATH}")
         mod = importlib.util.module_from_spec(spec)
@@ -300,8 +300,8 @@ def _bar_svi(opens: np.ndarray, highs: np.ndarray, lows: np.ndarray,
     (opens/highs/lows are accepted for interface parity; SVI uses open/close/
     volume only.)"""
     n_assets, n = volume.shape
-    signed = np.where(close > open, volume,
-             np.where(close < open, -volume, 0.0))
+    signed = np.where(close > opens, volume,
+             np.where(close < opens, -volume, 0.0))
     dv = close * volume
     out = np.full((n_assets, n), np.nan, dtype=float)
     for i in range(n_assets):
@@ -532,7 +532,7 @@ def _trailing_median(x, window, min_periods=3):
     return med, cnt
 
 
-def _c193_measure_L(args: tuple) -> tuple:
+def _c194_measure_L(args: tuple) -> tuple:
     """Compute the four svi measures for one lookback L (real + placebo).
     Real: per-bar dollar-volume-weighted signed volume-flow imbalance -> four
     trailing measures over L. Placebo: iid-permute per-bar volume within each
@@ -601,7 +601,7 @@ def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_c193_measure_L,
+            futs = [ex.submit(_c194_measure_L,
                               (opens, highs, lows, closes, volumes, L, PLACEBO_SEED))
                     for L in pending]
             for fut in as_completed(futs):
@@ -732,7 +732,7 @@ def build_scores(underlying, lookbacks):
     return scores
 
 
-def _c193_selftest() -> None:
+def _c194_selftest() -> None:
     """Verify SVI mechanics: svi formula/causality, four measures
     (level=mean, dev=latest, cv, median-abs-over-mean-abs), placebo==iid-permuted
     volume recomputation, placebo differs, score sign via xsec_positions."""
@@ -744,7 +744,7 @@ def _c193_selftest() -> None:
     close = close * noise
     volume = (1000.0 + 500.0 * rng.random((n_assets, n))) * np.exp(0.01 * np.arange(n)[None, :])
     volume[:, 100:120] *= 20.0
-    opens = close * 0.999
+    opens = close * np.where(rng.random((n_assets, n)) < 0.5, 0.999, 1.001)
     highs = np.maximum(close, opens) + 0.01 * close * rng.random((n_assets, n))
     lows = np.minimum(close, opens) - 0.01 * close * rng.random((n_assets, n))
 
@@ -759,7 +759,7 @@ def _c193_selftest() -> None:
         assert np.isfinite(res["svi_cv"][i, t])
         assert np.isfinite(res["svi_median_abs_over_mean_abs"][i, t])
 
-    Lb, real, plc = _c193_measure_L((opens.copy(), highs.copy(), lows.copy(),
+    Lb, real, plc = _c194_measure_L((opens.copy(), highs.copy(), lows.copy(),
                                      close.copy(), volume.copy(), L, PLACEBO_SEED))
     assert Lb == L
     for name in ("svi_level", "svi_dev", "svi_cv", "svi_median_abs_over_mean_abs"):
@@ -878,7 +878,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         "network_ingest": False,
         "resample": False,
         "executed_fills": False,
-        "c193_params": {
+        "c194_params": {
             "family": FAMILY,
             "measures": list(MEASURES),
             "lookbacks": [int(L) for L in LOOKBACKS],
@@ -903,8 +903,9 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
             "close[k]<open[k], 0 if doji; dv[k]=close[k]*volume[k], "
             "w[k]=dv[k]/sum(dv over trailing L); "
             "svi[t]=sum_k w[k]*s[k] / (sum_k w[k]*volume[k] + eps) "
-            "svi[t]=c1[t]/c0[t] (0 for constant nonzero window or non-positive/"
-            "non-finite trailing dollar-volume sum; NaN before L-1). Four causal "
+            "svi[t] is the dollar-volume-weighted signed volume-flow imbalance over "
+            "the trailing L window ending at t (0 for constant nonzero window or "
+            "non-positive/non-finite trailing dollar-volume sum; NaN before L-1). Four causal "
             "trailing measures over L: svi_level=mean(svi); svi_dev=latest svi; "
             "svi_cv=std(svi)/(|mean(svi)|+eps); "
             "svi_median_abs_over_mean_abs=median(|svi|)/(|mean(svi)|+eps) "
@@ -1140,7 +1141,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 193:
+        if meta.get("campaign") != 194:
             blockers.append("features meta campaign != 193")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
