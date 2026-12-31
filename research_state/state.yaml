@@ -1,12 +1,12 @@
-updated_at_utc: '2026-12-31T21:43:30Z'
+updated_at_utc: '2026-12-31T23:31:48Z'
 
-handoff_refreshed_at_utc: '2026-12-31T21:43:30Z'
+handoff_refreshed_at_utc: '2026-12-31T23:31:48Z'
 
-latest_campaign_done: C212
+latest_campaign_done: C213
 
-next_campaign: C213
+next_campaign: C214
 
-active_campaign: C213
+active_campaign: C214
 
 oos_edge_proven: false
 
@@ -46697,3 +46697,87 @@ c213_selftest: '44/44 PASSED'
 c213_preflight: 'ready:true blocked_reasons=[] exit 0'
 c213_py_compile: 'OK all 5'
 c213_next_campaign: C214
+
+# ===== C213 completion record (appended 2026-12-31T23:31:48Z; append-only; historical block untouched) =====
+c213_completion: 'C213 COMPLETE_FORMAL_NEGATIVE/RETRACTED ts 20261231T233148Z; runner: scripts/run_c213_cross_sectional_dollar_volume_weighted_open_to_typical_price_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). FULL literal 2592-config costed OOS sweep DONE. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant otpv_level_dev share -0.8905870103198843, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C213 scripts; features panel 48 arrays + 6 per-L checkpoints real+placebo BUILT (features SHA fa00fa24fc2f564d463b42a3e6214941e992f99f775509b8f8428fc05b2b6596, 92585514 B; checkpoints total 92585144 max 15980276); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C213 FROZEN — do NOT re-run. next_campaign:C214 active_campaign:C214.'
+c213_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T23:31:48Z ts 20261231T233148Z: FULL literal 2592-config costed OOS sweep DONE via run_c213_cross_sectional_dollar_volume_weighted_open_to_typical_price_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant otpv_level_dev share -0.8905870103198843, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C213 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT; preflight ready:true blocked_reasons=[]; selftest 44/44 PASSED; runner --selftest exit 0. C213 FROZEN — do NOT re-run.'
+c213_ts: 20261231T233148Z
+c213_verdict: RETRACTED
+c213_oos_edge_proven: false
+c213_n_trials: 2592
+c213_survivors: "0/0/0"
+c213_dominant: otpv_level_dev
+c213_dominant_share: -0.8905870103198843
+c213_any_exposure: true
+c213_all_costs_positive: false
+c213_beats_bh_rule: false
+c213_metrics_sha256: 309211b8920fad35f1891ea9ebf1a5c1f6010fbed2d487b8f20632f320a3e4e0
+c213_artifact_sha256: 1eda7657644396478760c8847759d638dd079e640da89775ffe425f359b3275a
+c213_report_sha256:
+  oos_sweep: 617d5dd8cd5454aa84eca589d3bf11ff8f975990898d8c6423a2276aa6b20b03
+  tradable_edge_registry: e61159c6ed595ecb17681b60b1a591a8ce4e32101dd3daa897ff666d85078f1e
+  summary: 5309de9c2cd311e3aea18a54995affd70409a282f080f03fa8eed3ecbdfa28b2
+  verdict: 88bbbf576e505b304198fbac7c526da15626b3f5ab594c95ddaddff7317a2bf7
+  binding_constraint: faa52f9b7035f092cece5343bfdcce43238970dc2cd85d1caf30a6cf832ff3d2
+c213_features_sha256: fa00fa24fc2f564d463b42a3e6214941e992f99f775509b8f8428fc05b2b6596
+c213_features_bytes: 92585514
+c213_n_feature_arrays: 48
+c213_meta_sha256: 1c81d50eac1798c2e29021f30b4a41502fb1b4d5133b933f1590dc84c1ce21aa
+c213_provenance_sha256: b9ba11f5fd4255b4a32bfba5cdf9cd1f03e73bacb4279ff93c162ce9722e4321
+c213_manifest_sha256: 66b241e882562ec9a372fed44972e6511e6a5e0c618e6e8b5fe1f501a2c00c9f
+c213_checkpoint_sha256:
+  60: 38e3cd162d99517d1d3e4dfd15eae19de5bc8d487e1928caf7ac544bdca528e5
+  120: 0adb943805dca1b26710d919d0efb8acc98df3ffd9646a75044ede8f93e4306b
+  240: b8c2672626a85505697a44ed0031e80ecb6ef3d507ec2a86af05bbe380e7b595
+  480: a5609f711a326d1d03cda24914a9270f4d6aebd0e054567c210fb1b07daffd4e
+  960: 95acfacb8d4ee0dc6c80f8b74738e607e9ed584495b6ca2a27b078697c8fa84e
+  1920: 925469f0d12fa3c0281da44fee7d17e31df526c86f751229e851be693e2ef593
+c213_checkpoint_total_bytes: 92585144
+c213_checkpoint_max_bytes: 15980276
+c213_tool_sha256:
+  build: 711448527629995565a2e335ae8e2f03b1bb09c05fa58c740db1eb467993ba4b
+  core: cfbded656cf973282ee33f22ee5a27e08f616889610c984d452f776ade719d13
+  preflight: 2bc31bf9b9ffd499a85b0bf588925b510ad74b7dcb44cf71682397e6ed908b40
+  selftest: d1e18ca15720ef6e29c04bb6c3055f8389d3e7c7281c35625be9f6fe6bf350e7
+  runner: 467e3d8be5c3517d9b2db72b836d9906abd9efd16c74221aa86b37d636563146
+c213_panel_sha256: 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e
+c213_panel_meta_sha256: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
+c213_selftest: '44/44 PASSED'
+c213_preflight: 'ready:true blocked_reasons=[] exit 0'
+c213_py_compile: 'OK all 5'
+c213_next_campaign: C214
+
+# ===== C214 pre-specification (appended 2026-12-31T23:40:00Z; append-only; historical block untouched) =====
+c214_pre_specified: |
+  C214 PRE-SPECIFIED (2026-12-31T23:40:00Z ts 20261231T234000Z; build steps complete; FULL literal 2592-config costed OOS SWEEP PENDING as the mandatory next step). Repo/project priority: cryptoquantstatarbstrats = crypto-quant stat-arb strategies; campaign identity = state.yaml C-numbering (C1-C213 frozen, C214 active). Script filenames use a separate cNNN id space (c345-c450 builders are a different/deprecated lineage, NOT C214). DO NOT re-run any C1-C213 campaign and do NOT substitute cNNN scripts. The 2026-11-08 legacy execution_summary reports are NON-CANONICAL old-lineage artifacts and MUST NOT be used as evidence. The next agent MUST run scripts/run_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_costed_oos.py --workers 8 (NO --max-bars/--no-write/smoke/single-config substitutes), record ts, and apply fail-closed COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows else RETRACTED 0/0/0 Holm+BH/both multiple_testing binding; record c214_* status + ALL SHAs at EOF append only NEVER rewrite/reset historical block; refresh top-level latest_campaign_done/next_campaign/active_campaign. Bottlenecks: none active — C1-C213 all COMPLETE_FORMAL_NEGATIVE/RETRACTED and FROZEN. Family: cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade (CTTPV) — dollar-volume-weighted trailing close-to-trailing-typical-price per dollar fade, a signed price-position-per-dollar construct genuinely distinct from C1-C213 and from the cNNN script-id space. C213 OTPV = typical-open per dollar; C212 RCR = intraday range-to-close ratio per dollar; C211 CTPV = close deviation from trailing typical-price VWAP per dollar; C210 CTVWAP = close deviation from trailing close-based VWAP per dollar; C209 CMPD = signed close-to-bar-midpoint per dollar; C208 BODYDV = unsigned |close-open| per dollar magnitude; C207 CLD = close-low per dollar; C206 CTHD = close-high per dollar; C205 TRDV = full Wilder true range per dollar; C204 TREX = TR over trailing mean TR (no dollar denominator); C203 body-to-TR ratio; C202 gap-to-intraday-range; C200/C201 LSPD = min-based lower shadow per dollar; C199 USPD = high-max(close,open) per dollar (upper wick); C198 OGPD = open gap per dollar; C197 CCID = close-to-close change per dollar; C196 SIDI = signed close-to-open body per dollar; C195 CLV = close location within range; C192 BAREFF = range-normalized signed bar efficiency; C191 VWAPDEV = price deviation from VWAP; C193 VPAUT = volume persistence; C194 SVI = signed volume imbalance; C190 VOLANOM = pure volume anomaly; C189 SIIA / C188 FIA = signed up/down impact asymmetry ratios; C187 GSHARE = TR gap share; C169 AMIHUD; C171 range-per-volume; C172-C175 return moments; C180-C186 TR moments/autocorr/dynamics; C1-C163 close-only; NOT entropy/fractal/legacy. CTTPV is a close-to-trailing-typical-price per dollar object (volume-weighted but centered on close deviation from trailing mean typical price per unit of dollar liquidity), not a VWAP deviation (C191), not a signed body (C196), not a close-to-high/low/midpoint per dollar (C206/C207/C209), not an unsigned body magnitude per dollar (C208), not a wick/shadow (C199/C200/C201/C206/C207), not a TR-based construct, not range-normalized close location (C195), NOT a transform of C183-C213, and distinct from C213 OTPV (typical-open per dollar). Mechanic: typical[t]=(H+L+C)/3; ttyp[t]=mean(typical over trailing L including t); ctcpv[t]=(close[t]-ttyp[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t] if dv[t]>0 and finite else 0; dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv trailing L); ctcpvf[t]=sum_k w[k]*ctcpv[k] (0 where trailing dv sum<=0/non-finite; NaN before L-1). Four causal trailing measures over L: ctcpv_level/dev/cv/median_abs_over_mean_abs. Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high close-to-trailing-typical-price per dollar -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261570 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute dv/ctcpvf/all measures/z; isolates the volume-weighting). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Derived panel per L ctcpv feature cache real+placebo 4 measures x 6 lookbacks x 2 variants=48 arrays 10 x 26208 float64 plus 6 per-L checkpoints 10 x 26208 float64 8 arrays each; uses open high low close volume; no network no fabrication no resampling. Grid exactly 2592: 4 ctcpv measures x {dev iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows); else RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. Pre-stated hypothesis fixed before seeing any OOS results: when cross-sectional trailing dollar-volume-weighted close-to-trailing-typical-price per dollar is extreme (high close deviation from trailing mean typical price per unit of dollar liquidity), the factor is faded SHORT high-ctcpv assets LONG low-ctcpv assets yielding positive net OOS after costs. DISTINCTNESS: not C213 OTPV (typical-open per dollar); not C212 RCR; not C211 CTPV; not C210 CTVWAP; not C209 CMPD; not C208 BODYDV; not C207 CLD; not C206 CTHD; not C205 TRDV; not C204 TREX; not C203 body-to-TR; not C202 gap-to-intraday-range; not C200/C201 LSPD; not C199 USPD; not C198 OGPD; not C197 CCID; not C196 SIDI; not C195 CLV; not C192 BAREFF; not C191 VWAPDEV; not C193 VPAUT; not C194 SVI; not C190 VOLANOM; not C189/C188; not C187 GSHARE; not C169 AMIHUD; not C171 range-per-volume; not C172-C175; not C1-C163 close-only; NOT entropy C51-C59/C90-C94; NOT fractal/Hurst/DFA; NOT legacy lineages; NOT a transform of C183-C213. If a reviewer judges CTTPV not genuinely distinct, STOP and re-pre-specify before running any config.
+
+# ===== C214 build-complete pre-sweep record (appended 2026-12-31T23:40:27Z; append-only; historical block untouched) =====
+c214_status: 'BUILD_COMPLETE_PRE_SWEEP 2026-12-31T23:40:27Z ts 20261231T234027Z: C214 CTTPV infra built (build_features/core/preflight/selftest/runner), py_compile OK on all 5, features panel 48 arrays + 6 per-L checkpoints real+placebo BUILT, preflight ready:true blocked_reasons=[] exit 0, selftest 44/44 PASSED exit 0; FULL literal 2592-config costed OOS sweep via runner --workers 8 PENDING (mandatory next step; no substitutes)'
+c214_ts: 20261231T234027Z
+c214_features_sha256: 3307146625f11539f939d1364ed4f5bc53bfd404c26874e215a55ba5180a1fd4
+c214_features_bytes: 92197118
+c214_n_feature_arrays: 48
+c214_meta_sha256: f865695312199790fbb317a28179d67f79c35b58d5f492f06a38d41f68b6afa2
+c214_provenance_sha256: ad7e24ac6353ed72f5b27bd9e24ff82db063ad5d96bc768568a3347d5028303e
+c214_manifest_sha256: b563f20c6d87aac48a9276c1428fc555583ee3a7751820dabab56b11e5989493
+c214_checkpoint_sha256:
+  60: 4b1bb6ffb2cd551b50215b45f46fb9f50e8249ea35fa9b416c1b34efd67b04a3
+  120: ba6758a05632feff0bcc433f230553f16cdfc2635f6f246d42822fd58e6ca3f4
+  240: a2db6b741255fe7d93e4fc10c7b81674cb6dfdace2bee9675ca665ab60db8376
+  480: 9ab2d6736f03b3d8ab4ba0991b7051d59a07bb62f47bd14f5885456335215ab0
+  960: 64537230a0737ad685d0f28d3c6f59d8761cd9badc92e679ffb83a06a04f3a1f
+  1920: 0483aac4cb98ba13484f8f9429b7fd5728b22d332522bebaa5bdc466fab97330
+c214_checkpoint_total_bytes: 92196748
+c214_checkpoint_max_bytes: 15921180
+c214_tool_sha256:
+  build: f622f8de339de03ce979b8677b7ac56a65617a1a783ab1e2b80e0ec995ca55d1
+  core: 7257b9dc59e4b2df6b67917ff7169f45ec81534caec87db3e0d328aa2fa0e050
+  preflight: 2bc31bf9b9ffd499a85b0bf588925b510ad74b7dcb44cf71682397e6ed908b40
+  selftest: d1e18ca15720ef6e29c04bb6c3055f8389d3e7c7281c35625be9f6fe6bf350e7
+  runner: 68e33fca33dfbf1eacb82229172eee34e15a92bfa0ce7957bff5b94f7422e260
+c214_panel_sha256: 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e
+c214_panel_meta_sha256: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
+c214_selftest: '44/44 PASSED'
+c214_preflight: 'ready:true blocked_reasons=[] exit 0'
+c214_py_compile: 'OK all 5'
+c214_next_campaign: C215
