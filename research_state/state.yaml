@@ -2,11 +2,11 @@ updated_at_utc: '2026-12-31T02:52:51Z'
 
 handoff_refreshed_at_utc: '2026-12-31T02:52:51Z'
 
-latest_campaign_done: C184
+latest_campaign_done: C185
 
-next_campaign: C185
+next_campaign: C186
 
-active_campaign: C185
+active_campaign: C186
 
 oos_edge_proven: false
 
@@ -45432,5 +45432,34 @@ c185_checkpoint_sha256:
   L480: ca101a0b177874d45d6419710811d5891fda8029b0a64e912511b9539dcfe797
   L960: 6c5bf173ec6484a2043395d9c304e738a1c5746c6aebec37d92d548a8b176d74
   L1920: 4b42f9d9ac117004ae0422476ef870fd88eb328847f63972bff0fcde029f9b19
-c185_sweep_run: false
+c185_sweep_run: true
 c185_next_campaign: C186
+
+c185_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T02:58:06Z ts 20261231T025806Z: C185 cross_sectional_volume_weighted_true_range_kurtosis_fade (VTRK — volume-weighted FOURTH standardized central moment/kurtosis of Wilder true range) FULL literal 2592-config costed OOS sweep DONE 2026-12-31T02:58:06Z via python3 scripts/run_c185_cross_sectional_volume_weighted_true_range_kurtosis_fade_costed_oos.py --workers 8 (NO substitutes) — edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both, multiple_testing binding; dominant vtrk_level_dev share -0.6810110787152797, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false; metrics/artifact/5 reports CREATED. C185 is FROZEN and recorded in research_state/state.yaml with ALL SHAs. Do NOT re-run C185.'
+c185_verdict: RETRACTED
+c185_edge_proven: false
+c185_sweep_finished_at_utc: '2026-12-31T02:58:06Z'
+c185_authoritative_sweep_ts: '20261231T025806Z'
+c185_n_trials: 2592
+c185_binding_constraint: all_cost_slices_nonpositive_and_not_rwacating_bh
+c185_n_survive_holm: 0
+c185_n_survive_bh: 0
+c185_n_survive_both: 0
+c185_stability_pass: false
+c185_mde_pass: false
+c185_attribution_ok: false
+c185_any_exposure: true
+c185_all_costs_positive: false
+c185_beats_bh_rule: false
+c185_dominant_signal: vtrk_level_dev
+c185_dominant_share: -0.6810110787152797
+c185_metrics_sha256: a9e6b2488da6267c825f402acca1ba377abe1d2f9d220cb36880a949e58b2914
+c185_artifact_sha256: 13137fbe88455099bbdf5898dcac83b0db660b5b25a5bb77d66e32e54e67306d
+c185_report_sha256:
+  oos_sweep: c5e28935bd92adfa00a2fa128c5c1c1cd9d1127847aded3975567aa2707b2e0a
+  tradable_edge_registry: 4324db6d3874ce66e781bcbc35895997845682a85f67e9900062a04f7c095f41
+  summary: ad680a289e9948ae592bf1aa1377e25a37c6ae622c3746e148144e5dd2017b52
+  verdict: 8e28ce3bd2ea97105a9e96831bc837e691b2b6b94d339c0ac599b79fbe236a16
+  binding_constraint: 34eb964589ef1c16d8c32aefdebefe08e57b8af639e3707b44e395a3cf626ecb
+c185_build_status_final: 'C185 BUILD+SWEEP COMPLETE: py_compile OK on all 5 C185 scripts; features panel BUILT (48 arrays + 6 per-L checkpoints, features SHA 0c3eaf3bd092f3e2ef70bca384aa97984768d6ae426b4302a3ef152a14b11c7e, 91270885 bytes, checkpoints total 91270515 max 15507446, real_data_only=true fabricated_data=false); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0; FULL literal 2592-config costed OOS sweep DONE ts 20261231T025806Z; metrics SHA a9e6b2488da6267c825f402acca1ba377abe1d2f9d220cb36880a949e58b2914; artifact SHA 13137fbe88455099bbdf5898dcac83b0db660b5b25a5bb77d66e32e54e67306d; 5 report SHAs recorded; verdict RETRACTED edge_proven=false. C185 FROZEN do NOT re-run.'
+c185_active_campaign: C186
