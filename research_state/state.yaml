@@ -1,12 +1,12 @@
-updated_at_utc: '2026-12-31T19:26:54Z'
+updated_at_utc: '2026-12-31T19:47:43Z'
 
-handoff_refreshed_at_utc: '2026-12-31T19:26:54Z'
+handoff_refreshed_at_utc: '2026-12-31T19:47:43Z'
 
-latest_campaign_done: C207
+latest_campaign_done: C208
 
-next_campaign: C208
+next_campaign: C209
 
-active_campaign: C208
+active_campaign: C209
 
 oos_edge_proven: false
 
@@ -46431,3 +46431,44 @@ c208_next_campaign: C209
 c208_pre_specified: 'C208 PRE-SPECIFIED AND FROZEN (2026-12-31T19:37:11Z ts 20261231T193711Z; PRE-SPEC ONLY NOT BUILT NOT RUN; do NOT run any C208 config until c208_pre_specified exists AND a reviewer confirms genuine distinctness; if a reviewer judges the candidate not genuinely distinct STOP and re-pre-specify before running any config; steps 2-6 PENDING: build fresh infra build_c208_..._features.py + c208_..._core.py + preflight_c208.py + selftest_c208.py + scripts/run_c208_..._costed_oos.py correct FAMILY/paths campaign208_* campaign=208 prints [C208]; py_compile OK on all 5; mirror C187-C207 5-script pattern and fail-closed rule; build features panel 48 arrays + 6 per-L checkpoints real+placebo; record SHA/meta/prov/manifest/checkpoint SHAs; preflight ready:true blocked_reasons=[]; selftest PASSED record actual count; run FULL literal 2592-config costed OOS sweep via canonical runner --workers 8 NO --max-bars/--no-write/smoke/single-config substitutes; record ts; DO NOT run any C1-C207 campaign; apply fail-closed COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows else RETRACTED 0/0/0 Holm+BH/both multiple_testing binding; record c208_* status + ALL SHAs at EOF append only NEVER rewrite/reset historical block). Family: cross_sectional_volume_weighted_body_magnitude_per_dollar_fade (BODYDV) — unsigned dollar-volume-weighted trailing |close-open| per dollar magnitude, an unsigned intraday-body-per-dollar construct distinct from C1-C207 and from the cNNN script-id space (c345-c450 builders are a different deprecated lineage, NOT C208). Mechanic: per bar t/asset i, body[t]=|close[t]-open[t]|/(dv[t]+eps) where dv[t]=close[t]*volume[t], defined as 0 where the per-bar dollar volume is non-positive/non-finite; dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t); bodyf[t]=sum_k w[k]*body[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: body_level=mean(body), body_dev=latest body, body_cv=std(body)/(|mean(body)|+eps), body_median_abs_over_mean_abs=median(|body|)/(|mean(body)|+eps) (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C207). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high unsigned body magnitude -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261565 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute dv/body/all measures/z; isolates the volume-weighting; body itself is volume-independent in numerator but dv-weighted). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 body measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows); else RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. DISTINCTNESS: not close-to-high per dollar (C206 CTHD — the blocked duplicate CHPD formula (high-close)/dv, now superseded); not close-to-low per dollar (C207 CLD — close-low per dollar); not lower shadow per dollar (C201/C200 LSPD — max(close,open)-low per dollar, a wick); not upper shadow per dollar (C199 USPD — high-max(close,open) per dollar, a wick); not signed close-to-open body per dollar (C196 SIDI — (close-open)/dv signed directional; BODYDV is unsigned magnitude |close-open|/dv); not body-to-TR ratio (C203 — signed body/TR, different denominator); not bar efficiency (C192 — (close-open)/(H-L) range-normalized signed); not close-to-close per dollar (C197 CCID — close[t]-close[t-1]/dv, not intraday body); not open gap per dollar (C198 OGPD — open[t]-close[t-1]/dv, not intraday body); not VWAP deviation (C191); not bar efficiency (C192); not volume persistence (C193); not signed volume imbalance (C194); not close location (C195); not pure volume anomaly (C190); not AMIHUD (C169); not range-per-volume (C171); not return moments (C172-175); not TR moments/autocorr/dynamics/gap-share (C180-187); not Garman-Klass/jump (C131/135); not C1-C163 close-only families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages; NOT a transform of C183-C207. BODYDV is an unsigned intraday-body-magnitude-per-dollar object (volume-weighted but centered on unsigned |close-open| per dollar), not a signed body (C196), not a wick/shadow (C199/C201/C206/C207), not a TR-based construct, and NOT a transform of C183-C207. If a reviewer judges BODYDV not genuinely distinct, STOP and re-pre-specify before running any config.'
 
 c208_next_campaign: C209
+c208_completion: 'C208 COMPLETE_FORMAL_NEGATIVE/RETRACTED ts 20261231T194743Z; runner: scripts/run_c208_cross_sectional_volume_weighted_body_magnitude_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). FULL literal 2592-config costed OOS sweep DONE. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant body_level_dev share -0.478953604260521, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C208 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 3d507b30a9f5f696cddc59068d383ad02b2ce2c1685767d2491e26acea116d75, 88263230 B; checkpoints total 88262860 max 15420655); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C208 FROZEN — do NOT re-run. next_campaign:C209 active_campaign:C209.'
+c208_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T19:47:43Z ts 20261231T194743Z: FULL literal 2592-config costed OOS sweep DONE via run_c208_cross_sectional_volume_weighted_body_magnitude_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant body_level_dev share -0.478953604260521, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C208 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 3d507b30a9f5f696cddc59068d383ad02b2ce2c1685767d2491e26acea116d75, 88263230 B; checkpoints total 88262860 max 15420655); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C208 FROZEN — do NOT re-run.'
+c208_ts: 20261231T194743Z
+c208_verdict: RETRACTED
+c208_oos_edge_proven: false
+c208_n_trials: 2592
+c208_survivors: "0/0/0"
+c208_dominant: body_level_dev
+c208_dominant_share: -0.478953604260521
+c208_any_exposure: true
+c208_all_costs_positive: false
+c208_beats_bh_rule: false
+c208_metrics_sha256: 7c62a5ba1c711781451d62ee0ab9c0fd804ed06b3804b33441c3e2f1bc564953
+c208_artifact_sha256: f2b72f9d5ddf39cd78697f963a3114158cc0e7791362ba2067a367e5f1eea631
+c208_report_sha256:
+  oos_sweep: d6bd4b88b91604073c232bd7119f298d8ea34a9ae21e644cf2332182ee3c6241
+  tradable_edge_registry: e4545455b5022495b56a77155853ad62f6e9ef4a0572170df7c38c2c813a24ea
+  summary: ef2596b9ac1bc4ee150163394f80f9c7ac8a0567d68515771d053b6bee17541a
+  verdict: 52dca198ee2d9544fe3762c58dafc3c884acdcde4fa7dcdb3cc90b40b69c5629
+  binding_constraint: ec9b6b1b3616fbc42da22041fd3fa039b706729bcd80abc37e8e789852cc66bb
+c208_features_sha256: 3d507b30a9f5f696cddc59068d383ad02b2ce2c1685767d2491e26acea116d75
+c208_features_bytes: 88263230
+c208_n_feature_arrays: 48
+c208_meta_sha256: 89b88d68d27fd9533ba0986ec344a80cfaedbb1cf247a59eae85ebd0a48ca301
+c208_provenance_sha256: 5a98cf038664e1791d8f785cda01bb95a296011d4c5d905e8b1bfd55b1ae2bda
+c208_manifest_sha256: 231e206e0a513f7c91b4b48ff4ca4f32447357e732f17821cf38e4ec383a006e
+c208_checkpoint_sha256:
+  60: dc75cbd62eeca4e6fc2da27632c434f4840a9bed53fadfa6a34c3f78b989967b
+  120: 76fd798c9b00201f24328087c8e1a99e117d0977558834fb038a56c751ae1a87
+  240: 3ff51d72bed239547bf8c719b3ece79eef49dd4b0d824e4bb0049e2a5d277258
+  480: 9fe4815a44c86c88f86740d92e8edfaa3221815a91dd5aad429d29953d9ccefb
+  960: dde822a1ad4da7ea276c51740eaaf1f9cd561f22eba149a655fc3b34e052070f
+  1920: 610fc3a067d05714fb54883a88a407d030774fbce5a77568984aca7650f2a169
+c208_checkpoint_total_bytes: 88262860
+c208_checkpoint_max_bytes: 15420655
+c208_tool_sha256:
+  build: 36cb662253f1f48604d74f4792a752c43822125359f3d61e60dec723966c0c73
+  core: cc90dd944fe048847e23dbdf4044fa0269a0b2b08b0b47b14c9ee741856c2f49
+  preflight: 2da15221c1d2c1cc8d80bd702c608892221c81effa273aaf9c9caebe11ebc2be
+  selftest: 204c02ec82a1fa3c92b1f5061235529aab328fb94e0d82d09356917024ac1041
+  runner: c251dc76bb27da8572e0bab04cf8d307625163baf7a80c7ff1ec14e910bdd197

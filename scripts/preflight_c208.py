@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C208 preflight: fail-closed verification of the real chpd derived feature
+"""C208 preflight: fail-closed verification of the real body derived feature
 panel (real + placebo) and all checkpoints/meta/prov/manifest before the C208
 runner sweeps the pre-registered 2592-config costed OOS grid.
 Exit 0 iff ready:true with blocked_reasons==[].
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c208_cross_sectional_volume_weighted_close_to_high_per_dollar_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c208_cross_sectional_volume_weighted_body_magnitude_per_dollar_fade_core.py"
 
 
 def _load(name: str, path: Path):

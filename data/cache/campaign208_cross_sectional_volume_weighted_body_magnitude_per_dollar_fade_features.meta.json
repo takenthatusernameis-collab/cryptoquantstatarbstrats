@@ -1,0 +1,181 @@
+{
+  "generated_at_utc": "20261231T194704Z",
+  "campaign": 208,
+  "part": "panel_build",
+  "interval": "5m",
+  "source_panel": "data/cache/campaign290_ohlcv.pkl",
+  "source_panel_sha256": "6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e",
+  "source_panel_meta": "data/cache/campaign290_ohlcv.meta.json",
+  "source_panel_meta_sha256": "5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "LTCUSDT"
+  ],
+  "n_assets": 10,
+  "n_bars": 26208,
+  "window_start_utc": "2026-08-01T00:00:00Z",
+  "window_end_utc": "2026-10-30T23:55:00Z",
+  "features_path": "data/cache/campaign208_cross_sectional_volume_weighted_body_magnitude_per_dollar_fade_features.npz",
+  "features_sha256": "3d507b30a9f5f696cddc59068d383ad02b2ce2c1685767d2491e26acea116d75",
+  "features_bytes": 88263230,
+  "feature_keys": [
+    "e0_L60",
+    "e0_L60_placebo",
+    "e0_L120",
+    "e0_L120_placebo",
+    "e0_L240",
+    "e0_L240_placebo",
+    "e0_L480",
+    "e0_L480_placebo",
+    "e0_L960",
+    "e0_L960_placebo",
+    "e0_L1920",
+    "e0_L1920_placebo",
+    "e1_L60",
+    "e1_L60_placebo",
+    "e1_L120",
+    "e1_L120_placebo",
+    "e1_L240",
+    "e1_L240_placebo",
+    "e1_L480",
+    "e1_L480_placebo",
+    "e1_L960",
+    "e1_L960_placebo",
+    "e1_L1920",
+    "e1_L1920_placebo",
+    "e2_L60",
+    "e2_L60_placebo",
+    "e2_L120",
+    "e2_L120_placebo",
+    "e2_L240",
+    "e2_L240_placebo",
+    "e2_L480",
+    "e2_L480_placebo",
+    "e2_L960",
+    "e2_L960_placebo",
+    "e2_L1920",
+    "e2_L1920_placebo",
+    "e3_L60",
+    "e3_L60_placebo",
+    "e3_L120",
+    "e3_L120_placebo",
+    "e3_L240",
+    "e3_L240_placebo",
+    "e3_L480",
+    "e3_L480_placebo",
+    "e3_L960",
+    "e3_L960_placebo",
+    "e3_L1920",
+    "e3_L1920_placebo"
+  ],
+  "n_feature_arrays": 48,
+  "checkpoint_dir": "data/cache/_ckp_c208_body_10x26208",
+  "checkpoint_sha256": {
+    "60": "dc75cbd62eeca4e6fc2da27632c434f4840a9bed53fadfa6a34c3f78b989967b",
+    "120": "76fd798c9b00201f24328087c8e1a99e117d0977558834fb038a56c751ae1a87",
+    "240": "3ff51d72bed239547bf8c719b3ece79eef49dd4b0d824e4bb0049e2a5d277258",
+    "480": "9fe4815a44c86c88f86740d92e8edfaa3221815a91dd5aad429d29953d9ccefb",
+    "960": "dde822a1ad4da7ea276c51740eaaf1f9cd561f22eba149a655fc3b34e052070f",
+    "1920": "610fc3a067d05714fb54883a88a407d030774fbce5a77568984aca7650f2a169"
+  },
+  "checkpoint_bytes": {
+    "60": 15420655,
+    "120": 15347686,
+    "240": 15152586,
+    "480": 14827596,
+    "960": 14247762,
+    "1920": 13266575
+  },
+  "total_checkpoint_bytes": 88262860,
+  "max_checkpoint_bytes": 15420655,
+  "manifest_sha256": "231e206e0a513f7c91b4b48ff4ca4f32447357e732f17821cf38e4ec383a006e",
+  "manifest": {
+    "60": "dc75cbd62eeca4e6fc2da27632c434f4840a9bed53fadfa6a34c3f78b989967b",
+    "120": "76fd798c9b00201f24328087c8e1a99e117d0977558834fb038a56c751ae1a87",
+    "240": "3ff51d72bed239547bf8c719b3ece79eef49dd4b0d824e4bb0049e2a5d277258",
+    "480": "9fe4815a44c86c88f86740d92e8edfaa3221815a91dd5aad429d29953d9ccefb",
+    "960": "dde822a1ad4da7ea276c51740eaaf1f9cd561f22eba149a655fc3b34e052070f",
+    "1920": "610fc3a067d05714fb54883a88a407d030774fbce5a77568984aca7650f2a169"
+  },
+  "storage": "single_compressed_float64_npz_features_cache_plus_per_L_checkpoints",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "network_ingest": false,
+  "resample": false,
+  "executed_fills": false,
+  "c208_params": {
+    "family": "cross_sectional_volume_weighted_body_magnitude_per_dollar_fade",
+    "measures": [
+      "body_level",
+      "body_dev",
+      "body_cv",
+      "body_median_abs_over_mean_abs"
+    ],
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances": [
+      1,
+      4,
+      12
+    ],
+    "fees": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slips": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261565,
+    "zlb_bars": 2016,
+    "entry_z": 1.0,
+    "frac": 0.3333333333333333,
+    "n_trials": 2592,
+    "cost_slices_bps": [
+      0,
+      5,
+      10,
+      20,
+      40
+    ],
+    "n_side_tercile": 3,
+    "uses": [
+      "open",
+      "close",
+      "volume"
+    ],
+    "unused": [
+      "high",
+      "low",
+      "quote_volume"
+    ]
+  },
+  "field_definition": "Per asset i and bar t, body[t]=|close[t]-open[t]|/(dv[t]+eps) where dv[t]=close[t]*volume[t] if dv[t]>0 and all inputs finite else 0; dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L); bodyf[t]=sum_k w[k]*body[k] is the dollar-volume-weighted unsigned body magnitude per dollar over the trailing L window ending at t (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: body_level=mean(body); body_dev=latest body; body_cv=std(body)/(|mean(body)|+eps); body_median_abs_over_mean_abs=median(|body|)/(|mean(body)|+eps) (0 for all-zero/degenerate; NaN before L-1). Real + iid-permuted placebo (seed 20261565, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high unsigned body magnitude -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
+  "tool_sha256": {
+    "build": "36cb662253f1f48604d74f4792a752c43822125359f3d61e60dec723966c0c73",
+    "core": "cc90dd944fe048847e23dbdf4044fa0269a0b2b08b0b47b14c9ee741856c2f49",
+    "preflight": "2da15221c1d2c1cc8d80bd702c608892221c81effa273aaf9c9caebe11ebc2be",
+    "selftest": "204c02ec82a1fa3c92b1f5061235529aab328fb94e0d82d09356917024ac1041",
+    "runner": "c251dc76bb27da8572e0bab04cf8d307625163baf7a80c7ff1ec14e910bdd197"
+  }
+}

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""C208 selftest: pre-registered grid arithmetic, causal chpd mechanics
-(trailing dollar-volume-weighted close-to-high per dollar over L, four measures
-chpd_level/chpd_dev/chpd_cv/chpd_median_abs_over_mean_abs, degenerate chpd,
-placebo differs), trailing z, rank_z / position mapping (+gate high close-to-high
-per dollar -> SHORT, exec t->t+1, rebalance every H), build_scores on a synthetic
-underlying, the built 10-asset panel/feature/checkpoint integrity, and the
-canonical runner SHA.
+"""C208 selftest: pre-registered grid arithmetic, causal body mechanics
+(trailing dollar-volume-weighted unsigned body magnitude per dollar over L, four
+measures body_level/body_dev/body_cv/body_median_abs_over_mean_abs, degenerate
+body, placebo differs), trailing z, rank_z / position mapping (+gate high
+unsigned body magnitude -> SHORT, exec t->t+1, rebalance every H), build_scores
+on a synthetic underlying, the built 10-asset panel/feature/checkpoint integrity,
+and the canonical runner SHA.
 
 Writes no campaign artifacts.  Validation only -- never a substitute for the
 full literal 2592-config costed OOS sweep.
@@ -21,9 +21,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c208_cross_sectional_volume_weighted_close_to_high_per_dollar_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c208_cross_sectional_volume_weighted_close_to_high_per_dollar_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c208_cross_sectional_volume_weighted_close_to_high_per_dollar_fade_features.py"
+CORE_PATH = SCRIPT_DIR / "c208_cross_sectional_volume_weighted_body_magnitude_per_dollar_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c208_cross_sectional_volume_weighted_body_magnitude_per_dollar_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c208_cross_sectional_volume_weighted_body_magnitude_per_dollar_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c208.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
@@ -151,10 +151,10 @@ def main() -> int:
                                       feats[f"e{e}_L{L}_placebo"],
                                       rtol=0.0, atol=0.0, equal_nan=True)
                       for e in range(4) for L in core.LOOKBACKS))
-            check("level_chpd_rel_prefix_nan",
+            check("level_body_rel_prefix_nan",
                   all(core._prefix_finite_ok(feats[f"e{e}_L{L}"])
                       for e in range(4) for L in core.LOOKBACKS))
-            check("chpdcv_finite_ok",
+            check("bodycv_finite_ok",
                   all(ff[f"e{e}_L{L}"] >= 0.90 for e in (2,) for L in core.LOOKBACKS))
             check("no_forbidden_markers",
                   not any(any(tok in k for tok in ("cvp_", "crtp_", "beta_resid",
