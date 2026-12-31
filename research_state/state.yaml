@@ -46036,3 +46036,38 @@ c200_next_campaign: C201
 
 # ==== C200 handoff (append-only; next campaign C200; C201 pre-spec pending after C200) ====
 c200_handoff: 'HANDOFF ts 2026-12-31T12:14:00Z (20261231T121400Z): single durable handoff updated in AGENTS.md; C199 COMPLETE_FORMAL_NEGATIVE/RETRACTED FROZEN ts 20261231T115901Z; C1-C199 FROZEN do NOT re-run. C200 pre-spec FROZEN ts 20261231T120356Z family cross_sectional_volume_weighted_bar_direction_streak_fade STRK status PENDING_BUILD next_campaign:C201; C200 infra NOT built, features NOT built, sweep NOT run; no campaign200_* outputs. Explicit directions ARE present (C200 pre-spec), so C201 is NOT pre-specified/built now; next agent MUST execute C200 steps 2-6 (build fresh 5-script infra; build 48-array+6-checkpoint features panel; preflight ready:true blocked_reasons=[]; selftest PASSED; run FULL literal 2592-config costed OOS sweep --workers 8 NO substitutes; apply fail-closed RETRACTED unless oos_edge_proven=true all 5 slices positive AND beats B&H; record c200_* + ALL SHAs append-only and refresh header next_campaign:C201). Bottlenecks: NONE active. Do NOT substitute c345-c450 or C1-C199 scripts. If STRK judged not genuinely distinct STOP and re-pre-specify. next_campaign:C200 active_campaign:C200.'
+
+# ==== C200 completion (append-only; next campaign C201) ====
+c200_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T122142Z ts 20261231T122142Z: FULL literal 2592-config costed OOS sweep DONE via run_c200_cross_sectional_volume_weighted_bar_direction_streak_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant streak_level_dev share -0.7658783564546575, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C200 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 0772a89a9c56e83ca7482ad706f7ca616a29a2b87b6b26eac46b9d53e6f92704, 86401342 B; checkpoints total 86400972 max 15245941); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C200 FROZEN — do NOT re-run.'
+c200_verdict: RETRACTED
+c200_oos_edge_proven: false
+c200_n_trials: 2592
+c200_metrics_sha256: a3405eaaced5180c93b5608dd54d15b3518726c5062d3db2d22b915ea6ba5d4f
+c200_artifact_sha256: 4ba940fef21a35eaa7f2a11fbf181df37bc84e5972ec23ec37d1cf3c206a5cc7
+c200_report_sha256:
+  oos_sweep: 3f504ca93e405465d79d0c918d92b00fe8cd251076e2752a3e98a05d837611fc
+  tradable_edge_registry: cd5c253d2007ff1c37f4091980c34b11ef2a326c9436ebbc5b447e7513999540
+  summary: 505f76b6c2f7c98c983f018355b4bc0650644f90f01fd690c3b27de23223e474
+  verdict: 2c1213e39154986c22b2d7cbaa61daba1efc95540f273585b6822bd189778faf
+  binding_constraint: 1dbfbb9933e9b757365825620a90b09bfa12e6affb32cd29ab1a115d1ca533d2
+c200_features_sha256: 0772a89a9c56e83ca7482ad706f7ca616a29a2b87b6b26eac46b9d53e6f92704
+c200_features_bytes: 86401342
+c200_meta_sha256: 67b2745971226a28ab06bfb5caaed0ea577fc069afe1d1bb0cd890fc0d9c7514
+c200_provenance_sha256: ef4a0aeada44baa67dcc61c7fea4b116da88cbb37731ff726c30de58257e2b44
+c200_manifest_sha256: 09187614a1f6de87c9de783a6f722ab776d7c0934696c230078280adbd1282bf
+c200_checkpoint_sha256:
+  60: 014e4adf18b53028f5e0bca7fa335e543e8b53af0573cc629d18e83c9864ea7e
+  120: ea3141efb09d660d84656789afebb37400317158362524752c516fbf168a7de0
+  240: 3a810be46f30f5bd25d91f5b5b7fa8264edd86bfa5e6e9b5679712670631c768
+  480: 7de078a35331f90f76cdade3b2a2fb8131651c43ec0231d4e24daf0af644b121
+  960: ac8b9ccf1466f7b6d3d446f2adab35f89ec85437f866dd6b0f0404f801bb656f
+  1920: f0829f5c5f7b76d254ff41c713912178574cd4fae35cb127aa40438db6b77c46
+c200_checkpoint_total_bytes: 86400972
+c200_checkpoint_max_bytes: 15245941
+c200_tool_sha256:
+  build: 6a2e3335950505be3ed5cabf0aea80179f4d9ac10effbcd15c3cc8f536429114
+  core: d5593fb6bf368e53f6fcf38c32a550d8f93ed65f0f420f03e24f8ea3dd649a5f
+  preflight: 30b3fe760ae23f964a4b27438b7c38fa6ed9e0a57eed5151098e867df8c968ec
+  selftest: 9f446755cda9b68a708310165bfcc4a447dc4c9fc88aae9c5cea82b2b7a76cef
+  runner: 716a5662bf080f9bcb86e98d697d552dbea3c30a8df3152e900874174671899e
+c200_completion: 'C200 COMPLETE_FORMAL_NEGATIVE/RETRACTED ts 20261231T122142Z; runner: scripts/run_c200_cross_sectional_volume_weighted_bar_direction_streak_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). FULL literal 2592-config costed OOS sweep DONE. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant streak_level_dev share -0.7658783564546575, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C200 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 0772a89a9c56e83ca7482ad706f7ca616a29a2b87b6b26eac46b9d53e6f92704, 86401342 B; checkpoints total 86400972 max 15245941); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C200 FROZEN — do NOT re-run. next_campaign:C201 active_campaign:C201.'
