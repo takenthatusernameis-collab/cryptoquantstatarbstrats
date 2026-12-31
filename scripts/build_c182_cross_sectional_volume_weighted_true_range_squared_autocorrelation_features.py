@@ -4,14 +4,14 @@ real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
 C182 family: cross_sectional_volume_weighted_true_range_squared_autocorrelation.
-Causal volume-weighted true-range MOMENTUM lag-1 autocorrelation (tr[t]=max(H[t]-L[t],
-|H[t]-C[t-1]|, |L[t]-C[t-1]|), tr[0]=H[0]-L[0]; tr_mom[t]=tr[t]-tr[t-1]; dv[t]=close[t]*volume[t];
-w[k]=dv[k]/sum(dv over trailing L); vwtr2ac[t]=cov_w(tr_mom[k],tr_mom[k-1])/var_w(tr_mom[k])
+Causal volume-weighted true-range squared lag-1 autocorrelation (tr[t]=max(H[t]-L[t],
+|H[t]-C[t-1]|, |L[t]-C[t-1]|), tr[0]=H[0]-L[0]; tr2[t]=tr[t]^2; dv[t]=close[t]*volume[t];
+w[k]=dv[k]/sum(dv over trailing L); vwtr2ac[t]=cov_w(tr2[k],tr2[k-1])/var_w(tr2[k])
 over the trailing L window), four causal trailing
 measures (vwtr2ac_level_L, vwtr2ac_dev_L, vwtr2ac_cv_L, vwtr2ac_median_abs_over_mean_abs_L).
 Uses OHLCV+volume (open, high, low, close, volume). DISTINCT from C180 RWAC
-(C180 autocorrelates true-range LEVEL tr; C182 autocorrelates true-range MOMENTUM
-tr_mom=tr[t]-tr[t-1]), C173 VWRS, C174 VWRK, C172 VWRV, C175 VWRA, C164 CRTP,
+(C180 autocorrelates true-range LEVEL tr; C182 autocorrelates true-range SQUARED
+tr2=tr[t]^2), C173 VWRS, C174 VWRK, C172 VWRV, C175 VWRA, C164 CRTP,
 C168/C165/C166, C171, C167, C144/C145 legacy, C1-C163 close-only families, NOT
 entropy C51-C59/C90-C94, NOT legacy lineages. The canonical 2592-config sweep
 remains the separate runner script; this build only produces and verifies the

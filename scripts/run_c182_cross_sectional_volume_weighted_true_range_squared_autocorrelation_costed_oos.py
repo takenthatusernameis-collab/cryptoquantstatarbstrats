@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """C182 -- rigorous costed out-of-sample test of Cross-Sectional Trailing
-Volume-Weighted True-Range Momentum Autocorrelation on 10 spot assets at
+Volume-Weighted True-Range Squared Autocorrelation on 10 spot assets at
 native 5m (2592 pre-registered configs).
 GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C180): causal
-trailing volume-weighted true-range MOMENTUM lag-1 autocorrelation (tr[t]=max(H[t]-L[t],
-|H[t]-C[t-1]|, |L[t]-C[t-1]|) with tr[0]=H[0]-L[0]; tr_mom[t]=tr[t]-tr[t-1],
-tr_mom[0]=0; dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
-vwtr2ac[t]=cov_w(tr_mom[k],tr_mom[k-1])/var_w(tr_mom[k]) over the trailing L
+trailing volume-weighted true-range squared lag-1 autocorrelation (tr[t]=max(H[t]-L[t],
+|H[t]-C[t-1]|, |L[t]-C[t-1]|) with tr[0]=H[0]-L[0]; tr2[t]=tr[t]^2,
+tr2[0]=H[0]^2-L[0]^2; dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
+vwtr2ac[t]=cov_w(tr2[k],tr2[k-1])/var_w(tr2[k]) over the trailing L
 window), four causal trailing measures (vwtr2ac_level_L, vwtr2ac_dev_L,
 vwtr2ac_cv_L, vwtr2ac_median_abs_over_mean_abs_L), cross-sectional rank_z -> D
 top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 ->

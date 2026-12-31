@@ -25,7 +25,7 @@ CORE_PATH = SCRIPT_DIR / "c182_cross_sectional_volume_weighted_true_range_square
 RUNNER_PATH = SCRIPT_DIR / "run_c182_cross_sectional_volume_weighted_true_range_squared_autocorrelation_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c182_cross_sectional_volume_weighted_true_range_squared_autocorrelation_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c182.py"
-CANONICAL_RUNNER_SHA = "ecf35a582152b08e4dcf940b51816843c6e429d1af0f34b076c226a1d9baa339"
+CANONICAL_RUNNER_SHA = "29087efe4169f80e9dae17c1abc417be93c40a191c62afd1e40ce69f0301313b"
 
 
 def _load(name: str, path: Path):

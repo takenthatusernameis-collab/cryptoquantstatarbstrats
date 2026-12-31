@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Core computation/verification module for C182 -- Cross-Sectional Trailing
-Volume-Weighted True-Range Momentum Autocorrelation.
+Volume-Weighted True-Range Squared Autocorrelation.
 
 Family: cross_sectional_volume_weighted_true_range_squared_autocorrelation.
 GENUINELY NEW, DISTINCT FROM C1-C180: causal trailing volume-weighted
-true-range MOMENTUM lag-1 autocorrelation (tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|,
-|L[t]-C[t-1]|) with tr[0]=H[0]-L[0]; tr_mom[t]=tr[t]-tr[t-1], tr_mom[0]=0;
+true-range squared lag-1 autocorrelation (tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|,
+|L[t]-C[t-1]|) with tr[0]=H[0]-L[0]; tr2[t]=tr[t]^2;
 dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
-vwtr2ac[t]=cov_w(tr_mom[k],tr_mom[k-1])/var_w(tr_mom[k]) over the trailing L
+vwtr2ac[t]=cov_w(tr2[k],tr2[k-1])/var_w(tr2[k]) over the trailing L
 window), four causal trailing measures (vwtr2ac_level, vwtr2ac_dev, vwtr2ac_cv,
 vwtr2ac_median_abs_over_mean_abs), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
@@ -17,7 +17,7 @@ iid-permuted placebo seed 20261548 per asset (permute finite volume within
 asset, recompute all measures/z).
 
 DISTINCT FROM C180 RWAC: C180 autocorrelates the true-range LEVEL tr[k];
-C182 autocorrelates the true-range MOMENTUM tr_mom[k] = tr[k]-tr[k-1].
+C182 autocorrelates the true-range SQUARED tr2[k] = tr[k]^2.
 Distinct from C173 VWRS (volume-weighted return skewness), C174 VWRK
 (volume-weighted return kurtosis), C172 VWRV (volume-weighted |r|), C175 VWRA
 (volume-weighted downside/upside semivariance ratio), C164 CRTP (close position
@@ -885,9 +885,9 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         },
         "field_definition": (
             "Per asset i and bar t, dollar volume dv[t]=close[t]*volume[t]; volume weights "
+            "w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; true range "
             "tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|, |L[t]-C[t-1]|) (Wilder true range, "
             "tr[0]=H[0]-L[0], floored at 0); tr2[t]=tr[t]^2; "
-            "dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; "
             "mu[t]=sum_k w[k]*tr2[k]; weighted lag-1 autocovariance "
             "c1[t]=sum_k w[k]*(tr2[k]-mu[t])*(tr2[k-1]-mu[t]); variance "
             "c0[t]=sum_k w[k]*(tr2[k]-mu[t])^2; vwtr2ac[t]=c1[t]/c0[t] (0 for a constant "
