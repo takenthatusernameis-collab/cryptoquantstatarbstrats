@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """C211 -- rigorous costed out-of-sample test of Cross-Sectional Dollar-Volume-
-Weighted Close-Deviation-From-Trailing-VWAP per Dollar Fade on 10 spot assets at
-native 5m (2592 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C209): per-bar
-signed close deviation from the trailing volume-weighted average price (VWAP) per
+Weighted Close-Deviation-From-Trailing-Typical-Price-VWAP per Dollar Fade on 10 spot
+assets at native 5m (2592 pre-registered configs).
+GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C210): per-bar
+signed close deviation from the trailing volume-weighted typical-price VWAP per
 dollar of volume
-    vwap[t]=sum(close[k]*volume[k] over trailing L including t)/sum(volume[k] over trailing L including t);
+    typ[k]=(high[k]+low[k]+close[k])/3
+    vwap[t]=sum(typ[k]*volume[k] over trailing L including t)/sum(volume[k] over trailing L including t);
     ctpv[t]=(close[t]-vwap[t])/(dv[t]+eps) where dv[t]>0 and all inputs finite else 0; dv[t]=close[t]*volume[t];
     w[k]=dv[k]/sum(dv over trailing L including t);
     ctpvf[t]=sum_k w[k]*ctpv[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
 then four causal trailing measures over L of ctpv: ctpv_level=mean(ctpv), ctpv_dev=latest ctpv,
 ctpv_cv=std(ctpv)/(|mean(ctpv)|+eps), ctpv_median_abs_over_mean_abs=median(|ctpv|)/(|mean(ctpv)|+eps)
-(same degenerate/NaN conventions as C187-C209), cross-sectional rank_z -> D top-bottom
+(same degenerate/NaN conventions as C187-C210), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
-score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high close-deviation-from-trailing-VWAP per
+score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high close-deviation-from-trailing-typical-price-VWAP per
 dollar -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
 iid-permuted placebo seed 20261568 per asset (iid-permute per-bar volume within each asset,
 preserving the volume marginal while destroying the volume-price relationship; all four
@@ -29,10 +30,10 @@ real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/
 SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever;
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
-Runner scripts/run_c211_cross_sectional_dollar_volume_weighted_close_deviation_from_trailing_vwap_per_dollar_fade_costed_oos.py.
+Runner scripts/run_c211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
-trailing dollar-volume-weighted signed close-deviation-from-trailing-VWAP per dollar is extreme
-(high close divergence from trailing VWAP per unit of dollar liquidity), the factor is faded
+trailing dollar-volume-weighted signed close-deviation-from-trailing-typical-price-VWAP per dollar is extreme
+(high close divergence from the volume-weighted typical price per unit of dollar liquidity), the factor is faded
 (SHORT the high-ctpv assets, LONG the low-ctpv assets), yielding positive net OOS after costs.
 """
 from __future__ import annotations
@@ -57,7 +58,7 @@ reports = ROOT / "reports"
 reports.mkdir(exist_ok=True)
 cache_dir = ROOT / "data" / "cache"
 
-CORE_PATH = Path(__file__).resolve().parent / "c211_cross_sectional_dollar_volume_weighted_close_deviation_from_trailing_vwap_per_dollar_fade_core.py"
+CORE_PATH = Path(__file__).resolve().parent / "c211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_core.py"
 
 
 def _load_core():
@@ -167,7 +168,7 @@ def main():
         core._c211_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign210_cross_sectional_dollar_volume_weighted_close_deviation_from_trailing_vwap_per_dollar_fade_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
@@ -396,12 +397,12 @@ def main():
     )
 
     artifact = {
-        "campaign": 210,
+        "campaign": 211,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Close-Deviation-From-Trailing-VWAP per Dollar Fade",
-        "family": "cross_sectional_dollar_volume_weighted_close_deviation_from_trailing_vwap_per_dollar_fade",
-        "tool": "scripts/run_c211_cross_sectional_dollar_volume_weighted_close_deviation_from_trailing_vwap_per_dollar_fade_costed_oos.py",
+        "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Close-Deviation-From-Trailing-Typical-Price-VWAP per Dollar Fade",
+        "family": "cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade",
+        "tool": "scripts/run_c211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -411,7 +412,7 @@ def main():
             "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z,
             "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "MEASURES": [{"name": n, "desc": "causal trailing ctpv (dollar-volume-weighted signed close-deviation-from-trailing-VWAP per dollar) measure over trailing L"} for n in MEASURES],
+            "MEASURES": [{"name": n, "desc": "causal trailing ctpv (dollar-volume-weighted signed close-deviation-from-trailing-typical-price-VWAP per dollar) measure over trailing L"} for n in MEASURES],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],
@@ -420,7 +421,7 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "EFF_DENOMINATOR": "trailing dollar-volume-weighted signed close-deviation-from-trailing-VWAP per dollar (close-vwap_trailing)/(close*volume) over trailing L",
+            "EFF_DENOMINATOR": "trailing dollar-volume-weighted signed close-deviation-from-trailing-typical-price-VWAP per dollar (close-vwap_trailing_typ)/(close*volume) over trailing L",
             "EPS": EPS,
         },
         "data": {
@@ -443,7 +444,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_close_deviation_from_trailing_vwap_per_dollar_fade_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_close_to_typical_price_vwap_per_dollar_fade_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -452,7 +453,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 210,
+            "campaign": 211,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -460,13 +461,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 210,
+            "campaign": 211,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 210,
+            "campaign": 211,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -484,13 +485,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 210,
+            "campaign": 211,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 210,
+            "campaign": 211,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -506,7 +507,7 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign210_{name}_{ts}.json"
+        path = out_reports / f"campaign211_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
     print(f"[C211] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "

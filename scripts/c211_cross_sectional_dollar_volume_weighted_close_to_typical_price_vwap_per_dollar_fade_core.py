@@ -83,11 +83,11 @@ SELFTEST_PATH = SCRIPT_DIR / "selftest_c211.py"
 
 PANEL_PATH = CACHE_DIR / "campaign290_ohlcv.pkl"
 PANEL_META_PATH = CACHE_DIR / "campaign290_ohlcv.meta.json"
-FEATURES_PATH = CACHE_DIR / "campaign210_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_features.npz"
-FEATURES_META_PATH = CACHE_DIR / "campaign210_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_features.meta.json"
-FEATURES_PROV_PATH = CACHE_DIR / "campaign210_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_features.provenance.json"
+FEATURES_PATH = CACHE_DIR / "campaign211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_features.npz"
+FEATURES_META_PATH = CACHE_DIR / "campaign211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_features.meta.json"
+FEATURES_PROV_PATH = CACHE_DIR / "campaign211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_features.provenance.json"
 CHECKPOINT_DIR = CACHE_DIR / "_ckp_c211_ctpv_10x26208"
-METRICS_PATH = CACHE_DIR / "campaign210_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_metrics.npz"
+METRICS_PATH = CACHE_DIR / "campaign211_cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade_metrics.npz"
 ARTIFACT_PREFIX = "real_close_to_typical_price_vwap_per_dollar_fade_costed_oos_"
 FAMILY = "cross_sectional_dollar_volume_weighted_close_to_typical_price_vwap_per_dollar_fade"
 MEASURES = ("ctpv_level", "ctpv_dev", "ctpv_cv", "ctpv_median_abs_over_mean_abs")
@@ -851,7 +851,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
     tools = tool_shas()
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 210,
+        "campaign": 211,
         "part": "panel_build",
         "interval": "5m",
         "source_panel": str(PANEL_PATH.relative_to(ROOT)),
@@ -947,7 +947,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         }
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 210,
+        "campaign": 211,
         "part": "provenance",
         "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
         "note": ("C211 ctpv features are a read-only derivation of real campaign290 5m OHLCV+volume using "
@@ -1001,7 +1001,7 @@ def build_features(force: bool = False, n_workers: int = 8) -> dict[str, Any]:
         raise SystemExit("FATAL: post-build verification failed:\n  - " + "\n  - ".join(blockers))
     return {
         "built": True,
-        "campaign": 210,
+        "campaign": 211,
         "features_sha256": feature_sha,
         "features_bytes": feature_bytes,
         "checkpoint_total_bytes": int(total_ck),
@@ -1072,7 +1072,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
     blockers: list[str] = []
     info: dict[str, Any] = {
         "ts": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 210,
+        "campaign": 211,
     }
     panel = None
     try:
@@ -1142,8 +1142,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 210:
-            blockers.append("features meta campaign != 210")
+        if meta.get("campaign") != 211:
+            blockers.append("features meta campaign != 211")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):
