@@ -1,4 +1,4 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-31T13:12:14Z — single durable handoff; supersedes ALL older blocks; last verified C201 RETRACTED ts 20261231T130834Z; C1-C201 FROZEN — do NOT re-run any and do NOT substitute cNNN scripts (c345-c450 builders are a different/deprecated lineage, NOT C201+). Bottlenecks: NONE active (no campaigns running; no blocked sessions).
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-31T13:15:24Z — single durable handoff; supersedes ALL older blocks; last verified C201 RETRACTED ts 20261231T130834Z; C1-C201 FROZEN — do NOT re-run any and do NOT substitute cNNN scripts (c345-c450 builders are a different/deprecated lineage, NOT C201+). Bottlenecks: NONE active (no campaigns running; no blocked sessions).
 
 ### NEXT AGENT INITIAL TASK (C202) — PRE-SPECIFY C202, THEN EXECUTE STEPS 2-6, NO SUBSTITUTES
 Repo/project priority: `cryptoquantstatarbstrats` = crypto-quant stat-arb strategies; campaign identity = state.yaml C-numbering (C1-C201 frozen, C202 next). Script filenames use a separate cNNN id space (c345-c450 builders are a different/deprecated lineage, NOT C202).
