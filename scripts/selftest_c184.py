@@ -24,7 +24,7 @@ CORE_PATH = SCRIPT_DIR / "c184_cross_sectional_volume_weighted_true_range_skewne
 RUNNER_PATH = SCRIPT_DIR / "run_c184_cross_sectional_volume_weighted_true_range_skewness_fade_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c184_cross_sectional_volume_weighted_true_range_skewness_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c184.py"
-CANONICAL_RUNNER_SHA = "cb10346e816658adb09a983612de3eb4ae949671ceee00e7e8538b810d071957"
+CANONICAL_RUNNER_SHA = "248e7fcb43da34c65bb4bce808ac37ba6dd9b5159abcf7c986191b7bfe93059e"
 
 
 def _load(name: str, path: Path):

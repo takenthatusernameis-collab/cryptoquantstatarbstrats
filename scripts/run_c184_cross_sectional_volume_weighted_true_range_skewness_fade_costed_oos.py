@@ -166,7 +166,7 @@ def main():
         core._c184_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign183_cross_sectional_volume_weighted_true_range_skewness_fade_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign184_cross_sectional_volume_weighted_true_range_skewness_fade_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
@@ -395,7 +395,7 @@ def main():
     )
 
     artifact = {
-        "campaign": 183,
+        "campaign": 184,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Trailing Volume-Weighted True-Range Skewness Fade",
@@ -451,7 +451,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 183,
+            "campaign": 184,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -459,13 +459,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 183,
+            "campaign": 184,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 183,
+            "campaign": 184,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -483,13 +483,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 183,
+            "campaign": 184,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 183,
+            "campaign": 184,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -505,7 +505,7 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign183_{name}_{ts}.json"
+        path = out_reports / f"campaign184_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
     print(f"[C184] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "
