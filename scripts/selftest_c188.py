@@ -24,7 +24,7 @@ CORE_PATH = SCRIPT_DIR / "c188_cross_sectional_volume_weighted_signed_flow_impac
 RUNNER_PATH = SCRIPT_DIR / "run_c188_cross_sectional_volume_weighted_signed_flow_impact_asymmetry_fade_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c188_cross_sectional_volume_weighted_signed_flow_impact_asymmetry_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c188.py"
-CANONICAL_RUNNER_SHA = "4982645e26429c7514a45f46a0c4883b70de1708f1e707762774bdba71236fe0"
+CANONICAL_RUNNER_SHA = "05b97adea54fb6e3cbcdb3ee8ae298716ef2ff3d1d640e1cb6f50c02815c1705"
 
 
 def _load(name: str, path: Path):

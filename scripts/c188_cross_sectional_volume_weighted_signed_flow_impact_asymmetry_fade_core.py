@@ -71,8 +71,8 @@ REPORTS_DIR = ROOT / "reports"
 
 RUNNER_PATH = SCRIPT_DIR / "run_c188_cross_sectional_volume_weighted_signed_flow_impact_asymmetry_fade_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c188_cross_sectional_volume_weighted_signed_flow_impact_asymmetry_fade_features.py"
-PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c187.py"
-SELFTEST_PATH = SCRIPT_DIR / "selftest_c187.py"
+PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c188.py"
+SELFTEST_PATH = SCRIPT_DIR / "selftest_c188.py"
 
 PANEL_PATH = CACHE_DIR / "campaign290_ohlcv.pkl"
 PANEL_META_PATH = CACHE_DIR / "campaign290_ohlcv.meta.json"
@@ -1125,8 +1125,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 187:
-            blockers.append("features meta campaign != 187")
+        if meta.get("campaign") != 188:
+            blockers.append("features meta campaign != 188")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):
