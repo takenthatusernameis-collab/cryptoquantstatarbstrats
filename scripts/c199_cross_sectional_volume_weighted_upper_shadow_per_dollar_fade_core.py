@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Core computation/verification module for C199 -- Cross-Sectional Trailing
-Volume-Weighted Signed Close-to-Close Impact per Dollar Fade.
+Volume-Weighted Upper Shadow per Dollar Fade.
 
-Family: cross_sectional_volume_weighted_upper_shadow_per_dollar_fade (CCID).
-GENUINELY NEW, DISTINCT FROM C1-C195 AND FROM THE cNNN SPACE: per-bar signed
+Family: cross_sectional_volume_weighted_upper_shadow_per_dollar_fade (USPD).
+GENUINELY NEW, DISTINCT FROM C1-C198 AND FROM THE cNNN SPACE: per-bar signed
 upper shadow per dollar
     uspd[t]=(high[t]-max(close[t],open[t]))/(close[t]*volume[t]+eps) (t=0 -> 0), defined as 0 where the
     per-bar dollar volume is non-positive/non-finite;
@@ -14,7 +14,7 @@ upper shadow per dollar
 then four causal trailing measures over L of uspd: uspd_level=mean(uspd),
 uspd_dev=latest uspd, uspd_cv=std(uspd)/(|mean(uspd)|+eps),
 uspd_median_abs_over_mean_abs=median(|uspd|)/(|mean(uspd)|+eps)
-    (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C195).
+    (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C198).
 Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z
 of D over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z,
 sign=-1 on +gate (high positive imbalance -> SHORT mean reversion);
@@ -27,7 +27,10 @@ DISTINCT FROM C187 (true-range gap share), C188/C189 (signed dollar-volume
 flow/intraday impact asymmetry using price changes), C190 VOLANOM (pure
 per-bar volume z anomaly, not persistence/autocorrelation), C191 VWAPDEV
 (price deviation from VWAP), C192 BAREFF (range-normalized signed bar
-efficiency), C169 AMIHUD, C171 range-per-volume, C172-C175 return moments,
+efficiency), C193 VPAUT (volume persistence), C194 SVI (signed volume imbalance),
+C195 CLV (close location), C196 SIDI (signed close-to-open impact per dollar),
+C197 CCID (signed close-to-close impact per dollar), C198 OGPD (signed open gap per dollar),
+C169 AMIHUD, C171 range-per-volume, C172-C175 return moments,
 C180-C186 TR moments/autocorr/dynamics, C144-C145 path concentration, C22
 gap reversion, C131/C135 Garman-Klass/jump, C146 volume acceleration,
 C112 volume Fisher information, C113 volume-return correlation, C117
@@ -35,11 +38,11 @@ return-volume divergence, C127 OBV divergence, C134 VPIN, C167 volume
 concentration, C70-C78 level volume moments, C101 sign-conditional return
 autocorrelation, C132/C138/C142/C143 return autocorrelation, C133 OU
 half-life, C137 price acceleration, C1-C163 close-only families, NOT entropy
-C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. CCID is a
-upper-shadow-per-dollar object (signed open[t]-close[t-1] price move per
-dollar of volume, dollar-volume-weighted; not a signed volume-flow imbalance, persistence,
-acceleration/Fisher info/anomaly/concentration, or a range-to-volume ratio),
-not a moment/autocorrelation-of-price object, and NOT a transform of C183-C195.
+C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. USPD is a
+upper-shadow-per-dollar object (high[t]-max(close[t],open[t]) per dollar of
+volume, dollar-volume-weighted trailing; not a signed volume-flow imbalance,
+persistence, acceleration/Fisher info/anomaly/concentration, or a range-to-volume ratio),
+not a moment/autocorrelation-of-price object, and NOT a transform of C183-C198.
 
 2592-config grid: 4 uspd measures x {dev, iid-permuted-placebo} x 6 lookbacks
 {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
@@ -296,7 +299,7 @@ def _bar_uspd(opens: np.ndarray, highs: np.ndarray, lows: np.ndarray,
     dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
     uspdf[t]=sum_k w[k]*uspd[k]  (0 where trailing dollar-volume sum is
     non-positive/non-finite; NaN before L-1).
-    (highs/lows are accepted for interface parity; CCID uses close and volume only.)"""
+    (open/high/close/volume are used; USPD uses high[t]-max(close[t],open[t]) as the upper shadow per dollar.)"""
     n_assets, n = close.shape
     dv = close * volume
     top = np.maximum(close, opens)
@@ -532,11 +535,11 @@ def _trailing_median(x, window, min_periods=3):
 
 def _c199_measure_L(args: tuple) -> tuple:
     """Compute the four uspd measures for one lookback L (real + placebo).
-    Real: per-bar dollar-volume-weighted signed open gap (high[t]-max(close[t],open[t])) per
-    dollar -> four trailing measures over L. Placebo: iid-permute per-bar volume within each
-    asset (seed PLACEBO_SEED), then recompute uspd/weights/all measures.
-    (opens/highs/lows are accepted for interface parity; CCID uses close and
-    volume only.)"""
+    Real: per-bar dollar-volume-weighted signed upper shadow per dollar
+    (high[t]-max(close[t],open[t])) per dollar -> four trailing measures over L.
+    Placebo: iid-permute per-bar volume within each asset (seed PLACEBO_SEED),
+    then recompute uspd/weights/all measures.
+    (open/high/close/volume are used; USPD uses high[t]-max(close[t],open[t]) per dollar.)"""
     opens, highs, lows, closes, volumes, L, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
@@ -846,7 +849,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
     tools = tool_shas()
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 198,
+        "campaign": 199,
         "part": "panel_build",
         "interval": "5m",
         "source_panel": str(PANEL_PATH.relative_to(ROOT)),
@@ -941,7 +944,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         }
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 198,
+        "campaign": 199,
         "part": "provenance",
         "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
         "note": ("C199 uspd features are a read-only derivation of real campaign290 5m OHLCV+volume using "
@@ -995,7 +998,7 @@ def build_features(force: bool = False, n_workers: int = 8) -> dict[str, Any]:
         raise SystemExit("FATAL: post-build verification failed:\n  - " + "\n  - ".join(blockers))
     return {
         "built": True,
-        "campaign": 198,
+        "campaign": 199,
         "features_sha256": feature_sha,
         "features_bytes": feature_bytes,
         "checkpoint_total_bytes": int(total_ck),
@@ -1066,7 +1069,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
     blockers: list[str] = []
     info: dict[str, Any] = {
         "ts": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 198,
+        "campaign": 199,
     }
     panel = None
     try:
@@ -1136,8 +1139,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 198:
-            blockers.append("features meta campaign != 198")
+        if meta.get("campaign") != 199:
+            blockers.append("features meta campaign != 199")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):

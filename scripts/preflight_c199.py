@@ -32,7 +32,7 @@ core = _load("c199_core", CORE_PATH)
 def main() -> int:
     ready, blockers, info = core.verify_outputs(deep=True)
     out = {
-        "campaign": 198,
+        "campaign": 199,
         "ready": bool(ready),
         "blocked_reasons": blockers,
         "info": info,

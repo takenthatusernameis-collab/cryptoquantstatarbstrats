@@ -8,11 +8,11 @@ Causal dollar-volume-weighted upper shadow per dollar per bar t/asset i:
     uspd[t]=(high[t]-max(close[t],open[t]))/(close[t]*volume[t]+eps) (t=0 -> 0), defined as 0 where the
     per-bar dollar volume is non-positive/non-finite;
     dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
-    ogpdf[t]=sum_k w[k]*ogpd[k]
+    uspdf[t]=sum_k w[k]*uspd[k]
     (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1);
-four causal trailing measures over L: ogpd_level=mean(ogpdf),
-ogpd_dev=latest ogpd, ogpd_cv=std(ogpd)/(|mean(ogpd)|+eps),
-ogpd_median_abs_over_mean_abs=median(|ogpd|)/(|mean(ogpd)|+eps)
+    four causal trailing measures over L: uspd_level=mean(uspd),
+    uspd_dev=latest uspd, uspd_cv=std(uspd)/(|mean(uspd)|+eps),
+    uspd_median_abs_over_mean_abs=median(|uspd|)/(|mean(uspd)|+eps)
 (same degenerate/NaN conventions as C187-C195). Uses open, close and volume.
 DISTINCT from C187 (TR gap share), C188/C189 (signed dollar-volume flow/intraday
 impact asymmetry using price changes), C190 VOLANOM (pure volume anomaly, NO

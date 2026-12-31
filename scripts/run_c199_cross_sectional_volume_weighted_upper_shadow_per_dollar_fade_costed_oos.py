@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """C199 -- rigorous costed out-of-sample test of Cross-Sectional Trailing
-Volume-Weighted Signed Intraday Impact per Dollar Fade on 10 spot assets at native 5m (2592
+Volume-Weighted Upper Shadow per Dollar Fade on 10 spot assets at native 5m (2592
 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C195): per-bar signed
+GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C198): per-bar signed
 upper shadow per dollar
     uspd[t]=(high[t]-max(close[t],open[t]))/(close[t]*volume[t]+eps) (t=0 -> 0), defined as 0 where the
     per-bar dollar volume is non-positive/non-finite,
 dollar-volume-weighted over a trailing L window using dollar-volume weights
     dv[t]=close[t]*volume[t], w[k]=dv[k]/sum(dv over trailing L),
-    ogpdf[t]=sum_k w[k]*ogpd[k]
+    uspdf[t]=sum_k w[k]*uspd[k]
     (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
-then four causal trailing measures over L of ogpd: ogpd_level=mean(ogpd),
-ogpd_dev=latest ogpd, ogpd_cv=std(ogpd)/(|mean(ogpd)|+eps),
-ogpd_median_abs_over_mean_abs=median(|ogpd|)/(|mean(ogpd)|+eps) (same degenerate/
-NaN conventions as C187-C195), cross-sectional rank_z -> D top-bottom
+then four causal trailing measures over L of uspd: uspd_level=mean(uspd),
+uspd_dev=latest uspd, uspd_cv=std(uspd)/(|mean(uspd)|+eps),
+uspd_median_abs_over_mean_abs=median(|uspd|)/(|mean(uspd)|+eps) (same degenerate/
+NaN conventions as C187-C198), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
 score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive imbalance ->
 SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
@@ -35,8 +35,8 @@ no fabricated data/proxies; no in-sample tuning; no threshold weakening.
 Runner scripts/run_c199_cross_sectional_volume_weighted_upper_shadow_per_dollar_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
 trailing volume-weighted upper shadow per dollar is extreme (large
-favorable gap move per dollar), the factor is faded
-(SHORT the high-CLV assets, LONG the low-CLV assets), yielding
+upper-shadow move per dollar), the factor is faded
+(SHORT the high-USPD assets, LONG the low-USPD assets), yielding
 positive net OOS after costs.
 """
 from __future__ import annotations
