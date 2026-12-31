@@ -1,4 +1,4 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-31T02:52:51Z — single durable handoff; supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-31T02:56:48Z — single durable handoff; supersedes ALL older blocks)
 
 ### INITIAL TASK FOR NEXT AGENT (C185)
 Do exactly the following in order, with no substitutes. Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage). Priority = statistical-arbitrage mean-reversion campaigns on real spot OHLCV. C1-C184 FROZEN — do NOT re-run any of them. C184 (cross_sectional_volume_weighted_true_range_skewness_fade, VWTRS — volume-weighted THIRD central moment/skewness of Wilder true range) COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T02:02:42Z ts 20261231T020242Z via run_c184_... --workers 8 (NO substitutes); full 2592-config sweep done, oos_edge_proven=false, 0/0/0 Holm+BH/both, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, dominant wtrsk_level_dev share -0.8604302910323026, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. C184 is FROZEN and recorded in research_state/state.yaml with ALL SHAs. C185 is the active + next campaign.
