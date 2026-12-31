@@ -45574,3 +45574,28 @@ c188_status: 'NOT_BUILT / NOT_RUN — frozen pre-spec only (C188 pre_specified a
 c188_verdict: 'PENDING (not run)'
 c188_n_trials: 2592
 c188_next_campaign: C189_pending_after_C188_sweep'
+
+# --- C188 completion (append-only; supersedes the stale NOT_BUILT/NOT_RUN entries) ---
+c188_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED'
+c188_ts: '20261231T055601Z'
+c188_verdict: 'RETRACTED'
+c188_oos_edge_proven: false
+c188_n_trials: 2592
+c188_n_survive_holm_bh_both: '0/0/0'
+c188_binding: 'all_cost_slices_nonpositive_and_not_rwacating_bh'
+c188_dominant: 'awa_level_dev'
+c188_dominant_share: -0.569744929407523
+c188_any_exposure: true
+c188_all_costs_positive: false
+c188_beats_bh_rule: false
+c188_metrics_sha256: 6fa86821ce1899e246492d07c9594cd56430706308054c754cf751695e516683
+c188_artifact_sha256: d877129672e5d73512d2af6ea1632850f51505a3f4d4c07eebb327a2559152c8
+c188_report_sha256:
+  oos_sweep: 6e71f0f337cb2b79c2029c9a22ce5fab6005f05087f64f521bd371054f44ec9b
+  tradable_edge_registry: ef80c65e7d8fe12bddbaf3dd6baad14165b11587029782fc09a84afc0652caea
+  summary: 6f48f0ae84a144c0a3380e89f69fe0d07a8f9ac099814338e525cccc7aa34949
+  verdict: c69a41bd1b38e1f131882a4785c3287a6b0b78d58e99c5c960735dcf302cf160
+  binding_constraint: d953f738d8273dfdd4e8ea95c7ff18c803838dcd3e0a42d95b3d6afc8195a791
+c188_features_sha256: 4df13ee4b33b1189f3607379c33bdaf79d40027d7d47193e028902ebd30be45c
+c188_next_campaign: C189
+c188_completion: 'C188 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T05:56:01Z ts 20261231T055601Z: FULL literal 2592-config costed OOS sweep DONE via run_c188_... --workers 8. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant awa_level_dev share -0.569744929407523, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. metrics SHA 6fa86821ce1899e246492d07c9594cd56430706308054c754cf751695e516683; artifact SHA d877129672e5d73512d2af6ea1632850f51505a3f4d4c07eebb327a2559152c8. C188 FROZEN. next_campaign:C189 active_campaign:C189.'
