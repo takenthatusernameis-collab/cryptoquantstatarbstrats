@@ -314,7 +314,7 @@ def _bar_gap_to_intraday_range(opens: np.ndarray, highs: np.ndarray,
     rng = np.where(np.isfinite(highs) & np.isfinite(lows), highs - lows, 0.0)
     rng = np.maximum(rng, 0.0)
     gap = np.zeros_like(close)
-    gap[:, 1:] = opens[:, 1:] - closes[:, :-1]
+    gap[:, 1:] = opens[:, 1:] - close[:, :-1]
     gtr = np.zeros((n_assets, n), dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
         gtr = np.where(finite & (rng > 0), gap / (rng + EPS), 0.0)
@@ -339,7 +339,7 @@ def _bar_gap_to_intraday_range(opens: np.ndarray, highs: np.ndarray,
 def _gtr_measures(opens, highs, lows, close, volume, L, min_periods) -> dict:
     """Four causal trailing measures over L of gap-to-intraday-range ratio
     (trailing dollar-volume-weighted gap-to-intraday-range ratio). Values are NaN before bar L-1."""
-    va = _bar_lower_shadow(opens, highs, lows, close, volume, L, min_periods)
+    va = _bar_gap_to_intraday_range(opens, highs, lows, close, volume, L, min_periods)
     finite = np.isfinite(va)
     n_assets, n = va.shape
     mean_arr = np.full((n_assets, n), np.nan, dtype=float)
@@ -1153,8 +1153,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 201:
-            blockers.append("features meta campaign != 201")
+        if meta.get("campaign") != 202:
+            blockers.append("features meta campaign != 202")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):
