@@ -1,0 +1,181 @@
+{
+  "generated_at_utc": "20261231T160316Z",
+  "campaign": 205,
+  "part": "panel_build",
+  "interval": "5m",
+  "source_panel": "data/cache/campaign290_ohlcv.pkl",
+  "source_panel_sha256": "6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e",
+  "source_panel_meta": "data/cache/campaign290_ohlcv.meta.json",
+  "source_panel_meta_sha256": "5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "LTCUSDT"
+  ],
+  "n_assets": 10,
+  "n_bars": 26208,
+  "window_start_utc": "2026-08-01T00:00:00Z",
+  "window_end_utc": "2026-10-30T23:55:00Z",
+  "features_path": "data/cache/campaign205_cross_sectional_volume_weighted_true_range_per_dollar_fade_features.npz",
+  "features_sha256": "3ae893f38e45773111e4134e238c2e411dbd17fe41b668744134d88956fc6eda",
+  "features_bytes": 88171173,
+  "feature_keys": [
+    "e0_L60",
+    "e0_L60_placebo",
+    "e0_L120",
+    "e0_L120_placebo",
+    "e0_L240",
+    "e0_L240_placebo",
+    "e0_L480",
+    "e0_L480_placebo",
+    "e0_L960",
+    "e0_L960_placebo",
+    "e0_L1920",
+    "e0_L1920_placebo",
+    "e1_L60",
+    "e1_L60_placebo",
+    "e1_L120",
+    "e1_L120_placebo",
+    "e1_L240",
+    "e1_L240_placebo",
+    "e1_L480",
+    "e1_L480_placebo",
+    "e1_L960",
+    "e1_L960_placebo",
+    "e1_L1920",
+    "e1_L1920_placebo",
+    "e2_L60",
+    "e2_L60_placebo",
+    "e2_L120",
+    "e2_L120_placebo",
+    "e2_L240",
+    "e2_L240_placebo",
+    "e2_L480",
+    "e2_L480_placebo",
+    "e2_L960",
+    "e2_L960_placebo",
+    "e2_L1920",
+    "e2_L1920_placebo",
+    "e3_L60",
+    "e3_L60_placebo",
+    "e3_L120",
+    "e3_L120_placebo",
+    "e3_L240",
+    "e3_L240_placebo",
+    "e3_L480",
+    "e3_L480_placebo",
+    "e3_L960",
+    "e3_L960_placebo",
+    "e3_L1920",
+    "e3_L1920_placebo"
+  ],
+  "n_feature_arrays": 48,
+  "checkpoint_dir": "data/cache/_ckp_c205_trdv_10x26208",
+  "checkpoint_sha256": {
+    "60": "51d7cef3376faa8da4020e62cd1600b4b6d20c95e78e6c8fcc5afd323891c830",
+    "120": "a74cf37a90cc72eb658fafd8dea0adfbfcb762024d75134aeacb8e989b6672e8",
+    "240": "ea2076f455008eefb03b0e7bb85d4c53f47bfea993cdac147536df0c337352e1",
+    "480": "2ebd996f74cb7bca66e860c0322b440aa33b7f3b089de7fdc612839b5561d4ea",
+    "960": "a3ae6c14a8a810403bfd9da01ed17bb6e925f20d84c5a0c986eda92d9b984fbc",
+    "1920": "954163de2353a803c2008bc667e6d98dd6ada9467072b710af0e398284abb15f"
+  },
+  "checkpoint_bytes": {
+    "60": 15412218,
+    "120": 15337775,
+    "240": 15140260,
+    "480": 14810476,
+    "960": 14233193,
+    "1920": 13236881
+  },
+  "total_checkpoint_bytes": 88170803,
+  "max_checkpoint_bytes": 15412218,
+  "manifest_sha256": "fe925f4b63d2c1afbfd900f98a98f443a89dc3e8b9810ea07858df8fc5b0b30c",
+  "manifest": {
+    "60": "51d7cef3376faa8da4020e62cd1600b4b6d20c95e78e6c8fcc5afd323891c830",
+    "120": "a74cf37a90cc72eb658fafd8dea0adfbfcb762024d75134aeacb8e989b6672e8",
+    "240": "ea2076f455008eefb03b0e7bb85d4c53f47bfea993cdac147536df0c337352e1",
+    "480": "2ebd996f74cb7bca66e860c0322b440aa33b7f3b089de7fdc612839b5561d4ea",
+    "960": "a3ae6c14a8a810403bfd9da01ed17bb6e925f20d84c5a0c986eda92d9b984fbc",
+    "1920": "954163de2353a803c2008bc667e6d98dd6ada9467072b710af0e398284abb15f"
+  },
+  "storage": "single_compressed_float64_npz_features_cache_plus_per_L_checkpoints",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "network_ingest": false,
+  "resample": false,
+  "executed_fills": false,
+  "c205_params": {
+    "family": "cross_sectional_volume_weighted_true_range_per_dollar_fade",
+    "measures": [
+      "trdv_level",
+      "trdv_dev",
+      "trdv_cv",
+      "trdv_median_abs_over_mean_abs"
+    ],
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances": [
+      1,
+      4,
+      12
+    ],
+    "fees": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slips": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261562,
+    "zlb_bars": 2016,
+    "entry_z": 1.0,
+    "frac": 0.3333333333333333,
+    "n_trials": 2592,
+    "cost_slices_bps": [
+      0,
+      5,
+      10,
+      20,
+      40
+    ],
+    "n_side_tercile": 3,
+    "uses": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "unused": [
+      "quote_volume"
+    ]
+  },
+  "field_definition": "Per asset i and bar t, Wilder true range tr[t]=max(high[t]-low[t], |high[t]-close[t-1]|, |low[t]-close[t-1]|) (tr[0]=high-low, floored 0); dv[t]=close[t]*volume[t]; trdv[t]=tr[t]/(dv[t]+eps) where dv[t]>0 and all inputs finite else 0; dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L); trdvf[t]=sum_k w[k]*trdv[k] is the dollar-volume-weighted Wilder true range per dollar over the trailing L window ending at t (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: trdv_level=mean(trdv); trdv_dev=latest trdv; trdv_cv=std(trdv)/(|mean(trdv)|+eps); trdv_median_abs_over_mean_abs=median(|trdv|)/(|mean(trdv)|+eps) (0 for all-zero/degenerate; NaN before L-1). Real + iid-permuted placebo (seed 20261562, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high TR per dollar -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
+  "tool_sha256": {
+    "build": "2d9c74b7e2bf123e023f17562c8c9ef3a928f6da2cb7f3516ef26422a46aaf96",
+    "core": "1007049876a5cde047286deee6de333ffa3cc9e1a8d2d3190a4ec13c161239f8",
+    "preflight": "b27479e56d879a194c2e9f23f60df41531945199893ea4a396e71e6c38e57f1b",
+    "selftest": "cf8fd07fa723aa6757a08431fdefa2a20f2a0f96e87ccdc72ab967037469e700",
+    "runner": "b96e48f64e14afc008687a799e79743a6e1f612cbab253faca43b924c55d4a5c"
+  }
+}
