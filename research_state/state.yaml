@@ -45835,3 +45835,48 @@ c195_tool_sha256:
   selftest: b96f65b4e7403a9d946830b5327fff652f089b4e70c25d29207f1e920ee52cf9
   runner: 9f53ba72f15a81b622b5d7d23a7415ecf226e1f2bf816b40c30a36cf8debb398
 c195_next_campaign: C196
+
+
+# ==== C196 (append-only; next campaign C197) ====
+c196_pre_specified: 'C196 PRE-SPECIFIED AND FROZEN (2026-12-31T101200Z; infra BUILT py_compile OK on all 5 C196 scripts, features panel BUILT, preflight ready:true blocked_reasons=[], selftest 44/44 PASSED, FULL literal 2592-config costed OOS sweep DONE --workers 8 ts 20261231T101313Z -> COMPLETE_FORMAL_NEGATIVE/RETRACTED; see c196_completion). Family: cross_sectional_volume_weighted_signed_intraday_impact_per_dollar_fade (SIDI) — dollar-volume-weighted trailing signed intraday price impact per dollar of volume, a signed per-dollar impact construct distinct from C1-C195 and from the cNNN script-id space. C188 signed close-to-close flow impact asymmetry (close[t]-close[t-1], up/down price decomp, dollar-volume weighted); C189 signed intraday impact asymmetry (close[t]-open[t], up/down price decomp, dollar-volume weighted); C187 volume-weighted true-range gap share (unsigned TR decomposition); C191 VWAPDEV (price deviation from trailing VWAP, not per-dollar); C192 BAREFF (range-normalized signed bar efficiency (close-open)/(high-low)); C190 VOLANOM (pure per-bar volume z anomaly, NO price, NOT dollar-volume weighted); C193 VPAUT (volume persistence/autocorrelation, not price impact); C194 SVI (signed volume-flow imbalance, volume direction not price impact); C169 AMIHUD (unsigned per-bar |return|/volume, no dollar-volume weighting, no open-to-close); C171 range-per-volume (no direction); C172-C175 return moments; C180-C186 TR moments/autocorrelation/dynamics; C144-C145 path concentration; C22 gap reversion; C131/C135 Garman-Klass/jump; C146 volume acceleration, C112 volume Fisher information, C113 volume-return correlation, C117 return-volume divergence, C127 OBV divergence, C134 VPIN, C167 volume concentration, C70-C78 level volume moments, C101 sign-conditional return autocorrelation, C132/C138/C142/C143 return autocorrelation, C133 OU half-life, C137 price acceleration, C1-C163 close-only log-return families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. SIDI is a signed per-dollar intraday impact object (signed close-to-open price move per dollar of volume, dollar-volume-weighted trailing), not a signed volume-flow imbalance, not an up/down impact asymmetry ratio, not a range-normalized body, not a pure volume anomaly/persistence/acceleration/Fisher info/concentration, and NOT a transform of C183-C195. Mechanic: per bar t/asset i, sdim[t]=(close[t]-open[t])/(close[t]*volume[t]+eps), defined as 0 where the per-bar dollar volume close[t]*volume[t] is non-positive/non-finite; dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum(dv over trailing L); sdimf[t]=sum_k w[k]*sdim[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L of sdimf: sdim_level=mean(sdimf), sdim_dev=latest sdimf, sdim_cv=std(sdimf)/(|mean(sdimf)|+eps), sdim_median_abs_over_mean_abs=median(|sdimf|)/(|mean(sdimf)|+eps) (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C195). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z of D over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive impact -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261553 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute dv/sdim/all measures/z; isolates the volume-weighting). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 sdim measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows); else RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. DISTINCTNESS: not AMIHUD (C169); not range-per-volume (C171); not return moments (C172-175); not TR moments/autocorr/dynamics/gap-share (C180-187); not signed close-to-close flow impact asymmetry (C188); not signed intraday impact asymmetry (C189); not pure volume z-score anomaly (C190 VOLANOM); not price deviation from VWAP (C191 VWAPDEV); not range-normalized signed bar efficiency (C192 BAREFF); not volume persistence/autocorrelation (C193 VPAUT); not signed volume-flow imbalance (C194 SVI); not path concentration (C144-145); not gap reversion (C22); not Garman-Klass/jump (C131/135); not entropy/fractal (excluded); NOT a transform of C183-C195. If a reviewer judges SIDI not genuinely distinct, STOP and re-pre-specify before running any config.'
+c196_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T101313Z ts 20261231T101313Z: FULL literal 2592-config costed OOS sweep DONE via run_c196_cross_sectional_volume_weighted_signed_intraday_impact_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant sdim_level_dev share -1.1109859085171208, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C196 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 5ccea64c5bff766e102d9423231dbda7379cbfcf74be639edf1354fe6c7faec0, 92538123 B; checkpoints total 92537753 max 15970607); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C196 FROZEN. next_campaign:C197 active_campaign:C197.'
+c196_ts: 20261231T101313Z
+c196_verdict: RETRACTED
+c196_oos_edge_proven: false
+c196_n_trials: 2592
+c196_survivors: '0/0/0'
+c196_binding: 'all_cost_slices_nonpositive_and_not_rwacating_bh'
+c196_dominant: sdim_level_dev
+c196_dominant_share: -1.1109859085171208
+c196_any_exposure: true
+c196_all_costs_positive: false
+c196_beats_bh_rule: false
+c196_metrics_sha256: 932d8e25bf2ef9d7cb12a433b601a474607095ad789e05913dddd3438a876e99
+c196_artifact_sha256: 414447c0f2bfe65e85c029699e1df25f42694df7deaa34ccb76196028d1d4944
+c196_report_sha256:
+  oos_sweep: 7f57c5664a0b98efa016099ca2a604150e6d20cf67cb59d1418f434dfa98a601
+  tradable_edge_registry: f066e373076c3f8f74561aa776d14343e0ff4fdc6839be9e781b608fd3f7bdde
+  summary: da320ec668463521de9b3f734a7fb2a15e6d9139ebe549562bf974a9c8fd164c
+  verdict: 4e99b365ec632578e443eeb7e9043eb609c4c7cae74ab5eca2047a2174dab2f8
+  binding_constraint: 69ef7827fb519d574d9f5753c1c84edd87949f260fb790406a6ddfbdc1c2e6a4
+c196_features_sha256: 5ccea64c5bff766e102d9423231dbda7379cbfcf74be639edf1354fe6c7faec0
+c196_features_bytes: 92538123
+c196_meta_sha256: 4cd7f209c427e5ee4b49252aff25af5db99e4e3ef41a939cf9f5f95dd7a18b58
+c196_provenance_sha256: e7f0110588a05fa6c1c98d5438817bcf4d1a6f66ee267f0dc67f4fd7087f86eb
+c196_manifest_sha256: 1d5d0037d66dcede5c7f0a00d6f7b8d48bb3a0043b8de5667f3231ca7e41712e
+c196_checkpoint_sha256:
+  60: 346ef543f43eb7b55840b6681b9518772c2c3bae0ce9bcd269ea1393041a48f2
+  120: d9a50298baa04986c51621f9baca27c65957706b4a3790074f8bd58f8fd15b02
+  240: f412a08991f75976ee8c5ac7e680bd1b534d07032e1cf1f3780a0369078c667c
+  480: e8816214393792f9fa0b90e277afd5a70735b5c05d8fc77e72bff240bb0a923e
+  960: 1a11650bc5833f15f11695fafdcaf14d70e7debca75c83e4e55e7327ccd2fe00
+  1920: d97fc1abcae1bfd538bc1a99ce3e4be6e732fabdefc578daeb6356fe368481bf
+c196_checkpoint_total_bytes: 92537753
+c196_checkpoint_max_bytes: 15970607
+c196_tool_sha256:
+  build: 75b53030b49cd7f88bc0f6b507a309d5b97c5316c6cf1569c4bb5c34a663f270
+  core: cd719aebe9f4f1197217b51463027bcf33655be6d48f9d7697abc96ce9e07553
+  preflight: a128a4601f643283569e80cf0910123f3484097423185543aee184f05c56c32a
+  selftest: ac15596cc2721562ef49e1e14c97114db43ce9ccb168bf70024e7f84203c6be3
+  runner: 1494c7f1426dd541d5cd7f97e5ec8b07a4b658f43de252e87ae34413a2f9408d
+c196_next_campaign: C197
