@@ -45880,3 +45880,93 @@ c196_tool_sha256:
   selftest: ac15596cc2721562ef49e1e14c97114db43ce9ccb168bf70024e7f84203c6be3
   runner: 1494c7f1426dd541d5cd7f97e5ec8b07a4b658f43de252e87ae34413a2f9408d
 c196_next_campaign: C197
+
+
+# ==== C197 (append-only; next campaign C198) ====
+c197_pre_specified: 'C197 PRE-SPECIFIED AND FROZEN (2026-12-31T105600Z; infra BUILT py_compile OK on all 5 C197 scripts, features panel 48 arrays + 6 per-L checkpoints BUILT, preflight ready:true blocked_reasons=[], selftest 44/44 PASSED, runner --selftest exit 0, FULL literal 2592-config costed OOS sweep DONE --workers 8 ts 20261231T110117Z -> COMPLETE_FORMAL_NEGATIVE/RETRACTED; see c197_completion). Family: cross_sectional_volume_weighted_signed_close_to_close_impact_per_dollar_fade (CCID) — dollar-volume-weighted trailing signed close-to-close price change per dollar of volume, a signed full-bar-to-bar per-dollar impact construct distinct from C1-C196 and from the cNNN script-id space. C188 signed close-to-close up/down flow impact asymmetry (up_imp=volume*max(close-close[t-1],0), dn_imp=volume*max(close[t-1]-close,0), asym=(up-dn)/(up+dn), dollar-volume weighted; a ratio in [-1,1], NO per-dollar denominator); C189 signed close-to-open up/down intraday impact asymmetry (ratio, no per-dollar denominator); C196 SIDI signed close-to-open impact per dollar (close-open)/(close*volume); C191 VWAPDEV (price deviation from trailing VWAP); C192 BAREFF (range-normalized signed bar efficiency (close-open)/(high-low)); C195 CLV (close location within H-L range); C193 VPAUT (volume persistence/autocorrelation); C194 SVI (signed volume-flow imbalance, volume direction not price); C190 VOLANOM (pure per-bar volume z anomaly, NO price, NOT dollar-volume weighted); C169 AMIHUD (unsigned per-bar |return|/volume, no dollar-volume trailing weighting, no signed close-to-close per-dollar); C171 range-per-volume (no direction); C172-C175 return moments; C180-C186 TR moments/autocorrelation/dynamics; C144-C145/C22 signed close-to-open gap reversion; C131/C135 Garman-Klass/jump; C146 volume acceleration, C112 volume Fisher information, C113 volume-return correlation, C117 return-volume divergence, C127 OBV divergence, C134 VPIN, C167 volume concentration, C70-C78 level volume moments, C101 sign-conditional return autocorrelation, C132/C138/C142/C143 return autocorrelation, C133 OU half-life, C137 price acceleration, C1-C163 close-only log-return families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. CCID is a signed close-to-close per-dollar impact object (signed close[t]-close[t-1] price change per dollar of volume, dollar-volume-weighted trailing), not an up/down asymmetry ratio, not a close-to-open body, not a signed volume-flow imbalance, not a pure volume anomaly/persistence/acceleration/Fisher info/concentration, not a range-to-volume ratio, and NOT a transform of C183-C196. Mechanic: per bar t/asset i, ccid[t]=(close[t]-close[t-1])/(close[t]*volume[t]+eps), defined as 0 where the per-bar dollar volume close[t]*volume[t] is non-positive/non-finite and at t=0; dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum(dv over trailing L); ccidf[t]=sum_k w[k]*ccid[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L of ccidf: ccid_level=mean(ccidf), ccid_dev=latest ccidf, ccid_cv=std(ccidf)/(|mean(ccidf)|+eps), ccid_median_abs_over_mean_abs=median(|ccidf|)/(|mean(ccidf)|+eps) (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C196). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive close-to-close per-dollar impact -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261554 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute dv/ccid/all measures/z; isolates the volume-weighting). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 ccid measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows); else RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. DISTINCTNESS: not close-to-close up/down flow impact asymmetry (C188); not close-to-open up/down intraday impact asymmetry (C189); not close-to-open impact per dollar (C196 SIDI); not price deviation from VWAP (C191 VWAPDEV); not range-normalized signed bar efficiency (C192 BAREFF); not close location within H-L range (C195 CLV); not volume persistence/autocorrelation (C193 VPAUT); not signed volume-flow imbalance (C194 SVI); not pure volume z-score anomaly (C190 VOLANOM); not AMIHUD (C169); not range-per-volume (C171); not return moments (C172-175); not TR moments/autocorr/dynamics/gap-share (C180-187); not signed close-to-open gap reversion (C144/C145/C22); not Garman-Klass/jump (C131/135); not path concentration (C144-145); not volume acceleration (C146); not volume Fisher information (C112); not volume-return correlation (C113); not return-volume divergence (C117); not OBV divergence (C127); not VPIN (C134); not volume concentration (C167); not level volume moments (C70-C78); not sign-conditional return autocorrelation (C101); not return autocorrelation (C132/C138/C142/C143); not OU half-life (C133); not price acceleration (C137); not C1-C163 close-only log-return families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. If a reviewer judges CCID not genuinely distinct, STOP and re-pre-specify before running any config.'
+c197_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T110117Z ts 20261231T110117Z: FULL literal 2592-config costed OOS sweep DONE via run_c197_cross_sectional_volume_weighted_signed_close_to_close_impact_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant ccid_level_dev share -0.9652084795068663, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C197 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA e9f6cede2e4a95eb4716ff3a5ac602ef1bc3a0d7f01708dcfc6738ba6f84e5f2, 92547508 B; checkpoints total 92547138 max 15972484); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C197 FROZEN. next_campaign:C198 active_campaign:C198.'
+c197_ts: 20261231T110117Z
+c197_verdict: RETRACTED
+c197_oos_edge_proven: false
+c197_n_trials: 2592
+c197_survivors: "0/0/0"
+c197_binding: 'all_cost_slices_nonpositive_and_not_rwacating_bh'
+c197_dominant: ccid_level_dev
+c197_dominant_share: -0.9652084795068663
+c197_any_exposure: true
+c197_all_costs_positive: false
+c197_beats_bh_rule: false
+c197_metrics_sha256: 3264c583027857fc35f5c795511bac2413288f0c9316f02c309bdf6e98940160
+c197_artifact_sha256: 3272377a728af342c36c258b06fa4ba643519874b1c1146b66b41be8f0c06f70
+c197_report_sha256:
+  oos_sweep: da7e03256fd52ac555c82ccf0a26986beb0ad92578cfbacc328134c0fda6a75d
+  tradable_edge_registry: c9058974dd6c719669b09d1c6ddabd726093905b276c6cce7dbe212a16f727b7
+  summary: 107df64220181e39d84796671569f46e39040afde53ae180987183dff047de61
+  verdict: 6faf5e212c1df8dc967e21fab914c61c42f6a03e7a82d8a4fac1c6726213afdf
+  binding_constraint: e27dbaf47d05390b3575dc2b0e6a3c8b73246f2dfe53afb2dd52669e83898a1f
+c197_features_sha256: e9f6cede2e4a95eb4716ff3a5ac602ef1bc3a0d7f01708dcfc6738ba6f84e5f2
+c197_features_bytes: 92547508
+c197_meta_sha256: 4bcd33012661b82639748f783ff8895acc7f89c384ee150a632ed1a131c7ba2f
+c197_provenance_sha256: bdc192fb070f3e0157cf18bf69cab92f3a7aef7d8ec2c720c82a38d9c3245cda
+c197_manifest_sha256: e4256aa602a58106daab39b679c8891ec64d313381491116f5fcb33f358aa7a1
+c197_checkpoint_sha256:
+  60: 61aa160eb6644e4164b8e3cdcaac81bb85dce9a5098d952743e9ae8320d93afe
+  120: 2be00900f24719b31b93da7d447558df2feb22ff98ae2ef9dbed5ccd72da8fb3
+  240: 0b2fac0729ad0843939c210f2f9ac0615861e366b499bef91d2672a925b42efe
+  480: 855e004f65dcc8a389ad0a399faaae6f26b87c45dfe372dbf95a67c90d099d5b
+  960: a114bbced645ed68eaaf27c146f344cbf5975f80741db58b3ed99343f0064373
+  1920: d71a75bbedf484b014d6564d368dd3e3090f678a518da0934df6e13528bc394e
+c197_checkpoint_total_bytes: 92547138
+c197_checkpoint_max_bytes: 15972484
+c197_tool_sha256:
+  build: a12bfa77eeb0e2e4ce917433a51f493e5b5e535edc142d1f3d416d930046bcae
+  core: 0807bd79a7066e5f46b2d00990c7457b059427f363d70336f90af04ef2caa186
+  preflight: f7f5ba15d34c5412240f293a2f1dd6ec7b0e144060068b5a96140c0419bd8bc5
+  selftest: cf9664071f5d028cd7a4f77a57bd05db7abe38d2edb38afe568d0246f35c3a10
+  runner: bb00c850959a8ad69a7f3dc9e4dc342132dff5caeacc26f24d05a08e76b67056
+c197_next_campaign: C198
+
+
+# ==== C198 (append-only; next campaign C199) ====
+c198_pre_specified: 'C198 PRE-SPECIFIED AND FROZEN (2026-12-31T110500Z; infra BUILT py_compile OK on all 5 C198 scripts, features panel 48 arrays + 6 per-L checkpoints BUILT, preflight ready:true blocked_reasons=[], selftest 44/44 PASSED, runner --selftest exit 0, FULL literal 2592-config costed OOS sweep DONE --workers 8 ts 20261231T110754Z -> COMPLETE_FORMAL_NEGATIVE/RETRACTED; see c198_completion). Family: cross_sectional_volume_weighted_signed_open_gap_per_dollar_fade (OGPD) — dollar-volume-weighted trailing signed previous-close-to-current-open gap per dollar of volume, a signed gap-per-dollar impact construct distinct from C1-C197 and from the cNNN script-id space. C197 CCID signed close-to-close price change per dollar (close[t]-close[t-1])/(close[t]*volume[t]); C196 SIDI signed close-to-open impact per dollar (close[t]-open[t])/(close[t]*volume[t]); C188 signed close-to-close up/down flow impact asymmetry (up_imp/dn_imp ratio in [-1,1], NO per-dollar denominator); C189 signed close-to-open up/down intraday impact asymmetry (ratio, no per-dollar denominator); C145 open-gap shock mean reversion (gap=(open[t]-close[t-1])/close[t-1], gap/close, NOT per dollar, NOT dollar-volume weighted, four shock/volnorm/rel/dev measures); C144 close-to-open signed range (open->close within-bar direction x range magnitude); C22 signed close-to-open gap reversion; C191 VWAPDEV; C192 BAREFF; C195 CLV; C193 VPAUT; C194 SVI; C190 VOLANOM; C169 AMIHUD (unsigned per-bar |return|/volume, no dollar-volume trailing weighting, no signed gap per dollar); C171 range-per-volume; C172-C175 return moments; C180-C186 TR moments/autocorrelation/dynamics; C131/C135 Garman-Klass/jump; C146 volume acceleration, C112 volume Fisher information, C113 volume-return correlation, C117 return-volume divergence, C127 OBV divergence, C134 VPIN, C167 volume concentration, C70-C78 level volume moments, C101 sign-conditional return autocorrelation, C132/C138/C142/C143 return autocorrelation, C133 OU half-life, C137 price acceleration, C1-C163 close-only log-return families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. OGPD is a signed previous-close-to-current-open gap per dollar of volume, dollar-volume-weighted trailing, not a close-to-close per-dollar change (C197), not a close-to-open body per dollar (C196), not an up/down asymmetry ratio (C188/C189), not a gap/close shock mean-reversion measure (C145), not a within-bar signed range (C144), not a signed gap reversion (C22), not a pure volume anomaly/persistence/acceleration/Fisher info/concentration, and NOT a transform of C183-C197. Mechanic: per bar t/asset i, ogpd[t]=(open[t]-close[t-1])/(close[t]*volume[t]+eps), defined as 0 where the per-bar dollar volume close[t]*volume[t] is non-positive/non-finite and at t=0; dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum(dv over trailing L); ogpdf[t]=sum_k w[k]*ogpd[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L of ogpdf: ogpd_level=mean(ogpdf), ogpd_dev=latest ogpdf, ogpd_cv=std(ogpdf)/(|mean(ogpdf)|+eps), ogpd_median_abs_over_mean_abs=median(|ogpdf|)/(|mean(ogpdf)|+eps) (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C197). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive open-gap per dollar -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261555 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute dv/ogpd/all measures/z; isolates the volume-weighting). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 ogpd measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows); else RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. DISTINCTNESS: not close-to-close per-dollar change (C197 CCID); not close-to-open body per dollar (C196 SIDI); not close-to-close up/down asymmetry ratio (C188); not close-to-open up/down asymmetry ratio (C189); not open-gap shock mean reversion (gap/close, not per dollar, not dollar-volume weighted; C145); not close-to-open signed range (C144); not signed close-to-open gap reversion (C22); not VWAP deviation (C191); not bar efficiency (C192); not close location (C195); not volume persistence (C193); not signed volume imbalance (C194); not pure volume anomaly (C190); not AMIHUD (C169); not range-per-volume (C171); not return moments (C172-175); not TR moments/autocorr/dynamics/gap-share (C180-187); not Garman-Klass/jump (C131/135); not volume acceleration (C146); not volume Fisher information (C112); not volume-return correlation (C113); not return-volume divergence (C117); not OBV divergence (C127); not VPIN (C134); not volume concentration (C167); not level volume moments (C70-C78); not sign-conditional return autocorrelation (C101); not return autocorrelation (C132/C138/C142/C143); not OU half-life (C133); not price acceleration (C137); not C1-C163 close-only log-return families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. If a reviewer judges OGPD not genuinely distinct, STOP and re-pre-specify before running any config.'
+c198_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T110754Z ts 20261231T110754Z: FULL literal 2592-config costed OOS sweep DONE via run_c198_cross_sectional_volume_weighted_signed_open_gap_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant ogpd_level_dev share -0.7388847098502038, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C198 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 53c8bcf9b9df4b56e4672f114151c169c2a20e0c4338c8d2d60349be41603aca, 91956704 B; checkpoints total 91956334 max 15938128); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C198 FROZEN. next_campaign:C199 active_campaign:C199.'
+c198_ts: 20261231T110754Z
+c198_verdict: RETRACTED
+c198_oos_edge_proven: false
+c198_n_trials: 2592
+c198_survivors: "0/0/0"
+c198_binding: 'all_cost_slices_nonpositive_and_not_rwacating_bh'
+c198_dominant: ogpd_level_dev
+c198_dominant_share: -0.7388847098502038
+c198_any_exposure: true
+c198_all_costs_positive: false
+c198_beats_bh_rule: false
+c198_metrics_sha256: 3276a54953505648d428d1742fcb97c574ab2b80dc61fea648f43d9f1386fc82
+c198_artifact_sha256: be88268d0c4946aed577ddc0fc0cc690596c70c64be9f07f2766a3b870ffdb7b
+c198_report_sha256:
+  oos_sweep: efeb3679ccfcd52bc6ef7af5f01d4e9435e3017553476d249624c8b33ac64b89
+  tradable_edge_registry: 614078539841d5432fd04dd57b3be13da541dc6eae98d7dd9ba10d4fcd87dcd1
+  summary: 42565017fc87b86632fee3698e768522cbf8bac7988c78f0e7421cde06504cb8
+  verdict: e76e20c051b6c0c5f5e20e6ec8d53e86375878d571e66ea760628f2ec69b443a
+  binding_constraint: 7f4e67a29ca707baa54ce0925a73a862af2c4f66fbe07e82a44691205cf18b47
+c198_features_sha256: 53c8bcf9b9df4b56e4672f114151c169c2a20e0c4338c8d2d60349be41603aca
+c198_features_bytes: 91956704
+c198_meta_sha256: ac14e919a4febf10e70e569c5e3b454cc84ead35373ace319d22b065a5be2dbe
+c198_provenance_sha256: d895a66c4f1725caa39148d58659b20011ea1d568f40f55ca46d91974911ba15
+c198_manifest_sha256: 0075f95559080dd47fb5aa95714e94af245ab310ed4462a2699c77367f44262e
+c198_checkpoint_sha256:
+  60: 7bcf8dddb9768e97fc9a3eba9a4b2c90228f5de7d76b22e1ddea601697bbb2a2
+  120: e7db29c9d52c082c3d7b9fed3e64e83aea1179deee794e844fdf471eb7c826f0
+  240: d0c28413ea1b9f2f21ecc36ff0eae6fcc856d1b9d9b5f27fc64f87b097158827
+  480: 7cce66100282e0b09a6f737ea6d88a04c108bf2753ea3668264aa8652accc5e1
+  960: cea7f4656cd30d3840d5205032b19a8a98520d28522516d567d4124dda9bc83d
+  1920: 03265784f10c9ae61c4152fc1a6b84e7c3bef3f4bd7ca2ca5946cfcad00f1e20
+c198_checkpoint_total_bytes: 91956334
+c198_checkpoint_max_bytes: 15938128
+c198_tool_sha256:
+  build: 349fded82d1294e7ff46072c3031cff197d41d3da068296ae79cbb5bec807ab4
+  core: 5c3f6e7c8c49e8375155d2cc07aec7301a31d2ff43bbd0e580325be9f6bc8190
+  preflight: fbdfba16c140c060b77815b9e25a8fcecdb25ffcf248f81efaf2eff5bd28b10f
+  selftest: a2f45d8c6ad719d25f8a95b2ee403dc58ec53a3e84e997e32db1887a92082951
+  runner: c688614da0955cede0a113b507c4ff5f05d010d96f8a4511c7e5697bf720025e
+c198_next_campaign: C199
