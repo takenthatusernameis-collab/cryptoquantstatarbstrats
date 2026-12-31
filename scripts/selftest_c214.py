@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """C214 selftest: pre-registered grid arithmetic, causal ctcpv mechanics
-(trailing dollar-volume-weighted open-to-typical-price per dollar over L, four
+(trailing dollar-volume-weighted close-to-trailing-typical-price per dollar over L, four
 measures ctcpv_level/ctcpv_dev/ctcpv_cv/ctcpv_median_abs_over_mean_abs, degenerate ctcpv,
 placebo differs), trailing z, rank_z / position mapping (+gate high relative range per dollar -> SHORT, exec t->t+1, rebalance every H), build_scores
 on a synthetic underlying, the built 10-asset panel/feature/checkpoint integrity,
@@ -23,7 +23,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CORE_PATH = SCRIPT_DIR / "c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_core.py"
 RUNNER_PATH = SCRIPT_DIR / "run_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_features.py"
-PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c213.py"
+PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c214.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
 

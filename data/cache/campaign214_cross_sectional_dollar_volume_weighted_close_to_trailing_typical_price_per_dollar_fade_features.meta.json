@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "20261231T233828Z",
-  "campaign": 213,
+  "generated_at_utc": "20261231T234802Z",
+  "campaign": 214,
   "part": "panel_build",
   "interval": "5m",
   "source_panel": "data/cache/campaign290_ohlcv.pkl",
@@ -172,10 +172,10 @@
   },
   "field_definition": "Per asset i and bar t, typical[t]=(high[t]+low[t]+close[t])/3; ttyp[t]=mean(typical over trailing L including t); ctcpv[t]=(close[t]-ttyp[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t] if dv[t]>0 and open/high/low/close/volume are finite else 0; dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L); ctcpvf[t]=sum_k w[k]*ctcpv[k] is the dollar-volume-weighted trailing close-to-trailing-typical-price per dollar over the trailing L window ending at t (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: ctcpv_level=mean(ctcpv); ctcpv_dev=latest ctcpv; ctcpv_cv=std(ctcpv)/(|mean(ctcpv)|+eps); ctcpv_median_abs_over_mean_abs=median(|ctcpv|)/(|mean(ctcpv)|+eps) (0 for all-zero/degenerate; NaN before L-1). Real + iid-permuted placebo (seed 20261570, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high close-to-trailing-typical-price per dollar -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
   "tool_sha256": {
-    "build": "f622f8de339de03ce979b8677b7ac56a65617a1a783ab1e2b80e0ec995ca55d1",
-    "core": "7257b9dc59e4b2df6b67917ff7169f45ec81534caec87db3e0d328aa2fa0e050",
-    "preflight": "2bc31bf9b9ffd499a85b0bf588925b510ad74b7dcb44cf71682397e6ed908b40",
-    "selftest": "d1e18ca15720ef6e29c04bb6c3055f8389d3e7c7281c35625be9f6fe6bf350e7",
-    "runner": "68e33fca33dfbf1eacb82229172eee34e15a92bfa0ce7957bff5b94f7422e260"
+    "build": "87ad6c51cc90729bc5df081e59fa05dc4d5552bb843aaf653b6af36b24b92eb7",
+    "core": "5f118da5ed2531830356938bba1c5dfaae947a12220355187ce38d42a3400e62",
+    "preflight": "8926aed2835b43a9dd0e42146db30440a6f0897fac96ea53ae6050c383127324",
+    "selftest": "628565c02192fc3b0ed817e2a7c20f8f926070fa64cd137d66be45f885c7ab70",
+    "runner": "bf0099f88634ae5d3d171d2adcf1f233d2d62d0ce20eae828e0220c5fa1c3476"
   }
 }

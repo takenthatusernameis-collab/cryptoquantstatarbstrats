@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """C214 -- rigorous costed out-of-sample test of Cross-Sectional Dollar-Volume-
-Weighted Open-to-Typical-Price per Dollar Fade on 10 spot
+Weighted Close-to-Trailing-Typical-Price per Dollar Fade on 10 spot
 assets at native 5m (2592 pre-registered configs).
 GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C212): per-bar
-open-to-typical-price per dollar per dollar of volume
+close-to-trailing-typical-price per dollar per dollar of volume
     typical[t]=(high[t]+low[t]+close[t])/3;
-    ctcpv[t]=(typical[t]-open[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
+    ttyp[t]=mean(typical over trailing L including t);
+    ctcpv[t]=(close[t]-ttyp[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
     open/high/low/close/volume are finite else 0;
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
     ctcpvf[t]=sum_k w[k]*ctcpv[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
@@ -13,7 +14,7 @@ then four causal trailing measures over L of ctcpv: ctcpv_level=mean(ctcpv), ctc
 ctcpv_cv=std(ctcpv)/(|mean(ctcpv)|+eps), ctcpv_median_abs_over_mean_abs=median(|ctcpv|)/(|mean(ctcpv)|+eps)
 (same degenerate/NaN conventions as C187-C212), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
-score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high open-to-typical-price per dollar -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
+score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high close-to-trailing-typical-price per dollar -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
 iid-permuted placebo seed 20261570 per asset (iid-permute per-bar volume within each asset,
 preserving the volume marginal while destroying the volume-price relationship; all four
 measures and downstream z-scores recomputed on permuted volume). WF 720/168/168; cost grid
@@ -30,8 +31,8 @@ SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
 Runner scripts/run_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
-trailing dollar-volume-weighted open-to-typical-price per dollar is extreme
-(high open-to-typical-price per unit of dollar liquidity), the factor is faded
+trailing dollar-volume-weighted close-to-trailing-typical-price per dollar is extreme
+(high close-to-trailing-typical-price per unit of dollar liquidity), the factor is faded
 (SHORT the high-ctcpv assets, LONG the low-ctcpv assets), yielding positive net OOS after costs.
 """
 from __future__ import annotations
@@ -395,10 +396,10 @@ def main():
     )
 
     artifact = {
-        "campaign": 213,
+        "campaign": 214,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Intraday Range-to-Close Ratio Fade",
+        "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Close-to-Trailing-Typical-Price per Dollar Fade",
         "family": "cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade",
         "tool": "scripts/run_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_costed_oos.py",
         "fail_closed": True,
@@ -410,7 +411,7 @@ def main():
             "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z,
             "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "MEASURES": [{"name": n, "desc": "causal trailing ctcpv (dollar-volume-weighted open-to-typical-price per dollar per dollar) measure over trailing L"} for n in MEASURES],
+            "MEASURES": [{"name": n, "desc": "causal trailing ctcpv (dollar-volume-weighted close-to-trailing-typical-price per dollar) measure over trailing L"} for n in MEASURES],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],
@@ -419,7 +420,7 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "EFF_DENOMINATOR": "trailing dollar-volume-weighted open-to-typical-price per dollar ((high-low)/close) over trailing L",
+            "EFF_DENOMINATOR": "trailing dollar-volume-weighted close-to-trailing-typical-price per dollar ((close - mean((high+low+close)/3) over trailing L) / (close * volume)) over trailing L",
             "EPS": EPS,
         },
         "data": {
@@ -451,7 +452,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 213,
+            "campaign": 214,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -459,13 +460,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 213,
+            "campaign": 214,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 213,
+            "campaign": 214,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -483,13 +484,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 213,
+            "campaign": 214,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 213,
+            "campaign": 214,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,

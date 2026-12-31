@@ -1,12 +1,12 @@
-updated_at_utc: '2026-12-31T23:31:48Z'
+updated_at_utc: '2026-12-31T23:50:00Z'
 
-handoff_refreshed_at_utc: '2026-12-31T23:31:48Z'
+handoff_refreshed_at_utc: '2026-12-31T23:50:00Z'
 
-latest_campaign_done: C213
+latest_campaign_done: C214
 
-next_campaign: C214
+next_campaign: C215
 
-active_campaign: C214
+active_campaign: C215
 
 oos_edge_proven: false
 
@@ -46775,6 +46775,56 @@ c214_tool_sha256:
   preflight: 2bc31bf9b9ffd499a85b0bf588925b510ad74b7dcb44cf71682397e6ed908b40
   selftest: d1e18ca15720ef6e29c04bb6c3055f8389d3e7c7281c35625be9f6fe6bf350e7
   runner: 68e33fca33dfbf1eacb82229172eee34e15a92bfa0ce7957bff5b94f7422e260
+c214_panel_sha256: 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e
+c214_panel_meta_sha256: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
+c214_selftest: '44/44 PASSED'
+c214_preflight: 'ready:true blocked_reasons=[] exit 0'
+c214_py_compile: 'OK all 5'
+c214_next_campaign: C215
+
+# ===== C214 completion (appended 2026-12-31T23:50:00Z; append-only; historical block untouched) =====
+c214_completion: 'C214 COMPLETE_FORMAL_NEGATIVE/RETRACTED ts 20261231T234823Z; runner: scripts/run_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_costed_oos.py --workers 8 (NO substitutes; NO --max-bars/--no-write/smoke/single-config). FULL literal 2592-config costed OOS sweep DONE. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant ctcpv_level_dev share -0.7502011181768734, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C214 scripts AFTER fixing stale C212/C213 labels (runner hypothesis/artifact/efficiency-denominator/metadata campaign ids, core preflight/selftest paths and meta campaign 213->214, build docstring open-to-typical -> close-to-trailing-typical) and rebuilding the features panel with --force (CTTPV close-to-trailing-typical per dollar); features panel 48 arrays + 6 per-L checkpoints real+placebo BUILT (features SHA 3307146625f11539f939d1364ed4f5bc53bfd404c26874e215a55ba5180a1fd4, 92197118 B; checkpoints total 92196748 max 15921180); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C214 FROZEN — do NOT re-run. next_campaign:C215 active_campaign:C215.'
+c214_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T23:48:23Z ts 20261231T234823Z: C214 CTTPV FULL literal 2592-config costed OOS sweep DONE via canonical runner --workers 8 (NO substitutes). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both, dominant ctcpv_level_dev share -0.7502011181768734, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Initial build had stale C212/C213 family labels and a build-docstring OTPV formula; core/data were CTTPV, so the panel was rebuilt with --force and all 5 scripts relabelled/revalidated before the sweep. Build/validation: py_compile OK all 5; features panel 48 arrays + 6 per-L checkpoints real+placebo BUILT (features SHA 3307146625f11539f939d1364ed4f5bc53bfd404c26874e215a55ba5180a1fd4, 92197118 B; checkpoints total 92196748 max 15921180); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C214 FROZEN — do NOT re-run. next_campaign:C215 active_campaign:C215.'
+c214_ts: 20261231T234823Z
+c214_verdict: RETRACTED
+c214_oos_edge_proven: false
+c214_n_trials: 2592
+c214_survivors: '0/0/0'
+c214_dominant: ctcpv_level_dev
+c214_dominant_share: -0.7502011181768734
+c214_any_exposure: true
+c214_all_costs_positive: false
+c214_beats_bh_rule: false
+c214_binding_constraint: all_cost_slices_nonpositive_and_not_rwacating_bh
+c214_metrics_sha256: 76053a3246a762e5d7b541604f7b6a3da377205d67da89f15b142fa08cbc1884
+c214_artifact_sha256: 447e1b170dabb08896b5d9d3160054195366e364fbfcd9a61706272907a8441e
+c214_report_sha256:
+  oos_sweep: bf269f1c497134ae2e5e5a7744e3938cbdeac71dc395d12d9304bc18c7b08ad8
+  tradable_edge_registry: b9be37f50090c7d105bd74f289a0a64829877c5ccced3d4aef8a9c79ef960071
+  summary: 0c3e0f06f5e8c934cb79ff7ca5bc23262452198a183c736d2a428e846aebbcbd
+  verdict: 9fc128d2eb9fba86d4547ca1621ed1f12108707b682e5a15c4906754277465fd
+  binding_constraint: 2191d35d702753fb400830006dc401e3e2c45e71d94731031af459bb11fdccdc
+c214_features_sha256: 3307146625f11539f939d1364ed4f5bc53bfd404c26874e215a55ba5180a1fd4
+c214_features_bytes: 92197118
+c214_n_feature_arrays: 48
+c214_meta_sha256: 62cb5dd2756050536787de4fd7018ade1670380135762765eaab1167222a5a73
+c214_provenance_sha256: 675b3a70bc1273f6860058d7345bff0ca40b1f9dca1d2a59553bdc8be9f6bb57
+c214_manifest_sha256: b563f20c6d87aac48a9276c1428fc555583ee3a7751820dabab56b11e5989493
+c214_checkpoint_sha256:
+  60: 4b1bb6ffb2cd551b50215b45f46fb9f50e8249ea35fa9b416c1b34efd67b04a3
+  120: ba6758a05632feff0bcc433f230553f16cdfc2635f6f246d42822fd58e6ca3f4
+  240: a2db6b741255fe7d93e4fc10c7b81674cb6dfdace2bee9675ca665ab60db8376
+  480: 9ab2d6736f03b3d8ab4ba0991b7051d59a07bb62f47bd14f5885456335215ab0
+  960: 64537230a0737ad685d0f28d3c6f59d8761cd9badc92e679ffb83a06a04f3a1f
+  1920: 0483aac4cb98ba13484f8f9429b7fd5728b22d332522bebaa5bdc466fab97330
+c214_checkpoint_total_bytes: 92196748
+c214_checkpoint_max_bytes: 15921180
+c214_tool_sha256:
+  build: 87ad6c51cc90729bc5df081e59fa05dc4d5552bb843aaf653b6af36b24b92eb7
+  core: 5f118da5ed2531830356938bba1c5dfaae947a12220355187ce38d42a3400e62
+  preflight: 8926aed2835b43a9dd0e42146db30440a6f0897fac96ea53ae6050c383127324
+  selftest: 628565c02192fc3b0ed817e2a7c20f8f926070fa64cd137d66be45f885c7ab70
+  runner: bf0099f88634ae5d3d171d2adcf1f233d2d62d0ce20eae828e0220c5fa1c3476
 c214_panel_sha256: 6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e
 c214_panel_meta_sha256: 5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103
 c214_selftest: '44/44 PASSED'

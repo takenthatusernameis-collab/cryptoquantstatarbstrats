@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "20261231T233829Z",
-  "campaign": 213,
+  "generated_at_utc": "20261231T234803Z",
+  "campaign": 214,
   "part": "provenance",
   "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
-  "note": "C214 ctcpv features are a read-only derivation of real campaign290 5m OHLCV+volume using causal dollar-volume-weighted trailing open-to-typical-price per dollar (ctcpv_level/ctcpv_dev/ctcpv_cv/ctcpv_median_abs_over_mean_abs); no network, no fabrication, no resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape (10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x real/placebo).",
+  "note": "C214 ctcpv features are a read-only derivation of real campaign290 5m OHLCV+volume using causal dollar-volume-weighted trailing close-to-trailing-typical-price per dollar (ctcpv_level/ctcpv_dev/ctcpv_cv/ctcpv_median_abs_over_mean_abs); no network, no fabrication, no resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape (10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x real/placebo).",
   "interval": "5m",
   "window_start_utc": "2026-08-01T00:00:00Z",
   "window_end_utc": "2026-10-30T23:55:00Z",
@@ -137,6 +137,6 @@
   "fabricated_data": false,
   "executed_fills": false,
   "manifest_sha256": "b563f20c6d87aac48a9276c1428fc555583ee3a7751820dabab56b11e5989493",
-  "meta_sha256": "f865695312199790fbb317a28179d67f79c35b58d5f492f06a38d41f68b6afa2",
-  "provenance_sha256": "bf38a43de5ae829fdefef4ad7e895981e73038b8180c3edc2ac4d76b2e3585d5"
+  "meta_sha256": "62cb5dd2756050536787de4fd7018ade1670380135762765eaab1167222a5a73",
+  "provenance_sha256": "bcd693674fd5b8d9000e5de6f7c3a65cf9bf1e4b69017c5b817122594ed4937e"
 }

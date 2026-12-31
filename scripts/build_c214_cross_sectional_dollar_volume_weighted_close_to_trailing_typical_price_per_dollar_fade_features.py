@@ -4,9 +4,9 @@ real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
 C214 family: cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade.
-Causal dollar-volume-weighted trailing open-to-typical-price per dollar per bar t/asset i:
+Causal dollar-volume-weighted trailing close-to-trailing-typical-price per dollar per bar t/asset i:
     typical[t]=(high[t]+low[t]+close[t])/3;
-    ctcpv[t]=(typical[t]-open[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
+    ctcpv[t]=(close[t]-ttyp[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
     open/high/low/close/volume are finite else 0;
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
     ctcpvf[t]=sum_k w[k]*ctcpv[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1);

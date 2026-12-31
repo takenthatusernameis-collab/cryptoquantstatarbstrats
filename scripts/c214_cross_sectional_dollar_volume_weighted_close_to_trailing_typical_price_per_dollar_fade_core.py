@@ -79,8 +79,8 @@ REPORTS_DIR = ROOT / "reports"
 
 RUNNER_PATH = SCRIPT_DIR / "run_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c214_cross_sectional_dollar_volume_weighted_close_to_trailing_typical_price_per_dollar_fade_features.py"
-PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c213.py"
-SELFTEST_PATH = SCRIPT_DIR / "selftest_c213.py"
+PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c214.py"
+SELFTEST_PATH = SCRIPT_DIR / "selftest_c214.py"
 
 PANEL_PATH = CACHE_DIR / "campaign290_ohlcv.pkl"
 PANEL_META_PATH = CACHE_DIR / "campaign290_ohlcv.meta.json"
@@ -536,7 +536,7 @@ def _trailing_median(x, window, min_periods=3):
 
 def _c214_measure_L(args: tuple) -> tuple:
     """Compute the four ctcpv measures for one lookback L (real + placebo).
-    Real: per-bar dollar-volume-weighted open-to-typical-price per dollar ->
+    Real: per-bar dollar-volume-weighted close-to-trailing-typical-price per dollar ->
     four trailing measures over L.
     Placebo: iid-permute per-bar volume within each asset (seed PLACEBO_SEED),
     then recompute dv/ctcpvf/all measures."""
@@ -682,7 +682,7 @@ def cost_rate(fee, slip, variant):
 
 
 def build_scores(underlying, lookbacks):
-    """Cross-sectional dollar-volume-weighted open-to-typical-price per dollar score
+    """Cross-sectional dollar-volume-weighted close-to-trailing-typical-price per dollar score
     (positive = LONG).
 
       mL_i(t)              = ctcpv measure panel over trailing L
@@ -850,7 +850,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
     tools = tool_shas()
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 213,
+        "campaign": 214,
         "part": "panel_build",
         "interval": "5m",
         "source_panel": str(PANEL_PATH.relative_to(ROOT)),
@@ -947,11 +947,11 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         }
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 213,
+        "campaign": 214,
         "part": "provenance",
         "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
         "note": ("C214 ctcpv features are a read-only derivation of real campaign290 5m OHLCV+volume using "
-                 "causal dollar-volume-weighted trailing open-to-typical-price per dollar (ctcpv_level/ctcpv_dev/ctcpv_cv/"
+                 "causal dollar-volume-weighted trailing close-to-trailing-typical-price per dollar (ctcpv_level/ctcpv_dev/ctcpv_cv/"
                  "ctcpv_median_abs_over_mean_abs); no network, no fabrication, no "
                  "resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape "
                  "(10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x "
@@ -1001,7 +1001,7 @@ def build_features(force: bool = False, n_workers: int = 8) -> dict[str, Any]:
         raise SystemExit("FATAL: post-build verification failed:\n  - " + "\n  - ".join(blockers))
     return {
         "built": True,
-        "campaign": 213,
+        "campaign": 214,
         "features_sha256": feature_sha,
         "features_bytes": feature_bytes,
         "checkpoint_total_bytes": int(total_ck),
@@ -1072,7 +1072,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
     blockers: list[str] = []
     info: dict[str, Any] = {
         "ts": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 213,
+        "campaign": 214,
     }
     panel = None
     try:
@@ -1142,8 +1142,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 213:
-            blockers.append("features meta campaign != 213")
+        if meta.get("campaign") != 214:
+            blockers.append("features meta campaign != 214")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):
