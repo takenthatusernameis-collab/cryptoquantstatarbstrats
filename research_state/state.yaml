@@ -45702,3 +45702,52 @@ c192_artifact_sha256: ffd76de34407c9d5a5e2dbdd0b8ab79ffd41b36d994f4b29e3343cfff3
 c192_features_sha256: 77fcda96385815306e147f9b7577bd9d53f1ca5f58619aa0657914b35977de81
 c192_next_campaign: C193
 c192_completion: 'C192 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T07:55:34Z ts 20261231T075534Z: FULL literal 2592-config costed OOS sweep DONE via run_c192_... --workers 8. Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant beff_level_dev share -0.6980984141797555, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. C192 FROZEN. next_campaign:C193 active_campaign:C193.'
+
+# --- C192 features SHA correction (append-only; C192 FROZEN) ---
+c192_features_sha256_correction: "The authoritative C192 features npz SHA is c9dad991c70202022460a289c7fa99d78203ff00fe579554b9218f6c0fa4b1b8 (data/cache/campaign192_cross_sectional_volume_weighted_bar_efficiency_fade_features.npz, 92174253 B), matching its meta.json; the 77fcda96... recorded in c192_features_sha256 was a stale pre-final build SHA. Do not use 77fcda96 for C192. C192 metrics/artifact/5 reports and the RETRACTED verdict are otherwise verified and unchanged."
+
+# --- C193 pre-specification (append-only; C1-C192 now FROZEN) ---
+c193_pre_specified: "C193 PRE-SPECIFIED AND FROZEN (2026-12-31T080300Z; BUILT + FULLY SWEPT -> RETRACTED, see c193_completion; FROZEN, do NOT re-run). Family: cross_sectional_volume_weighted_volume_persistence_fade (VPAUT) -- dollar-volume-weighted lag-1 persistence/autocorrelation of volume, a volume-persistence object distinct from C1-C192 and from the cNNN script-id space. C188 signed close-to-close flow impact asymmetry (close[t]-close[t-1], up/down price decomp, dollar-volume weighted); C189 signed intraday impact asymmetry (close[t]-open[t], up/down price decomp, dollar-volume weighted); C187 volume-weighted true-range gap share (unsigned TR decomposition); C191 VWAPDEV (price deviation from trailing VWAP, not range normalized); C192 BAREFF (range-normalized signed bar efficiency); C190 VOLANOM (pure per-bar volume z-score anomaly, NO persistence/autocorrelation, NOT dollar-volume weighted); C169 AMIHUD (unsigned per-bar |return|/volume, no persistence); C171 range-per-volume (no direction); C172-C175 return moments; C180-C186 TR moments/autocorrelation/dynamics; C144-C145 path concentration; C22 gap reversion; C131/C135 Garman-Klass/jump; C146 volume acceleration (first difference), C112 volume Fisher information, C113 volume-return correlation, C117 return-volume divergence, C127 OBV divergence, C134 VPIN, C167 volume concentration, C70-C78 level volume moments, C101 sign-conditional return autocorrelation, C132/C138/C142/C143 return autocorrelation, C133 OU half-life, C137 price acceleration, C1-C163 close-only log-return families; NOT entropy C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages. VPAUT is a volume-persistence/autocorrelation object (volume, not price; persistence, not acceleration/Fisher info/anomaly/concentration), not a moment/autocorrelation-of-price/concentration/range-to-volume ratio, and NOT a transform of C183-C192. Mechanic: per bar t/asset i, dv[t]=close[t]*volume[t]; volume weights w[k]=dv[k]/sum(dv over trailing L); mu[t]=sum_k w[k]*volume[k]; c0[t]=sum_k w[k]*(volume[k]-mu[t])^2; c1[t]=sum_k w[k]*(volume[k]-mu[t])*(volume[k-1]-mu[t]); vaut[t]=c1[t]/c0[t] (0 for constant nonzero window or non-positive/non-finite trailing dollar-volume sum; NaN before L-1). Four causal trailing measures over L of vaut: vaut_level=mean(vaut), vaut_dev=latest vaut, vaut_cv=std(vaut)/(|mean(vaut)|+eps), vaut_median_abs_over_mean_abs=median(|vaut|)/(|mean(vaut)|+eps) (0 for all-zero/degenerate; same degenerate/NaN conventions as C187-C192). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z of D over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive persistence -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261553 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute dv/vaut/all measures/z; isolates the volume-weighting). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 vaut measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows); else RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. DISTINCTNESS: not AMIHUD (C169); not range-per-volume (C171); not return moments (C172-175); not TR moments/autocorr/dynamics/gap-share (C180-187); not signed close-to-close flow impact asymmetry (C188); not signed intraday impact asymmetry (C189); not pure volume z-score anomaly (C190 VOLANOM); not price deviation from VWAP (C191 VWAPDEV); not range-normalized signed bar efficiency (C192 BAREFF); not volume acceleration (C146); not volume Fisher information (C112); not volume-return correlation (C113); not return-volume divergence (C117); not OBV divergence (C127); not VPIN (C134); not volume concentration (C167); not level volume moments (C70-C78); not sign-conditional return autocorrelation (C101); not return autocorrelation (C132/C138/C142/C143); not OU half-life (C133); not price acceleration (C137); not path concentration (C144-145); not gap reversion (C22); not Garman-Klass/jump (C131/135); not entropy/fractal (excluded); NOT a transform of C183-C192. If a reviewer judges VPAUT not genuinely distinct, STOP and re-pre-specify before running any config."
+
+# --- C193 completion (append-only; C1-C193 now FROZEN) ---
+c193_status: COMPLETE_FORMAL_NEGATIVE/RETRACTED
+c193_ts: 20261231T080323Z
+c193_verdict: RETRACTED
+c193_oos_edge_proven: false
+c193_n_trials: 2592
+c193_survivors: '0/0/0'
+c193_binding: 'all_cost_slices_nonpositive_and_not_rwacating_bh'
+c193_dominant: vaut_level_dev
+c193_dominant_share: -0.7544565608397613
+c193_any_exposure: true
+c193_all_costs_positive: false
+c193_beats_bh_rule: false
+c193_metrics_sha256: a6af4e498afe4b1b88f0cadb39d59cefbced2febf2e44b49c2bfc2b800e97881
+c193_artifact_sha256: 1b35054efb6d4f176d0512c4c6d44d6a2c0b9a8789c8c85faed957cfbe28f702
+c193_report_sha256:
+  oos_sweep: 83e5ef297813d2f938490948f61062f854976babf39f91fe59460f491ff7d7f3
+  tradable_edge_registry: 33162d14f0223e5efe028755674f2341e7576a36819be52974ee66921210d167
+  summary: c0175d27d14baa2144b2dda78e8fc8674ac15df8880f49afb07753ca391e5f91
+  verdict: 4afd772a97a77f41955d0856cb766fe1916b8f8a41033291bf5831604458cf46
+  binding_constraint: 69aef4099b179bfd79136179fc4d93ef05d5976e18dc9272b141604dfec251f7
+c193_features_sha256: 3088512e984f3a3463614204ef7951dc3d4fbe29a65524cd769b29caf35a825a
+c193_meta_sha256: 1675b60bb7dd9e644e2ca1666ad9b7f5dc96ed193e00c3f7670a062ff837c34f
+c193_provenance_sha256: 753131886c00eaf0fb692a8f715b9bd40f5269cad7cecf48e80e1462493eef01
+c193_manifest_sha256: d2fc673791c3d243e3918aa9514caebdb840c1771867bbc920111bd01e5e8a6a
+c193_checkpoint_sha256:
+  60: fb9d871abfc490d557b4e6fe288d1ddca077498faf5cfea108d2fe520115300d
+  120: c465ae8dd0b4c1741b42f2707c5fafc9f6e59633c3fa8eb3916ef98f8b560b25
+  240: 2b928e7ea0ad79fa3344863b5ebea597c9a45202bd98f2273a42c30a5599f6dd
+  480: 05bdaeefa40ac11ce78b3e97ead79e52cfc7fad24c6be805875f97f879c83050
+  960: b28a31a4d513136b4778cec6fa5ec654ba22deb7a5eb58d9be8d642fcc05a39b
+  1920: 3bb6c5c9abb9dedc1d9575d9932ae6b70cc9fbfaac50f749c7ccebe0cfd26235
+c193_checkpoint_total_bytes: 91053277
+c193_checkpoint_max_bytes: 15777172
+c193_tool_sha256:
+  build: cad592999647fd96fda27dd788296a4831e570613b76b20362980aeaded66f1e
+  core: ce72d7ba12fdc1a6ae8a71a070a348c9e1be91fc1b81111df553d830c530edd7
+  preflight: 75566ccaf667eb2f51391968a5f64578a4382525eefbf3fdae078a0736046b0a
+  selftest: a86771e12292c073082452a17fc0d27bf230854929e379e2a4cdd94112166953
+  runner: 9a8db731720f651299c9cae086619b337966cf45bcb155077fd486789167ee8e
+c193_next_campaign: C194
+c193_completion: "C193 COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T080323Z ts 20261231T080323Z: FULL literal 2592-config costed OOS sweep DONE via run_c193_cross_sectional_volume_weighted_volume_persistence_fade_costed_oos.py --workers 8 (NO substitutes). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant vaut_level_dev share -0.7544565608397613, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C193 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 3088512e984f3a3463614204ef7951dc3d4fbe29a65524cd769b29caf35a825a, 91053647 B; checkpoints total 91053277 max 15777172); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C193 FROZEN. next_campaign:C194 active_campaign:C194."
