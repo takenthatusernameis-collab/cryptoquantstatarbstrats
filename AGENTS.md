@@ -1,4 +1,4 @@
-## CURRENT AUTHORITATIVE HANDOFF (2026-12-31T04:06:00Z — single durable handoff; supersedes ALL older blocks)
+## CURRENT AUTHORITATIVE HANDOFF (2026-12-31T04:53:56Z — single durable handoff; supersedes ALL older blocks)
 
 ### INITIAL TASK FOR NEXT AGENT (C187) — inferred, timestamped, single next action
 Do exactly the following in order, with no substitutes. Repo: cryptoquantstatarbstrats (crypto quantitative statistical arbitrage). Priority derived from the repo name: statistical-arbitrage mean-reversion campaigns on real spot OHLCV (panel data/cache/campaign290_ohlcv.pkl: real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false).
