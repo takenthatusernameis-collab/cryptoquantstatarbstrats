@@ -3,16 +3,18 @@
 Volume-Weighted True-Range Skewness Fade on 10 spot assets at
 native 5m (2592 pre-registered configs).
 GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C182): causal
-trailing volume-weighted variance (second central moment) of Wilder true range
+trailing volume-weighted skewness (third standardized central moment) of Wilder true range
 (tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|, |L[t]-C[t-1]|) with tr[0]=H[0]-L[0];
 dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
-mu[t]=sum_k w[k]*tr[k]; wtrsk[t]=sum_k w[k]*(tr[k]-mu[t])^2), four causal trailing
+mu[t]=sum_k w[k]*tr[k];
+m2[t]=sum_k w[k]*(tr[k]-mu[t])^2; m3[t]=sum_k w[k]*(tr[k]-mu[t])^3;
+wtrsk[t]=m3[t]/(m2[t]**1.5)), four causal trailing
 measures (wtrsk_level_L, wtrsk_dev_L, wtrsk_cv_L,
 wtrsk_median_abs_over_mean_abs_L), cross-sectional rank_z -> D top-bottom tercile
 (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
 score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high wtrsk -> SHORT);
 dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed
-20261549 per asset (iid-permute per-bar volume within each asset, preserving the
+20261550 per asset (iid-permute per-bar volume within each asset, preserving the
 volume marginal while destroying the volume-price relationship; all four measures
 and downstream z-scores recomputed on permuted volume). WF 720/168/168; cost grid
 fee=slip 0/5/10/20/40bps; B&H same WF windows. FULL literal 2592-config grid: 4
@@ -30,7 +32,7 @@ no fabricated data/proxies; no in-sample tuning; no threshold weakening.
 Runner scripts/run_c184_cross_sectional_volume_weighted_true_range_skewness_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
 trailing volume-weighted true-range skewness (third standardized central moment)
-expansion shock) is extreme (recent intraday-range expansion/overextension), the
+expansion shock is extreme (recent intraday-range expansion/overextension), the
 factor is faded (SHORT the extreme high-wtrsk assets, LONG the low-wtrsk assets),
 yielding positive net OOS after costs.
 """

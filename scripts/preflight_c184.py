@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C184 preflight: fail-closed verification of the real vwtrd derived feature
+"""C184 preflight: fail-closed verification of the real wtrsk derived feature
 panel (real + placebo) and all checkpoints/meta/prov/manifest before the C184
 runner sweeps the pre-registered 2592-config costed OOS grid.
 Exit 0 iff ready:true with blocked_reasons==[].

@@ -4,18 +4,20 @@ real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
 C184 family: cross_sectional_volume_weighted_true_range_skewness_fade.
-Causal volume-weighted variance (second central moment) of Wilder true range
+Causal volume-weighted skewness (third standardized central moment) of Wilder true range
 (tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|, |L[t]-C[t-1]|), tr[0]=H[0]-L[0];
 dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
-mu[t]=sum_k w[k]*tr[k]; wtrsk[t]=sum_k w[k]*(tr[k]-mu[t])^2), four causal trailing
+mu[t]=sum_k w[k]*tr[k];
+m2[t]=sum_k w[k]*(tr[k]-mu[t])^2; m3[t]=sum_k w[k]*(tr[k]-mu[t])^3;
+wtrsk[t]=m3[t]/(m2[t]**1.5)), four causal trailing
 measures (wtrsk_level_L, wtrsk_dev_L, wtrsk_cv_L, wtrsk_median_abs_over_mean_abs_L).
 Uses OHLCV+volume (open, high, low, close, volume). DISTINCT from C180 RWAC
 (C180 autocorrelates true-range LEVEL tr), C181 VWTRMA (autocorrelates volume-
 weighted true range), C182 VWTR2AC (autocorrelates true-range SQUARED tr2=tr[t]^2),
 C173 VWRS, C174 VWRK, C172 VWRV, C175 VWRA, C164 CRTP, C168/C165/C166, C171,
 C167, C144/C145 legacy, C1-C163 close-only families, NOT entropy C51-C59/C90-C94,
-NOT legacy lineages. wtrsk is the volume-weighted VARIANCE (second central moment)
-of true range -- dispersion / intraday-range expansion shock -- not an
+NOT legacy lineages. wtrsk is the volume-weighted skewness (third standardized central moment)
+of true range -- asymmetric range-expansion/overextension shock -- not an
 autocorrelation of tr/tr2. The canonical 2592-config sweep remains the separate
 runner script; this build only produces and verifies the derived panel.
 """

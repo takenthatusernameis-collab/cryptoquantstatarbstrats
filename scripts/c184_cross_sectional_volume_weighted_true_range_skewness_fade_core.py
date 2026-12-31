@@ -3,11 +3,12 @@
 Volume-Weighted True-Range Dispersion Shock Mean Reversion.
 
 Family: cross_sectional_volume_weighted_true_range_skewness_fade.
-GENUINELY NEW, DISTINCT FROM C1-C182: causal trailing volume-weighted variance
-(second central moment) of Wilder true range (tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|,
+GENUINELY NEW, DISTINCT FROM C1-C182: causal trailing volume-weighted skewness
+(third standardized central moment) of Wilder true range (tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|,
 |L[t]-C[t-1]|) with tr[0]=H[0]-L[0]; dv[t]=close[t]*volume[t];
 w[k]=dv[k]/sum(dv over trailing L); mu[t]=sum_k w[k]*tr[k];
-wtrsk[t]=sum_k w[k]*(tr[k]-mu[t])^2), four causal trailing measures
+m2[t]=sum_k w[k]*(tr[k]-mu[t])^2; m3[t]=sum_k w[k]*(tr[k]-mu[t])^3;
+wtrsk[t]=m3[t]/(m2[t]**1.5)), four causal trailing measures
 (wtrsk_level, wtrsk_dev, wtrsk_cv, wtrsk_median_abs_over_mean_abs),
 cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z
 over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z,
@@ -20,8 +21,8 @@ DISTINCT FROM C180 RWAC (autocorrelates true-range LEVEL tr), C181 VWTRMA
 range SQUARED tr2=tr[t]^2), C173 VWRS, C174 VWRK, C172 VWRV, C175 VWRA,
 C164 CRTP, C168/C165/C166, C171, C167, C144/C145 legacy, C1-C163 close-only
 families, NOT entropy C51-C59/C90-C94, NOT legacy lineages. wtrsk is the
-volume-weighted VARIANCE (second central moment) of true range, i.e. dispersion
-/ intraday-range expansion shock, not an autocorrelation of tr/tr2. Uses
+volume-weighted skewness (third standardized central moment) of true range, i.e.
+an asymmetric range-expansion/overextension shock, not an autocorrelation of tr/tr2. Uses
 OHLCV+volume (open/high/low/close/volume).
 
 2592-config grid: 4 wtrsk measures x {dev, iid-permuted-placebo} x 6 lookbacks
@@ -518,7 +519,7 @@ def _trailing_median(x, window, min_periods=3):
 
 def _c184_measure_L(args: tuple) -> tuple:
     """Compute the four wtrsk measures for one lookback L (real + placebo).
-    Real: causal trailing volume-weighted variance of Wilder true range over L
+    Real: causal trailing volume-weighted skewness of Wilder true range over L
     then four trailing measures over L. Placebo: iid-permute per-bar volume
     within each asset (seed PLACEBO_SEED), then recompute tr, dv/w/wtrsk and all
     four measures."""
@@ -884,7 +885,8 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
             "w[k]=dv[k]/sum_{u=t-L+1..t}dv[u]; true range "
             "tr[t]=max(H[t]-L[t], |H[t]-C[t-1]|, |L[t]-C[t-1]|) (Wilder true range, "
             "tr[0]=H[0]-L[0], floored at 0); mu[t]=sum_k w[k]*tr[k]; "
-            "wtrsk[t]=sum_k w[k]*(tr[k]-mu[t])^2 (volume-weighted variance / second "
+            "m2[t]=sum_k w[k]*(tr[k]-mu[t])^2; m3[t]=sum_k w[k]*(tr[k]-mu[t])^3; "
+            "wtrsk[t]=m3[t]/(m2[t]**1.5) (volume-weighted skewness / third standardized "
             "central moment of Wilder true range; 0 for a constant nonzero window; NaN "
             "where the trailing dollar-volume sum is non-positive/non-finite). "
             "Four causal trailing measures over L: wtrsk_level=mean(wtrsk); wtrsk_dev=latest wtrsk; "
@@ -930,7 +932,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         "part": "provenance",
         "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
         "note": ("C184 wtrsk features are a read-only derivation of real campaign290 5m OHLCV+volume using "
-                 "causal volume-weighted variance of Wilder true range (wtrsk_level/wtrsk_dev/"
+                 "causal volume-weighted skewness of Wilder true range (wtrsk_level/wtrsk_dev/"
                  "wtrsk_cv/wtrsk_median_abs_over_mean_abs); no network, no fabrication, no "
                  "resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape "
                  "(10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x "
@@ -1122,7 +1124,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
 
     if meta is not None:
         if meta.get("campaign") != 184:
-            blockers.append("features meta campaign != 183")
+            blockers.append("features meta campaign != 184")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):

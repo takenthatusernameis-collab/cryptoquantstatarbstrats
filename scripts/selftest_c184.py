@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """C184 selftest: pre-registered grid arithmetic, causal wtrsk mechanics
-(trailing volume-weighted variance of Wilder true range over L, four measures
+(trailing volume-weighted skewness (third standardized central moment) of Wilder true range over L, four measures
 wtrsk_level/wtrsk_dev/wtrsk_cv/wtrsk_median_abs_over_mean_abs, degenerate volume,
 placebo differs), trailing z, rank_z / position mapping (+gate high wtrsk ->
 SHORT, exec t->t+1, rebalance every H), build_scores on a synthetic underlying,
@@ -24,7 +24,7 @@ CORE_PATH = SCRIPT_DIR / "c184_cross_sectional_volume_weighted_true_range_skewne
 RUNNER_PATH = SCRIPT_DIR / "run_c184_cross_sectional_volume_weighted_true_range_skewness_fade_costed_oos.py"
 BUILD_PATH = SCRIPT_DIR / "build_c184_cross_sectional_volume_weighted_true_range_skewness_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c184.py"
-CANONICAL_RUNNER_SHA = "248e7fcb43da34c65bb4bce808ac37ba6dd9b5159abcf7c986191b7bfe93059e"
+CANONICAL_RUNNER_SHA = "ba803df72f15bb2c64c0556a725eeca304eea7ca538f6fca422b63fba09cd10e"
 
 
 def _load(name: str, path: Path):
