@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c195_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c195_cross_sectional_volume_weighted_close_location_value_fade_core.py"
 
 
 def _load(name: str, path: Path):
@@ -32,7 +32,7 @@ core = _load("c195_core", CORE_PATH)
 def main() -> int:
     ready, blockers, info = core.verify_outputs(deep=True)
     out = {
-        "campaign": 194,
+        "campaign": 195,
         "ready": bool(ready),
         "blocked_reasons": blockers,
         "info": info,

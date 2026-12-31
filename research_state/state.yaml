@@ -45793,3 +45793,45 @@ c194_tool_sha256:
   selftest: 9d7c9c83cb172bc46d070c8c61a77e0c167aa50bae6cba6e8958a845ef7a87bc
   runner: ca15713f7773920f4ff1cc60554d3414a207760c528e2d88436aac2506da23cf
 c194_next_campaign: C195
+c195_pre_specified: "C195 PRE-SPECIFIED AND FROZEN (2026-12-31T095722Z; infra BUILT py_compile OK on all 5 C195 scripts after fixing copy-paste SVI->CLV path bugs, features panel NOT yet built — next agent must build features + preflight + selftest, then run full 2592 sweep). Family: cross_sectional_volume_weighted_close_location_value_fade (CLV) -- dollar-volume-weighted trailing close-location-value (where the close landed within the bar's high-low range) per bar t/asset i, clv[t]=(2*close[t]-high[t]-low[t])/(high[t]-low[t]+eps) clipped to [-1,1] (0 where bar range non-positive/non-finite); dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L); clvf[t]=sum_k w[k]*clv[k] (0 where trailing dollar-volume sum non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: clvf_level=mean(clvf), clvf_dev=latest clvf, clvf_cv=std(clvf)/(|mean(clvf)|+eps), clvf_median_abs_over_mean_abs=median(|clvf|)/(|mean(clvf)|+eps) (same degenerate/NaN conventions as C187-C194). Cross-sectional rank_z -> D top-bottom tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip; score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high positive CLV -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars. iid-permuted placebo seed 20261553 per asset (permute finite volume within asset preserving volume marginal/NaN pattern, recompute dv/clvf/all measures/z; isolates volume-weighting). Panel: data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume, 10 assets BTCUSDT/ETHUSDT/SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars, 2026-08-01..2026-10-30, real_data_only=true fabricated_data=false). Grid exactly 2592: 4 clvf measures x {dev, iid-permuted-placebo} x 6 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010} x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend}. WF 720/168/168. 5 cost slices {0,5,10,20,40}bps. Fail-closed: COMPLETE_FORMAL_NEGATIVE/RETRACTED unless oos_edge_proven=true (exposure>0 AND ALL 5 cost slices OOS net>0 AND OOS net beats B&H on same WF windows); else RETRACTED (0/0/0 Holm+BH/both), multiple_testing binding. DISTINCTNESS: not AMIHUD (C169); not range-per-volume (C171); not return moments (C172-175); not TR moments/autocorr/dynamics/gap-share (C180-187); not signed close-to-close flow impact asymmetry (C188); not signed intraday impact asymmetry (C189); not pure volume z-score anomaly (C190 VOLANOM); not price deviation from VWAP (C191 VWAPDEV); not range-normalized signed bar efficiency (C192 BAREFF — BAREFF=(close-open)/(high-low) measures open-to-close direction, CLV=(2*close-high-low)/(high-low) measures close location within the range; genuinely different constructs); not volume persistence/autocorrelation (C193 VPAUT); not signed volume-flow imbalance (C194 SVI — SVI=signed volume by close-vs-open, CLV=close location within H-L range); not path concentration (C144-145); not gap reversion (C22); not Garman-Klass/jump (C131/135); not entropy/fractal (excluded); NOT a transform of C183-C194. If a reviewer judges CLV not genuinely distinct, STOP and re-pre-specify before running any config."
+c195_status: "COMPLETE_FORMAL_NEGATIVE/RETRACTED 2026-12-31T100457Z ts 20261231T100457Z: FULL literal 2592-config costed OOS sweep DONE via run_c195_cross_sectional_volume_weighted_close_location_value_fade_costed_oos.py --workers 8 (NO substitutes). Verdict RETRACTED, oos_edge_proven=false, binding=all_cost_slices_nonpositive_and_not_rwacating_bh, 0/0/0 Holm+BH/both (multiple_testing binding), dominant clvf_level_dev share -0.686346096672108, any_exposure=true, all_costs_positive=false, beats_bh_rule=false, stability/mde/attribution false. Build/validation: py_compile OK on all 5 C195 scripts; features panel 48 arrays + 6 per-L checkpoints BUILT (features SHA 63307228326d282203c57d9007884dcb25ab0c9ca9658e5f1a10b06fbf9e05c0, 92180448 B; checkpoints total 92180078 max 15903554); preflight ready:true blocked_reasons=[] exit 0; selftest 44/44 PASSED; runner --selftest exit 0. C195 FROZEN. next_campaign:C196 active_campaign:C196."
+c195_ts: 20261231T100457Z
+c195_verdict: RETRACTED
+c195_oos_edge_proven: false
+c195_n_trials: 2592
+c195_survivors: '0/0/0'
+c195_binding: 'all_cost_slices_nonpositive_and_not_rwacating_bh'
+c195_dominant: clvf_level_dev
+c195_dominant_share: -0.686346096672108
+c195_any_exposure: true
+c195_all_costs_positive: false
+c195_beats_bh_rule: false
+c195_metrics_sha256: dc07aa15f4ae5d6b2dd200310292c1b811bc9c5fc7afc5a24ae86d969df49dd8
+c195_artifact_sha256: 64bd28cbe8c50819ec3092bc07facb65c27b38acbec351050dbb61674e0a9281
+c195_report_sha256:
+  oos_sweep: bc3aca6a1cfbbef63d7e8f555b246485db8e11fafc64318d7242890004d787ee
+  tradable_edge_registry: 92f46a5cfc3817595647ca80b43544839213cb6322064e8996184200c8113fe1
+  summary: b26ab458d0db4d48d589d5d8ed738257bab25dc78e43415f62a02c45aaa1981b
+  verdict: c8bdf7ad0d8847d0b3498a29c31a038ff92204b75ee3b11e302fcec4805f7174
+  binding_constraint: 1ea132b97908a8d9bfc1d5c333d6e5fcc5f7ea6edfd22984e43729254aacc0eb
+c195_features_sha256: 63307228326d282203c57d9007884dcb25ab0c9ca9658e5f1a10b06fbf9e05c0
+c195_features_bytes: 92180448
+c195_meta_sha256: ece71b6372fdf5dfdfb0cd901de49250ecbf45bc639fed2c1bf6f3e1ea69b3d9
+c195_provenance_sha256: 14ba3830a59c43976c6e2d95504785705866936e340bcaec96caea7dae7802e3
+c195_manifest_sha256: 68a50d1280f40c23b0add543e53849968b2b28412cb75c67e5388d289228b109
+c195_checkpoint_sha256:
+  60: 5052f497b3c22d2fd9bbde7d12bf465e6972205c63693657e87564d5a1bab3d9
+  120: 3ec44bb1bdaa9ab474cbcb7c9a2a249fa54e141c764d68de37acfa25756f61fd
+  240: e4494b7f6cfaf1ade701f09d3ec004060d657b5dfa53709f79b0cf16c6805a07
+  480: c088783f8336a9c0d357e1272a86b1f82d61d45eeac13a51f60289d32e8fda4e
+  960: f517b59d3ed0440f31d8036ac6a73661ddadca468df59858eaf1cde37d0903af
+  1920: 801d13f0fd48fe158ffd4f54dfe38fbe17d63fe26a507580beeaf9d0c0225ebe
+c195_checkpoint_total_bytes: 92180078
+c195_checkpoint_max_bytes: 15903554
+c195_tool_sha256:
+  build: 27cc2c8fa450eb328ddde50c00d5c72d8d44333132a73a9733a5e737f5ae9a49
+  core: e1eb646dddb0b9c24fad87a00423a62424002d5a240fe2d91f17a5bc6774477a
+  preflight: f236193726fa55acaa2a3c095711115d1d15bacd8acd03fc66cd6a66d9cea4ce
+  selftest: b96f65b4e7403a9d946830b5327fff652f089b4e70c25d29207f1e920ee52cf9
+  runner: 9f53ba72f15a81b622b5d7d23a7415ecf226e1f2bf816b40c30a36cf8debb398
+c195_next_campaign: C196

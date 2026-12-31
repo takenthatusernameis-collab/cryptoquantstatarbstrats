@@ -21,9 +21,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c195_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c195_cross_sectional_volume_weighted_signed_volume_imbalance_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c195_cross_sectional_volume_weighted_signed_volume_imbalance_fade_features.py"
+CORE_PATH = SCRIPT_DIR / "c195_cross_sectional_volume_weighted_close_location_value_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c195_cross_sectional_volume_weighted_close_location_value_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c195_cross_sectional_volume_weighted_close_location_value_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c195.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 

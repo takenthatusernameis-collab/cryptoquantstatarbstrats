@@ -560,7 +560,7 @@ def _c195_measure_L(args: tuple) -> tuple:
 
 def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4):
     """Compute (or resume) per-L clvf measure panels (real + placebo)."""
-    FEATURES_CACHE = CACHE_DIR / "campaign194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_features.npz"
+    FEATURES_CACHE = FEATURES_PATH
     n_assets, T = closes.shape
     cd = CACHE_DIR / f"_ckp_c195_clvf_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
@@ -1136,8 +1136,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 194:
-            blockers.append("features meta campaign != 193")
+        if meta.get("campaign") != 195:
+            blockers.append("features meta campaign != 195")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):

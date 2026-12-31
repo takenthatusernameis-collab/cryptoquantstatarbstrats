@@ -61,7 +61,7 @@ reports = ROOT / "reports"
 reports.mkdir(exist_ok=True)
 cache_dir = ROOT / "data" / "cache"
 
-CORE_PATH = Path(__file__).resolve().parent / "c195_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
+CORE_PATH = Path(__file__).resolve().parent / "c195_cross_sectional_volume_weighted_close_location_value_fade_core.py"
 
 
 def _load_core():
@@ -171,7 +171,7 @@ def main():
         core._c195_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign194_cross_sectional_volume_weighted_signed_volume_imbalance_fade_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign195_cross_sectional_volume_weighted_close_location_value_fade_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
@@ -447,7 +447,7 @@ def main():
         "verdict": verdict,
         "metrics_sha256": sha256_file(out_metrics) if out_metrics.exists() else None,
     }
-    artifact_path = out_reports / f"real_volume_weighted_signed_volume_imbalance_fade_costed_oos_{ts}.json"
+    artifact_path = out_reports / f"real_volume_weighted_close_location_value_fade_costed_oos_{ts}.json"
     artifact_path.write_text(json.dumps(artifact, indent=2, default=jdefault) + "\n")
     try:
         artifact_rel = str(artifact_path.relative_to(ROOT))
@@ -456,7 +456,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 194,
+            "campaign": 195,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -464,13 +464,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 194,
+            "campaign": 195,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 194,
+            "campaign": 195,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -488,13 +488,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 194,
+            "campaign": 195,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 194,
+            "campaign": 195,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
@@ -510,7 +510,7 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign194_{name}_{ts}.json"
+        path = out_reports / f"campaign195_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
     print(f"[C195] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "

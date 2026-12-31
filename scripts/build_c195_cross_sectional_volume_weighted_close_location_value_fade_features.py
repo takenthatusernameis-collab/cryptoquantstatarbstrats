@@ -3,7 +3,7 @@
 real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
-C195 family: cross_sectional_volume_weighted_signed_volume_imbalance_fade.
+C195 family: cross_sectional_volume_weighted_close_location_value_fade.
 Causal dollar-volume-weighted signed volume-flow imbalance per bar t/asset i:
     s[t]=+volume[t] if close[t]>open[t]; -volume[t] if close[t]<open[t]; 0 if doji;
     dv[t]=close[t]*volume[t]; w[k]=dv[k]/sum(dv over trailing L);
@@ -38,7 +38,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c195_cross_sectional_volume_weighted_signed_volume_imbalance_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c195_cross_sectional_volume_weighted_close_location_value_fade_core.py"
 
 
 def _load(name: str, path: Path):
