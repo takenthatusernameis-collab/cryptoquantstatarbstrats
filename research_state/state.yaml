@@ -1,12 +1,12 @@
-updated_at_utc: '2026-12-31T02:52:51Z'
+updated_at_utc: '2026-12-31T12:14:00Z'
 
-handoff_refreshed_at_utc: '2026-12-31T02:52:51Z'
+handoff_refreshed_at_utc: '2026-12-31T12:14:00Z'
 
-latest_campaign_done: C185
+latest_campaign_done: C199
 
-next_campaign: C186
+next_campaign: C200
 
-active_campaign: C186
+active_campaign: C200
 
 oos_edge_proven: false
 
@@ -46033,3 +46033,6 @@ c200_verdict: PENDING
 c200_oos_edge_proven: false
 c200_n_trials: 2592
 c200_next_campaign: C201
+
+# ==== C200 handoff (append-only; next campaign C200; C201 pre-spec pending after C200) ====
+c200_handoff: 'HANDOFF ts 2026-12-31T12:14:00Z (20261231T121400Z): single durable handoff updated in AGENTS.md; C199 COMPLETE_FORMAL_NEGATIVE/RETRACTED FROZEN ts 20261231T115901Z; C1-C199 FROZEN do NOT re-run. C200 pre-spec FROZEN ts 20261231T120356Z family cross_sectional_volume_weighted_bar_direction_streak_fade STRK status PENDING_BUILD next_campaign:C201; C200 infra NOT built, features NOT built, sweep NOT run; no campaign200_* outputs. Explicit directions ARE present (C200 pre-spec), so C201 is NOT pre-specified/built now; next agent MUST execute C200 steps 2-6 (build fresh 5-script infra; build 48-array+6-checkpoint features panel; preflight ready:true blocked_reasons=[]; selftest PASSED; run FULL literal 2592-config costed OOS sweep --workers 8 NO substitutes; apply fail-closed RETRACTED unless oos_edge_proven=true all 5 slices positive AND beats B&H; record c200_* + ALL SHAs append-only and refresh header next_campaign:C201). Bottlenecks: NONE active. Do NOT substitute c345-c450 or C1-C199 scripts. If STRK judged not genuinely distinct STOP and re-pre-specify. next_campaign:C200 active_campaign:C200.'
