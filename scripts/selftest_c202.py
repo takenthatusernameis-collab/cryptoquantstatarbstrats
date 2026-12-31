@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""C201 selftest: pre-registered grid arithmetic, causal lower shadow per dollar
-mechanics (trailing dollar-volume-weighted lower shadow per dollar over L, four
-measures lsp_level/lsp_dev/lsp_cv/lsp_median_abs_over_mean_abs, degenerate lsp,
-placebo differs), trailing z, rank_z / position mapping (+gate high lsp -> SHORT,
+"""C202 selftest: pre-registered grid arithmetic, causal gap-to-intraday-range ratio
+mechanics (trailing dollar-volume-weighted gap-to-intraday-range ratio over L, four
+measures gtr_level/gtr_dev/gtr_cv/gtr_median_abs_over_mean_abs, degenerate gtr,
+placebo differs), trailing z, rank_z / position mapping (+gate high gtr -> SHORT,
 exec t->t+1, rebalance every H), build_scores on a synthetic underlying, the
 built 10-asset panel/feature/checkpoint integrity, and the canonical runner SHA.
 
@@ -20,10 +20,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c201_cross_sectional_volume_weighted_lower_shadow_per_dollar_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c201_cross_sectional_volume_weighted_lower_shadow_per_dollar_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c201_cross_sectional_volume_weighted_lower_shadow_per_dollar_fade_features.py"
-PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c201.py"
+CORE_PATH = SCRIPT_DIR / "c202_cross_sectional_volume_weighted_gap_to_intraday_range_ratio_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c202_cross_sectional_volume_weighted_gap_to_intraday_range_ratio_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c202_cross_sectional_volume_weighted_gap_to_intraday_range_ratio_fade_features.py"
+PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c202.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
 
@@ -37,10 +37,10 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c201_core", CORE_PATH)
-runner = _load("c201_runner", RUNNER_PATH)
-build = _load("c201_build", BUILD_PATH)
-preflight = _load("c201_preflight", PREFLIGHT_PATH)
+core = _load("c202_core", CORE_PATH)
+runner = _load("c202_runner", RUNNER_PATH)
+build = _load("c202_build", BUILD_PATH)
+preflight = _load("c202_preflight", PREFLIGHT_PATH)
 
 CANONICAL_RUNNER_SHA = core.sha256_file(core.RUNNER_PATH)
 
@@ -94,7 +94,7 @@ def main() -> int:
     check("fees", tuple(runner.FEES) == (0.0004, 0.0007, 0.0010))
     check("slips", tuple(runner.SLIPS) == (0.0, 0.0001, 0.0002))
     check("cost_variants", tuple(runner.COST_VARIANTS) == ("taker", "maker_blend"))
-    check("placebo_seed", runner.PLACEBO_SEED == 20261558 == core.PLACEBO_SEED)
+    check("placebo_seed", runner.PLACEBO_SEED == 20261560 == core.PLACEBO_SEED)
     check("zlb", runner.ZLB_BARS == 2016 == core.ZLB_BARS)
     check("entry_z", runner.ENTRY_Z == 1.0 == core.ENTRY_Z)
     check("frac", abs(runner.FRAC - 1.0 / 3.0) < 1e-15)
@@ -106,7 +106,7 @@ def main() -> int:
 
     # ---- runner selftest mechanics (its own assertions)
     try:
-        core._c201_selftest()
+        core._c202_selftest()
         check("runner_selftest", True)
     except Exception as exc:  # noqa: BLE001
         check("runner_selftest", False, repr(exc))
@@ -150,10 +150,10 @@ def main() -> int:
                                       feats[f"e{e}_L{L}_placebo"],
                                       rtol=0.0, atol=0.0, equal_nan=True)
                       for e in range(4) for L in core.LOOKBACKS))
-            check("level_streak_rel_prefix_nan",
+            check("level_prefix_nan",
                   all(core._prefix_finite_ok(feats[f"e{e}_L{L}"])
                       for e in range(4) for L in core.LOOKBACKS))
-            check("lspcv_finite_ok",
+            check("gtrcv_finite_ok",
                   all(ff[f"e{e}_L{L}"] >= 0.90 for e in (2,) for L in core.LOOKBACKS))
             check("no_forbidden_markers",
                   not any(any(tok in k for tok in ("cvp_", "crtp_", "beta_resid",
@@ -216,13 +216,13 @@ def main() -> int:
     check("tool_shas_recorded", isinstance(info.get("tool_sha256"), dict) and
           set(info["tool_sha256"]) == {"build", "core", "preflight", "selftest", "runner"})
 
-    print(f"\nC201 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+    print(f"\nC202 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
-        print("C201 selftest FAILED")
+        print("C202 selftest FAILED")
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C201 selftest PASSED")
+    print("C202 selftest PASSED")
     return 0
 
 

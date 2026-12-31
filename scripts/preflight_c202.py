@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""C201 preflight: fail-closed verification of the real lower shadow per dollar
-derived feature panel (real + placebo) and all checkpoints/meta/prov/manifest before the C201
+"""C202 preflight: fail-closed verification of the real gap-to-intraday-range ratio
+derived feature panel (real + placebo) and all checkpoints/meta/prov/manifest before the C202
 runner sweeps the pre-registered 2592-config costed OOS grid.
 Exit 0 iff ready:true with blocked_reasons==[].
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c201_cross_sectional_volume_weighted_lower_shadow_per_dollar_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c202_cross_sectional_volume_weighted_gap_to_intraday_range_ratio_fade_core.py"
 
 
 def _load(name: str, path: Path):
@@ -26,13 +26,13 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c201_core", CORE_PATH)
+core = _load("c202_core", CORE_PATH)
 
 
 def main() -> int:
     ready, blockers, info = core.verify_outputs(deep=True)
     out = {
-        "campaign": 201,
+        "campaign": 202,
         "ready": bool(ready),
         "blocked_reasons": blockers,
         "info": info,
