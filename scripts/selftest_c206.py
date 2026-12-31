@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""C206 selftest: pre-registered grid arithmetic, causal ir mechanics
-(trailing dollar-volume-weighted intraday range (H-L) per dollar over L, four measures
-ir_level/ir_dev/ir_cv/ir_median_abs_over_mean_abs, degenerate TR,
-placebo differs), trailing z, rank_z / position mapping (+gate high TR per dollar
--> SHORT, exec t->t+1, rebalance every H), build_scores on a synthetic
+"""C206 selftest: pre-registered grid arithmetic, causal chd mechanics
+(trailing dollar-volume-weighted close-to-high per dollar over L, four measures
+chd_level/chd_dev/chd_cv/chd_median_abs_over_mean_abs, degenerate chd,
+placebo differs), trailing z, rank_z / position mapping (+gate high close-to-high
+per dollar -> SHORT, exec t->t+1, rebalance every H), build_scores on a synthetic
 underlying, the built 10-asset panel/feature/checkpoint integrity, and the
 canonical runner SHA.
 
@@ -21,9 +21,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c206_cross_sectional_volume_weighted_intraday_range_per_dollar_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c206_cross_sectional_volume_weighted_intraday_range_per_dollar_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c206_cross_sectional_volume_weighted_intraday_range_per_dollar_fade_features.py"
+CORE_PATH = SCRIPT_DIR / "c206_cross_sectional_volume_weighted_close_to_high_per_dollar_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c206_cross_sectional_volume_weighted_close_to_high_per_dollar_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c206_cross_sectional_volume_weighted_close_to_high_per_dollar_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c206.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
@@ -151,10 +151,10 @@ def main() -> int:
                                       feats[f"e{e}_L{L}_placebo"],
                                       rtol=0.0, atol=0.0, equal_nan=True)
                       for e in range(4) for L in core.LOOKBACKS))
-            check("level_ir_rel_prefix_nan",
+            check("level_chd_rel_prefix_nan",
                   all(core._prefix_finite_ok(feats[f"e{e}_L{L}"])
                       for e in range(4) for L in core.LOOKBACKS))
-            check("ircv_finite_ok",
+            check("chdcv_finite_ok",
                   all(ff[f"e{e}_L{L}"] >= 0.90 for e in (2,) for L in core.LOOKBACKS))
             check("no_forbidden_markers",
                   not any(any(tok in k for tok in ("cvp_", "crtp_", "beta_resid",
