@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""C218 selftest: pre-registered grid arithmetic, causal vpmbs mechanics
-(trailing dollar-volume-weighted signed body per dollar modulated by the dollar-volume-weighted lag-1 volume persistence over L, four
-measures vpmbs_level/vpmbs_dev/vpmbs_cv/vpmbs_median_abs_over_mean_abs, degenerate vpmbs,
-placebo differs), trailing z, rank_z / position mapping (+gate high relative range per dollar -> SHORT, exec t->t+1, rebalance every H), build_scores
+"""C218 selftest: pre-registered grid arithmetic, causal rvim mechanics
+(trailing dollar-volume-weighted signed close-to-close return per dollar modulated by the sign of the signed volume imbalance over L, four
+measures rvim_level/rvim_dev/rvim_cv/rvim_median_abs_over_mean_abs, degenerate rvim,
+placebo differs), trailing z, rank_z / position mapping (+gate high signed close-to-close return per dollar modulated by the sign of the signed volume imbalance -> SHORT, exec t->t+1, rebalance every H), build_scores
 on a synthetic underlying, the built 10-asset panel/feature/checkpoint integrity,
 and the canonical runner SHA.
 
@@ -20,9 +20,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_signed_body_per_dollar_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_signed_body_per_dollar_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_signed_body_per_dollar_fade_features.py"
+CORE_PATH = SCRIPT_DIR / "c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_by_signed_volume_imbalance_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_by_signed_volume_imbalance_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_by_signed_volume_imbalance_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c218.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
@@ -150,10 +150,10 @@ def main() -> int:
                                       feats[f"e{e}_L{L}_placebo"],
                                       rtol=0.0, atol=0.0, equal_nan=True)
                       for e in range(4) for L in core.LOOKBACKS))
-            check("level_vpmbs_prefix_nan",
+            check("level_rvim_prefix_nan",
                   all(core._prefix_finite_ok(feats[f"e{e}_L{L}"])
                       for e in range(4) for L in core.LOOKBACKS))
-            check("vpmbscv_finite_ok",
+            check("rvimcv_finite_ok",
                   all(ff[f"e{e}_L{L}"] >= 0.90 for e in (2,) for L in core.LOOKBACKS))
             check("no_forbidden_markers",
                   not any(any(tok in k for tok in ("cvp_", "crtp_", "beta_resid",

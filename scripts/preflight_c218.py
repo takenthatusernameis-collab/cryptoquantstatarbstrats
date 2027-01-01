@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C218 preflight: fail-closed verification of the real vpmbs derived feature
+"""C218 preflight: fail-closed verification of the real rvim derived feature
 panel (real + placebo) and all checkpoints/meta/prov/manifest before the C218
 runner sweeps the pre-registered 2592-config costed OOS grid.
 Exit 0 iff ready:true with blocked_reasons==[].
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_signed_body_per_dollar_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c218_cross_sectional_dollar_volume_weighted_signed_close_to_close_return_modulated_by_signed_volume_imbalance_fade_core.py"
 
 
 def _load(name: str, path: Path):
