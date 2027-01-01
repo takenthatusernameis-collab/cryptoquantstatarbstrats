@@ -6,12 +6,16 @@ features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 C216 family: cross_sectional_dollar_volume_weighted_signed_volume_imbalance_modulated_close_to_typical_price_per_dollar_fade.
 Causal dollar-volume-weighted trailing close-to-trailing-typical-price per dollar per bar t/asset i:
     typical[t]=(high[t]+low[t]+close[t])/3;
-    sivdp[t]=(close[t]-ttyp[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
+    ttyp[t]=mean(typical over trailing L including t);
+    dev[t]=(close[t]-typical[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
     open/high/low/close/volume are finite else 0;
+    vol_mu[t]=mean(volume over trailing L including t) (0 where trailing volume sum<=0/non-finite);
+    vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite);
+    raw[t]=dev[t]*vi[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
-    sivdpf[t]=sum_k w[k]*sivdp[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1);
+    sivdpf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1);
     four causal trailing measures over L: sivdp_level=mean(sivdp), sivdp_dev=latest sivdp, sivdp_cv=std(sivdp)/(|mean(sivdp)|+eps),
-    sivdp_median_abs_over_mean_abs=median(|sivdp|)/(|mean(sivdp)|+eps) (same degenerate/NaN conventions as C187-C212).
+    sivdp_median_abs_over_mean_abs=median(|sivdp|)/(|mean(sivdp)|+eps) (same degenerate/NaN conventions as C187-C215).
 Uses open/high/low/close/volume. DISTINCT from C191 VWAPDEV (close deviation from trailing typical-price VWAP normalized by vwap, NO
 per-dollar denominator, NOT dollar-volume weighted), C209 CMPD (signed close-to-bar-midpoint per dollar),
 C208 BODYDV (unsigned |close-open| per dollar magnitude), C207 CLD (close-low per dollar), C206 CTHD
@@ -24,7 +28,7 @@ signed bar efficiency), C193 VPAUT (volume persistence), C194 SVI (signed volume
 (pure volume anomaly), C189 SIIA / C188 FIA (signed up/down impact asymmetry ratios, no per-dollar denominator),
 C187 GSHARE (TR gap share), C212 RCR (intraday range-to-close ratio per dollar), C169 AMIHUD, C171 range-per-volume,
 C172-C175 return moments, C180-C186 TR moments/autocorr/dynamics, C1-C163 close-only families; NOT entropy
-C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages; NOT a transform of C183-C212. The canonical
+C51-C59/C90-C94, NOT fractal/Hurst/DFA, NOT legacy lineages; NOT a transform of C183-C215. The canonical
 2592-config sweep remains the separate runner script; this build only produces and verifies the derived panel.
 """
 from __future__ import annotations

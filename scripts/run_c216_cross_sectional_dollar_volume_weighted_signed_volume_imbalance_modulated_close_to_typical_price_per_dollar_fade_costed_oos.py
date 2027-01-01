@@ -2,17 +2,20 @@
 """C216 -- rigorous costed out-of-sample test of Cross-Sectional Dollar-Volume-
 Weighted Close-to-Trailing-Typical-Price per Dollar Fade on 10 spot
 assets at native 5m (2592 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C212): per-bar
-close-to-trailing-typical-price per dollar per dollar of volume
+GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C215): per-bar
+signed volume-imbalance-modulated close-to-trailing-typical-price per dollar per dollar of volume
     typical[t]=(high[t]+low[t]+close[t])/3;
     ttyp[t]=mean(typical over trailing L including t);
-    sivdp[t]=(close[t]-ttyp[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
+    dev[t]=(close[t]-typical[t])/(dv[t]+eps) where dv[t]=close[t]*volume[t]>0 and
     open/high/low/close/volume are finite else 0;
+    vol_mu[t]=mean(volume over trailing L including t) (0 where trailing volume sum<=0/non-finite);
+    vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite);
+    raw[t]=dev[t]*vi[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
-    sivdpf[t]=sum_k w[k]*sivdp[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
-then four causal trailing measures over L of sivdp: sivdp_level=mean(sivdp), sivdp_dev=latest sivdp,
-sivdp_cv=std(sivdp)/(|mean(sivdp)|+eps), sivdp_median_abs_over_mean_abs=median(|sivdp|)/(|mean(sivdp)|+eps)
-(same degenerate/NaN conventions as C187-C212), cross-sectional rank_z -> D top-bottom
+    sivdpf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
+then four causal trailing measures over L of sivdp: sivdp_level=mean(sivdpf), sivdp_dev=latest sivdpf,
+sivdp_cv=std(sivdpf)/(|mean(sivdpf)|+eps), sivdp_median_abs_over_mean_abs=median(|sivdpf|)/(|mean(sivdpf)|+eps)
+(same degenerate/NaN conventions as C187-C215), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
 score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high close-to-trailing-typical-price per dollar -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
 iid-permuted placebo seed 20261571 per asset (iid-permute per-bar volume within each asset,
@@ -31,8 +34,9 @@ SOLUSDT/XRPUSDT/BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
 Runner scripts/run_c216_cross_sectional_dollar_volume_weighted_signed_volume_imbalance_modulated_close_to_typical_price_per_dollar_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
-trailing dollar-volume-weighted close-to-trailing-typical-price per dollar is extreme
-(high close-to-trailing-typical-price per unit of dollar liquidity), the factor is faded
+trailing dollar-volume-weighted signed volume-imbalance-modulated close-to-trailing-typical-price
+per dollar is extreme (high close deviation from trailing mean typical price concentrated in
+bars with nonzero signed volume imbalance per unit of dollar liquidity), the factor is faded
 (SHORT the high-sivdp assets, LONG the low-sivdp assets), yielding positive net OOS after costs.
 """
 from __future__ import annotations
@@ -396,7 +400,7 @@ def main():
     )
 
     artifact = {
-        "campaign": 215,
+        "campaign": 216,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Close-to-Trailing-Typical-Price per Dollar Fade",
@@ -452,7 +456,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 215,
+            "campaign": 216,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -460,13 +464,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 215,
+            "campaign": 216,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 215,
+            "campaign": 216,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -484,13 +488,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 215,
+            "campaign": 216,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 215,
+            "campaign": 216,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,
