@@ -1,0 +1,181 @@
+{
+  "generated_at_utc": "20270101T055036Z",
+  "campaign": 224,
+  "part": "panel_build",
+  "interval": "5m",
+  "source_panel": "data/cache/campaign290_ohlcv.pkl",
+  "source_panel_sha256": "6f06e6902e60eebabb161839e3cce4d04ea23b0dca63585a4c075f422f066f0e",
+  "source_panel_meta": "data/cache/campaign290_ohlcv.meta.json",
+  "source_panel_meta_sha256": "5c9ff6c8473e460c30790e8854f2934af57ccdac7f3cba7e824ba04c1bcc0103",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "LTCUSDT"
+  ],
+  "n_assets": 10,
+  "n_bars": 26208,
+  "window_start_utc": "2026-08-01T00:00:00Z",
+  "window_end_utc": "2026-10-30T23:55:00Z",
+  "features_path": "data/cache/campaign224_cross_sectional_dollar_volume_weighted_open_to_typical_price_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_features.npz",
+  "features_sha256": "d70587d1d2b2e660c7c18c3dd9e77a98a3382ea388f99221693b0a974acd1789",
+  "features_bytes": 88281504,
+  "feature_keys": [
+    "e0_L60",
+    "e0_L60_placebo",
+    "e0_L120",
+    "e0_L120_placebo",
+    "e0_L240",
+    "e0_L240_placebo",
+    "e0_L480",
+    "e0_L480_placebo",
+    "e0_L960",
+    "e0_L960_placebo",
+    "e0_L1920",
+    "e0_L1920_placebo",
+    "e1_L60",
+    "e1_L60_placebo",
+    "e1_L120",
+    "e1_L120_placebo",
+    "e1_L240",
+    "e1_L240_placebo",
+    "e1_L480",
+    "e1_L480_placebo",
+    "e1_L960",
+    "e1_L960_placebo",
+    "e1_L1920",
+    "e1_L1920_placebo",
+    "e2_L60",
+    "e2_L60_placebo",
+    "e2_L120",
+    "e2_L120_placebo",
+    "e2_L240",
+    "e2_L240_placebo",
+    "e2_L480",
+    "e2_L480_placebo",
+    "e2_L960",
+    "e2_L960_placebo",
+    "e2_L1920",
+    "e2_L1920_placebo",
+    "e3_L60",
+    "e3_L60_placebo",
+    "e3_L120",
+    "e3_L120_placebo",
+    "e3_L240",
+    "e3_L240_placebo",
+    "e3_L480",
+    "e3_L480_placebo",
+    "e3_L960",
+    "e3_L960_placebo",
+    "e3_L1920",
+    "e3_L1920_placebo"
+  ],
+  "n_feature_arrays": 48,
+  "checkpoint_dir": "data/cache/_ckp_c224_otpvs_10x26208",
+  "checkpoint_sha256": {
+    "60": "90135f277716ef32726717a6303387190752a63fecbb05fc35d99d54562dc63e",
+    "120": "a75ff1fbdea540f2c0a06500866d9564ad352b77e0d5b26d89e74b67fc6e7fdb",
+    "240": "3c1c3deace1e319bc39da8255a93402498ab61f5e511212ba97cf2bc23924e93",
+    "480": "8664fd1aa242e436a5a60bc146f8aa2d72357cc43f159c28c8a7523f470dc8fb",
+    "960": "2babeaa14d75af06348ae05812eef0648e7f1e55e44068df722eba76d11e11ed",
+    "1920": "fe1000cac5bcfb7ede3cb56c82d81ba8765abe1df9d3b39b9eddca5ff63cb36c"
+  },
+  "checkpoint_bytes": {
+    "60": 15432987,
+    "120": 15354829,
+    "240": 15155825,
+    "480": 14823189,
+    "960": 14249771,
+    "1920": 13264533
+  },
+  "total_checkpoint_bytes": 88281134,
+  "max_checkpoint_bytes": 15432987,
+  "manifest_sha256": "a79aeec2447c863ce0abd926867c7c2b26120a013eef1b6b19c709c013a33aca",
+  "manifest": {
+    "60": "90135f277716ef32726717a6303387190752a63fecbb05fc35d99d54562dc63e",
+    "120": "a75ff1fbdea540f2c0a06500866d9564ad352b77e0d5b26d89e74b67fc6e7fdb",
+    "240": "3c1c3deace1e319bc39da8255a93402498ab61f5e511212ba97cf2bc23924e93",
+    "480": "8664fd1aa242e436a5a60bc146f8aa2d72357cc43f159c28c8a7523f470dc8fb",
+    "960": "2babeaa14d75af06348ae05812eef0648e7f1e55e44068df722eba76d11e11ed",
+    "1920": "fe1000cac5bcfb7ede3cb56c82d81ba8765abe1df9d3b39b9eddca5ff63cb36c"
+  },
+  "storage": "single_compressed_float64_npz_features_cache_plus_per_L_checkpoints",
+  "real_data_only": true,
+  "fabricated_data": false,
+  "network_ingest": false,
+  "resample": false,
+  "executed_fills": false,
+  "c224_params": {
+    "family": "cross_sectional_dollar_volume_weighted_open_to_typical_price_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade",
+    "measures": [
+      "otpvs_level",
+      "otpvs_dev",
+      "otpvs_cv",
+      "otpvs_median_abs_over_mean_abs"
+    ],
+    "lookbacks": [
+      60,
+      120,
+      240,
+      480,
+      960,
+      1920
+    ],
+    "rebalances": [
+      1,
+      4,
+      12
+    ],
+    "fees": [
+      0.0004,
+      0.0007,
+      0.001
+    ],
+    "slips": [
+      0.0,
+      0.0001,
+      0.0002
+    ],
+    "cost_variants": [
+      "taker",
+      "maker_blend"
+    ],
+    "placebo_seed": 20261579,
+    "zlb_bars": 2016,
+    "entry_z": 1.0,
+    "frac": 0.3333333333333333,
+    "n_trials": 2592,
+    "cost_slices_bps": [
+      0,
+      5,
+      10,
+      20,
+      40
+    ],
+    "n_side_tercile": 3,
+    "uses": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "unused": [
+      "quote_volume"
+    ]
+  },
+  "field_definition": "Per asset i and bar t, dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite); typical[t]=(high[t]+low[t]+close[t])/3; otpv[t]=(typical[t]-open[t])/dv[t] (0 where dv<=0/non-finite); up_vol[t]=volume[t]*max(close[t]-open[t],0), dn_vol[t]=volume[t]*max(open[t]-close[t],0) (0 where volume non-positive/non-finite); vi[t]=(up_vol-dn_vol)/(up_vol+dn_vol+eps) in [-1,1] (0 where degenerate); svi[t]=sign(vi[t]) in {-1,0,+1} (0 where vi non-finite or volume non-positive/non-finite); raw[t]=otpv[t]*svi[t] (0 where either degenerate); dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t); otpvsf[t]=sum_k w[k]*raw[k] is the dollar-volume-weighted trailing signed open-to-typical-price per dollar modulated by the sign of the signed volume imbalance (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: otpvs_level=mean(otpvsf); otpvs_dev=latest otpvsf; otpvs_cv=std(otpvsf)/(|mean(otpvsf)|+eps); otpvs_median_abs_over_mean_abs=median(|otpvsf|)/(|mean(otpvsf)|+eps) (0 for all-zero/degenerate; NaN before L-1). Real + iid-permuted placebo (seed 20261579, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high open-to-typical-price per dollar modulated by positive signed volume imbalance -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
+  "tool_sha256": {
+    "build": "5cf3d73c97f9837c042bf30af388b6e9e1bb0224065629cef5a9f120eb780aab",
+    "core": "fb4b088dfaa012cec866bbf70f4510dad885fa4a73f9eb7b9ff6ec0045d43631",
+    "preflight": "d02c78d49a7d663418377b32cf8decf50efe50506cac51415c6db568210fb3c5",
+    "selftest": "06b6f294fdd1322f8744b72bcec68f7b0c092e282ab60c1ec2002362fa628838",
+    "runner": "e6b7a67d3fb43ff38f334172da87da67141904ed13366fbdf972927231bf4ae7"
+  }
+}
