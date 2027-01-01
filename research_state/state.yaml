@@ -2,11 +2,11 @@ updated_at_utc: '2027-01-01T00:29:47Z'
 
 handoff_refreshed_at_utc: '2027-01-01T00:29:47Z'
 
-latest_campaign_done: C214
+latest_campaign_done: C224
 
-next_campaign: C215
+next_campaign: C225
 
-active_campaign: C215
+active_campaign: C225
 
 oos_edge_proven: false
 
@@ -47528,3 +47528,5 @@ c224_status: 'COMPLETE_FORMAL_NEGATIVE/RETRACTED 2027-01-01T05:50:53Z ts 2027010
 c224_next_campaign: C225
 c225_pre_spec_status: 'WRITTEN 2027-01-01T05:51:30Z ts 20270101T055130Z (RPDSL); infra NOT yet built'
 c225_next_action: 'build fresh C225 infra (build_c225/c225/preflight_c225/selftest_c225/run_c225), py_compile, build features 48 arrays + 6 per-L checkpoints, preflight ready:true, selftest PASSED, run FULL 2592-config sweep --workers 8, record ts+ALL SHAs, refresh top-level; then c226_pre_specified'
+
+### CURRENT AUTHORITATIVE HANDOFF (2027-01-01T05:52:27Z — single durable handoff; supersedes ALL older blocks; C1-C224 all COMPLETE_FORMAL_NEGATIVE/RETRACTED and FROZEN; C224 RMB COMPLETE/RETRACTED ts 20270101T055053Z after FULL 2592-config costed OOS sweep; C225 is the mandatory next campaign — pre-spec c225_pre_specified WRITTEN ts 20270101T055130Z (RPDSL family, seed 20261580), but infra NOT yet built; NEXT AGENT INITIAL TASK: build fresh C225 infra (build_c225_*_features.py + c225_*_core.py + preflight_c225.py + selftest_c225.py + scripts/run_c225_*_costed_oos.py), py_compile OK on all 5, build features panel 48 arrays + 6 per-L checkpoints real+placebo, record SHA/meta/prov/manifest/checkpoint SHAs, preflight ready:true blocked_reasons=[], selftest PASSED, runner --selftest exit 0, run FULL literal 2592-config costed OOS sweep via canonical runner --workers 8 NO substitutes, record ts + c225_* + ALL SHAs at EOF append only, refresh top-level latest C225/next C226/active C226, THEN write c226_pre_specified with a genuinely distinct family and build C226 the same way; NO bottlenecks active; DO NOT re-run C1-C224; DO NOT substitute cNNN; legacy 2026-11-08 reports NON-CANONICAL. Full durable handoff in research_state/state.yaml c225_pre_specified/c225_next_action.)
