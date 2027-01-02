@@ -1,39 +1,44 @@
 #!/usr/bin/env python3
-"""Build the C228 derived feature panel (real + iid-permuted placebo) from the
+"""Build the C229 derived feature panel (real + iid-permuted placebo) from the
 real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
-C228 family: cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade.
-Causal dollar-volume-weighted trailing true range per dollar (C200/C201-style)
-modulated by the sign of the signed close-to-open body per dollar (C196-style):
+C229 family: cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade.
+Causal dollar-volume-weighted trailing intraday range per dollar modulated by
+the sign of the C194-style signed volume imbalance:
     dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite);
-    tr[t]=max(high[t]-low[t], |high[t]-close[t-1]|, |low[t]-close[t-1]|) for t>=1, tr[0]=high[t]-low[t] floored 0;
-    trpd[t]=tr[t]/(dv[t]+eps) (0 where dv<=0/non-finite or tr non-positive/non-finite);
-    sdim[t]=(close[t]-open[t])/(dv[t]+eps) (0 where dv<=0/non-finite);
-    sbody_sign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0);
-    raw[t]=trpd[t]*sbody_sign[t] (0 where either degenerate);
+    rpd[t]=(high[t]-low[t])/(dv[t]+eps) (0 where dv<=0/non-finite or the
+    intraday range is non-positive/non-finite);
+    vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing
+    volume sum is non-positive/non-finite);
+    vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite);
+    raw[t]=rpd[t]*vi[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
-    trdvsf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is
+    rpdvisf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is
     non-positive/non-finite; NaN before L-1);
-    four causal trailing measures over L: trdvs_level=mean(trdvsf), trdvs_dev=latest
-    trdvsf, trdvs_cv=std(trdvsf)/(|mean(trdvsf)|+eps),
-    trdvs_median_abs_over_mean_abs=median(|trdvsf|)/(|mean(trdvsf)|+eps).
-Uses open/high/low/close/volume. DISTINCT from C225 RPDSL (intraday range per dollar
-x continuous signed close location), C224 OTPVSI (C213 base x sign(C194)),
-C223 RMB (C197 base x sign(C196)), C222 BMDVSI (C208 base x sign(C194)),
-C221 TRDVSI (C205 base x sign(C194)), C220 CTTPBV (C214 base x sign(C196)),
-C219 VBMSV (C196 base x sign(C191)), C218 RVIM (C197 base x sign(C194)),
-C217 BPRSM (C196 base x sign(C197)), C216 SIVDP (C214 base x C194 magnitude),
-C215 CTTPC / C214 CTTPV / C213 OTPV / C212 RCR / C211 CTPV / C210 CTVWAP /
-C209 CMPD / C208 BODYDV / C207 CLD / C206 CTHD / C205 TRDV / C204 TREX /
-C203 / C202 / C200/C201 LSPD / C199 USPD / C198 OGPD / C197 CCID / C196 SIDI /
-C195 CLV / C192 BAREFF / C193 VPAUT / C194 SVI / C190 VOLANOM / C189/C188 /
-C187 GSHARE / C169 AMIHUD / C171 range-per-volume / C172-C175 / C180-C186 /
-C1-C163 close-only; NOT entropy C51-C59/C90-C94; NOT fractal/Hurst/DFA;
-NOT legacy lineages. This is the C199 lower-shadow-per-dollar base modulated by
-the sign of the C196 signed close-to-open body per dollar (a different base AND
-modulator pairing from C225/C224/C223/C222/C221/C220/C219/C218/C217/C216).
-NOT a transform of C183-C227.
+    four causal trailing measures over L: rpdvis_level=mean(rpdvisf), rpdvis_dev=latest
+    rpdvisf, rpdvis_cv=std(rpdvisf)/(|mean(rpdvisf)|+eps),
+    rpdvis_median_abs_over_mean_abs=median(|rpdvisf|)/(|mean(rpdvisf)|+eps).
+Uses high/low/close/volume. DISTINCT from C225 RPDSL (intraday range per dollar
+x continuous signed close location), C229 RPDVIS (full Wilder true range per
+dollar x sign C196), C227 LSPDBS (lower shadow per dollar x sign C196),
+C226 USPDBS (upper shadow per dollar x sign C196), C224 OTPVSI (C213 base x
+sign(C194)), C223 RMB (C197 base x sign(C196)), C222 BMDVSI (C208 base x
+sign(C194)), C221 TRDVSI (C205 base x sign(C194)), C220 CTTPBV (C214 base x
+sign(C196)), C219 VBMSV (C196 base x sign(C191)), C218 RVIM (C197 base x
+sign(C194)), C217 BPRSM (C196 base x sign(C197)), C216 SIVDP (C214 base x
+C194 magnitude), C215 CTTPC / C214 CTTPV / C213 OTPV / C212 RCR / C211 CTPV /
+C210 CTVWAP / C209 CMPD / C208 BODYDV / C207 CLD / C206 CTHD / C205 TRDV /
+C204 TREX / C203 / C202 / C200/C201 LSPD / C199 USPD / C198 OGPD / C197 CCID /
+C196 SIDI / C195 CLV / C192 BAREFF / C193 VPAUT / C194 SVI / C190 VOLANOM /
+C189/C188 / C187 GSHARE / C169 AMIHUD / C171 range-per-volume / C172-C175 /
+C180-C186 / C1-C163 close-only; NOT entropy C51-C59/C90-C94;
+NOT fractal/Hurst/DFA; NOT legacy lineages. This is the C194-style
+signed-volume-imbalance-sign modulator applied to the intraday high-low range
+per dollar (not the full Wilder true range, not a shadow, not a body, not a
+close-to-close or open-gap per-dollar base, not a range-to-close ratio), so it
+is not a linear transform of C205/C194/C221/C225/C229/C227/C226/C222/C212 and
+is not a duplicate. NOT a transform of C183-C229.
 """
 from __future__ import annotations
 from __future__ import annotations
@@ -48,7 +53,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_core.py"
 
 
 def _load(name: str, path: Path):
@@ -61,7 +66,7 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c228_core", CORE_PATH)
+core = _load("c229_core", CORE_PATH)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -96,15 +101,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(summary, indent=2, default=core.jdefault))
     else:
-        print(f"[C228] built features panel: {core.FEATURES_PATH}")
-        print(f"[C228] features_sha256={summary['features_sha256']} "
+        print(f"[C229] built features panel: {core.FEATURES_PATH}")
+        print(f"[C229] features_sha256={summary['features_sha256']} "
               f"bytes={summary['features_bytes']} arrays={summary['n_feature_arrays']}")
-        print(f"[C228] meta_sha256={summary['meta_sha256']} "
+        print(f"[C229] meta_sha256={summary['meta_sha256']} "
               f"prov_sha256={summary['provenance_sha256']} "
               f"manifest_sha256={summary['manifest_sha256']}")
-        print(f"[C228] checkpoints total={meta['total_checkpoint_bytes']} bytes "
+        print(f"[C229] checkpoints total={meta['total_checkpoint_bytes']} bytes "
               f"max={meta['max_checkpoint_bytes']} bytes")
-        print("[C228] build verification: ready:true blocked_reasons=[]")
+        print("[C229] build verification: ready:true blocked_reasons=[]")
     return 0
 
 

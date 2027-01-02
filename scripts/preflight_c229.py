@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""C228 preflight: fail-closed verification of the real trdvs derived feature
-panel (real + placebo) and all checkpoints/meta/prov/manifest before the C228
+"""C229 preflight: fail-closed verification of the real rpdvis derived feature
+panel (real + placebo) and all checkpoints/meta/prov/manifest before the C229
 runner sweeps the pre-registered 2592-config costed OOS grid.
 Exit 0 iff ready:true with blocked_reasons==[].
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_core.py"
 
 
 def _load(name: str, path: Path):
@@ -26,13 +26,13 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c228_core", CORE_PATH)
+core = _load("c229_core", CORE_PATH)
 
 
 def main() -> int:
     ready, blockers, info = core.verify_outputs(deep=True)
     out = {
-        "campaign": 228,
+        "campaign": 229,
         "ready": bool(ready),
         "blocked_reasons": blockers,
         "info": info,

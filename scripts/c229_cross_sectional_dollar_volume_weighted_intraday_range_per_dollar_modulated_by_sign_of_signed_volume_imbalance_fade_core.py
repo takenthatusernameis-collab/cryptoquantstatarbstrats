@@ -1,38 +1,43 @@
 #!/usr/bin/env python3
-"""Core computation/verification module for C228 -- Cross-Sectional Dollar-Volume-
-Weighted True Range per Dollar Modulated by Sign of Signed Close-to-Open Body
-per Dollar Fade.
+"""Core computation/verification module for C229 -- Cross-Sectional Dollar-Volume-
+Weighted Intraday Range per Dollar Modulated by Sign of Signed Volume Imbalance
+Fade.
 
-Causal dollar-volume-weighted trailing true range per dollar (C200/C201-style)
-modulated by the sign of the signed close-to-open body per dollar (C196-style):
+Causal dollar-volume-weighted trailing intraday range per dollar modulated by
+the sign of the C194-style signed volume imbalance:
     dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite);
-    tr[t]=max(high[t]-low[t], |high[t]-close[t-1]|, |low[t]-close[t-1]|) for t>=1, tr[0]=high[t]-low[t] floored 0;
-    trpd[t]=tr[t]/(dv[t]+eps) (0 where dv<=0/non-finite or tr non-positive/non-finite);
-    sdim[t]=(close[t]-open[t])/(dv[t]+eps) (0 where dv<=0/non-finite);
-    sbody_sign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0);
-    raw[t]=trpd[t]*sbody_sign[t] (0 where either degenerate);
+    rpd[t]=(high[t]-low[t])/(dv[t]+eps) (0 where dv<=0/non-finite or the
+    intraday range is non-positive/non-finite);
+    vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing
+    volume sum is non-positive/non-finite);
+    vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite);
+    raw[t]=rpd[t]*vi[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
-    trdvsf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is
+    rpdvisf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is
     non-positive/non-finite; NaN before L-1);
-    four causal trailing measures over L: trdvs_level=mean(trdvsf),
-    trdvs_dev=latest trdvsf, trdvs_cv=std(trdvsf)/(|mean(trdvsf)|+eps),
-    trdvs_median_abs_over_mean_abs=median(|trdvsf|)/(|mean(trdvsf)|+eps).
+    four causal trailing measures over L: rpdvis_level=mean(rpdvisf),
+    rpdvis_dev=latest rpdvisf, rpdvis_cv=std(rpdvisf)/(|mean(rpdvisf)|+eps),
+    rpdvis_median_abs_over_mean_abs=median(|rpdvisf|)/(|mean(rpdvisf)|+eps).
 Distinct from C225 RPDSL (intraday range per dollar x continuous signed close
-location), C224 OTPVSI (C213 open-to-typical-price-per-dollar base x sign(C194)),
-C223 RMB (C197 base x sign(C196)), C222 BMDVSI (C208 base x sign(C194)),
-C221 TRDVSI (C205 base x sign(C194)), C220 CTTPBV (C214 base x sign(C196)),
-C219 VBMSV (C196 base x sign(C191)), C218 RVIM (C197 base x sign(C194)),
-C217 BPRSM (C196 base x sign(C197)), C216 SIVDP (C214 base x C194 magnitude),
+location), C228 TRDVBS (full Wilder true range per dollar x sign C196),
+C227 LSPDBS (lower shadow per dollar x sign C196), C226 USPDBS (upper shadow
+per dollar x sign C196), C224 OTPVSI (C213 base x sign C194), C223 RMB
+(C197 base x sign C196), C222 BMDVSI (C208 base x sign C194), C221 TRDVSI
+(C205 base x sign C194), C220 CTTPBV (C214 base x sign C196),
+C219 VBMSV (C196 base x sign C191), C218 RVIM (C197 base x sign C194),
+C217 BPRSM (C196 base x sign C197), C216 SIVDP (C214 base x C194 magnitude),
 C215 CTTPC / C214 CTTPV / C213 OTPV / C212 RCR / C211 CTPV / C210 CTVWAP /
 C209 CMPD / C208 BODYDV / C207 CLD / C206 CTHD / C205 TRDV / C204 TREX /
 C203 / C202 / C200/C201 LSPD / C199 USPD / C198 OGPD / C197 CCID / C196 SIDI /
 C195 CLV / C192 BAREFF / C193 VPAUT / C194 SVI / C190 VOLANOM / C189/C188 /
 C187 GSHARE / C169 AMIHUD / C171 range-per-volume / C172-C175 / C180-C186 /
 C1-C163 close-only; NOT entropy C51-C59/C90-C94; NOT fractal/Hurst/DFA;
-NOT legacy lineages. This is the C205 true-range-per-dollar base modulated by
-the sign of the C196 signed close-to-open body per dollar (a different base AND
-modulator pairing from C227/C226/C225/C224/C223/C222/C221/C220/C219/C218/C217/C216).
-NOT a transform of C183-C227.
+NOT legacy lineages. This is the C194-style signed-volume-imbalance-sign
+modulator applied to the intraday high-low range per dollar (not the full
+Wilder true range, not a shadow, not a body, not a close-to-close or open-gap
+per-dollar base, not a range-to-close ratio), so it is not a linear transform
+of C205/C194/C221/C225/C228/C227/C226/C222/C212 and is not a duplicate.
+NOT a transform of C183-C228.
 """
 from __future__ import annotations
 from __future__ import annotations
@@ -55,28 +60,28 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "data" / "cache"
 REPORTS_DIR = ROOT / "reports"
 
-RUNNER_PATH = SCRIPT_DIR / "run_c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.py"
-PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c228.py"
-SELFTEST_PATH = SCRIPT_DIR / "selftest_c228.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_features.py"
+PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c229.py"
+SELFTEST_PATH = SCRIPT_DIR / "selftest_c229.py"
 
 PANEL_PATH = CACHE_DIR / "campaign290_ohlcv.pkl"
 PANEL_META_PATH = CACHE_DIR / "campaign290_ohlcv.meta.json"
-FEATURES_PATH = CACHE_DIR / "campaign228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.npz"
-FEATURES_META_PATH = CACHE_DIR / "campaign228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.meta.json"
-FEATURES_PROV_PATH = CACHE_DIR / "campaign228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.provenance.json"
-CHECKPOINT_DIR = CACHE_DIR / "_ckp_c228_trdvs_10x26208"
-METRICS_PATH = CACHE_DIR / "campaign228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_metrics.npz"
-ARTIFACT_PREFIX = "real_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos_"
-FAMILY = "cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade"
-MEASURES = ("trdvs_level", "trdvs_dev", "trdvs_cv", "trdvs_median_abs_over_mean_abs")
+FEATURES_PATH = CACHE_DIR / "campaign229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_features.npz"
+FEATURES_META_PATH = CACHE_DIR / "campaign229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_features.meta.json"
+FEATURES_PROV_PATH = CACHE_DIR / "campaign229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_features.provenance.json"
+CHECKPOINT_DIR = CACHE_DIR / "_ckp_c229_rpdvis_10x26208"
+METRICS_PATH = CACHE_DIR / "campaign229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_metrics.npz"
+ARTIFACT_PREFIX = "real_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_costed_oos_"
+FAMILY = "cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade"
+MEASURES = ("rpdvis_level", "rpdvis_dev", "rpdvis_cv", "rpdvis_median_abs_over_mean_abs")
 LOOKBACKS = (60, 120, 240, 480, 960, 1920)
 REBALANCES = (1, 4, 12)
 FEES = (0.0004, 0.0007, 0.0010)
 SLIPS = (0.0, 0.0001, 0.0002)
 COST_VARIANTS = ("taker", "maker_blend")
 SIGNALS = tuple(f"{m}_{kind}" for m in MEASURES for kind in ("dev", "placebo"))
-PLACEBO_SEED = 20261583
+PLACEBO_SEED = 20261584
 FRAC = 1.0 / 3.0
 ENTRY_Z = 1.0
 GATE_POS_SIGN = -1.0
@@ -122,9 +127,9 @@ def jdefault(o):
 def _load_runner():
     global _RUNNER
     if _RUNNER is None:
-        spec = importlib.util.spec_from_file_location("c228_runner", RUNNER_PATH)
+        spec = importlib.util.spec_from_file_location("c229_runner", RUNNER_PATH)
         if spec is None or spec.loader is None:
-            raise SystemExit(f"FATAL: cannot load C228 runner at {RUNNER_PATH}")
+            raise SystemExit(f"FATAL: cannot load C229 runner at {RUNNER_PATH}")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         sys.modules[mod.__name__] = mod
@@ -188,7 +193,7 @@ def load_panel(require: bool = True) -> dict[str, Any] | None:
         blockers.append(f"missing panel pkl: {PANEL_PATH}")
     if blockers:
         if require:
-            raise SystemExit("FATAL: C228 panel unavailable:\n  - " + "\n  - ".join(blockers))
+            raise SystemExit("FATAL: C229 panel unavailable:\n  - " + "\n  - ".join(blockers))
         return None
     try:
         meta = json.loads(PANEL_META_PATH.read_text(encoding="utf-8"))
@@ -207,7 +212,7 @@ def load_panel(require: bool = True) -> dict[str, Any] | None:
     except Exception as exc:  # noqa: BLE001
         raise SystemExit(f"FATAL: cannot read panel pkl: {exc}")
     if not isinstance(obj, dict):
-        raise SystemExit("FATAL: C228 panel pkl is not a dict of OHLCV frames")
+        raise SystemExit("FATAL: C229 panel pkl is not a dict of OHLCV frames")
     try:
         arrays = _panel_arrays(obj)
     except KeyError as exc:
@@ -225,7 +230,7 @@ def load_panel(require: bool = True) -> dict[str, Any] | None:
             blockers.append(f"panel {key} contains non-finite values")
     if blockers:
         if require:
-            raise SystemExit("FATAL: C228 panel verification failed:\n  - " + "\n  - ".join(blockers))
+            raise SystemExit("FATAL: C229 panel verification failed:\n  - " + "\n  - ".join(blockers))
         return None
     return {
         "opens": arrays["opens"],
@@ -263,19 +268,20 @@ def verify_panel(panel: dict[str, Any] | None) -> list[str]:
     return blockers
 
 
-def _bar_trdvs(opens: np.ndarray, closes: np.ndarray, highs: np.ndarray, lows: np.ndarray,
+def _bar_rpdvis(opens: np.ndarray, closes: np.ndarray, highs: np.ndarray, lows: np.ndarray,
               volumes: np.ndarray, L: int, min_periods: int) -> np.ndarray:
-    """Causal dollar-volume-weighted trailing Wilder true range per dollar
-    modulated by the sign of the signed close-to-open body per dollar:
+    """Causal dollar-volume-weighted trailing intraday range per dollar
+    modulated by the sign of the C194-style signed volume imbalance:
     dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite);
-    tr[t]=max(high[t]-low[t], |high[t]-close[t-1]|, |low[t]-close[t-1]|) for
-    t>=1, tr[0]=high[t]-low[t] floored 0;
-    trpd[t]=tr[t]/(dv[t]+eps) (0 where dv<=0/non-finite or tr non-positive/non-finite);
-    sdim[t]=(close[t]-open[t])/(dv[t]+eps) (0 where dv<=0/non-finite);
-    sbody_sign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0);
-    raw[t]=trpd[t]*sbody_sign[t] (0 where either degenerate);
+    rpd[t]=(high[t]-low[t])/(dv[t]+eps) (0 where dv<=0/non-finite or the
+    intraday range is non-positive/non-finite);
+    vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing
+    volume sum is non-positive/non-finite);
+    vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite);
+    raw[t]=rpd[t]*vi[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
-    trdbf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum <=0; NaN before L-1)."""
+    rpdvisf[t]=sum_k w[k]*raw[k] (0 where the trailing dollar-volume sum is
+    non-positive/non-finite; NaN before L-1)."""
     n_assets, n = closes.shape
     dv = closes * volumes
     out = np.full((n_assets, n), np.nan, dtype=float)
@@ -289,27 +295,18 @@ def _bar_trdvs(opens: np.ndarray, closes: np.ndarray, highs: np.ndarray, lows: n
         valid = ((dvals > 0) & np.isfinite(dvals) & np.isfinite(cvals)
                  & np.isfinite(vvals) & np.isfinite(hvals) & np.isfinite(lvals)
                  & np.isfinite(ovals))
-        prev_close = np.empty_like(cvals)
-        prev_close[0] = cvals[0]
-        prev_close[1:] = cvals[:-1]
+        rng_i = np.where(np.isfinite(hvals) & np.isfinite(lvals), hvals - lvals, 0.0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            rpd = np.where(valid & np.isfinite(rng_i) & (rng_i > 0),
+                           rng_i / (dvals + EPS), 0.0)
+        rpd = np.where(np.isfinite(rpd), rpd, 0.0)
+        vol_ser = pd.Series(vvals, dtype=float)
+        vol_mu = vol_ser.rolling(window=L, min_periods=1).mean().values
+        vol_mu = np.where(np.isfinite(vol_mu) & (vol_mu > 0), vol_mu, 0.0)
         with np.errstate(invalid="ignore"):
-            tr = np.maximum(hvals - lvals, 0.0)
-            if n > 1:
-                gap_h = np.abs(hvals[1:] - prev_close[1:])
-                gap_l = np.abs(lvals[1:] - prev_close[1:])
-                tr[1:] = np.maximum(tr[1:], np.maximum(gap_h, gap_l))
-        tr = np.where(np.isfinite(tr) & (tr > 0), tr, 0.0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            trpd = np.where(valid & np.isfinite(tr) & (tr > 0),
-                            tr / (dvals + EPS), 0.0)
-        trpd = np.where(np.isfinite(trpd), trpd, 0.0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            sdim = np.where(valid, (cvals - ovals) / (dvals + EPS), 0.0)
-        sdim = np.where(np.isfinite(sdim), sdim, 0.0)
-        sbody_sign = np.sign(sdim)
-        sbody_sign = np.where(valid & np.isfinite(sbody_sign), sbody_sign, 0.0)
-        raw = np.where(np.isfinite(trpd) & np.isfinite(sbody_sign),
-                       trpd * sbody_sign, 0.0)
+            vi = np.sign(vvals - vol_mu)
+        vi = np.where(valid & np.isfinite(vi), vi, 0.0)
+        raw = np.where(np.isfinite(rpd) & np.isfinite(vi), rpd * vi, 0.0)
         raw = np.where(valid, raw, 0.0)
         dser = pd.Series(dvals, dtype=float)
         rawser = pd.Series(raw, dtype=float)
@@ -324,11 +321,12 @@ def _bar_trdvs(opens: np.ndarray, closes: np.ndarray, highs: np.ndarray, lows: n
         out[i] = va
     return out
 
-def _trdvs_measures(opens, closes, highs, lows, volumes, L, min_periods) -> dict:
-    """Four causal trailing measures over L of trdvs (trailing dollar-volume-weighted
+
+def _rpdvis_measures(opens, closes, highs, lows, volumes, L, min_periods) -> dict:
+    """Four causal trailing measures over L of rpdvis (trailing dollar-volume-weighted
     true range per dollar modulated by the sign of the signed close-to-open body
     per dollar). Values are NaN before bar L-1."""
-    va = _bar_trdvs(opens, closes, highs, lows, volumes, L, min_periods)
+    va = _bar_rpdvis(opens, closes, highs, lows, volumes, L, min_periods)
     n_assets, n = va.shape
     mean_arr = np.full((n_assets, n), np.nan, dtype=float)
     latest_arr = np.full((n_assets, n), np.nan, dtype=float)
@@ -353,10 +351,10 @@ def _trdvs_measures(opens, closes, highs, lows, volumes, L, min_periods) -> dict
     cv_arr = np.where(np.isfinite(cv_arr) & ~warm, cv_arr, np.nan)
     medratio_arr = np.where(np.isfinite(medratio_arr) & ~warm, medratio_arr, np.nan)
     return {
-        "trdvs_level": mean_arr,
-        "trdvs_dev": latest_arr,
-        "trdvs_cv": cv_arr,
-        "trdvs_median_abs_over_mean_abs": medratio_arr,
+        "rpdvis_level": mean_arr,
+        "rpdvis_dev": latest_arr,
+        "rpdvis_cv": cv_arr,
+        "rpdvis_median_abs_over_mean_abs": medratio_arr,
     }
 
 
@@ -535,17 +533,17 @@ def _trailing_median(x, window, min_periods=3):
     return med, cnt
 
 
-def _c228_measure_L(args: tuple) -> tuple:
-    """Compute the four trdvs measures for one lookback L (real + placebo).
-    Real: per-bar dollar-volume-weighted true range per dollar
-    modulated by the sign of the signed close-to-open body per dollar -> four
-    trailing measures over L.
+def _c229_measure_L(args: tuple) -> tuple:
+    """Compute the four rpdvis measures for one lookback L (real + placebo).
+    Real: per-bar dollar-volume-weighted intraday range per dollar modulated by
+    the sign of the C194-style signed volume imbalance -> four trailing measures
+    over L.
     Placebo: iid-permute per-bar volume within each asset (seed PLACEBO_SEED),
-    then recompute dv/trpd/sdim/sbody_sign/raw/trdvsf/all measures."""
+    then recompute dv/rpd/vol_mu/vi/raw/rpdvisf/all measures."""
     opens, closes, highs, lows, volumes, L, seed = args
     L = int(L)
     min_periods = max(4, L // 4)
-    real = _trdvs_measures(opens, closes, highs, lows, volumes, L, min_periods)
+    real = _rpdvis_measures(opens, closes, highs, lows, volumes, L, min_periods)
 
     rng_ = np.random.default_rng(int(seed))
     vol_p = np.full_like(volumes, np.nan, dtype=float)
@@ -559,20 +557,20 @@ def _c228_measure_L(args: tuple) -> tuple:
             pos = np.flatnonzero(finite)
             vol_p[i, pos] = perm_vals
         vol_p[i, ~finite] = np.nan
-    plc = _trdvs_measures(opens, closes, highs, lows, vol_p, L, min_periods)
+    plc = _rpdvis_measures(opens, closes, highs, lows, vol_p, L, min_periods)
     return L, real, plc
 
 
 def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4):
-    """Compute (or resume) per-L trdvs measure panels (real + placebo)."""
+    """Compute (or resume) per-L rpdvis measure panels (real + placebo)."""
     FEATURES_CACHE = FEATURES_PATH
     n_assets, T = closes.shape
-    cd = CACHE_DIR / f"_ckp_c228_trdvs_10x{T}"
+    cd = CACHE_DIR / f"_ckp_c229_rpdvis_10x{T}"
     cd.mkdir(parents=True, exist_ok=True)
     all_keys = [(int(e), int(L)) for e in range(len(MEASURES)) for L in lookbacks]
 
     def _lp(L):
-        return cd / f"trdvs_L{L}.npz"
+        return cd / f"rpdvis_L{L}.npz"
 
     results: dict = {}
     pending = []
@@ -604,7 +602,7 @@ def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4
         done = 0
         total = len(pending)
         with ProcessPoolExecutor(max_workers=nw) as ex:
-            futs = [ex.submit(_c228_measure_L,
+            futs = [ex.submit(_c229_measure_L,
                               (opens, closes, highs, lows, volumes, L, PLACEBO_SEED))
                     for L in pending]
             for fut in as_completed(futs):
@@ -618,7 +616,7 @@ def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4
                     results.setdefault((int(L), name, "real"), {})[eidx] = real[name]
                     results.setdefault((int(L), name, "placebo"), {})[eidx] = plc[name]
                 done += 1
-                print(f"[C228] trdvs features ckpt progress: {done}/{total} (L={L})", flush=True)
+                print(f"[C229] rpdvis features ckpt progress: {done}/{total} (L={L})", flush=True)
 
     real = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
     placebo = {k: np.full((n_assets, T), np.nan, dtype=float) for k in all_keys}
@@ -632,10 +630,10 @@ def build_underlying(opens, highs, lows, closes, volumes, lookbacks, n_workers=4
             save_dict[f"e{eidx}_L{L}"] = real[(eidx, L)]
             save_dict[f"e{eidx}_L{L}_placebo"] = placebo[(eidx, L)]
         np.savez_compressed(FEATURES_CACHE, **save_dict)
-        print(f"[C228] wrote trdvs features cache: {FEATURES_CACHE}", flush=True)
+        print(f"[C229] wrote rpdvis features cache: {FEATURES_CACHE}", flush=True)
     except Exception as exc:  # noqa: BLE001
-        print(f"[C228] could not write features cache: {exc}", flush=True)
-    print(f"[C228] trdvs panel done ({n_assets} assets x {T} bars)", flush=True)
+        print(f"[C229] could not write features cache: {exc}", flush=True)
+    print(f"[C229] rpdvis panel done ({n_assets} assets x {T} bars)", flush=True)
     return {"real": real, "placebo": placebo}
 
 
@@ -687,12 +685,12 @@ def build_scores(underlying, lookbacks):
     """Cross-sectional dollar-volume-weighted true range per dollar modulated by
     the sign of the signed close-to-open body per dollar score (positive = LONG).
 
-      mL_i(t)              = trdvs measure panel over trailing L
+      mL_i(t)              = rpdvis measure panel over trailing L
       rank_z_i(t)           = cross-sectional z of asset i's rank of mL at bar t
       D(t)                  = mean mL of top tercile - mean mL of bottom tercile
-      trdvs_z(t)             = causal trailing z of D over ZLB_BARS
-      score_i(t)            = (|trdvs_z|-ENTRY_Z) * sign * rank_z when
-                              |trdvs_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
+      rpdvis_z(t)             = causal trailing z of D over ZLB_BARS
+      score_i(t)            = (|rpdvis_z|-ENTRY_Z) * sign * rank_z when
+                              |rpdvis_z| >= ENTRY_Z else 0; sign = GATE_POS_SIGN
                               (-1) on +gate so high true range per dollar on up-body bars ->
                               SHORT (negative score), and +1 on -gate (flip).
     """
@@ -736,8 +734,8 @@ def build_scores(underlying, lookbacks):
     return scores
 
 
-def _c228_selftest() -> None:
-    """Verify TRDVBS mechanics: trdvs formula/causality, four measures
+def _c229_selftest() -> None:
+    """Verify RPDVIS mechanics: rpdvis formula/causality, four measures
     (level=mean, dev=latest, cv, median-abs-over-mean-abs), placebo==iid-permuted
     volume recomputation, placebo differs, score sign via xsec_positions."""
     rng = np.random.default_rng(PLACEBO_SEED)
@@ -756,16 +754,16 @@ def _c228_selftest() -> None:
     min_periods = max(4, L // 4)
     t = 250
 
-    res = _trdvs_measures(open_, close, high, low, volume, L, min_periods)
+    res = _rpdvis_measures(open_, close, high, low, volume, L, min_periods)
     for i in range(n_assets):
-        assert np.isfinite(res["trdvs_level"][i, t])
-        assert np.isfinite(res["trdvs_dev"][i, t])
-        assert np.isfinite(res["trdvs_cv"][i, t])
-        assert np.isfinite(res["trdvs_median_abs_over_mean_abs"][i, t])
+        assert np.isfinite(res["rpdvis_level"][i, t])
+        assert np.isfinite(res["rpdvis_dev"][i, t])
+        assert np.isfinite(res["rpdvis_cv"][i, t])
+        assert np.isfinite(res["rpdvis_median_abs_over_mean_abs"][i, t])
 
-    Lb, real, plc = _c228_measure_L((open_.copy(), close.copy(), high.copy(), low.copy(), volume.copy(), L, PLACEBO_SEED))
+    Lb, real, plc = _c229_measure_L((open_.copy(), close.copy(), high.copy(), low.copy(), volume.copy(), L, PLACEBO_SEED))
     assert Lb == L
-    for name in ("trdvs_level", "trdvs_dev", "trdvs_cv", "trdvs_median_abs_over_mean_abs"):
+    for name in ("rpdvis_level", "rpdvis_dev", "rpdvis_cv", "rpdvis_median_abs_over_mean_abs"):
         assert real[name].shape == (n_assets, n), name
         assert plc[name].shape == (n_assets, n), name
 
@@ -778,19 +776,19 @@ def _c228_selftest() -> None:
             perm_vals = rng_.permutation(vals[finite])
             pos = np.flatnonzero(finite)
             vol_p[i, pos] = perm_vals
-    plc_expected = _trdvs_measures(open_, close, high, low, vol_p, L, min_periods)
-    for name in ("trdvs_level", "trdvs_dev", "trdvs_cv", "trdvs_median_abs_over_mean_abs"):
+    plc_expected = _rpdvis_measures(open_, close, high, low, vol_p, L, min_periods)
+    for name in ("rpdvis_level", "rpdvis_dev", "rpdvis_cv", "rpdvis_median_abs_over_mean_abs"):
         assert np.allclose(plc[name], plc_expected[name], equal_nan=True), \
             f"placebo {name} != iid-permuted recomputation"
-    assert not np.allclose(real["trdvs_level"], plc["trdvs_level"], equal_nan=True), \
+    assert not np.allclose(real["rpdvis_level"], plc["rpdvis_level"], equal_nan=True), \
         "placebo equals real"
 
     for cut in (80, 200, 350):
         c3 = close.copy(); v3 = volume.copy(); h3 = high.copy(); l3 = low.copy(); o3 = open_.copy()
         c3[:, cut + 1:] *= 1.01; v3[:, cut + 1:] *= 1.01
         h3[:, cut + 1:] *= 1.01; l3[:, cut + 1:] *= 1.01; o3[:, cut + 1:] *= 1.01
-        real3 = _trdvs_measures(o3, c3, h3, l3, v3, L, min_periods)
-        for name in ("trdvs_level", "trdvs_dev"):
+        real3 = _rpdvis_measures(o3, c3, h3, l3, v3, L, min_periods)
+        for name in ("rpdvis_level", "rpdvis_dev"):
             assert np.array_equal(real[name][:, :cut + 1], real3[name][:, :cut + 1],
                                   equal_nan=True), f"{name} not causal at cut={cut}"
 
@@ -809,7 +807,8 @@ def _c228_selftest() -> None:
     s_pos = np.where(gate_pos, GATE_POS_SIGN * strength * rank_z, 0.0)
     assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top deviation must be SHORT"
 
-    # TRDVBS formula check: per-bar Wilder TR per dollar weighted by trailing dv
+    # RPDVIS formula check: per-bar intraday range per dollar weighted by
+    # trailing dv and modulated by sign(volume - trailing mean volume)
     n2 = 60
     c2 = 100.0 + 5.0 * np.sin(np.arange(n2, dtype=float) / 7.0)
     h2 = c2 * 1.001
@@ -819,20 +818,19 @@ def _c228_selftest() -> None:
     L2 = 10
     minp2 = max(4, L2 // 4)
     d2 = c2 * v2
-    tr2 = np.maximum(h2 - l2, 0.0)
-    tr2[1:] = np.maximum(tr2[1:], np.maximum(np.abs(h2[1:] - c2[:-1]), np.abs(l2[1:] - c2[:-1])))
-    trpd2 = np.where((d2 > 0) & (tr2 > 0), tr2 / (d2 + 1e-12), 0.0)
-    sdim2 = (c2 - o2) / (d2 + 1e-12)
-    sign2 = np.sign(sdim2)
-    raw2 = trpd2 * sign2
+    rng2 = np.maximum(h2 - l2, 0.0)
+    rpd2 = np.where((d2 > 0) & (rng2 > 0), rng2 / (d2 + 1e-12), 0.0)
+    vol_mu2 = pd.Series(v2).rolling(window=L2, min_periods=1).mean().values
+    vi2 = np.sign(v2 - vol_mu2)
+    raw2 = rpd2 * vi2
     sdv2 = pd.Series(d2).rolling(window=L2, min_periods=1).sum().values
     num2 = pd.Series(raw2 * d2).rolling(window=L2, min_periods=1).sum().values
     expected2 = np.where((sdv2 > 0) & np.isfinite(num2), num2 / (sdv2 + 1e-12), 0.0)
     expected2[:L2 - 1] = np.nan
-    got2 = _trdvs_measures(o2[None, :], c2[None, :], h2[None, :], l2[None, :], v2[None, :], L2, minp2)["trdvs_dev"][0]
-    assert np.allclose(got2[-1], expected2[-1], rtol=0, atol=1e-12), "TRDVBS formula mismatch"
+    got2 = _rpdvis_measures(o2[None, :], c2[None, :], h2[None, :], l2[None, :], v2[None, :], L2, minp2)["rpdvis_dev"][0]
+    assert np.allclose(got2[-1], expected2[-1], rtol=0, atol=1e-12), "RPDVIS formula mismatch"
 
-    print("[C228] selftest: trdvs formula/causality (trailing L), trdvs_level/trdvs_dev/trdvs_cv/"
+    print("[C229] selftest: rpdvis formula/causality (trailing L), rpdvis_level/rpdvis_dev/rpdvis_cv/"
           "median_abs_over_mean_abs panels, placebo==iid-permuted volume "
           "recomputation, placebo differs, score->LONG/SHORT", flush=True)
 
@@ -842,18 +840,18 @@ def load_5m_ohlcv():
     OHLCV_META = CACHE_DIR / "campaign290_ohlcv.meta.json"
     OHLCV_DICT = CACHE_DIR / "campaign290_ohlcv.pkl"
     if not OHLCV_META.exists():
-        raise SystemExit(f"FATAL: C228 5m meta missing: {OHLCV_META}")
+        raise SystemExit(f"FATAL: C229 5m meta missing: {OHLCV_META}")
     if not OHLCV_DICT.exists():
-        raise SystemExit(f"FATAL: C228 5m pkl missing: {OHLCV_DICT}")
+        raise SystemExit(f"FATAL: C229 5m pkl missing: {OHLCV_DICT}")
     meta = json.loads(OHLCV_META.read_text(encoding="utf-8"))
     if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
-        raise SystemExit("FATAL: C228 5m panel is not real-data-only")
+        raise SystemExit("FATAL: C229 5m panel is not real-data-only")
     obj = pd.read_pickle(OHLCV_DICT)  # noqa: S301 - cached artifact with provenance
     missing = [s for s in ASSETS_5M
                for k in ("opens", "highs", "lows", "closes", "volumes")
                if k not in obj or s not in obj[k].columns]
     if missing:
-        raise SystemExit(f"FATAL: C228 5m panel missing symbols/keys: {missing}")
+        raise SystemExit(f"FATAL: C229 5m panel missing symbols/keys: {missing}")
     cols = list(ASSETS_5M)
     opens = obj["opens"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
     highs = obj["highs"][cols].apply(pd.to_numeric, errors="coerce").astype(float).values.T
@@ -863,7 +861,7 @@ def load_5m_ohlcv():
     if not (np.all(np.isfinite(opens)) and np.all(np.isfinite(highs)) and
             np.all(np.isfinite(lows)) and np.all(np.isfinite(closes)) and
             np.all(np.isfinite(volumes))):
-        raise SystemExit("FATAL: C228 5m panel contains non-finite values")
+        raise SystemExit("FATAL: C229 5m panel contains non-finite values")
     n_bars = closes.shape[1]
     return opens, highs, lows, closes, volumes, n_bars, meta
 
@@ -875,7 +873,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
     tools = tool_shas()
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 228,
+        "campaign": 229,
         "part": "panel_build",
         "interval": "5m",
         "source_panel": str(PANEL_PATH.relative_to(ROOT)),
@@ -905,7 +903,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         "network_ingest": False,
         "resample": False,
         "executed_fills": False,
-        "c228_params": {
+        "c229_params": {
             "family": FAMILY,
             "measures": list(MEASURES),
             "lookbacks": [int(L) for L in LOOKBACKS],
@@ -925,28 +923,28 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         },
         "field_definition": (
             "Per asset i and bar t, dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite); "
-            "tr[t]=max(high[t]-low[t], |high[t]-close[t-1]|, |low[t]-close[t-1]|) "
-            "for t>=1 (tr[0]=high[t]-low[t] floored 0); "
-            "trpd[t]=tr[t]/(dv[t]+eps) (0 where dv<=0/non-finite or tr non-positive/non-finite); "
-            "sdim[t]=(close[t]-open[t])/(dv[t]+eps) (0 where dv<=0/non-finite); "
-            "sbody_sign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0); "
-            "raw[t]=trpd[t]*sbody_sign[t] (0 where either degenerate); "
+            "rpd[t]=(high[t]-low[t])/(dv[t]+eps) (0 where dv<=0/non-finite or the "
+            "intraday range is non-positive/non-finite); "
+            "vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing "
+            "volume sum is non-positive/non-finite); "
+            "vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite); "
+            "raw[t]=rpd[t]*vi[t] (0 where either degenerate); "
             "dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t); "
-            "trdbf[t]=sum_k w[k]*raw[k] is the dollar-volume-weighted trailing "
-            "true range per dollar modulated by the sign of the signed close-to-open "
-            "body per dollar "
-            "(0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). "
-            "Four causal trailing measures over L: trdvs_level=mean(trdvsf); "
-            "trdvs_dev=latest trdvsf; trdvs_cv=std(trdvsf)/(|mean(trdvsf)|+eps); "
-            "trdvs_median_abs_over_mean_abs=median(|trdvsf|)/(|mean(trdvsf)|+eps) "
+            "rpdvisf[t]=sum_k w[k]*raw[k] is the dollar-volume-weighted trailing "
+            "intraday range per dollar modulated by the sign of the signed volume "
+            "imbalance "
+            "(0 where the trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). "
+            "Four causal trailing measures over L: rpdvis_level=mean(rpdvisf); "
+            "rpdvis_dev=latest rpdvisf; rpdvis_cv=std(rpdvisf)/(|mean(rpdvisf)|+eps); "
+            "rpdvis_median_abs_over_mean_abs=median(|rpdvisf|)/(|mean(rpdvisf)|+eps) "
             "(0 for all-zero/degenerate; NaN before L-1). "
-            "Real + iid-permuted placebo (seed 20261583, per-asset permutation of "
+            "Real + iid-permuted placebo (seed 20261584, per-asset permutation of "
             "finite volume preserving the volume marginal and NaN pattern, then all "
             "measures recomputed). Runner applies per-bar cross-sectional rank_z, "
             "D=top-bottom tercile spread (FRAC=1/3), causal trailing z over "
             "ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*"
-            "sign*rank_z, sign=-1 on +gate so high true range per dollar on up-body bars "
-            "-> SHORT, "
+            "sign*rank_z, sign=-1 on +gate so high intraday range per dollar on "
+            "volume-imbalance bars -> SHORT, "
             "exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp "
             "PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). "
             "2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H."
@@ -957,7 +955,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
 
     per_L: dict[str, Any] = {}
     for L in LOOKBACKS:
-        p = CHECKPOINT_DIR / f"trdvs_L{L}.npz"
+        p = CHECKPOINT_DIR / f"rpdvis_L{L}.npz"
         with np.load(p) as ck:
             real_fin = float(np.mean([np.isfinite(ck[f"e{e}"]).mean()
                                       for e in range(len(MEASURES))]))
@@ -977,13 +975,13 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         }
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 228,
+        "campaign": 229,
         "part": "provenance",
         "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
-        "note": ("C228 trdvs features are a read-only derivation of real campaign290 5m OHLCV+volume using "
-                 "causal dollar-volume-weighted trailing true range per dollar modulated by the sign of the signed close-to-open body per dollar "
-                 "signed volume imbalance (trdvs_level/trdvs_dev/trdvs_cv/"
-                 "trdvs_median_abs_over_mean_abs); no network, no fabrication, no "
+        "note": ("C229 rpdvis features are a read-only derivation of real campaign290 5m OHLCV+volume using "
+                 "causal dollar-volume-weighted trailing intraday range per dollar modulated by the sign of the signed volume imbalance "
+                 "(rpdvis_level/rpdvis_dev/rpdvis_cv/"
+                 "rpdvis_median_abs_over_mean_abs); no network, no fabrication, no "
                  "resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape "
                  "(10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x "
                  "real/placebo)."),
@@ -1011,7 +1009,7 @@ def build_features(force: bool = False, n_workers: int = 8) -> dict[str, Any]:
     panel = load_panel(require=True)
     blockers = verify_panel(panel)
     if blockers:
-        raise SystemExit("FATAL: C228 panel verification failed:\n  - " + "\n  - ".join(blockers))
+        raise SystemExit("FATAL: C229 panel verification failed:\n  - " + "\n  - ".join(blockers))
     if force:
         shutil.rmtree(CHECKPOINT_DIR, ignore_errors=True)
         if FEATURES_PATH.exists():
@@ -1032,7 +1030,7 @@ def build_features(force: bool = False, n_workers: int = 8) -> dict[str, Any]:
         raise SystemExit("FATAL: post-build verification failed:\n  - " + "\n  - ".join(blockers))
     return {
         "built": True,
-        "campaign": 228,
+        "campaign": 229,
         "features_sha256": feature_sha,
         "features_bytes": feature_bytes,
         "checkpoint_total_bytes": int(total_ck),
@@ -1082,7 +1080,7 @@ def _feature_health(feats: dict[str, np.ndarray]) -> tuple[list[str], dict[str, 
             eidx = int(key.split("_")[0][1:])
         except (ValueError, IndexError):
             eidx = 0
-        is_trdvs_cv = MEASURES[eidx] == "trdvs_cv"
+        is_rpdvis_cv = MEASURES[eidx] == "rpdvis_cv"
         threshold = 0.90
         if ff < threshold:
             blockers.append(f"{key} finite fraction {ff:.6f} < {threshold}")
@@ -1103,7 +1101,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
     blockers: list[str] = []
     info: dict[str, Any] = {
         "ts": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 228,
+        "campaign": 229,
     }
     panel = None
     try:
@@ -1153,7 +1151,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
     ck_bytes: dict[str, int] = {}
     if CHECKPOINT_DIR.exists():
         for L in LOOKBACKS:
-            p = CHECKPOINT_DIR / f"trdvs_L{L}.npz"
+            p = CHECKPOINT_DIR / f"rpdvis_L{L}.npz"
             if not p.exists():
                 blockers.append(f"missing checkpoint: {p}")
                 continue
@@ -1173,8 +1171,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 228:
-            blockers.append("features meta campaign != 228")
+        if meta.get("campaign") != 229:
+            blockers.append("features meta campaign != 229")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):
@@ -1214,7 +1212,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         for eidx, name in enumerate(MEASURES):
             for L in LOOKBACKS:
                 try:
-                    with np.load(CHECKPOINT_DIR / f"trdvs_L{L}.npz") as ck:
+                    with np.load(CHECKPOINT_DIR / f"rpdvis_L{L}.npz") as ck:
                         real = ck[f"e{eidx}"]
                         plc = ck[f"e{eidx}_placebo"]
                 except Exception:  # noqa: BLE001
@@ -1234,7 +1232,7 @@ def _checkpoint_shas() -> tuple[dict[str, str], dict[str, int], int, int]:
     total = 0
     max_ck = 0
     for L in LOOKBACKS:
-        p = CHECKPOINT_DIR / f"trdvs_L{L}.npz"
+        p = CHECKPOINT_DIR / f"rpdvis_L{L}.npz"
         b = p.read_bytes()
         ck_shas[str(L)] = sha256_bytes(b)
         ck_bytes[str(L)] = len(b)
@@ -1244,7 +1242,7 @@ def _checkpoint_shas() -> tuple[dict[str, str], dict[str, int], int, int]:
 
 
 def _spot_check(panel: dict[str, Any]) -> None:
-    """Bit-equal spot recompute of L=60 real trdvs_level vs per-L checkpoint."""
+    """Bit-equal spot recompute of L=60 real rpdvis_level vs per-L checkpoint."""
     L = 60
     min_periods = max(4, L // 4)
     closes = panel["closes"]
@@ -1252,8 +1250,8 @@ def _spot_check(panel: dict[str, Any]) -> None:
     lows = panel["lows"]
     opens = panel["opens"]
     volumes = panel["volumes"]
-    real = _trdvs_measures(opens, closes, highs, lows, volumes, L, min_periods)
-    with np.load(CHECKPOINT_DIR / f"trdvs_L{L}.npz") as ck:
+    real = _rpdvis_measures(opens, closes, highs, lows, volumes, L, min_periods)
+    with np.load(CHECKPOINT_DIR / f"rpdvis_L{L}.npz") as ck:
         ck_real = ck["e0"]
-    assert np.allclose(real["trdvs_level"], ck_real, equal_nan=True), \
-        "trdvs_level L60 spot recompute != checkpoint"
+    assert np.allclose(real["rpdvis_level"], ck_real, equal_nan=True), \
+        "rpdvis_level L60 spot recompute != checkpoint"

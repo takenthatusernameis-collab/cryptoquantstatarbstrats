@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""C228 selftest: pre-registered grid arithmetic, causal trdvs mechanics
+"""C229 selftest: pre-registered grid arithmetic, causal rpdvis mechanics
 (trailing dollar-volume-weighted true range per dollar modulated by the sign of the signed close-to-open body per dollar over L, four
-measures trdvs_level/trdvs_dev/trdvs_cv/trdvs_median_abs_over_mean_abs, degenerate trdvs,
+measures rpdvis_level/rpdvis_dev/rpdvis_cv/rpdvis_median_abs_over_mean_abs, degenerate rpdvis,
 placebo differs), trailing z, rank_z / position mapping (+gate high true range per dollar on up-body bars -> SHORT, exec t->t+1, rebalance every H), build_scores
 on a synthetic underlying, the built 10-asset panel/feature/checkpoint integrity,
 and the canonical runner SHA.
@@ -21,10 +21,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.py"
-PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c228.py"
+CORE_PATH = SCRIPT_DIR / "c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_features.py"
+PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c229.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
 
@@ -38,10 +38,10 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c228_core", CORE_PATH)
-runner = _load("c228_runner", RUNNER_PATH)
-build = _load("c228_build", BUILD_PATH)
-preflight = _load("c228_preflight", PREFLIGHT_PATH)
+core = _load("c229_core", CORE_PATH)
+runner = _load("c229_runner", RUNNER_PATH)
+build = _load("c229_build", BUILD_PATH)
+preflight = _load("c229_preflight", PREFLIGHT_PATH)
 
 CANONICAL_RUNNER_SHA = core.sha256_file(core.RUNNER_PATH)
 
@@ -95,7 +95,7 @@ def main() -> int:
     check("fees", tuple(runner.FEES) == (0.0004, 0.0007, 0.0010))
     check("slips", tuple(runner.SLIPS) == (0.0, 0.0001, 0.0002))
     check("cost_variants", tuple(runner.COST_VARIANTS) == ("taker", "maker_blend"))
-    check("placebo_seed", runner.PLACEBO_SEED == 20261583 == core.PLACEBO_SEED)
+    check("placebo_seed", runner.PLACEBO_SEED == 20261584 == core.PLACEBO_SEED)
     check("zlb", runner.ZLB_BARS == 2016 == core.ZLB_BARS)
     check("entry_z", runner.ENTRY_Z == 1.0 == core.ENTRY_Z)
     check("frac", abs(runner.FRAC - 1.0 / 3.0) < 1e-15)
@@ -107,7 +107,7 @@ def main() -> int:
 
     # ---- runner selftest mechanics (its own assertions)
     try:
-        core._c228_selftest()
+        core._c229_selftest()
         check("runner_selftest", True)
     except Exception as exc:  # noqa: BLE001
         check("runner_selftest", False, repr(exc))
@@ -151,10 +151,10 @@ def main() -> int:
                                       feats[f"e{e}_L{L}_placebo"],
                                       rtol=0.0, atol=0.0, equal_nan=True)
                       for e in range(4) for L in core.LOOKBACKS))
-            check("level_trdvs_prefix_nan",
+            check("level_rpdvis_prefix_nan",
                   all(core._prefix_finite_ok(feats[f"e{e}_L{L}"])
                       for e in range(4) for L in core.LOOKBACKS))
-            check("trdvscv_finite_ok",
+            check("rpdviscv_finite_ok",
                   all(ff[f"e{e}_L{L}"] >= 0.90 for e in (2,) for L in core.LOOKBACKS))
             check("no_forbidden_markers",
                   not any(any(tok in k for tok in ("cvp_", "crtp_", "beta_resid",
@@ -217,7 +217,8 @@ def main() -> int:
     check("tool_shas_recorded", isinstance(info.get("tool_sha256"), dict) and
           set(info["tool_sha256"]) == {"build", "core", "preflight", "selftest", "runner"})
 
-    # TRDVBS formula check (per-bar Wilder TR per dollar weighted by trailing dv)
+    # RPDVIS formula check (per-bar intraday range per dollar weighted by
+    # trailing dv and modulated by sign(volume - trailing mean volume))
     n2 = 60
     c2 = 100.0 + 5.0 * np.sin(np.arange(n2, dtype=float) / 7.0)
     h2 = c2 * 1.001
@@ -227,26 +228,26 @@ def main() -> int:
     L2 = 10
     minp2 = max(4, L2 // 4)
     d2 = c2 * v2
-    tr2 = np.maximum(h2 - l2, 0.0)
-    tr2[1:] = np.maximum(tr2[1:], np.maximum(np.abs(h2[1:] - c2[:-1]), np.abs(l2[1:] - c2[:-1])))
-    trpd2 = np.where((d2 > 0) & (tr2 > 0), tr2 / (d2 + 1e-12), 0.0)
-    sign2 = np.sign((c2 - o2) / (d2 + 1e-12))
-    raw2 = trpd2 * sign2
+    rng2 = np.maximum(h2 - l2, 0.0)
+    rpd2 = np.where((d2 > 0) & (rng2 > 0), rng2 / (d2 + 1e-12), 0.0)
+    vol_mu2 = pd.Series(v2).rolling(window=L2, min_periods=1).mean().values
+    vi2 = np.sign(v2 - vol_mu2)
+    raw2 = rpd2 * vi2
     sdv2 = pd.Series(d2).rolling(window=L2, min_periods=1).sum().values
     num2 = pd.Series(raw2 * d2).rolling(window=L2, min_periods=1).sum().values
     expected2 = np.where((sdv2 > 0) & np.isfinite(num2), num2 / (sdv2 + 1e-12), 0.0)
     expected2[:L2 - 1] = np.nan
-    got2 = core._trdvs_measures(o2[None, :], c2[None, :], h2[None, :], l2[None, :], v2[None, :], L2, minp2)["trdvs_dev"][0]
-    check("trdvs_formula", np.allclose(got2[-1], expected2[-1], rtol=0.0, atol=1e-12),
+    got2 = core._rpdvis_measures(o2[None, :], c2[None, :], h2[None, :], l2[None, :], v2[None, :], L2, minp2)["rpdvis_dev"][0]
+    check("rpdvis_formula", np.allclose(got2[-1], expected2[-1], rtol=0.0, atol=1e-12),
           f"got={got2[-1]!r} expected={expected2[-1]!r}")
 
-    print(f"\nC228 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+    print(f"\nC229 selftest: {CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:
-        print("C228 selftest FAILED")
+        print("C229 selftest FAILED")
         for f in FAILURES:
             print(" -", f)
         return 1
-    print("C228 selftest PASSED")
+    print("C229 selftest PASSED")
     return 0
 
 
