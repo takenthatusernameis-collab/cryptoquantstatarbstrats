@@ -731,7 +731,7 @@ def build_scores(underlying, lookbacks):
 
 
 def _c231_selftest() -> None:
-    """Verify RPDVSK mechanics: ctmpds formula/causality, four measures
+    """Verify CTMPDSI mechanics: ctmpds formula/causality, four measures
     (level=mean, dev=latest, cv, median-abs-over-mean-abs), placebo==iid-permuted
     volume recomputation (isolating the dollar-volume weighting and the
     volume-skew modulation), placebo differs, score sign via xsec_positions."""
@@ -804,8 +804,8 @@ def _c231_selftest() -> None:
     s_pos = np.where(gate_pos, GATE_POS_SIGN * strength * rank_z, 0.0)
     assert np.all(s_pos[np.argsort(-rank_z)[:n_side]] < 0), "+gate top deviation must be SHORT"
 
-    # RPDVSK formula check: per-bar close-to-trailing-median-price per dollar weighted by trailing dv,
-    # modulated by sign(signed volume imbalance) where skew uses trailing central moments, then dv-weighted trailing sum
+    # CTMPDSI formula check: per-bar close-to-trailing-median-price per dollar weighted by trailing dv,
+    # modulated by sign(volume - trailing mean volume), then dv-weighted trailing sum
     n2 = 60
     c2 = 100.0 + 5.0 * np.sin(np.arange(n2, dtype=float) / 7.0)
     h2 = c2 * 1.001
@@ -815,23 +815,19 @@ def _c231_selftest() -> None:
     L2 = 10
     minp2 = max(4, L2 // 4)
     d2 = c2 * v2
-    cmid2 = np.where((d2 > 0) & (h2 - l2 > 0), (h2 - l2) / (d2 + 1e-12), 0.0)
+    med2 = pd.Series(c2, dtype=float).rolling(window=L2, min_periods=1).median().values
+    cmid2 = np.where((d2 > 0) & np.isfinite(med2) & (med2 > 0),
+                    (c2 - med2) / (d2 + 1e-12), 0.0)
     mu2 = pd.Series(v2, dtype=float).rolling(window=L2, min_periods=1).mean().values
-    mv22 = pd.Series(v2 * v2, dtype=float).rolling(window=L2, min_periods=1).mean().values
-    mv33 = pd.Series(v2 * v2 * v2, dtype=float).rolling(window=L2, min_periods=1).mean().values
-    m22 = mv22 - mu2 * mu2
-    m33 = mv33 - 3.0 * mu2 * mv22 + 2.0 * mu2 * mu2 * mu2
-    skew2 = m33 / (np.power(m22, 1.5) + 1e-12)
-    skew2 = np.where((mu2 > 0) & (m22 > 0) & np.isfinite(skew2), skew2, 0.0)
-    vsign2 = np.sign(skew2)
-    vsign2 = np.where((mu2 > 0) & np.isfinite(vsign2), vsign2, 0.0)
-    raw2 = cmid2 * vsign2
+    vi2 = np.sign(v2 - mu2)
+    vi2 = np.where((mu2 > 0) & np.isfinite(vi2), vi2, 0.0)
+    raw2 = cmid2 * vi2
     sdv2 = pd.Series(d2).rolling(window=L2, min_periods=1).sum().values
     num2 = pd.Series(raw2 * d2).rolling(window=L2, min_periods=1).sum().values
     expected2 = np.where((sdv2 > 0) & np.isfinite(num2), num2 / (sdv2 + 1e-12), 0.0)
     expected2[:L2 - 1] = np.nan
     got2 = _ctmpds_measures(o2[None, :], c2[None, :], h2[None, :], l2[None, :], v2[None, :], L2, minp2)["ctmpds_dev"][0]
-    assert np.allclose(got2[-1], expected2[-1], rtol=0, atol=1e-12), "RPDVSK formula mismatch"
+    assert np.allclose(got2[-1], expected2[-1], rtol=0, atol=1e-12), "CTMPDSI formula mismatch"
 
     print("[C231] selftest: ctmpds formula/causality (trailing L), ctmpds_level/ctmpds_dev/ctmpds_cv/"
           "median_abs_over_mean_abs panels, placebo==iid-permuted volume "
@@ -875,7 +871,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
     tools = tool_shas()
     meta = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 230,
+        "campaign": 231,
         "part": "panel_build",
         "interval": "5m",
         "source_panel": str(PANEL_PATH.relative_to(ROOT)),
@@ -925,21 +921,16 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         },
                         "field_definition": (
             "Per asset i and bar t, dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite); "
-            "cmid[t]=(high[t]-low[t])/(dv[t]+eps) (0 where dv<=0/non-finite or the "
-            "intraday range is non-positive/non-finite); "
+            "cmid[t]=(close[t]-median(close over trailing L including t))/(dv[t]+eps) "
+            "(0 where dv<=0/non-finite or the trailing close median is non-finite/non-positive); "
             "vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing "
             "volume sum is non-positive/non-finite); "
-            "m2[t]=mean((volume-vol_mu[t])^2 over trailing L including t) (0 where "
-            "vol_mu<=0/non-finite or m2<=0/non-finite); "
-            "m3[t]=mean((volume-vol_mu[t])^3 over trailing L including t) (0 where "
-            "vol_mu<=0/non-finite or m3 non-finite); "
-            "skew[t]=m3[t]/(m2[t]^1.5+eps) (0 where m2<=0/non-finite); "
-            "vsign[t]=sign(skew[t]) in {-1,0,+1} (0 where skew non-finite/degenerate); "
-            "raw[t]=cmid[t]*vsign[t] (0 where either degenerate); "
+            "vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite); "
+            "raw[t]=cmid[t]*vi[t] (0 where either degenerate); "
             "dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t); "
             "ctmpdsf[t]=sum_k w[k]*raw[k] is the dollar-volume-weighted trailing "
-            "intraday high-low range per dollar modulated by the sign of the "
-            "trailing signed volume imbalance "
+            "signed close-to-trailing-median-price per dollar modulated by the sign of the "
+            "C194-style signed volume imbalance "
             "(0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). "
             "Four causal trailing measures over L: ctmpds_level=mean(ctmpdsf); "
             "ctmpds_dev=latest ctmpdsf; ctmpds_cv=std(ctmpdsf)/(|mean(ctmpdsf)|+eps); "
@@ -951,7 +942,7 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
             "D=top-bottom tercile spread (FRAC=1/3), causal trailing z over "
             "ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*"
             "sign*rank_z, sign=-1 on +gate so high close-to-trailing-median-price per dollar on "
-            "volume-skew bars -> SHORT, "
+            "volume-imbalance bars -> SHORT, "
             "exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp "
             "PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). "
             "2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H."
@@ -982,12 +973,13 @@ def _verify_and_write_meta_prov(panel, feature_sha, feature_bytes,
         }
     prov = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 230,
+        "campaign": 231,
         "part": "provenance",
         "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
         "note": ("C231 ctmpds features are a read-only derivation of real campaign290 5m OHLCV+volume using "
-                 "causal dollar-volume-weighted trailing intraday high-low range per dollar modulated by the sign of the trailing signed volume imbalance "
-                 "signed volume imbalance (ctmpds_level/ctmpds_dev/ctmpds_cv/"
+                 "causal dollar-volume-weighted trailing signed close-to-trailing-median-price per dollar "
+                 "modulated by the sign of the C194-style signed volume imbalance "
+                 "(ctmpds_level/ctmpds_dev/ctmpds_cv/"
                  "ctmpds_median_abs_over_mean_abs); no network, no fabrication, no "
                  "resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape "
                  "(10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x "
@@ -1037,7 +1029,7 @@ def build_features(force: bool = False, n_workers: int = 8) -> dict[str, Any]:
         raise SystemExit("FATAL: post-build verification failed:\n  - " + "\n  - ".join(blockers))
     return {
         "built": True,
-        "campaign": 230,
+        "campaign": 231,
         "features_sha256": feature_sha,
         "features_bytes": feature_bytes,
         "checkpoint_total_bytes": int(total_ck),
@@ -1108,7 +1100,7 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
     blockers: list[str] = []
     info: dict[str, Any] = {
         "ts": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "campaign": 230,
+        "campaign": 231,
     }
     panel = None
     try:
@@ -1178,8 +1170,8 @@ def verify_outputs(deep: bool = True) -> tuple[bool, list[str], dict[str, Any]]:
         blockers.append(f"missing checkpoint dir: {CHECKPOINT_DIR}")
 
     if meta is not None:
-        if meta.get("campaign") != 230:
-            blockers.append("features meta campaign != 230")
+        if meta.get("campaign") != 231:
+            blockers.append("features meta campaign != 231")
         if not bool(meta.get("real_data_only", False)) or bool(meta.get("fabricated_data", False)):
             blockers.append("features meta is not real_data_only=true/fabricated_data=false")
         if meta.get("features_sha256") != info.get("features_sha256"):

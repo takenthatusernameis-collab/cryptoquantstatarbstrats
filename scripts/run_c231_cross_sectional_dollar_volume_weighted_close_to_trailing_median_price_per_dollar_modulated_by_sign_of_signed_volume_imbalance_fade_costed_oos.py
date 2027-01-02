@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """C231 -- rigorous costed out-of-sample test of Cross-Sectional Dollar-Volume-
-Weighted True Range per Dollar Modulated by Sign of Signed Close-to-Open Body per Dollar Fade on 10 spot
+Weighted Close-to-Trailing-Median-Price per Dollar Modulated by Sign of Signed
+Volume Imbalance Fade on 10 spot
 assets at native 5m (2592 pre-registered configs).
-GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C226): per-bar
+GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C230): per-bar
     dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite);
-    tr[t]=max(high[t]-low[t], |high[t]-close[t-1]|, |low[t]-close[t-1]|) for t>=1, tr[0]=high[t]-low[t] floored 0;
-    tcmid[t]=tr[t]/(dv[t]+eps) (0 where dv<=0/non-finite or tr non-positive/non-finite);
-    sdim[t]=(close[t]-open[t])/(dv[t]+eps) (0 where dv<=0/non-finite);
-    sbody_sign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0);
-    raw[t]=tcmid[t]*sbody_sign[t] (0 where either degenerate);
+    cmid[t]=(close[t]-median(close over trailing L including t))/(dv[t]+eps)
+    (0 where dv<=0/non-finite or the trailing close median is non-finite/non-positive);
+    vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing
+    volume sum is non-positive/non-finite);
+    vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite);
+    raw[t]=cmid[t]*vi[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
     ctmpdsf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
 then four causal trailing measures over L of ctmpds: ctmpds_level=mean(ctmpdsf), ctmpds_dev=latest ctmpdsf,
 ctmpds_cv=std(ctmpdsf)/(|mean(ctmpdsf)|+eps), ctmpds_median_abs_over_mean_abs=median(|ctmpdsf|)/(|mean(ctmpdsf)|+eps)
-(same degenerate/NaN conventions as C187-C226), cross-sectional rank_z -> D top-bottom
+(same degenerate/NaN conventions as C187-C230), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
-score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high true range per dollar on up-body bars -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
+score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high close-to-trailing-median-price per dollar on volume-imbalance bars -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
 iid-permuted placebo seed 20261586 per asset (iid-permute per-bar volume within each asset,
 preserving the volume marginal while destroying the volume-price relationship; all four
 measures and downstream z-scores recomputed on permuted volume). WF 720/168/168; cost grid
@@ -32,8 +34,8 @@ BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
 Runner scripts/run_c231_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
-trailing dollar-volume-weighted true range per dollar modulated by the sign of the signed close-to-open body per dollar
-is extreme (large true range per dollar on up-body bars / negative on down-body bars per unit of dollar liquidity), the factor is faded (SHORT the high-ctmpds assets, LONG the low-ctmpds assets),
+trailing dollar-volume-weighted signed close-to-trailing-median-price per dollar modulated by the sign of the C194-style signed volume imbalance
+is extreme (large close deviation from trailing median per dollar on volume-imbalance bars / negative on the opposite bars per unit of dollar liquidity), the factor is faded (SHORT the high-ctmpds assets, LONG the low-ctmpds assets),
 yielding positive net OOS after costs.
 """
 from __future__ import annotations
@@ -397,10 +399,10 @@ def main():
     )
 
     artifact = {
-        "campaign": 230,
+        "campaign": 231,
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Signed Close-to-Close Return per Dollar Modulated by Sign of Signed Close-to-Open Body per Dollar Fade",
+        "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Signed Close-to-Trailing-Median-Price per Dollar Modulated by Sign of Signed Volume Imbalance Fade",
         "family": "cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade",
         "tool": "scripts/run_c231_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_costed_oos.py",
         "fail_closed": True,
@@ -412,7 +414,7 @@ def main():
             "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z,
             "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "MEASURES": [{"name": n, "desc": "causal trailing ctmpds (dollar-volume-weighted true range per dollar modulated by the sign of the signed close-to-open body per dollar) measure over trailing L"} for n in MEASURES],
+            "MEASURES": [{"name": n, "desc": "causal trailing ctmpds (dollar-volume-weighted signed close-to-trailing-median-price per dollar modulated by the sign of the signed volume imbalance) measure over trailing L"} for n in MEASURES],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],
@@ -421,7 +423,7 @@ def main():
             "COST_VARIANTS": list(COST_VARIANTS),
             "COST_SLICES_BPS": list(COST_SLICES_BPS),
             "N_TRIALS": N_TRIALS,
-            "EFF_DENOMINATOR": "trailing dollar-volume-weighted true range per dollar modulated by the sign of the signed close-to-open body per dollar (((low[t]-min(close[t],open[t]))/(close[t]*volume[t]+eps)) * sign((close[t]-open[t])/(close[t]*volume[t]+eps)) over trailing L)",
+            "EFF_DENOMINATOR": "trailing dollar-volume-weighted signed close-to-trailing-median-price per dollar modulated by the sign of the signed volume imbalance (((close[t]-median(close over trailing L))/(close[t]*volume[t]+eps)) * sign(volume[t]-mean(volume over trailing L)) over trailing L)",
             "EPS": EPS,
         },
         "data": {
@@ -453,7 +455,7 @@ def main():
 
     reports_to_write = [
         ("oos_sweep", {
-            "campaign": 230,
+            "campaign": 231,
             "ts": ts,
             "n_trials": int(N_TRIALS),
             "sharpe_grid": {str(k): float(v) if np.isfinite(v) else None for k, v in sharpe_grid.items()},
@@ -461,13 +463,13 @@ def main():
             "exposure_grid": {str(k): bool(v) for k, v in expo_grid.items()},
         }),
         ("tradable_edge_registry", {
-            "campaign": 230,
+            "campaign": 231,
             "ts": ts,
             "survivors_holm": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rh[i]],
             "survivors_bh": [str(k) for i, k in enumerate(sharpe_grid.keys()) if rb[i]],
         }),
         ("summary", {
-            "campaign": 230,
+            "campaign": 231,
             "ts": ts,
             "n_survive_holm": n_survive_holm,
             "n_survive_bh": n_survive_bh,
@@ -485,13 +487,13 @@ def main():
             "verdict": verdict,
         }),
         ("verdict", {
-            "campaign": 230,
+            "campaign": 231,
             "ts": ts,
             "verdict": verdict,
             "binding_constraint": binding,
         }),
         ("binding_constraint", {
-            "campaign": 230,
+            "campaign": 231,
             "ts": ts,
             "holm": n_survive_holm,
             "bh": n_survive_bh,

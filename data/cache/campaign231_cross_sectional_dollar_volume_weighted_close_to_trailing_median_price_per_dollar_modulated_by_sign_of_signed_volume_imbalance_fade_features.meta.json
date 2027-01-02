@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "20270102T040816Z",
-  "campaign": 230,
+  "generated_at_utc": "20270102T045950Z",
+  "campaign": 231,
   "part": "panel_build",
   "interval": "5m",
   "source_panel": "data/cache/campaign290_ohlcv.pkl",
@@ -169,12 +169,12 @@
       "quote_volume"
     ]
   },
-  "field_definition": "Per asset i and bar t, dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite); cmid[t]=(high[t]-low[t])/(dv[t]+eps) (0 where dv<=0/non-finite or the intraday range is non-positive/non-finite); vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing volume sum is non-positive/non-finite); m2[t]=mean((volume-vol_mu[t])^2 over trailing L including t) (0 where vol_mu<=0/non-finite or m2<=0/non-finite); m3[t]=mean((volume-vol_mu[t])^3 over trailing L including t) (0 where vol_mu<=0/non-finite or m3 non-finite); skew[t]=m3[t]/(m2[t]^1.5+eps) (0 where m2<=0/non-finite); vsign[t]=sign(skew[t]) in {-1,0,+1} (0 where skew non-finite/degenerate); raw[t]=cmid[t]*vsign[t] (0 where either degenerate); dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t); ctmpdsf[t]=sum_k w[k]*raw[k] is the dollar-volume-weighted trailing intraday high-low range per dollar modulated by the sign of the trailing signed volume imbalance (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: ctmpds_level=mean(ctmpdsf); ctmpds_dev=latest ctmpdsf; ctmpds_cv=std(ctmpdsf)/(|mean(ctmpdsf)|+eps); ctmpds_median_abs_over_mean_abs=median(|ctmpdsf|)/(|mean(ctmpdsf)|+eps) (0 for all-zero/degenerate; NaN before L-1). Real + iid-permuted placebo (seed 20261586, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high close-to-trailing-median-price per dollar on volume-skew bars -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
+  "field_definition": "Per asset i and bar t, dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite); cmid[t]=(close[t]-median(close over trailing L including t))/(dv[t]+eps) (0 where dv<=0/non-finite or the trailing close median is non-finite/non-positive); vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing volume sum is non-positive/non-finite); vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite); raw[t]=cmid[t]*vi[t] (0 where either degenerate); dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t); ctmpdsf[t]=sum_k w[k]*raw[k] is the dollar-volume-weighted trailing signed close-to-trailing-median-price per dollar modulated by the sign of the C194-style signed volume imbalance (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1). Four causal trailing measures over L: ctmpds_level=mean(ctmpdsf); ctmpds_dev=latest ctmpdsf; ctmpds_cv=std(ctmpdsf)/(|mean(ctmpdsf)|+eps); ctmpds_median_abs_over_mean_abs=median(|ctmpdsf|)/(|mean(ctmpdsf)|+eps) (0 for all-zero/degenerate; NaN before L-1). Real + iid-permuted placebo (seed 20261586, per-asset permutation of finite volume preserving the volume marginal and NaN pattern, then all measures recomputed). Runner applies per-bar cross-sectional rank_z, D=top-bottom tercile spread (FRAC=1/3), causal trailing z over ZLB_BARS=2016, fade/flip when |z|>=ENTRY_Z=1.0, score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate so high close-to-trailing-median-price per dollar on volume-imbalance bars -> SHORT, exec t->t+1, rebalance every H bars, dollar-neutral single-leg perp PnL, costs on turnover (taker=fee+slip; maker_blend=0.5*fee+slip). 2592 configs. Fail-closed on 5 cost slices {0,5,10,20,40}bps plus B&H.",
   "tool_sha256": {
     "build": "f6df5b56fd261429fe0ebe27e9b271ace6d835d9be3f72c51cd0200d9a92bd55",
-    "core": "5b2c10667b4e80f0ef2d049ccb85481b33f4b686bea62ad9018c0a590f3c74f0",
+    "core": "21bececa7fe00383576968fd80f37842f9f4873b7d283f0bc606c089a49680fb",
     "preflight": "f110ed9f3816e3cf05d10bd64b1cb83df22503dd1df0450e114b3b79e6da3236",
     "selftest": "5cbd9a73478a6212ef48717ece7603bdefb72d2d5ab56035b79f27206f9686b0",
-    "runner": "7dec35d57df645cf53f35dc31449c274bf621681c25e7992091d6e67982d2458"
+    "runner": "38d4df002a2c02e2190abb853882bb50da03f339b1d779021fa2d1ab04dcce4e"
   }
 }

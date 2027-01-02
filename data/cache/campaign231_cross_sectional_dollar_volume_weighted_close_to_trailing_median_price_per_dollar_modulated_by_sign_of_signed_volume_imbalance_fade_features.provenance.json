@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "20270102T040817Z",
-  "campaign": 230,
+  "generated_at_utc": "20270102T045951Z",
+  "campaign": 231,
   "part": "provenance",
   "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
-  "note": "C231 ctmpds features are a read-only derivation of real campaign290 5m OHLCV+volume using causal dollar-volume-weighted trailing intraday high-low range per dollar modulated by the sign of the trailing signed volume imbalance signed volume imbalance (ctmpds_level/ctmpds_dev/ctmpds_cv/ctmpds_median_abs_over_mean_abs); no network, no fabrication, no resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape (10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x real/placebo).",
+  "note": "C231 ctmpds features are a read-only derivation of real campaign290 5m OHLCV+volume using causal dollar-volume-weighted trailing signed close-to-trailing-median-price per dollar modulated by the sign of the C194-style signed volume imbalance (ctmpds_level/ctmpds_dev/ctmpds_cv/ctmpds_median_abs_over_mean_abs); no network, no fabrication, no resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape (10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x real/placebo).",
   "interval": "5m",
   "window_start_utc": "2026-08-01T00:00:00Z",
   "window_end_utc": "2026-10-30T23:55:00Z",
@@ -137,6 +137,6 @@
   "fabricated_data": false,
   "executed_fills": false,
   "manifest_sha256": "f23283eb59848027ec8f5196dde4c000ef209b16aa10f288f4ea84d4f8bd4961",
-  "meta_sha256": "2a950688898e0c0a0cca718ce4fd6b14dd049b69da5c46723d7ac5db68df2f78",
-  "provenance_sha256": "143d3af696a6b61f0a459a303e0c4363f246f40e1a6a4236f534ebca23f8c463"
+  "meta_sha256": "bea5514e4edadddca22fbb1670badb06e295b8a8395267cbf00e3889544061b2",
+  "provenance_sha256": "675a3dc208935f65e3ecb5432b8d595b4983ce18451687f64e6425def77ad577"
 }
