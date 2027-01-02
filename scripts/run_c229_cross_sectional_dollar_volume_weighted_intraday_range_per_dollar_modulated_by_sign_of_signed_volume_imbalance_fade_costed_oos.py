@@ -10,17 +10,17 @@ GENUINELY NEW FEATURE FAMILY (distinct from every prior campaign C1-C226): per-b
     sbody_sign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0);
     raw[t]=trpd[t]*sbody_sign[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
-    rpdvisf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
-then four causal trailing measures over L of rpdvis: rpdvis_level=mean(rpdvisf), rpdvis_dev=latest rpdvisf,
-rpdvis_cv=std(rpdvisf)/(|mean(rpdvisf)|+eps), rpdvis_median_abs_over_mean_abs=median(|rpdvisf|)/(|mean(rpdvisf)|+eps)
+    trdvsf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is non-positive/non-finite; NaN before L-1),
+then four causal trailing measures over L of trdvs: trdvs_level=mean(trdvsf), trdvs_dev=latest trdvsf,
+trdvs_cv=std(trdvsf)/(|mean(trdvsf)|+eps), trdvs_median_abs_over_mean_abs=median(|trdvsf|)/(|mean(trdvsf)|+eps)
 (same degenerate/NaN conventions as C187-C226), cross-sectional rank_z -> D top-bottom
 tercile (FRAC=1/3) -> causal trailing z over ZLB=2016 -> ENTRY_Z=1.0 fade/flip;
 score=(|z|-ENTRY_Z)*sign*rank_z, sign=-1 on +gate (high true range per dollar on up-body bars -> SHORT mean reversion); dollar-neutral, exec t->t+1, rebalance every H bars.
-iid-permuted placebo seed 20261584 per asset (iid-permute per-bar volume within each asset,
+iid-permuted placebo seed 20261583 per asset (iid-permute per-bar volume within each asset,
 preserving the volume marginal while destroying the volume-price relationship; all four
 measures and downstream z-scores recomputed on permuted volume). WF 720/168/168; cost grid
 fee=slip 0/5/10/20/40bps; B&H same WF windows.
-FULL literal 2592-config grid: 4 rpdvis measures x {dev, iid-permuted-placebo} x 6
+FULL literal 2592-config grid: 4 trdvs measures x {dev, iid-permuted-placebo} x 6
 lookbacks {60,120,240,480,960,1920} x 3 rebalances {1,4,12} x 3 fees {0.0004,0.0007,0.0010}
 x 3 slips {0.0,0.0001,0.0002} x 2 cost variants {taker,maker_blend} = 2592 trials; 5
 standard cost slices {0,5,10,20,40}bps; 5 standard reports (oos_sweep/tradable_edge_registry/
@@ -30,10 +30,10 @@ real_data_only=true, fabricated_data=false), 10 assets BTCUSDT/ETHUSDT/SOLUSDT/X
 BNBUSDT/DOGEUSDT/ADAUSDT/LINKUSDT/AVAXUSDT/LTCUSDT, 26208 bars,
 2026-08-01..2026-10-30. NO smoke configs ever as evidence; NO --max-bars ever;
 no fabricated data/proxies; no in-sample tuning; no threshold weakening.
-Runner scripts/run_c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_costed_oos.py.
+Runner scripts/run_c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos.py.
 PRE-STATED HYPOTHESIS fixed before seeing any OOS results: when cross-sectional
 trailing dollar-volume-weighted true range per dollar modulated by the sign of the signed close-to-open body per dollar
-is extreme (large true range per dollar on up-body bars / negative on down-body bars per unit of dollar liquidity), the factor is faded (SHORT the high-rpdvis assets, LONG the low-rpdvis assets),
+is extreme (large true range per dollar on up-body bars / negative on down-body bars per unit of dollar liquidity), the factor is faded (SHORT the high-trdvs assets, LONG the low-trdvs assets),
 yielding positive net OOS after costs.
 """
 from __future__ import annotations
@@ -58,11 +58,11 @@ reports = ROOT / "reports"
 reports.mkdir(exist_ok=True)
 cache_dir = ROOT / "data" / "cache"
 
-CORE_PATH = Path(__file__).resolve().parent / "c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_core.py"
+CORE_PATH = Path(__file__).resolve().parent / "c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_core.py"
 
 
 def _load_core():
-    spec = importlib.util.spec_from_file_location("c229_core", CORE_PATH)
+    spec = importlib.util.spec_from_file_location("c228_core", CORE_PATH)
     if spec is None or spec.loader is None:
         raise SystemExit(f"FATAL: cannot load {CORE_PATH}")
     mod = importlib.util.module_from_spec(spec)
@@ -165,15 +165,15 @@ def main():
     args = parser.parse_args()
 
     if args.selftest:
-        core._c229_selftest()
+        core._c228_selftest()
         return 0
 
-    METRICS_CACHE = cache_dir / "campaign229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_metrics.npz"
+    METRICS_CACHE = cache_dir / "campaign228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_metrics.npz"
     out_metrics = METRICS_CACHE
     out_reports = reports
     if args.no_write:
-        out_metrics = Path("/tmp/c229_test_metrics.npz")
-        out_reports = Path("/tmp/c229_test_reports")
+        out_metrics = Path("/tmp/c228_test_metrics.npz")
+        out_reports = Path("/tmp/c228_test_reports")
         out_reports.mkdir(parents=True, exist_ok=True)
 
     opens, highs, lows, closes, volumes, n_bars, meta = load_5m_ohlcv()
@@ -401,8 +401,8 @@ def main():
         "n_trials": int(N_TRIALS),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "Cross-Sectional Dollar-Volume-Weighted Signed Close-to-Close Return per Dollar Modulated by Sign of Signed Close-to-Open Body per Dollar Fade",
-        "family": "cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade",
-        "tool": "scripts/run_c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_costed_oos.py",
+        "family": "cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade",
+        "tool": "scripts/run_c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos.py",
         "fail_closed": True,
         "real_data_only": True,
         "fabricated_data": False,
@@ -412,7 +412,7 @@ def main():
             "ZLB_BARS": ZLB_BARS, "ENTRY_Z": ENTRY_Z,
             "FRAC": FRAC,
             "WF_TRAIN": 720, "WF_TEST": 168, "WF_STEP": 168,
-            "MEASURES": [{"name": n, "desc": "causal trailing rpdvis (dollar-volume-weighted true range per dollar modulated by the sign of the signed close-to-open body per dollar) measure over trailing L"} for n in MEASURES],
+            "MEASURES": [{"name": n, "desc": "causal trailing trdvs (dollar-volume-weighted true range per dollar modulated by the sign of the signed close-to-open body per dollar) measure over trailing L"} for n in MEASURES],
             "PLACEBO_SEED": PLACEBO_SEED,
             "LOOKBACKS": [int(L) for L in LOOKBACKS],
             "REBALANCES": [int(H) for H in REBALANCES],
@@ -507,7 +507,7 @@ def main():
     ]
 
     for name, data in reports_to_write:
-        path = out_reports / f"campaign229_{name}_{ts}.json"
+        path = out_reports / f"campaign228_{name}_{ts}.json"
         path.write_text(json.dumps(data, indent=2, default=jdefault) + "\n")
 
     print(f"[C228] DONE ts={ts} n_trials={N_TRIALS} verdict={verdict} "

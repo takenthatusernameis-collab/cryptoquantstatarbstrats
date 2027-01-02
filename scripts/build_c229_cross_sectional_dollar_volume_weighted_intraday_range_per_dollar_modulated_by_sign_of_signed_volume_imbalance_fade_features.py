@@ -3,7 +3,7 @@
 real campaign290 5m OHLCV+volume panel, write per-L checkpoints, the 48-array
 features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
-C228 family: cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade.
+C228 family: cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade.
 Causal dollar-volume-weighted trailing true range per dollar (C200/C201-style)
 modulated by the sign of the signed close-to-open body per dollar (C196-style):
     dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite);
@@ -13,11 +13,11 @@ modulated by the sign of the signed close-to-open body per dollar (C196-style):
     sbody_sign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0);
     raw[t]=trpd[t]*sbody_sign[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
-    rpdvisf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is
+    trdvsf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is
     non-positive/non-finite; NaN before L-1);
-    four causal trailing measures over L: rpdvis_level=mean(rpdvisf), rpdvis_dev=latest
-    rpdvisf, rpdvis_cv=std(rpdvisf)/(|mean(rpdvisf)|+eps),
-    rpdvis_median_abs_over_mean_abs=median(|rpdvisf|)/(|mean(rpdvisf)|+eps).
+    four causal trailing measures over L: trdvs_level=mean(trdvsf), trdvs_dev=latest
+    trdvsf, trdvs_cv=std(trdvsf)/(|mean(trdvsf)|+eps),
+    trdvs_median_abs_over_mean_abs=median(|trdvsf|)/(|mean(trdvsf)|+eps).
 Uses open/high/low/close/volume. DISTINCT from C225 RPDSL (intraday range per dollar
 x continuous signed close location), C224 OTPVSI (C213 base x sign(C194)),
 C223 RMB (C197 base x sign(C196)), C222 BMDVSI (C208 base x sign(C194)),
@@ -48,7 +48,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c229_cross_sectional_dollar_volume_weighted_intraday_range_per_dollar_modulated_by_sign_of_signed_volume_imbalance_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c228_cross_sectional_dollar_volume_weighted_true_range_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_core.py"
 
 
 def _load(name: str, path: Path):
@@ -61,7 +61,7 @@ def _load(name: str, path: Path):
     return mod
 
 
-core = _load("c229_core", CORE_PATH)
+core = _load("c228_core", CORE_PATH)
 
 
 def main(argv: list[str] | None = None) -> int:
