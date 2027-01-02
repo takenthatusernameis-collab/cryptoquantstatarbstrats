@@ -167,7 +167,7 @@ def main():
     args = parser.parse_args()
 
     if args.selftest:
-        core._c231_selftest()
+        core._c233_selftest()
         return 0
 
     METRICS_CACHE = cache_dir / "campaign233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_metrics.npz"

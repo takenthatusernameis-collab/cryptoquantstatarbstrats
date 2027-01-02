@@ -5,35 +5,36 @@ features npz, and meta/prov/manifest with ALL SHAs.  py_compile OK.
 
 C233 family: cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_fade.
 Causal dollar-volume-weighted trailing signed close deviation from the trailing
-median close per dollar modulated by the sign of the trailing volume
-skew (sign of per-bar volume minus its trailing mean over L):
+median close per dollar modulated by the sign of the per-dollar signed close-to-open
+body (C196-style):
     dv[t]=close[t]*volume[t] (0 where dv<=0/non-finite);
     cmid[t]=(close[t]-median(close over trailing L including t))/(dv[t]+eps)
     (0 where dv<=0/non-finite or the trailing close median is non-finite/non-positive);
-    vol_mu[t]=mean(volume over trailing L including t) (0 where the trailing
-    volume sum is non-positive/non-finite);
-    vi[t]=sign(volume[t]-vol_mu[t]) in {-1,0,+1} (0 where vol_mu<=0/non-finite);
-    raw[t]=cmid[t]*vi[t] (0 where either degenerate);
+    sdim[t]=(close[t]-open[t])/(dv[t]+eps) (0 where dv<=0/non-finite or the per-bar
+    dollar volume is non-positive/non-finite);
+    vsign[t]=sign(sdim[t]) in {-1,0,+1} (0 where sdim non-finite or dv<=0/non-finite);
+    raw[t]=cmid[t]*vsign[t] (0 where either degenerate);
     dv[k]=close[k]*volume[k], w[k]=dv[k]/sum(dv over trailing L including t);
     ctmpdsbf[t]=sum_k w[k]*raw[k] (0 where trailing dollar-volume sum is
     non-positive/non-finite; NaN before L-1);
     four causal trailing measures over L: ctmpdsb_level=mean(ctmpdsbf), ctmpdsb_dev=latest
     ctmpdsbf, ctmpdsb_cv=std(ctmpdsbf)/(|mean(ctmpdsbf)|+eps),
     ctmpdsb_median_abs_over_mean_abs=median(|ctmpdsbf|)/(|mean(ctmpdsbf)|+eps).
-Uses close/volume. DISTINCT from C210 CTVWAP (close deviation from trailing
-VWAP/mean, not trailing median, no C194 sign modulator), C209 CMPD (close vs bar
-midpoint), C211 CTPV (close vs typical-price VWAP), C229 RPDVIS / C230 RPDVSK
-(intraday range base, not close-median base), C196 SIDI / C197 CCID / C198 OGPD
-(signed body/close-to-close/open gap per dollar, no median center, no C194
-modulator), C188/C189 (up/down asymmetry ratios, no per-dollar median),
-C169 AMIHUD / C171 range-per-volume / C172-C175 / C180-C186 / C1-C163
-close-only; NOT entropy C51-C59/C90-C94; NOT fractal/Hurst/DFA; NOT legacy
-lineages. This is the close-to-trailing-median-price-per-dollar base modulated by
-the sign of the trailing volume skew (a different base AND
-modulator pairing from C230/C229/C228/C227/C226/C225/C224/C223/C222/C221/C220/
+Uses high/low/close/open/volume. DISTINCT from C232 CTMPDSK (modulator is sign of
+trailing volume skew, not C196 body), C231 CTMPDSI (modulator is sign of C194
+volume imbalance, not C196 body), C210 CTVWAP / C209 CMPD / C211 CTPV (close
+deviation bases without trailing median center and without C196 body sign), C229
+RPDVIS / C230 RPDVSK (range base, not close-median base), C196 SIDI / C197 CCID /
+C198 OGPD (body/close-to-close/open gap per dollar alone, no trailing median
+center, no C196-sign modulation of a different base), C188/C189 (up/down
+asymmetry ratios, no per-dollar median), C169 AMIHUD / C171 range-per-volume /
+C172-C175 / C180-C186 / C1-C163 close-only; NOT entropy C51-C59/C90-C94;
+NOT fractal/Hurst/DFA; NOT legacy lineages. This is the
+close-to-trailing-median-price-per-dollar base modulated by the sign of the
+C196-style signed close-to-open body per dollar (a different base AND modulator
+pairing from C232/C231/C230/C229/C228/C227/C226/C225/C224/C223/C222/C221/C220/
 C219/C218/C217/C216). NOT a transform of C183-C233.
 """
-from __future__ import annotations
 from __future__ import annotations
 
 import argparse
@@ -46,7 +47,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_fade_core.py"
+CORE_PATH = SCRIPT_DIR / "c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_core.py"
 
 
 def _load(name: str, path: Path):

@@ -1,0 +1,142 @@
+{
+  "generated_at_utc": "20270102T055231Z",
+  "campaign": 233,
+  "part": "provenance",
+  "source_host": "data/cache/campaign290_ohlcv.pkl (real Binance 5m spot OHLCV+volume)",
+  "note": "C233 ctmpdsb features are a read-only derivation of real campaign290 5m OHLCV+volume using causal dollar-volume-weighted trailing signed close-to-trailing-median-price per dollar modulated by the sign of the trailing volume skew (ctmpdsb_level/ctmpdsb_dev/ctmpdsb_cv/ctmpdsb_median_abs_over_mean_abs); no network, no fabrication, no resampling. Per-L checkpoints hold 8 arrays (4 measures real + 4 placebo) of shape (10, 26208) float64; the features npz holds 48 arrays (4 measures x 6 lookbacks x real/placebo).",
+  "interval": "5m",
+  "window_start_utc": "2026-08-01T00:00:00Z",
+  "window_end_utc": "2026-10-30T23:55:00Z",
+  "n_assets": 10,
+  "n_bars": 26208,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "LTCUSDT"
+  ],
+  "per_L": {
+    "60": {
+      "checkpoint": "data/cache/_ckp_c233_ctmpdsb_10x26208/ctmpdsb_L60.npz",
+      "checkpoint_sha256": "f1052ab05421057d0d0cd30059e08412fce2f7a028d501e64c87c318d90e7cf3",
+      "checkpoint_bytes": 15614393,
+      "arrays": [
+        "e0",
+        "e0_placebo",
+        "e1",
+        "e1_placebo",
+        "e2",
+        "e2_placebo",
+        "e3",
+        "e3_placebo"
+      ],
+      "mean_real_finite_fraction": 0.997214590964591,
+      "mean_placebo_finite_fraction": 0.997214590964591,
+      "placebo_differs_from_real": true
+    },
+    "120": {
+      "checkpoint": "data/cache/_ckp_c233_ctmpdsb_10x26208/ctmpdsb_L120.npz",
+      "checkpoint_sha256": "5b3583b37e165f705abea7f3f154473f52986a7e45f3c3b27f8079da89dce771",
+      "checkpoint_bytes": 15582947,
+      "arrays": [
+        "e0",
+        "e0_placebo",
+        "e1",
+        "e1_placebo",
+        "e2",
+        "e2_placebo",
+        "e3",
+        "e3_placebo"
+      ],
+      "mean_real_finite_fraction": 0.9943528693528694,
+      "mean_placebo_finite_fraction": 0.9943528693528694,
+      "placebo_differs_from_real": true
+    },
+    "240": {
+      "checkpoint": "data/cache/_ckp_c233_ctmpdsb_10x26208/ctmpdsb_L240.npz",
+      "checkpoint_sha256": "2dfea3ac80a5bb8cdb150c9699cdec203e87a43af8ec73e50a369cd12aeb8ba5",
+      "checkpoint_bytes": 15477053,
+      "arrays": [
+        "e0",
+        "e0_placebo",
+        "e1",
+        "e1_placebo",
+        "e2",
+        "e2_placebo",
+        "e3",
+        "e3_placebo"
+      ],
+      "mean_real_finite_fraction": 0.9886294261294262,
+      "mean_placebo_finite_fraction": 0.9886294261294262,
+      "placebo_differs_from_real": true
+    },
+    "480": {
+      "checkpoint": "data/cache/_ckp_c233_ctmpdsb_10x26208/ctmpdsb_L480.npz",
+      "checkpoint_sha256": "604c4c7e815dc0f1f4157798cc02e18443da423a318b8f1cee4a109be0b21417",
+      "checkpoint_bytes": 15235701,
+      "arrays": [
+        "e0",
+        "e0_placebo",
+        "e1",
+        "e1_placebo",
+        "e2",
+        "e2_placebo",
+        "e3",
+        "e3_placebo"
+      ],
+      "mean_real_finite_fraction": 0.9771825396825397,
+      "mean_placebo_finite_fraction": 0.9771825396825397,
+      "placebo_differs_from_real": true
+    },
+    "960": {
+      "checkpoint": "data/cache/_ckp_c233_ctmpdsb_10x26208/ctmpdsb_L960.npz",
+      "checkpoint_sha256": "91a8ce62a51969a029a3d058048b2406b3280708c5b8668e3322b1d7696a9fa8",
+      "checkpoint_bytes": 14768075,
+      "arrays": [
+        "e0",
+        "e0_placebo",
+        "e1",
+        "e1_placebo",
+        "e2",
+        "e2_placebo",
+        "e3",
+        "e3_placebo"
+      ],
+      "mean_real_finite_fraction": 0.9542887667887668,
+      "mean_placebo_finite_fraction": 0.9542887667887668,
+      "placebo_differs_from_real": true
+    },
+    "1920": {
+      "checkpoint": "data/cache/_ckp_c233_ctmpdsb_10x26208/ctmpdsb_L1920.npz",
+      "checkpoint_sha256": "29a869d578ed61b14a19998c28fcfd22cafbbb3a0cbbe99ee11e4f647d58ae95",
+      "checkpoint_bytes": 13930650,
+      "arrays": [
+        "e0",
+        "e0_placebo",
+        "e1",
+        "e1_placebo",
+        "e2",
+        "e2_placebo",
+        "e3",
+        "e3_placebo"
+      ],
+      "mean_real_finite_fraction": 0.908501221001221,
+      "mean_placebo_finite_fraction": 0.908501221001221,
+      "placebo_differs_from_real": true
+    }
+  },
+  "total_checkpoint_bytes": 90608819,
+  "max_checkpoint_bytes": 15614393,
+  "real_data_only": true,
+  "fabricated_data": false,
+  "executed_fills": false,
+  "manifest_sha256": "6f94769718b9ebec8d8c4c163996e5637e7b9a44ee9860531125591dda789902",
+  "meta_sha256": "14192446371ea0d79ec0e9c0816e97a3f4c531e3267bc6c6ed829160ed8a0d93",
+  "provenance_sha256": "9ef526c6c307dc7f70afdf72d7afd3d3d93b6732fc34820b259b8f8d63b363eb"
+}

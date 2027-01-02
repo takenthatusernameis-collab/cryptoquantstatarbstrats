@@ -21,9 +21,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
-CORE_PATH = SCRIPT_DIR / "c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_fade_core.py"
-RUNNER_PATH = SCRIPT_DIR / "run_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_fade_features.py"
+CORE_PATH = SCRIPT_DIR / "c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_core.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c233.py"
 CANONICAL_RUNNER_SHA = "PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD"
 
@@ -231,15 +231,10 @@ def main() -> int:
     med2 = pd.Series(c2, dtype=float).rolling(window=L2, min_periods=1).median().values
     cmid2 = np.where((d2 > 0) & np.isfinite(med2) & (med2 > 0),
                     (c2 - med2) / (d2 + 1e-12), 0.0)
-    mu2 = pd.Series(v2, dtype=float).rolling(window=L2, min_periods=1).mean().values
-    mv22 = pd.Series(v2 * v2, dtype=float).rolling(window=L2, min_periods=1).mean().values
-    mv33 = pd.Series(v2 * v2 * v2, dtype=float).rolling(window=L2, min_periods=1).mean().values
-    m22 = mv22 - mu2 * mu2
-    m33 = mv33 - 3.0 * mu2 * mv22 + 2.0 * mu2 * mu2 * mu2
-    skew2 = m33 / (np.power(m22, 1.5) + 1e-12)
-    skew2 = np.where((mu2 > 0) & (m22 > 0) & np.isfinite(skew2), skew2, 0.0)
-    vsign2 = np.sign(skew2)
-    vsign2 = np.where((mu2 > 0) & np.isfinite(vsign2), vsign2, 0.0)
+    sdim2 = (c2 - o2) / (d2 + 1e-12)
+    sdim2 = np.where(np.isfinite(sdim2), sdim2, 0.0)
+    vsign2 = np.sign(sdim2)
+    vsign2 = np.where(d2 > 0, vsign2, 0.0)
     raw2 = cmid2 * vsign2
     sdv2 = pd.Series(d2).rolling(window=L2, min_periods=1).sum().values
     num2 = pd.Series(raw2 * d2).rolling(window=L2, min_periods=1).sum().values

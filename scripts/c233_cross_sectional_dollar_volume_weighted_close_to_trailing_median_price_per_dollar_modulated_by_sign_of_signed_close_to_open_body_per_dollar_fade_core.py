@@ -58,8 +58,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "data" / "cache"
 REPORTS_DIR = ROOT / "reports"
 
-RUNNER_PATH = SCRIPT_DIR / "run_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_fade_features.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c233_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c233.py"
 SELFTEST_PATH = SCRIPT_DIR / "selftest_c233.py"
 
