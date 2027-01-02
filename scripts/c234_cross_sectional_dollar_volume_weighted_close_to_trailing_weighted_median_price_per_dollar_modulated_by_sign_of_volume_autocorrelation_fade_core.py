@@ -64,8 +64,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "data" / "cache"
 REPORTS_DIR = ROOT / "reports"
 
-RUNNER_PATH = SCRIPT_DIR / "run_c234_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_costed_oos.py"
-BUILD_PATH = SCRIPT_DIR / "build_c234_cross_sectional_dollar_volume_weighted_close_to_trailing_median_price_per_dollar_modulated_by_sign_of_signed_close_to_open_body_per_dollar_fade_features.py"
+RUNNER_PATH = SCRIPT_DIR / "run_c234_cross_sectional_dollar_volume_weighted_close_to_trailing_weighted_median_price_per_dollar_modulated_by_sign_of_volume_autocorrelation_fade_costed_oos.py"
+BUILD_PATH = SCRIPT_DIR / "build_c234_cross_sectional_dollar_volume_weighted_close_to_trailing_weighted_median_price_per_dollar_modulated_by_sign_of_volume_autocorrelation_fade_features.py"
 PREFLIGHT_PATH = SCRIPT_DIR / "preflight_c234.py"
 SELFTEST_PATH = SCRIPT_DIR / "selftest_c234.py"
 
@@ -304,7 +304,7 @@ def _weighted_median_close(closes: np.ndarray, dv: np.ndarray, L: int) -> np.nda
             idx = np.argmax(cw >= half, axis=-1)
             med = np.take_along_axis(cs_sorted, idx[..., None], axis=-1)[..., 0]
             med = np.where(np.isfinite(total[..., 0]) & (total[..., 0] > 0), med, 0.0)
-            out[i, L - 1 + s:e] = med
+            out[i, L - 1 + s : L - 1 + e] = med
     return out
 
 
